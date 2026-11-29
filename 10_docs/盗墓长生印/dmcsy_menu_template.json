@@ -1,0 +1,11 @@
+{
+  "template_id": "dmcsy",
+  "name": "盗墓长生印",
+  "package": "com.beipai.csj.daomu",
+  "source": "Games/DmcyEntry.cpp kDmcy_Features + Games/DmcyMod.h DmcyFeat @ 3.3.8/vc338（TapTap 渠道；官方 libcocos2dcpp.so 与斌哥改包逐字节相同，挂点=UserDefault::getIntegerForKey / HelloWorld::init / Director::drawScene / WuPin::SetWuPins）",
+  "features": [
+    { "feat_num": 1, "name": "金钱无限" },
+    { "feat_num": 2, "name": "钻石无限" },
+    { "feat_num": 3, "name": "道具添加" }
+  ]
+}

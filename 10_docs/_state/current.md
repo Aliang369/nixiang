@@ -21,7 +21,7 @@
 | [虚无之刃](games/虚无之刃.md) | 2026-10-15 | ⚠️ 1.39.160 未完成（20260909 盘点更正）：仅有 xwzr_so_only.sh 重编 so 塞已有外科签包 |
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
 | [流放地牢](games/流放地牢.md) | 2026-11-29 | ✅ 1.0 星光版直装：TapTap 静态改点（checkInitialize/showErrorToast/provide 恒WEB/getSign 回灌官方证书 MD5）+ 无敌/伤害倍率1..100/战斗速度1..5/免广告四功能，五项 JS 抓点全部真机验证 |
-| [盗墓长生印](games/盗墓长生印.md) | 2026-11-29 |  3.3.8 斌哥改包（Cocos2d-x，WB 系新变体）抓点完成：菜单 3 项＝钱/钻石/添加道具，全部 hook 走 libcocos2dcpp.so 的 7 个导出符号；待用户下载原版后做星空版移植 |
+| [盗墓长生印](games/盗墓长生印.md) | 2026-11-29 | ✅ 3.3.8 TapTap 渠道星空版出包并装机：TapTap 四处改点过验签+网页登录；菜单三项（金钱/钻石/道具添加）、GM 道具面板（452 条可搜索）真机实测通过 |
 | [雷霆战机](games/雷霆战机.md) | 2026-11-29 | ✅ 1.30.5 星光版直装：伤害倍率1..100滑块（calculateHitDamage 最终值）+ 无敌 + 免广告 + 战速，四项真机验证；运行面是 hot-assets 的 e67b5 脚本而非 APK 内 a4fb4 |
 | [魔法奇录](games/魔法奇录.md) | 2026-11-29 | ✅ 1.0.1(vc2) 星光版已交付真机：免广告=native evalString 内存补丁（不写热更文件、无需 root），L3 终审『可以了』；正式包 md5 10e948aa… / sha256 7b2ccbf1… |
 | [公主连结](games/公主连结.md) | 2026-11-28 | ✅ bilibili 渠道 11.7.2 重做：官方底包 + 二进制 Manifest 补丁（StarryApp/MenuService）+ classes5.dex 双 ABI 外科包，game_id=gzlj；雷电 x86_64 实测 native 加载、19 挂点全装、菜单与功能正常 |
