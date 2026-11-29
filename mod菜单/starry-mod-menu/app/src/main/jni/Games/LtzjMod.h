@@ -11,7 +11,7 @@
 #include <jni.h>
 
 enum LtzjFeat : int {
-    LTZJ_FEAT_DMG100     = 1,  // 伤害×100（小怪 + Boss）
+    LTZJ_FEAT_DMG100     = 1,  // 伤害倍率滑块（1..100，1=原伤害）
     LTZJ_FEAT_INVINCIBLE = 2,  // 无敌
     LTZJ_FEAT_NO_AD      = 3,  // 免广告（TopOn 激励视频）
     LTZJ_FEAT_SPEED      = 4,  // 战斗速度滑块（1..10，1=原速）

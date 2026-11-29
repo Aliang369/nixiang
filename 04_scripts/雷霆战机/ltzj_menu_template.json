@@ -10,8 +10,12 @@
     },
     {
       "feat_num": 1,
-      "name": "伤害×100",
-      "note": "EnemyMgr.hurtEnemy 的 arg1 + Boss.hurt 的 arg0 ×100（System.entries 取类）；对应 Toggle_伤害×100"
+      "name": "伤害倍率",
+      "type": "slider",
+      "min": 1,
+      "max": 100,
+      "default": 1,
+      "note": "1=原伤害，N=伤害×N（calculateHitDamage 最终值乘 N）；对应 Slider_伤害倍率:1:100:1"
     },
     {
       "feat_num": 2,

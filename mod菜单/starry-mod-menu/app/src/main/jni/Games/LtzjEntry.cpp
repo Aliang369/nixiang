@@ -3,12 +3,12 @@
  *
  *  菜单（下标 = featNum，与 LtzjMod.h 的 LtzjFeat 对齐）：
  *    0 Category_战斗
- *    1 Toggle_伤害×100      LTZJ_FEAT_DMG100
+ *    1 Slider_伤害倍率 1..100  LTZJ_FEAT_DMG100
  *    2 Toggle_无敌          LTZJ_FEAT_INVINCIBLE
  *    3 Toggle_免广告        LTZJ_FEAT_NO_AD
  *    4 Slider_战斗速度 1..10（1=原速）  LTZJ_FEAT_SPEED
  *
- *  实现形态：零 native hook；全部经 evalString 做 JS 源码级改写。
+ *  实现形态：零 native hook；经 evalString 注入 JS，运行时改类原型（System.entries 取类）。
  *  改菜单/节奏/回调只改本文件；MainModern/Main/GameConfig/公共 mk 不动。
  * ================================================================ */
 #include "ModEntry.h"
@@ -16,7 +16,7 @@
 
 static const char* kLtzj_Features[] = {
     "Category_战斗",              // 0
-    "Toggle_伤害×100",            // 1
+    "Slider_伤害倍率:1:100:1",      // 1（1..100，默认 1）
     "Toggle_无敌",                // 2
     "Toggle_免广告",              // 3
     "Slider_战斗速度:1:10:1",     // 4（1..10，默认 1 = 原速）

@@ -132,6 +132,7 @@ git status -sb; git pull --rebase --autostash                  # 先 status 后 
 - **改完任何文件必跑机器关**：`bash 04_scripts/_common/preflight.sh <改过的文件...>`。**没跑 / 没过，修改就不算完成**；无参 `--sweep` 全仓扫描。
 - **管线与指纹锁**：`pipeline.sh` / `pipeline.lock` 禁随手改、禁只改一边（姿势见 `stages.md` 文末）。
 - **加固体系已删除（2026-10-27 下线 → 2026-11-27 移除）**：加固三件套、`pre_install_gate.sh` 查11、`harden_gate.sh`、`harden_coverage.py`、`--allow-no-harden/--harden-reason` 参数**均已删除**，任何文档/脚本不得再要求加固或写加固逃生门。`harden_apk.py`／`gen_payload_enc.py` 也于同日删除（载荷密文与 sha 载荷已清理，`fetch_starry_keys.sh` 只剩「取密钥 + 公钥指纹自证」）。
+- **正式包只保留在用代码**：出正式包（含收尾阶段重出正式包）前必须删掉测试/诊断代码——日志探针、调用栈打印、计数心跳、临时落盘文件、已无引用的类；只保留在用功能代码，删完再出包，收尾最后再复测一次正式包。检查者：`bash 04_scripts/_common/check_release_code_clean.sh --cpp <Games/XxxMod.cpp>`（命中即 FAIL，禁止出包）。
 - **删除禁通配符**：一律写**显式名单**，先打印绝对路径复核、删后复扫；批量清理走 `trash_paths.sh`（默认 dry-run）。
 - **审查**：改完代码或用户要求「按边界审/自查」⇒ 按 `code-review-checklist.md` 走一轮；纯文档只核对范围/链接/冲突/授权。一轮出结论即停，仅修已确认问题。
 - **分阶段与验收结论**：装机前「可测试」门禁不齐**不得装机**；「可交付」须有运行证据，**不以构建成功替代**；缺证据列 CLAIM / VERDICT / EVIDENCE。**阶段闸门**：收到用户明确「开始做功能」口令前，**禁止启动** IL2CPP 符号恢复 / RVA 定位 / metadata 类型枚举 / ABI 分析 / 玩法 hook 派生分析。

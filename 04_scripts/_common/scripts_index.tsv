@@ -14,6 +14,7 @@ check_framework_isolation.sh	sh	7837	check_framework_isolation.sh — 框架层�
 check_merge_markers.sh	sh	2960	check_merge_markers.sh — Git 冲突标记残留检查	used	9
 check_release_apk.sh	sh	9171	check_release_apk.sh — 出包门禁（Java/APK 侧，P6 的半步）	used	66
 check_release_clean.sh	sh	9854	check_release_clean.sh — 干净正式包门禁（诊断代码不许进正式包）	used	83
+check_release_code_clean.sh	sh	1912	check_release_code_clean.sh — 正式包「只保留在用代码」门禁	used	5
 check_source_refs.py	py	8038	check_source_refs.py — 跨目录源码引用完整性门禁（2026-11-21 建）	used	7
 check_state_hash_sync.py	py	5094	Check that game state/current index hashes match the final APK/prune manifest.	used	27
 check_win_compat.sh	sh	1560	check_win_compat.sh — 扫描脚本里未豁免的 mac 专有写法（win 上会崩/静默降级）	used	6
@@ -58,7 +59,7 @@ gradle_cn_mirrors.py	py	2173	在 build.gradle 的每个 repositories{} 块最前
 gradle_cycle.sh	sh	18313	gradle_cycle.sh — 助手类（gradle 工程）一键出包链路（P5）	used	27
 gradle_localize.py	py	6943	把 starry-mod-menu 的临时构建副本"本地化"到本机 Android SDK + 国内镜像。	used	5
 install_guard.sh	sh	11684	install_guard.sh — 装机策略闸门（P1-⑥，2026-10-11 无悔华夏会话复盘）	used	30
-install_starry_apk.sh	sh	15125	install_starry_apk.sh — 星光包「只装机 / 异签名卸载重装」统一入口（2026-10-16）	used	115
+install_starry_apk.sh	sh	15125	install_starry_apk.sh — 星光包「只装机 / 异签名卸载重装」统一入口（2026-10-16）	used	116
 lint_mod_thread.sh	sh	17742	lint_mod_thread.sh — mod so 的「线程 / 装钩」静态检查（构建前闸门）	used	14
 lint_shell_traps.py	py	11729	-*- coding: utf-8 -*-	used	24
 lua_struct_check.py	py	5226	lua_struct_check.py — xLua 内嵌 Lua chunk 结构体检（非完整语法检查）	used	14
@@ -90,7 +91,7 @@ so_inspect.py	py	8350	-*- coding: utf-8 -*-	used	17
 so_symbolize.sh	sh	10057	so_symbolize.sh — 把崩溃日志里的地址符号化到具体 so 符号 + 偏移	used	7
 stage_next.sh	sh	3154	stage_next.sh — 兼容转发器（薄转发，2026-10-03）	used	20
 stage_shared_file.py	py	17585	共享文件 hunk 级（内容级）暂存：只把本任务的改动写进索引，把并行会话的改动留在工作区。	used	56
-starptr_compile_probe.sh	sh	6165	StarPtr 迁移回归探针 —— 每个游戏 Mod.cpp 单翻译单元真编（-c，不链接）	used	4
+starptr_compile_probe.sh	sh	6035	StarPtr 迁移回归探针 —— 每个游戏 Mod.cpp 单翻译单元真编（-c，不链接）	used	4
 starry_post_install.sh	sh	791	星光菜单：装机后公共收尾（悬浮窗 + 全游戏卡密种子）	used	30
 starry_prefs_edit.sh	sh	15701	starry_prefs_edit.sh — 星光 mod 偏好文件（授权会话 / 功能开关）预置与体检	used	40
 start_frida_server.sh	sh	1191	启动魔改 Frida server（phantom-frida，旧名 start_florida_server.sh 已替换）	used	10
