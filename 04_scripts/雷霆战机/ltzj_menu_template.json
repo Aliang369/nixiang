@@ -11,7 +11,7 @@
     {
       "feat_num": 1,
       "name": "伤害×100",
-      "note": "小怪 hurtEnemy + Boss hurtBoss 的伤害参数 ×100；对应 Toggle_伤害×100"
+      "note": "EnemyMgr.hurtEnemy 的 arg1 + Boss.hurt 的 arg0 ×100（System.entries 取类）；对应 Toggle_伤害×100"
     },
     {
       "feat_num": 2,
@@ -21,7 +21,7 @@
     {
       "feat_num": 3,
       "name": "免广告",
-      "note": "TopOn 激励视频桥接直接发 Reward/Close 回调；对应 Toggle_免广告"
+      "note": "PlatformMgrBase.rewardedVideoAd 直接走游戏 skipAD 分支（成功回调），不拉起广告；对应 Toggle_免广告"
     },
     {
       "feat_num": 4,
