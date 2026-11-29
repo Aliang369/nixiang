@@ -1,0 +1,15 @@
+{
+  "game_dir": "E:/nixiang/08_output/魔法奇录",
+  "keep": "魔法奇录_1.0.1_star_20261129_hook.apk",
+  "keep_size": 185236470,
+  "keep_md5": "10e948aab02c0d9b608921e5f0d39636",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "魔法奇录_1.0.1_star_20261129.apk",
+      "size": 185207798,
+      "md5": "8620a2bf17eaff590004e929e98f4f8a"
+    }
+  ],
+  "removed_count": 1
+}
