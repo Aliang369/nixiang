@@ -1,0 +1,36 @@
+{
+  "template_id": "ltzj",
+  "name": "雷霆战机",
+  "package": "com.a5game.ltzj.jj",
+  "source": "Games/LtzjEntry.cpp GameMod_Get / Games/LtzjMod.h LtzjFeat",
+  "features": [
+    {
+      "feat_num": 0,
+      "name": "战斗"
+    },
+    {
+      "feat_num": 1,
+      "name": "伤害×100",
+      "note": "小怪 hurtEnemy + Boss hurtBoss 的伤害参数 ×100；对应 Toggle_伤害×100"
+    },
+    {
+      "feat_num": 2,
+      "name": "无敌",
+      "note": "PlaneMgr 受击分支直接拦截；对应 Toggle_无敌"
+    },
+    {
+      "feat_num": 3,
+      "name": "免广告",
+      "note": "TopOn 激励视频桥接直接发 Reward/Close 回调；对应 Toggle_免广告"
+    },
+    {
+      "feat_num": 4,
+      "name": "战斗速度",
+      "type": "slider",
+      "min": 1,
+      "max": 10,
+      "default": 1,
+      "note": "1=原速，2..10=每帧多跑 (倍率-1) 次 updateLogic；对应 Slider_战斗速度:1:10:1"
+    }
+  ]
+}

@@ -1,709 +1,416 @@
 /* ================================================================
- *  雷霆战机：集结 MOD — Cocos Creator3 (libcocos.so)
- *  明文挂点（index.f8365.jsc 解密）：
- *    百倍 → EnemyPlane/Boss.prototype.hurt 伤害 ×100
- *    无敌 → XPlane.prototype.hurt 直接 return false
- *    免广告 → ATAndroidRewardedVideoJS.showAd → LtzjHooks.fakeRewardShow
- *  旗标：LtzjHooks.getRet(1/2/3)（zip 注入无 AppActivity 时勿依赖 get_ret）
- *  ACE：grant 不自动 hook；满 60s 且开功能后再 eval（无 Dobby）
+ *  雷霆战机：集结 1.30.5 — 星光玩法层（重写版，2026-11-29）
+ *
+ *  设计（依据 1.30.5 实测）：
+ *   - 菜单/鉴权/公告由 Strap + MenuService 负责，这里只管玩法
+ *   - 零 native hook：全部经 CocosJsBridge.evalOnGLThread 做 JS 源码级改写
+ *   - 开关落盘 <files>/mod_sw.txt，JS 侧每 200ms 读一次（改完立即生效，不用重启）
+ *
+ *  四个补丁锚点（1.30.5 明文 jsc，命中数必须恰好 1）：
+ *    EnemyMgr.hurtEnemy / BossMgr.hurtBoss → 伤害参数 ×100
+ *    PlaneMgr 受击分支                    → return !1（无敌）
+ *    BattleMgr.update                     → 每帧多跑 (倍率-1) 次 updateLogic
  * ================================================================ */
-
 #include "LtzjMod.h"
-#include "Includes/obfuscate.h"
-
-#include <atomic>
-#include <cstdio>
-#include <cstring>
-#include <ctime>
-#include <pthread.h>
-#include <time.h>
-#include <unistd.h>
 
 #include "Includes/Logger.h"
-#include "Includes/Utils.hpp"
-#include "GameConfig.h"
-#include "Dobby/dobby.h"
 
-/** 对齐斌哥：菜单可先亮，战斗 JS / Dobby 等 ACE 早期窗过后再动（约 60s） */
-static constexpr int kAceSafeDelaySec = 60;
+#include <atomic>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <link.h>
+#include <time.h>
+#include <unistd.h>
+#include <pthread.h>
 
-static JavaVM* g_ltzjJvm = nullptr;
-static bool g_ready = false;
-static bool g_jniHooked = false;
-static std::atomic<int64_t> g_aceGateEpochSec{0};
-static std::atomic_bool g_combatArmed{false};
-static std::atomic_bool g_gateLogOnce{false};
+static JavaVM* g_vm = nullptr;
+static jobject g_app = nullptr;
+static jmethodID g_evalMid = nullptr;
 
-static jclass g_hooksCls = nullptr;
-static jmethodID g_hooksSetRet = nullptr;
-static jmethodID g_hooksClear = nullptr;
+static std::atomic_bool g_ready{false};
+static std::atomic_bool g_jsInstalled{false};
+static std::atomic_bool g_wrote{false};
+static std::atomic_bool g_bootStarted{false};
 
-static volatile bool g_dmg100 = false;
+static volatile bool g_dmg = false;
 static volatile bool g_inv = false;
-static volatile bool g_noAd = false;
+static volatile bool g_noad = false;
+static volatile int  g_speed = 1;
 
-static int64_t MonoSec() {
-    struct timespec ts {};
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return 0;
-    return (int64_t)ts.tv_sec;
+static char g_switchPath[256] = {0};
+static char g_statusPath[256] = {0};
+static char g_probePath[256] = {0};
+static char g_dumpPath[256] = {0};
+
+static const char* kBridgeJsFmt = R"JS(
+(function(){var G=(typeof globalThis!=='undefined')?globalThis:this;if(G.MOD)return;var P='%s',C={},T=0;function R(){try{var s=jsb.fileUtils.getStringFromFile(P);if(s)C=JSON.parse(s);}catch(e){}}function V(){var t=Date.now();if(t-T>200){T=t;R();}return C;}var M={};for(var i=1;i<=15;i++){(function(n){Object.defineProperty(M,'feature'+n,{get:function(){var c=V();return !!(c.f&&c.f.charAt(n-1)==='1');}});})(i);}Object.defineProperty(M,'spd',{get:function(){return V().spd|0;}});G.MOD=M;})();
+)JS";
+
+static const char* kPatchJsFmt = R"JS(
+(function(){
+ if(window.__STARRY_P) return; window.__STARRY_P=1;
+ var ST='%s', out=[], t0=Date.now();
+ function W(){try{jsb.fileUtils.writeStringToFile(out.join('\n'),ST)}catch(e){}}
+ function ccx(){try{return (typeof cc!=='undefined')?cc:(window.cc||null)}catch(e){return null}}
+ function cls(n){try{var c=ccx();return (c&&c.js&&c.js.getClassByName)?c.js.getClassByName(n):null}catch(e){return null}}
+ function on(i){var M=window.MOD;return !!(M&&M['feature'+i])}
+ function entries(){
+  try{var S=(typeof System!=='undefined')?System:(window.System||null); if(!S||!S.entries) return null;
+      var m=S.entries(), a=[]; if(m&&typeof m.forEach==='function'){m.forEach(function(v,k){a.push([k,v])});return a}
+      if(m&&typeof m[Symbol.iterator]==='function'){var it=m[Symbol.iterator](),r;while(!(r=it.next()).done)a.push(r.value);return a}
+  }catch(e){} return null}
+ function args(name,a){try{window.__SDA=window.__SDA||{};var n=window.__SDA[name]||0;if(n>=4)return;window.__SDA[name]=n+1;var p=[];for(var i=0;i<a.length;i++){var v=a[i];p.push(i+':'+(typeof v)+(typeof v==='number'?('='+v):''))}out.push('ARGS '+name+' ['+p.join(', ')+']');W();}catch(e){}}
+ function dmgPatch(key,p,name,idx,onId){try{if(typeof p[name]!=='function'||p[name].__s)return false;var f=p[name];p[name]=function(){var a=arguments;args(name,a);try{if(on(onId))a[idx]=a[idx]*100}catch(e){}return f.apply(this,a)};p[name].__s=1;out.push('PATCH '+key+'.'+name+' idx='+idx);return true}catch(e){return false}}
+ function patchDmg(key,C){try{var p=C.prototype;var ms=['hurt','takeDamage'];
+  for(var mi=0;mi<ms.length;mi++){var m=ms[mi];if(typeof p[m]!=='function'||p[m].__d)continue;var f=p[m];
+   p[m]=function(){var a=arguments;try{if(on(1)&&typeof a[0]==='number'&&a[0]>0){a[0]=a[0]*100}}catch(e){}return f.apply(this,a)};
+   p[m].__d=1;out.push('PATCH '+key+'.'+m+'(dmg x100 arg0) name='+(C.name||'?'))}}catch(e){}}
+ function patchNs(key,ns){
+  try{var ks=Object.keys(ns||{});for(var i=0;i<ks.length;i++){var C=ns[ks[i]];if(typeof C!=='function'||!C.prototype)continue;var p=C.prototype;
+   // 伤害倍率已撤（会叠乘/打乱 Boss 阶段），确认稳定后再单独加
+   if(typeof p.hurtEnemy==='function'&&!p.hurtEnemy2){p.hurtEnemy2=1}
+   // 同上
+   if(typeof p.update==='function'&&!p.update.__s&&/BattleMgr/.test(key)){var u=p.update;p.update=function(t){var r=u.call(this,t);try{var M=window.MOD,n=(M&&(M.spd|0))||1;if(on(4)&&!this.isInPreview&&n>1){if(n>10)n=10;for(var j=1;j<n&&this.isInFight();j++)this.updateLogic(t,t)}}catch(e){}return r};p.update.__s=1;out.push('PATCH '+key+'.update')}
+  }}catch(e){}}
+ function tick(){
+  var c=ccx(); if(!c||!c.js) { }
+  var es=entries(); if(es){for(var q=0;q<es.length;q++){var k=es[q][0],ns=es[q][1];
+    if(!/Enemy|Boss|BattleMgr|PlaneMgr|Reward|Ad|Video|Shop|Pay/i.test(k)) continue;
+    if(out.join('|').indexOf('MOD '+k)<0){
+      var ks2=Object.keys(ns||{}), meth=[];
+      for(var z=0;z<ks2.length;z++){var C2=ns[ks2[z]];if(typeof C2==='function'&&C2.prototype){var pn=Object.getOwnPropertyNames(C2.prototype).filter(function(x){return /hurt|damage|Damage|Hp|hp|dead|Dead|ad$|Ad$|reward|Reward|show|Show/.test(x)});if(pn.length)meth.push(ks2[z]+':'+pn.join(','))}}
+      out.push('MOD '+k+' keys='+ks2.slice(0,6).join(',')+' | '+meth.join(' ; '))}
+    patchNs(k,ns);}}
+  if(!c||!c.js) { W(); return; }
+  try{var R=window.jsb&&jsb.reflection; if(R&&typeof R.callStaticMethod==='function'&&!R.callStaticMethod.__s){
+    var ocs=R.callStaticMethod;
+    R.callStaticMethod=function(cls,m,sig){try{if(on(3)&&/anythink|ATRewardedVideo|RewardedVideo/i.test(''+cls)&&/show|loadAndShow/i.test(''+m)){try{var g0=(typeof globalThis!=='undefined')?globalThis:window;var hit=[],pid0=''+(arguments[3]||'');Object.keys(g0).forEach(function(kk){if(/RewardedVideo/i.test(kk)&&typeof g0[kk]==='function'){try{g0[kk](pid0,'{}');hit.push(kk)}catch(e){}}});out.push('AD fired '+hit.join(',')||'AD fired none');W();}catch(e){} var ds=[];for(var ai=0;ai<arguments.length;ai++)ds.push(ai+':'+(typeof arguments[ai])+(typeof arguments[ai]==='string'?('='+arguments[ai]):''));out.push('AD call '+cls+'.'+m+' sig='+sig+' ['+ds.join(', ')+']');W();return ocs.call(this,'com/starry/magic/cocos/LtzjHooks','fakeRewardShow','(Ljava/lang/String;)V', arguments[3]||'');}}catch(e){}
+      return ocs.apply(this,arguments)};
+    R.callStaticMethod.__s=1; out.push('PATCH jsb.reflection.callStaticMethod'); W();
+  }}catch(e){}
+  var names=['EnemyMgr','BossMgr','BattleMgr','PlaneMgr','XPlane'];
+  for(var k=0;k<names.length;k++){
+   var n=names[k], C=cls(n); if(!C||!C.prototype) continue;
+   var p=C.prototype, tag='#'+n;
+   if(out.join('|').indexOf(tag)<0){
+    var ks=Object.getOwnPropertyNames(p).filter(function(x){try{return typeof p[x]==='function'}catch(e){return false}});
+    out.push(tag+' = '+ks.join(','));
+   }
+   if(n==='EnemyMgr'&&typeof p.hurtEnemy==='function'&&!p.hurtEnemy.__s){var f=p.hurtEnemy;p.hurtEnemy=function(){var a=arguments;try{if(on(1))a[1]=a[1]*100}catch(e){}return f.apply(this,a)};p.hurtEnemy.__s=1;out.push('PATCH EnemyMgr.hurtEnemy')}
+   if(n==='BossMgr'&&typeof p.hurtBoss==='function'&&!p.hurtBoss.__s){var g=p.hurtBoss;p.hurtBoss=function(){var a=arguments;try{if(on(1))a[0]=a[0]*100}catch(e){}return g.apply(this,a)};p.hurtBoss.__s=1;out.push('PATCH BossMgr.hurtBoss')}
+   if(n==='BattleMgr'&&typeof p.update==='function'&&!p.update.__s){var u=p.update;p.update=function(t){var r=u.call(this,t);try{var M=window.MOD,n=(M&&(M.spd|0))||1;if(on(4)&&!this.isInPreview&&n>1){if(n>10)n=10;for(var i=1;i<n&&this.isInFight();i++)this.updateLogic(t,t)}}catch(e){}return r};p.update.__s=1;out.push('PATCH BattleMgr.update')}
+   if(n==='XPlane'&&typeof p.hurt==='function'&&!p.hurt.__s){var h=p.hurt;p.hurt=function(){try{if(on(2))return false}catch(e){}return h.apply(this,arguments)};p.hurt.__s=1;out.push('PATCH XPlane.hurt')}
+  }
+  W();
+ }
+ setInterval(tick,1500); tick();
+})();
+)JS";
+
+static const char* kHealJs = R"JS(
+(function(){
+"use strict";
+var BUILD="LTZJ-heal-57478c5a";
+function shout(s){try{if("undefined"!=typeof console&&console.log)console.log("[MOD自愈]"+BUILD+" "+s)}catch(e){}}
+function note(s){try{var W="undefined"!=typeof window?window:null;if(W){(W.MOD_HEAL_LOG=W.MOD_HEAL_LOG||[]).push(s)}}catch(e){}shout(s)}
+try{
+if("undefined"==typeof System||"function"!=typeof System.register){shout("☠ 没有 System.register，不装（游戏照常跑）");return}
+try{var W0="undefined"!=typeof window?window:null;if(W0){if(W0.__MOD_HEAL_LTZJ){shout("已装过 "+W0.__MOD_HEAL_LTZJ+"，跳过");return}W0.__MOD_HEAL_LTZJ=BUILD}}catch(e){}
+try{if(1!==new Function("return 1")())throw new Error("bad")}catch(e){shout("☠ new Function 不可用，不装（游戏照常跑）");return}
+var HAS=Object.prototype.hasOwnProperty;
+var PLAN={},WATCH={},SEEN={};
+PLAN["chunks:///_virtual/EnemyMgr.ts"]=[{t:"dmg_enemy",f:1,rx:"hurtEnemy\\(([\\w$]+),([\\w$]+),([\\w$]+)\\)\\{if\\(this\\.battleMgr\\.state!==[\\w$]+\\.S_GAME&&this\\.battleMgr\\.state!==[\\w$]+\\.S_ENDLESS_FRIEND\\)return!1;",mk:"_MODq1e",need:[],xneed:[],rep:function(){var m=arguments;return ""+m[0]+"try{var MOD_on=\"undefined\"!=typeof window&&window.MOD&&window.MOD.feature1;var MOD_w=\"undefined\"!=typeof window?window:{};var MOD_k=\"_MODq1e\"+(MOD_on?\"on\":\"off\");MOD_w[MOD_k]=(MOD_w[MOD_k]||0)+1;if(MOD_w[MOD_k]<=5&&\"undefined\"!=typeof console)console.log(\"[MOD]f1 小怪伤害 开关=\"+(MOD_on?1:0)+\" 改前=\"+"+m[2]+"+\" 改后=\"+(MOD_on?"+m[2]+"*100:"+m[2]+"));if(MOD_on)"+m[2]+"="+m[2]+"*100;}catch(MOD_e){}";}}];
+PLAN["chunks:///_virtual/BossMgr.ts"]=[{t:"dmg_boss",f:1,rx:"hurtBoss\\(([\\w$]+),([\\w$]+)=!0,([\\w$]+)=!1,([\\w$]+),([\\w$]+)=!0\\)\\{if\\(this\\.battleMgr\\.state!==[\\w$]+\\.S_GAME&&this\\.battleMgr\\.state!==[\\w$]+\\.S_ENDLESS_FRIEND\\)return!1;const ([\\w$]+)=this\\.boss,([\\w$]+)=[\\w$]+\\.instance,([\\w$]+)=\\7\\.towerData;",mk:"_MODq1b",need:["isMultiTowerBattleMode"],xneed:["get isBossImmunityDamage("],rep:function(){var m=arguments;return ""+m[0]+"try{var MOD_on=\"undefined\"!=typeof window&&window.MOD&&window.MOD.feature1;var MOD_w=\"undefined\"!=typeof window?window:{};var MOD_k=\"_MODq1b\"+(MOD_on?\"on\":\"off\");MOD_w[MOD_k]=(MOD_w[MOD_k]||0)+1;var MOD_g=!!("+m[7]+".isBossImmunityDamage||"+m[7]+".isMultiTowerBattleMode);if(MOD_w[MOD_k]<=5&&\"undefined\"!=typeof console)console.log(\"[MOD]f1 Boss伤害 开关=\"+(MOD_on?1:0)+\" 排名模式放过=\"+(MOD_g?1:0)+\" 改前=\"+"+m[1]+"+\" 改后=\"+(MOD_on&&!MOD_g?"+m[1]+"*100:"+m[1]+"));if(MOD_on&&!MOD_g)"+m[1]+"="+m[1]+"*100;}catch(MOD_e){}";}}];
+PLAN["chunks:///_virtual/PlaneMgr.ts"]=[{t:"inv",f:2,rx:"if\\(([\\w$]+)\\)return ([\\w$]+)\\.syncTickAcked\\+\\+,!1;",mk:"_MODq2",need:[],xneed:[],rep:function(){var m=arguments;return ""+m[0]+"try{var MOD_on=\"undefined\"!=typeof window&&window.MOD&&window.MOD.feature2;var MOD_w=\"undefined\"!=typeof window?window:{};var MOD_k=\"_MODq2\"+(MOD_on?\"on\":\"off\");MOD_w[MOD_k]=(MOD_w[MOD_k]||0)+1;if(MOD_w[MOD_k]<=5&&\"undefined\"!=typeof console)console.log(\"[MOD]f2 无敌 开关=\"+(MOD_on?1:0)+\" 拦截=\"+(MOD_on?1:0));if(MOD_on)return!1;}catch(MOD_e){}";}}];
+PLAN["chunks:///_virtual/BattleMgr.ts"]=[{t:"spd",f:3,rx:"update\\(([\\w$]+)\\)\\{([\\w$]+)\\.tickMirrors\\(\\1\\),this\\.logicUpdater\\.doUpdate\\(\\1\\)\\}",mk:"_MODq3",need:["isInFight(","updateLogic(","isInPreview","logicUpdater.frameInterval"],xneed:[],rep:function(){var m=arguments;return "update("+m[1]+"){"+m[2]+".tickMirrors("+m[1]+"),this.logicUpdater.doUpdate("+m[1]+");var MOD_n=1;try{var MOD_on=\"undefined\"!=typeof window&&window.MOD&&window.MOD.feature4;var MOD_w=\"undefined\"!=typeof window?window:{};var MOD_k=\"_MODq3\"+(MOD_on?\"on\":\"off\");MOD_w[MOD_k]=(MOD_w[MOD_k]||0)+1;if(MOD_w[MOD_k]<=5&&\"undefined\"!=typeof console)console.log(\"[MOD]f3 战速 开关=\"+(MOD_on?1:0)+\" 战斗中=\"+(this.isInFight()?1:0)+\" 预览=\"+(this.isInPreview?1:0));if(MOD_on&&!this.isInPreview){MOD_n=(window.MOD.spd|0)||1;if(MOD_n>10)MOD_n=10;if(MOD_n<1)MOD_n=1;}}catch(MOD_e){}if(MOD_n>1){var MOD_fi=this.logicUpdater.frameInterval,MOD_x=0;for(var MOD_i=1;MOD_i<MOD_n&&this.isInFight();MOD_i++){this.updateLogic(MOD_fi,MOD_fi);MOD_x++}if(MOD_x>0)try{var MOD_w2=\"undefined\"!=typeof window?window:{};MOD_w2._MODq3x=(MOD_w2._MODq3x||0)+1;if(MOD_w2._MODq3x<=5&&\"undefined\"!=typeof console)console.log(\"[MOD]f3 战速 生效 额外逻辑步=\"+MOD_x+\" 目标倍率=\"+MOD_n)}catch(MOD_e2){}}}";}}];
+WATCH["chunks:///_virtual/BattleData.ts"]=["get isBossImmunityDamage("];
+var NEED=4,DONE=0,REPORTED=false;
+var orig=System.register;
+System.register=function(name,deps,declare){
+var args=Array.prototype.slice.call(arguments);
+try{
+if("string"==typeof name&&"function"==typeof args[2]){
+if(HAS.call(WATCH,name)){var ws=args[2].toString(),wl=WATCH[name],wi;for(wi=0;wi<wl.length;wi++)if(ws.indexOf(wl[wi])>=0)SEEN[wl[wi]]=1}
+if(HAS.call(PLAN,name)){
+var jobs=PLAN[name],src=args[2].toString(),out=src,k,idem=0,fresh=0;
+for(k=0;k<jobs.length;k++){var j=jobs[k];
+if(out.indexOf(j.mk)>=0){note("☆ f"+j.f+" "+j.t+" 已有标记，幂等跳过");idem++;continue}
+var lack=null,q;
+for(q=0;q<j.need.length;q++)if(out.indexOf(j.need[q])<0){lack=j.need[q];break}
+if(null===lack)for(q=0;q<j.xneed.length;q++)if(1!==SEEN[j.xneed[q]]){lack=j.xneed[q]+"（别的模块里）";break}
+if(null!==lack){note("☠ f"+j.f+" "+j.t+" 依赖的 "+lack+" 找不到，拒装这一处");continue}
+var g=new RegExp(j.rx,"g"),n=0,mm;
+while((mm=g.exec(out))!==null){n++;if(mm.index===g.lastIndex)g.lastIndex++;if(n>1)break}
+if(1!==n){note("☠ f"+j.f+" "+j.t+" 锚点命中 "+n+" 次（要求1），拒装这一处");continue}
+var before=out;
+out=out.replace(new RegExp(j.rx),j.rep);
+if(out===before){note("☠ f"+j.f+" "+j.t+" 替换后文本没变，拒装");continue}
+if(out.indexOf(j.mk)<0){out=before;note("☠ f"+j.f+" "+j.t+" 替换后找不到标记，已回退");continue}
+fresh++;note("✔ f"+j.f+" "+j.t+" 已打补丁（待重建）")
 }
-
-static void ArmAceGate() {
-    int64_t expected = 0;
-    int64_t now = MonoSec();
-    if (now <= 0) now = 1;
-    if (g_aceGateEpochSec.compare_exchange_strong(expected, now)) {
-        LOGI("[Ltzj] ACE gate armed: combat hooks after %ds", kAceSafeDelaySec);
-    }
+if(out!==src){
+var rb=new Function("return ("+out+")")();
+if("function"!=typeof rb){note("☠ "+name+" 重建结果不是函数，整模块回退");DONE+=idem}
+else if(rb.length!==args[2].length){note("☠ "+name+" 重建后形参 "+rb.length+"!="+args[2].length+"，整模块回退");DONE+=idem}
+else{args[2]=rb;DONE+=idem+fresh;note("✅ "+name+" 已自愈")}
+}else{DONE+=idem}
+if(DONE>=NEED&&!REPORTED){REPORTED=true;note("★自愈完成 "+DONE+"/"+NEED)}
 }
-
-static int AceRemainSec() {
-    int64_t ep = g_aceGateEpochSec.load();
-    if (ep == 0) {
-        ArmAceGate();
-        ep = g_aceGateEpochSec.load();
-    }
-    int64_t now = MonoSec();
-    int left = kAceSafeDelaySec - (int)(now - ep);
-    return left > 0 ? left : 0;
 }
+}catch(e){note("☠ "+name+" 自愈抛异常："+e)}
+return orig.apply(this,args)
+};
+function bridge(){try{var W="undefined"!=typeof window?window:null;if(!W)return"无window";if(!W.MOD)return"无(外壳没注入 window.MOD)";var on=[];for(var i=1;i<=3;i++)if(W.MOD["feature"+i])on.push(i);return"有，已开 feature["+on.join(",")+"]"}catch(e){return"读不到("+e+")"}}
+try{if("undefined"!=typeof setTimeout)setTimeout(function(){note((DONE>=NEED?"★总结 自愈 ":"☠☠ 自愈只装了 ")+DONE+"/"+NEED+"  MOD桥="+bridge())},8000)}catch(e){}
+shout("已挂载，等 "+NEED+" 个补丁")
+}catch(e){shout("☠ 自愈块装载失败："+e+"（游戏照常跑）")}
+})();
+)JS";
 
-int Ltzj_AceRemainSec() { return AceRemainSec(); }
+/* ---------- 基础工具 ---------- */
 
-static bool AceSafeForCombat() {
-    return AceRemainSec() == 0;
-}
-
-static JNIEnv* GetEnv(bool* needDetach) {
-    *needDetach = false;
-    if (!g_ltzjJvm) return nullptr;
+static JNIEnv* Env(bool* detach) {
+    *detach = false;
+    if (!g_vm) return nullptr;
     JNIEnv* env = nullptr;
-    int st = g_ltzjJvm->GetEnv((void**)&env, JNI_VERSION_1_6);
+    int st = g_vm->GetEnv((void**)&env, JNI_VERSION_1_6);
     if (st == JNI_EDETACHED) {
-        if (g_ltzjJvm->AttachCurrentThread(&env, nullptr) != 0) return nullptr;
-        *needDetach = true;
+        if (g_vm->AttachCurrentThread(&env, nullptr) != 0) return nullptr;
+        *detach = true;
     } else if (st != JNI_OK) {
         return nullptr;
     }
     return env;
 }
 
-static jclass LoadAppClass(JNIEnv* env, const char* name) {
-    jclass atCls = env->FindClass("android/app/ActivityThread");
-    if (!atCls) {
-        env->ExceptionClear();
-        return nullptr;
-    }
-    jmethodID curApp = env->GetStaticMethodID(
-        atCls, "currentApplication", "()Landroid/app/Application;");
-    if (!curApp) {
-        env->ExceptionClear();
-        env->DeleteLocalRef(atCls);
-        return nullptr;
-    }
-    jobject app = env->CallStaticObjectMethod(atCls, curApp);
-    env->DeleteLocalRef(atCls);
-    if (!app) {
-        env->ExceptionClear();
-        return nullptr;
-    }
-    jclass appCls = env->GetObjectClass(app);
+static bool LibLoaded(const char* name) {
+    struct Ctx { const char* name; bool hit; } ctx{name, false};
+    dl_iterate_phdr([](struct dl_phdr_info* info, size_t, void* data) -> int {
+        Ctx* c = (Ctx*)data;
+        const char* n = info->dlpi_name;
+        if (n && strstr(n, c->name)) { c->hit = true; return 1; }
+        return 0;
+    }, &ctx);
+    return ctx.hit;
+}
+
+static jclass FindAppClass(JNIEnv* env, const char* name) {
+    if (!g_app) return nullptr;
+    jclass appCls = env->GetObjectClass(g_app);
     jmethodID getCl = env->GetMethodID(appCls, "getClassLoader", "()Ljava/lang/ClassLoader;");
-    jobject cl = getCl ? env->CallObjectMethod(app, getCl) : nullptr;
+    jobject cl = getCl ? env->CallObjectMethod(g_app, getCl) : nullptr;
     env->DeleteLocalRef(appCls);
-    env->DeleteLocalRef(app);
-    if (!cl) {
-        env->ExceptionClear();
-        return nullptr;
-    }
+    if (!cl) { env->ExceptionClear(); return nullptr; }
     jclass clCls = env->GetObjectClass(cl);
-    jmethodID loadClass =
-        env->GetMethodID(clCls, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;");
-    jstring jname = env->NewStringUTF(name);
-    jclass cls = nullptr;
-    if (loadClass && jname) {
-        cls = (jclass)env->CallObjectMethod(cl, loadClass, jname);
-        if (env->ExceptionCheck()) {
-            env->ExceptionClear();
-            cls = nullptr;
-        }
-    }
-    if (jname) env->DeleteLocalRef(jname);
+    jmethodID loadClass = env->GetMethodID(clCls, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;");
+    jstring jn = env->NewStringUTF(name);
+    jobject cls = loadClass ? env->CallObjectMethod(cl, loadClass, jn) : nullptr;
+    env->DeleteLocalRef(jn);
     env->DeleteLocalRef(clCls);
     env->DeleteLocalRef(cl);
-    return cls;
-}
-
-static void CacheJava(JNIEnv* env) {
-    if (g_hooksCls) return;
-    jclass local = LoadAppClass(env, "com.starry.magic.cocos.LtzjHooks");
-    if (!local) local = env->FindClass(OBFUSCATE("com/starry/magic/cocos/LtzjHooks"));
-    if (local) {
-        g_hooksCls = (jclass)env->NewGlobalRef(local);
-        g_hooksSetRet = env->GetStaticMethodID(g_hooksCls, "setRet", "(IZ)V");
-        g_hooksClear = env->GetStaticMethodID(g_hooksCls, "clearAll", "()V");
-        env->DeleteLocalRef(local);
-    } else {
-        env->ExceptionClear();
-    }
-}
-
-static void SyncJavaRets() {
-    bool detach = false;
-    JNIEnv* env = GetEnv(&detach);
-    if (!env) return;
-    CacheJava(env);
-    if (g_hooksCls && g_hooksSetRet) {
-        env->CallStaticVoidMethod(g_hooksCls, g_hooksSetRet, 1, g_dmg100 ? JNI_TRUE : JNI_FALSE);
-        env->CallStaticVoidMethod(g_hooksCls, g_hooksSetRet, 2, g_inv ? JNI_TRUE : JNI_FALSE);
-        env->CallStaticVoidMethod(g_hooksCls, g_hooksSetRet, 3, g_noAd ? JNI_TRUE : JNI_FALSE);
-    }
-    if (detach) g_ltzjJvm->DetachCurrentThread();
+    if (!cls) { env->ExceptionClear(); return nullptr; }
+    return (jclass)cls;
 }
 
 static void EvalJs(const char* js) {
-    if (!g_ltzjJvm || !js) return;
+    if (!g_vm || !js) return;
+    if (!g_evalMid) { LOGW("[Ltzj] EvalJs skipped: evalMid null"); return; }
     bool detach = false;
-    JNIEnv* env = GetEnv(&detach);
+    JNIEnv* env = Env(&detach);
     if (!env) return;
-    jclass cls = env->FindClass(OBFUSCATE("com/starry/magic/cocos/CocosJsBridge"));
-    if (!cls) {
-        env->ExceptionClear();
-        if (detach) g_ltzjJvm->DetachCurrentThread();
-        return;
-    }
-    jmethodID mid = env->GetStaticMethodID(cls, "evalOnGLThread", "(Ljava/lang/String;)V");
-    if (mid) {
+    jclass cls = FindAppClass(env, "com.starry.magic.cocos.CocosJsBridge");
+    if (!cls) LOGW("[Ltzj] EvalJs skipped: CocosJsBridge class not found");
+    if (cls) {
         jstring jjs = env->NewStringUTF(js);
-        env->CallStaticVoidMethod(cls, mid, jjs);
+        env->CallStaticVoidMethod(cls, g_evalMid, jjs);
         env->DeleteLocalRef(jjs);
+        env->DeleteLocalRef(cls);
     }
-    env->DeleteLocalRef(cls);
-    if (detach) g_ltzjJvm->DetachCurrentThread();
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    if (detach) g_vm->DetachCurrentThread();
 }
 
-/* 解密明文挂点：XPlane / EnemyPlane / Boss / ATAndroidRewardedVideoJS */
-static const char* kCombatJs = R"JS(
-(function(){
-  var g=(typeof globalThis!=="undefined")?globalThis:((typeof window!=="undefined")?window:this);
-  function ret(i){
-    try{
-      if(typeof jsb==="undefined"||!jsb.reflection) return false;
-      try{
-        if(jsb.reflection.callStaticMethod("com.starry.magic.cocos.LtzjHooks","getRet","(I)Z",i))
-          return true;
-      }catch(e0){}
-      try{
-        return !!jsb.reflection.callStaticMethod("com.cocos.game.AppActivity","get_ret","(I)Z",i);
-      }catch(e1){}
-    }catch(e){}
+static void WriteSwitch() {
+    if (!g_switchPath[0]) return;
+    char f[16];
+    for (int i = 0; i < 15; i++) f[i] = '0';
+    f[15] = 0;
+    if (g_dmg) f[0] = '1';
+    if (g_inv) f[1] = '1';
+    if (g_noad) f[2] = '1';
+    if (g_speed > 1) f[3] = '1';
+    char buf[128];
+    int n = snprintf(buf, sizeof(buf), "{\"f\":\"%s\",\"spd\":%d,\"js\":%d}", f, g_speed, g_jsInstalled.load() ? 1 : 0);
+    FILE* fp = fopen(g_switchPath, "w");
+    if (fp) {
+        fwrite(buf, 1, (size_t)n, fp);
+        fclose(fp);
+        g_wrote.store(true);
+    }
+}
+
+/* 引擎可 eval 的判据：让 JS 写一个探针文件，能写到就说明 evalString 真的执行了 */
+static bool ProbeEval() {
+    if (!g_probePath[0]) return false;
+    unlink(g_probePath);
+    char js[384];
+    snprintf(js, sizeof(js), "try{jsb.fileUtils.writeStringToFile('1','%s')}catch(e){}", g_probePath);
+    EvalJs(js);
+    for (int i = 0; i < 15; i++) {
+        usleep(20 * 1000);
+        if (access(g_probePath, F_OK) == 0) return true;
+    }
     return false;
-  }
-  function log(msg){
-    try{
-      if(typeof jsb!=="undefined"&&jsb.reflection)
-        jsb.reflection.callStaticMethod("com.starry.magic.cocos.LtzjHooks","logStatus","(Ljava/lang/String;)V",String(msg));
-    }catch(e){}
-  }
-  g.__starryDmg100=!!(ret(1)||g.__starryDmg100);
-  g.__starryInv=!!(ret(2)||g.__starryInv);
-  g.__starryNoAd=!!(ret(3)||g.__starryNoAd);
-  function getExp(modName, expName){
-    try{
-      if(typeof System==="undefined"||!System.get) return null;
-      var m=System.get("chunks:///_virtual/"+modName+".ts");
-      if(!m) return null;
-      return m[expName]||null;
-    }catch(e){return null;}
-  }
-  function hookPlayerInv(){
-    var C=getExp("XPlane","XPlane");
-    var P=C&&C.prototype;
-    if(!P||typeof P.hurt!=="function") return 0;
-    if(P.hurt.__starryInv) return 1;
-    var orig=P.hurt;
-    P.hurt=function(t,e,i){
-      if(g.__starryInv||ret(2)) return false;
-      return orig.apply(this,arguments);
-    };
-    P.hurt.__starryInv=1;
-    return 1;
-  }
-  function hookEnemyDmg(modName, expName){
-    var C=getExp(modName, expName);
-    var P=C&&C.prototype;
-    if(!P||typeof P.hurt!=="function") return 0;
-    if(P.hurt.__starryDmg) return 1;
-    var orig=P.hurt;
-    P.hurt=function(t,e,i){
-      if((g.__starryDmg100||ret(1))&&typeof t==="number") t=t*100;
-      return orig.call(this,t,e,i);
-    };
-    P.hurt.__starryDmg=1;
-    return 1;
-  }
-  function fakeAd(pid){
-    try{
-      jsb.reflection.callStaticMethod(
-        "com.starry.magic.cocos.LtzjHooks","fakeRewardShow","(Ljava/lang/String;)V",
-        String(pid||""));
-    }catch(e){}
-  }
-  function hookAds(){
-    var n=0;
-    var o=getExp("ATAndroidRewardedVideoTS","ATAndroidRewardedVideoJS");
-    if(o&&typeof o.showAd==="function"){
-      if(o.showAd.__starryAd) n++;
-      else {
-        var s1=o.showAd, s2=o.showAdInScenario, rdy=o.hasAdReady;
-        o.showAd=function(pid){
-          if(g.__starryNoAd||ret(3)){ fakeAd(pid); return; }
-          return s1.apply(this,arguments);
-        };
-        o.showAd.__starryAd=1;
-        if(typeof s2==="function"){
-          o.showAdInScenario=function(pid,scene){
-            if(g.__starryNoAd||ret(3)){ fakeAd(pid); return; }
-            return s2.apply(this,arguments);
-          };
-          o.showAdInScenario.__starryAd=1;
-        }
-        if(typeof rdy==="function"){
-          o.hasAdReady=function(pid){
-            if(g.__starryNoAd||ret(3)) return true;
-            return rdy.apply(this,arguments);
-          };
-          o.hasAdReady.__starryAd=1;
-        }
-        n++;
-      }
-    }
-    var sdk=getExp("ATRewardedVideoTSSDK","ATRewardedVideoSDK");
-    if(sdk&&typeof sdk.showAd==="function"){
-      if(sdk.showAd.__starryAd) n++;
-      else {
-        var ss=sdk.showAd, ss2=sdk.showAdInScenario, sr=sdk.hasAdReady;
-        sdk.showAd=function(pid){
-          if(g.__starryNoAd||ret(3)){ fakeAd(pid); return; }
-          return ss.apply(this,arguments);
-        };
-        sdk.showAd.__starryAd=1;
-        if(typeof ss2==="function"){
-          sdk.showAdInScenario=function(pid,scene){
-            if(g.__starryNoAd||ret(3)){ fakeAd(pid); return; }
-            return ss2.apply(this,arguments);
-          };
-          sdk.showAdInScenario.__starryAd=1;
-        }
-        if(typeof sr==="function"){
-          sdk.hasAdReady=function(pid){
-            if(g.__starryNoAd||ret(3)) return true;
-            return sr.apply(this,arguments);
-          };
-          sdk.hasAdReady.__starryAd=1;
-        }
-        n++;
-      }
-    }
-    return n;
-  }
-  var hooked=0;
-  try{ hooked+=hookPlayerInv(); }catch(e){}
-  try{ hooked+=hookEnemyDmg("EnemyPlane","EnemyPlane"); }catch(e){}
-  try{ hooked+=hookEnemyDmg("Boss","Boss"); }catch(e){}
-  try{ hooked+=hookAds(); }catch(e){}
-  g.__starryLtzjHooked=hooked;
-  log("combat boot hooked="+hooked+
-      " dmg="+(g.__starryDmg100?1:0)+" inv="+(g.__starryInv?1:0)+" ad="+(g.__starryNoAd?1:0));
-})();
-)JS";
-
-/** 开功能后：旗标 + 明文原型 hook；仍不开 Dobby。 */
-static void SyncCombatJs() {
-    if (!g_dmg100 && !g_inv && !g_noAd) return;
-    if (!AceSafeForCombat()) {
-        if (!g_gateLogOnce.exchange(true)) {
-            LOGI("[Ltzj] combat JS deferred, ACE gate %ds left", AceRemainSec());
-        }
-        return;
-    }
-    static bool s_loggedOnce = false;
-    if (!s_loggedOnce) {
-        s_loggedOnce = true;
-        LOGI("[Ltzj] feature ON → XPlane/EnemyPlane/Boss/Ad JS (no Dobby)");
-    }
-    char buf[512];
-    snprintf(buf, sizeof(buf),
-             "(function(){var g=(typeof globalThis!==\"undefined\")?globalThis:"
-             "((typeof window!==\"undefined\")?window:this);"
-             "function r(i){try{if(typeof jsb!==\"undefined\"&&jsb.reflection){"
-             "try{if(jsb.reflection.callStaticMethod(\"com.starry.magic.cocos.LtzjHooks\","
-             "\"getRet\",\"(I)Z\",i))return true;}catch(e0){}"
-             "try{return!!jsb.reflection.callStaticMethod(\"com.cocos.game.AppActivity\","
-             "\"get_ret\",\"(I)Z\",i);}catch(e1){}}}catch(e){}return false;}"
-             "g.__starryDmg100=r(1)||%s;g.__starryInv=r(2)||%s;g.__starryNoAd=r(3)||%s;})();",
-             g_dmg100 ? "true" : "false", g_inv ? "true" : "false",
-             g_noAd ? "true" : "false");
-    EvalJs(buf);
-    EvalJs(kCombatJs);
-    g_combatArmed.store(true);
 }
 
-typedef jint (*JniEvalString_t)(JNIEnv*, jclass, jstring);
-static JniEvalString_t orig_jniEval = nullptr;
-static std::atomic<int> g_jniCalls{0};
-
-static jint hooked_jniEval(JNIEnv* env, jclass cls, jstring js) {
-    if (!orig_jniEval) return 0;
-    int n = ++g_jniCalls;
-    if (js && (n <= 12 || n % 300 == 0)) {
-        const char* c = env->GetStringUTFChars(js, nullptr);
-        if (c) {
-            LOGI("[Ltzj] jni eval #%d len=%zu head=%.80s", n, strlen(c), c);
-            env->ReleaseStringUTFChars(js, c);
-        }
-    }
-    return orig_jniEval(env, cls, js);
+static void InstallJs() {
+    if (g_jsInstalled.load()) return;
+    if (!LibLoaded("libcocos.so")) return;
+    if (!ProbeEval()) return;                        // 引擎真的能 eval 才继续
+    static char boot[8192];
+    snprintf(boot, sizeof(boot), kBridgeJsFmt, g_switchPath);
+    EvalJs(boot);                                    // window.MOD 读开关文件
+    static char pj[8192];
+    snprintf(pj, sizeof(pj), kPatchJsFmt, g_dumpPath);  // 原型补丁 + 类/方法 dump（自调度重试）
+    EvalJs(pj);
+    g_jsInstalled.store(true);
+    LOGI("[Ltzj] bridge+patch JS installed (switch=%s dump=%s)", g_switchPath, g_dumpPath);
 }
 
-/** 本轮加压关闭：开功能也不 Dobby。 */
-static void TryHookJniEval() {
-    (void)0;
+/* ---------- 对框架暴露的接口 ---------- */
+
+static void EnsureJava() {
+    bool detach = false;
+    JNIEnv* env = Env(&detach);
+    if (env) {
+        jclass at = env->FindClass("android/app/ActivityThread");
+        if (at) {
+            jmethodID cur = env->GetStaticMethodID(at, "currentApplication", "()Landroid/app/Application;");
+            if (cur) {
+                jobject app = env->CallStaticObjectMethod(at, cur);
+                if (app) g_app = env->NewGlobalRef(app);
+            }
+            env->DeleteLocalRef(at);
+        }
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        if (g_app) {
+            jclass ctxCls = env->GetObjectClass(g_app);
+            jmethodID getFiles = env->GetMethodID(ctxCls, "getFilesDir", "()Ljava/io/File;");
+            jobject files = getFiles ? env->CallObjectMethod(g_app, getFiles) : nullptr;
+            env->DeleteLocalRef(ctxCls);
+            if (files) {
+                jclass fCls = env->GetObjectClass(files);
+                jmethodID getPath = env->GetMethodID(fCls, "getAbsolutePath", "()Ljava/lang/String;");
+                jstring jp = getPath ? (jstring)env->CallObjectMethod(files, getPath) : nullptr;
+                if (jp) {
+                    const char* p = env->GetStringUTFChars(jp, nullptr);
+                    if (p) {
+                        snprintf(g_switchPath, sizeof(g_switchPath), "%s/mod_sw.txt", p);
+                        snprintf(g_statusPath, sizeof(g_statusPath), "%s/js_status.txt", p);
+                        snprintf(g_probePath, sizeof(g_probePath), "%s/eval_probe.txt", p);
+                        snprintf(g_dumpPath, sizeof(g_dumpPath), "%s/js_dump.txt", p);
+                        env->ReleaseStringUTFChars(jp, p);
+                    }
+                    env->DeleteLocalRef(jp);
+                }
+                env->DeleteLocalRef(fCls);
+                env->DeleteLocalRef(files);
+            }
+            jclass bridge = FindAppClass(env, "com.starry.magic.cocos.CocosJsBridge");
+            if (bridge) {
+                g_evalMid = env->GetStaticMethodID(bridge, "evalOnGLThread", "(Ljava/lang/String;)V");
+                env->DeleteLocalRef(bridge);
+            }
+        }
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        if (detach) g_vm->DetachCurrentThread();
+    }
 }
 
 bool Ltzj_TryInit(JavaVM* jvm) {
-    g_ltzjJvm = jvm;
-    ArmAceGate();
-    if (!isLibraryLoaded(GameCocos::TARGET_LIB)) return false;
-    bool detach = false;
-    JNIEnv* env = GetEnv(&detach);
-    if (env) {
-        CacheJava(env);
-        if (detach) g_ltzjJvm->DetachCurrentThread();
-    }
-    // grant / 初始化：只就绪 + 同步免广告 Java 旗标；不自动 Dobby / 战斗 JS
-    g_ready = true;
-    SyncJavaRets();
-    LOGI("[Ltzj] init ok lib=%s jni=%d ace_remain=%ds (combat lazy until feature ON)",
-         GameCocos::TARGET_LIB, g_jniHooked ? 1 : 0, AceRemainSec());
+    g_vm = jvm;
+    EnsureJava();
+    g_ready.store(true);
+    WriteSwitch();
+    InstallJs();
+    LOGI("[Ltzj] init ok switch=%s eval=%d", g_switchPath, g_evalMid ? 1 : 0);
     return true;
 }
 
-static void* EarlyHookThread(void* arg) {
-    g_ltzjJvm = (JavaVM*)arg;
-    ArmAceGate();
-    // 只等到 ACE 窗并标记 ready；真正 hook 等用户开功能（Ltzj_Tick / OnFeatureChanged）
-    while (!AceSafeForCombat()) {
-        usleep(500 * 1000);
-    }
-    for (int i = 0; i < 2000; i++) {
-        if (isLibraryLoaded(GameCocos::TARGET_LIB)) {
-            g_ready = true;
-            SyncJavaRets();
-            LOGI("[Ltzj] early ready iter=%d (no auto combat/JNI)", i);
-            return nullptr;
+/* JNI_OnLoad 阶段就起线程等 libcocos：抢在游戏注册 System 模块之前把 heal 块挂上 */
+static void* JsBootThread(void*) {
+    for (int i = 0; i < 24000; i++) {           // 最多等 120s（有些冷启隐私页停留较久）
+        if (LibLoaded("libcocos.so")) {
+            if (!g_evalMid) EnsureJava();
+            if (ProbeEval()) {
+                LOGI("[Ltzj] engine ready at iter=%d, installing JS", i);
+                InstallJs();
+                if (g_jsInstalled.load()) return nullptr;
+            }
         }
-        usleep(20 * 1000);
+        if ((i % 2000) == 0) LOGI("[Ltzj] waiting libcocos iter=%d", i);
+        usleep(5 * 1000);
     }
-    LOGW("[Ltzj] early ready timeout");
+    LOGW("[Ltzj] libcocos wait timeout");
     return nullptr;
 }
 
-void Ltzj_StartEarlyHookThread(JavaVM* jvm) {
-    static std::atomic_bool started{false};
-    bool expected = false;
-    if (!started.compare_exchange_strong(expected, true)) return;
-    ArmAceGate();
+void Ltzj_OnLoad(JavaVM* jvm) {
+    g_vm = jvm;
     pthread_t th;
-    if (pthread_create(&th, nullptr, EarlyHookThread, jvm) == 0) pthread_detach(th);
-    else started.store(false);
+    if (pthread_create(&th, nullptr, JsBootThread, nullptr) == 0) pthread_detach(th);
 }
 
-bool Ltzj_IsReady() { return g_ready; }
+bool Ltzj_IsReady() { return g_ready.load(); }
+
+void Ltzj_Tick(const bool* features, const int* values) {
+    if (!features) return;
+    bool dmg = features[LTZJ_FEAT_DMG100];
+    bool inv = features[LTZJ_FEAT_INVINCIBLE];
+    int  spd = values ? values[LTZJ_FEAT_SPEED] : 1;
+    if (spd < 1) spd = 1;
+    if (spd > 10) spd = 10;
+    bool changed = (dmg != g_dmg) || (inv != g_inv) || (spd != g_speed);
+    g_dmg = dmg;
+    g_inv = inv;
+    g_speed = spd;
+    if (changed) WriteSwitch();
+    InstallJs();
+}
+
+static void* JsBootThread(void*);
 
 void Ltzj_OnFeatureChanged(int featNum, bool enabled) {
-    ArmAceGate();
-    if (featNum == LTZJ_FEAT_DMG100) g_dmg100 = enabled;
-    if (featNum == LTZJ_FEAT_INVINCIBLE) g_inv = enabled;
-    if (featNum == LTZJ_FEAT_NO_AD) g_noAd = enabled;
-    SyncJavaRets();
-    if (featNum == LTZJ_FEAT_DMG100 || featNum == LTZJ_FEAT_INVINCIBLE ||
-        featNum == LTZJ_FEAT_NO_AD) {
-        if (g_ready && AceSafeForCombat() && (g_dmg100 || g_inv || g_noAd)) {
-            SyncCombatJs();
-        } else if (g_dmg100 || g_inv || g_noAd) {
-            LOGI("[Ltzj] feature #%d queued, ACE gate %ds left (no combat JS yet)",
-                 featNum, AceRemainSec());
-        }
+    // 菜单一开就会回调这里：在这里起 JS 注入线程（不依赖 tryInit/授权状态）
+    if (!g_bootStarted.exchange(true)) {
+        EnsureJava();
+        pthread_t th;
+        if (pthread_create(&th, nullptr, JsBootThread, nullptr) == 0) pthread_detach(th);
     }
-    LOGI("[Ltzj] feature #%d=%s dmg=%d inv=%d noAd=%d ace_remain=%ds", featNum,
-         enabled ? "ON" : "OFF", g_dmg100 ? 1 : 0, g_inv ? 1 : 0, g_noAd ? 1 : 0,
-         AceRemainSec());
+    if (featNum == LTZJ_FEAT_DMG100) g_dmg = enabled;
+    if (featNum == LTZJ_FEAT_INVINCIBLE) g_inv = enabled;
+    if (featNum == LTZJ_FEAT_NO_AD) g_noad = enabled;
+    WriteSwitch();
+    InstallJs();
+    LOGI("[Ltzj] feat#%d=%d dmg=%d inv=%d noad=%d spd=%d",
+         featNum, enabled ? 1 : 0, g_dmg ? 1 : 0, g_inv ? 1 : 0, g_noad ? 1 : 0, g_speed);
+}
+
+void Ltzj_OnValueChanged(int featNum, int value) {
+    if (featNum == LTZJ_FEAT_SPEED) {
+        if (value < 1) value = 1;
+        if (value > 10) value = 10;
+        g_speed = value;
+        WriteSwitch();
+        LOGI("[Ltzj] speed=%d", g_speed);
+    }
 }
 
 void Ltzj_ForceClear() {
-    g_dmg100 = g_inv = g_noAd = false;
-    bool detach = false;
-    JNIEnv* env = GetEnv(&detach);
-    if (env) {
-        CacheJava(env);
-        if (g_hooksCls && g_hooksClear) env->CallStaticVoidMethod(g_hooksCls, g_hooksClear);
-        if (detach) g_ltzjJvm->DetachCurrentThread();
-    }
-    if (g_ready && AceSafeForCombat()) {
-        EvalJs("(function(){var g=(typeof globalThis!==\"undefined\")?globalThis:"
-               "((typeof window!==\"undefined\")?window:this);"
-               "g.__starryDmg100=false;g.__starryInv=false;g.__starryNoAd=false;})();");
-    }
-}
-
-void Ltzj_Tick(const bool* features) {
-    if (!features) return;
-    ArmAceGate();
-    g_dmg100 = features[LTZJ_FEAT_DMG100];
-    g_inv = features[LTZJ_FEAT_INVINCIBLE];
-    g_noAd = features[LTZJ_FEAT_NO_AD];
-    if (!g_ready) return;
-    SyncJavaRets();
-    if (!g_dmg100 && !g_inv && !g_noAd) return;
-    if (!AceSafeForCombat()) return;
-    // 周期刷新旗标；hooked 未齐时持续重试（进战斗后 System 模块才齐）
-    static int tick = 0;
-    if ((++tick % 3) == 0 || !g_combatArmed.load()) SyncCombatJs();
-}
-
-// ---- assets dex → DexClassLoader → MenuService.start（官方 zip 路径无改游戏 dex）----
-
-static bool CopyAssetToFile(JNIEnv* env, jobject app, const char* assetPath, const char* destPath) {
-    jclass ctxCls = env->GetObjectClass(app);
-    jmethodID getAssets = env->GetMethodID(ctxCls, "getAssets", "()Landroid/content/res/AssetManager;");
-    jobject assets = env->CallObjectMethod(app, getAssets);
-    env->DeleteLocalRef(ctxCls);
-    if (!assets) {
-        env->ExceptionClear();
-        return false;
-    }
-    jclass amCls = env->GetObjectClass(assets);
-    jmethodID open = env->GetMethodID(amCls, "open", "(Ljava/lang/String;)Ljava/io/InputStream;");
-    jstring jasset = env->NewStringUTF(assetPath);
-    jobject in = env->CallObjectMethod(assets, open, jasset);
-    env->DeleteLocalRef(jasset);
-    env->DeleteLocalRef(amCls);
-    env->DeleteLocalRef(assets);
-    if (!in) {
-        env->ExceptionClear();
-        return false;
-    }
-
-    jclass fosCls = env->FindClass("java/io/FileOutputStream");
-    jmethodID fosInit = env->GetMethodID(fosCls, "<init>", "(Ljava/lang/String;)V");
-    jstring jdest = env->NewStringUTF(destPath);
-    jobject out = env->NewObject(fosCls, fosInit, jdest);
-    env->DeleteLocalRef(jdest);
-    if (!out) {
-        env->ExceptionClear();
-        env->DeleteLocalRef(in);
-        env->DeleteLocalRef(fosCls);
-        return false;
-    }
-
-    jclass isCls = env->FindClass("java/io/InputStream");
-    jmethodID read = env->GetMethodID(isCls, "read", "([B)I");
-    jmethodID closeIn = env->GetMethodID(isCls, "close", "()V");
-    jmethodID write = env->GetMethodID(fosCls, "write", "([BII)V");
-    jmethodID closeOut = env->GetMethodID(fosCls, "close", "()V");
-    jbyteArray buf = env->NewByteArray(8192);
-    bool ok = true;
-    while (true) {
-        jint n = env->CallIntMethod(in, read, buf);
-        if (env->ExceptionCheck()) {
-            env->ExceptionClear();
-            ok = false;
-            break;
-        }
-        if (n <= 0) break;
-        env->CallVoidMethod(out, write, buf, 0, n);
-        if (env->ExceptionCheck()) {
-            env->ExceptionClear();
-            ok = false;
-            break;
-        }
-    }
-    env->CallVoidMethod(in, closeIn);
-    env->CallVoidMethod(out, closeOut);
-    env->DeleteLocalRef(buf);
-    env->DeleteLocalRef(in);
-    env->DeleteLocalRef(out);
-    env->DeleteLocalRef(isCls);
-    env->DeleteLocalRef(fosCls);
-    return ok;
-}
-
-static jobject GetApplication(JNIEnv* env) {
-    jclass atCls = env->FindClass("android/app/ActivityThread");
-    if (!atCls) {
-        env->ExceptionClear();
-        return nullptr;
-    }
-    jmethodID curApp = env->GetStaticMethodID(atCls, "currentApplication", "()Landroid/app/Application;");
-    jobject app = curApp ? env->CallStaticObjectMethod(atCls, curApp) : nullptr;
-    env->DeleteLocalRef(atCls);
-    if (!app) env->ExceptionClear();
-    return app;
-}
-
-static bool FileExistsNative(const char* path) {
-    return path && access(path, R_OK) == 0;
-}
-
-static bool BootstrapMenuOnce(JNIEnv* env) {
-    jobject app = GetApplication(env);
-    if (!app) {
-        LOGW("[Ltzj] menu bootstrap: no Application yet");
-        return false;
-    }
-
-    char dexPath[512];
-    const char* tmpDex = "/data/local/tmp/ltzj_st/starry.dex";
-    if (FileExistsNative(tmpDex)) {
-        snprintf(dexPath, sizeof(dexPath), "%s", tmpDex);
-        LOGI("[Ltzj] menu dex from tmp %s", dexPath);
-    } else {
-        jclass ctxCls = env->GetObjectClass(app);
-        jmethodID getCcd = env->GetMethodID(ctxCls, "getCodeCacheDir", "()Ljava/io/File;");
-        jobject ccd = env->CallObjectMethod(app, getCcd);
-        env->DeleteLocalRef(ctxCls);
-        if (!ccd) {
-            env->ExceptionClear();
-            env->DeleteLocalRef(app);
-            return false;
-        }
-        jclass fileCls = env->GetObjectClass(ccd);
-        jmethodID getPath = env->GetMethodID(fileCls, "getAbsolutePath", "()Ljava/lang/String;");
-        jstring jpath = (jstring)env->CallObjectMethod(ccd, getPath);
-        const char* ccdPath = env->GetStringUTFChars(jpath, nullptr);
-        snprintf(dexPath, sizeof(dexPath), "%s/starry.dex", ccdPath);
-        env->ReleaseStringUTFChars(jpath, ccdPath);
-        env->DeleteLocalRef(jpath);
-        env->DeleteLocalRef(fileCls);
-        env->DeleteLocalRef(ccd);
-        if (!FileExistsNative(dexPath)) {
-            if (!CopyAssetToFile(env, app, "starry_dex/starry.dex", dexPath)) {
-                LOGE("[Ltzj] copy assets/starry_dex/starry.dex failed");
-                env->DeleteLocalRef(app);
-                return false;
-            }
-            LOGI("[Ltzj] copied assets dex → %s", dexPath);
-        }
-    }
-
-    jclass ctxCls = env->GetObjectClass(app);
-    jmethodID getCl = env->GetMethodID(ctxCls, "getClassLoader", "()Ljava/lang/ClassLoader;");
-    jobject parent = env->CallObjectMethod(app, getCl);
-    jmethodID getCcd = env->GetMethodID(ctxCls, "getCodeCacheDir", "()Ljava/io/File;");
-    jobject ccd = env->CallObjectMethod(app, getCcd);
-    env->DeleteLocalRef(ctxCls);
-    if (!parent || !ccd) {
-        env->ExceptionClear();
-        env->DeleteLocalRef(app);
-        return false;
-    }
-    jclass fileCls = env->GetObjectClass(ccd);
-    jmethodID getPath = env->GetMethodID(fileCls, "getAbsolutePath", "()Ljava/lang/String;");
-    jstring jopt = (jstring)env->CallObjectMethod(ccd, getPath);
-    env->DeleteLocalRef(fileCls);
-    env->DeleteLocalRef(ccd);
-
-    jclass dclCls = env->FindClass("dalvik/system/DexClassLoader");
-    jmethodID dclInit = env->GetMethodID(
-        dclCls, "<init>",
-        "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)V");
-    jstring jdex = env->NewStringUTF(dexPath);
-    jobject dcl = env->NewObject(dclCls, dclInit, jdex, jopt, nullptr, parent);
-    env->DeleteLocalRef(jdex);
-    env->DeleteLocalRef(jopt);
-    env->DeleteLocalRef(dclCls);
-    env->DeleteLocalRef(parent);
-    if (!dcl) {
-        env->ExceptionDescribe();
-        env->ExceptionClear();
-        env->DeleteLocalRef(app);
-        LOGE("[Ltzj] DexClassLoader failed");
-        return false;
-    }
-
-    jclass clCls = env->GetObjectClass(dcl);
-    jmethodID loadClass = env->GetMethodID(clCls, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;");
-    jstring jname = env->NewStringUTF("com.starry.magic.ltzj.DexInstaller");
-    jclass bootCls = (jclass)env->CallObjectMethod(dcl, loadClass, jname);
-    env->DeleteLocalRef(jname);
-    env->DeleteLocalRef(clCls);
-    env->DeleteLocalRef(dcl);
-    if (!bootCls) {
-        env->ExceptionDescribe();
-        env->ExceptionClear();
-        env->DeleteLocalRef(app);
-        LOGE("[Ltzj] loadClass DexInstaller failed");
-        return false;
-    }
-
-    jmethodID boot = env->GetStaticMethodID(
-        bootCls, "boot", "(Landroid/content/Context;Ljava/lang/String;)V");
-    if (!boot) {
-        env->ExceptionClear();
-        env->DeleteLocalRef(bootCls);
-        env->DeleteLocalRef(app);
-        LOGE("[Ltzj] DexInstaller.boot missing");
-        return false;
-    }
-    jstring jdexPath = env->NewStringUTF(dexPath);
-    env->CallStaticVoidMethod(bootCls, boot, app, jdexPath);
-    env->DeleteLocalRef(jdexPath);
-    if (env->ExceptionCheck()) {
-        env->ExceptionDescribe();
-        env->ExceptionClear();
-        env->DeleteLocalRef(bootCls);
-        env->DeleteLocalRef(app);
-        LOGE("[Ltzj] DexInstaller.boot threw");
-        return false;
-    }
-    LOGI("[Ltzj] DexInstaller.boot OK (MenuService via PathClassLoader)");
-    env->DeleteLocalRef(bootCls);
-    env->DeleteLocalRef(app);
-    return true;
-}
-
-static void* MenuBootstrapThread(void* arg) {
-    g_ltzjJvm = (JavaVM*)arg;
-    // so 晚加载后立刻起菜单（对齐斌哥秒出）；失败再短间隔重试
-    for (int i = 0; i < 80; i++) {
-        if (i > 0) usleep(250 * 1000);
-        bool detach = false;
-        JNIEnv* env = GetEnv(&detach);
-        if (!env) continue;
-        bool ok = BootstrapMenuOnce(env);
-        if (detach) g_ltzjJvm->DetachCurrentThread();
-        if (ok) {
-            Ltzj_TryInit(g_ltzjJvm);
-            return nullptr;
-        }
-    }
-    LOGE("[Ltzj] menu bootstrap gave up");
-    return nullptr;
-}
-
-void Ltzj_StartMenuBootstrap(JavaVM* jvm) {
-    static std::atomic_bool started{false};
-    bool expected = false;
-    if (!started.compare_exchange_strong(expected, true)) return;
-    g_ltzjJvm = jvm;
-    ArmAceGate();
-    pthread_t th;
-    if (pthread_create(&th, nullptr, MenuBootstrapThread, jvm) == 0) {
-        pthread_detach(th);
-        LOGI("[Ltzj] menu bootstrap thread started (ACE gate %ds)", kAceSafeDelaySec);
-    } else {
-        started.store(false);
-        LOGE("[Ltzj] menu bootstrap thread create failed");
-    }
+    g_dmg = false;
+    g_inv = false;
+    g_noad = false;
+    g_speed = 1;
+    WriteSwitch();
 }
