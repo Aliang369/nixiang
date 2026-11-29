@@ -176,7 +176,7 @@ bash 04_scripts/_common/pre_install_gate.sh --apk <成品APK> --menu-dex <成品
 - 卸载属破坏性操作（连带清 `/sdcard/Android/data/<pkg>` 与 app 私有数据），**须先取得用户同意**。
 - 判定证据：同一包、同设备的预检记录（`09_test/<游戏>/precheck_*`），「干净安装」那条的 pid 与时间戳可核对。
 
-## Windows 执行环境与中文路径硬规则（2026-11-25 定：黑暗领域复刻踩坑后补）
+## Windows 执行环境与中文路径（**规范正文＝`AGENTS.md` §3.2「Windows 构建四禁」**；本节只留实测理由、命令与坑，不复述规范）
 
 ### ① 唯一合法执行环境 = Git Bash
 
