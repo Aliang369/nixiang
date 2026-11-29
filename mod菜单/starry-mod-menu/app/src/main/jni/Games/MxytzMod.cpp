@@ -92,7 +92,8 @@ static std::atomic<bool> g_libReady{false};
 static std::atomic<bool> g_hooked{false};
 static std::atomic<bool> g_killMob{false};     // #1 秒杀小怪
 static std::atomic<bool> g_invincible{false};  // #2 无敌
-static std::atomic<bool> g_skillDmg{false};    // #3 全模式技能伤害增加
+static std::atomic<bool> g_skillDmg{false};    // #3 全模式技能伤害增加（滑块倍率 >1 即为开）
+static std::atomic<int>  g_projFanout{3};      // #3 滑块倍率 1..5（1 = 关闭）
 static std::atomic<bool> g_noAd{false};        // #4 免广告
 
 static std::atomic<bool> g_dmgReenter{false};
@@ -2514,6 +2515,15 @@ static bool RuntimeReadyForWalk() {
 
 bool Mxytz_TryInit(JavaVM* /*vm*/) {
     if (g_libReady.load()) return true;
+    /* ★2026-11-29 启动期 il2cpp 域竞态闸：首次调用只记时刻，之后 4s 内不碰任何 il2cpp API。
+     *  真机 tombstone（pid 25688, tid mod 线程）：`domain_get()` 返回非空，但 il2cpp 内部
+     *  assemblies 数组尚未建好 ⇒ `domain_assemblies()` 在 il2cpp+0x205a83c 读 null+0x135
+     *  SIGSEGV。判据「domain 非空」不足以证明域可用；只能靠时间窗避开初始化竞态。
+     *  触发条件：功能开关持久化为 ON 时，启动首个 tick 就 TryInit（全关时不装 hook，撞不上）。 */
+    static uint64_t s_firstMs = 0;
+    const uint64_t nowMs0 = NowMs();
+    if (!s_firstMs) { s_firstMs = nowMs0; return false; }
+    if (nowMs0 - s_firstMs < 4000ull) return false;
     if (!isLibraryLoaded(MXYTZ_TARGET_LIB)) return false;
     if (!EnsureApi()) {
         DBGLOG(TPL_LOG " il2cpp api load pending");
@@ -2546,7 +2556,7 @@ void Mxytz_OnFeatureChanged(int featNum, bool enabled) {
     switch (featNum) {
         case MXYTZ_FEAT_KILL_MOB:   g_killMob.store(enabled); break;
         case MXYTZ_FEAT_INVINCIBLE: g_invincible.store(enabled); break;
-        case MXYTZ_FEAT_SKILL_DMG:  g_skillDmg.store(enabled); break;
+        case MXYTZ_FEAT_SKILL_DMG:  g_skillDmg.store(enabled && g_projFanout.load(std::memory_order_relaxed) > 1); break;
         case MXYTZ_FEAT_NO_AD:      g_noAd.store(enabled); break;
         default: return;  // 分类占位项不参与
     }
@@ -2573,15 +2583,28 @@ void Mxytz_OnFeatureChanged(int featNum, bool enabled) {
 }
 
 void Mxytz_OnValueChanged(int featNum, int value) {
-    (void)featNum;
-    (void)value;
+    if (featNum != MXYTZ_FEAT_SKILL_DMG) return;
+    const int f = value < 1 ? 1 : (value > 5 ? 5 : value);
+    const bool changed = (f != g_projFanout.load(std::memory_order_relaxed));
+    g_projFanout.store(f, std::memory_order_relaxed);
+    MxytzBattle::SetProjFanout(f);
+    if (changed) LOGI(TPL_LOG " proj fanout -> %d", f);
 }
 
-void Mxytz_Tick(const bool* features, const int* /*values*/) {
+void Mxytz_Tick(const bool* features, const int* values) {
     if (!features) return;
     g_killMob.store(features[MXYTZ_FEAT_KILL_MOB]);
     g_invincible.store(features[MXYTZ_FEAT_INVINCIBLE]);
-    g_skillDmg.store(features[MXYTZ_FEAT_SKILL_DMG]);
+    /* #3 是滑块：每拍从 values 同步（防 onValueChanged 丢失）；1 = 关闭。 */
+    if (values) {
+        const int v = values[MXYTZ_FEAT_SKILL_DMG];
+        const int f = v < 1 ? 1 : (v > 5 ? 5 : v);
+        if (f != g_projFanout.load(std::memory_order_relaxed)) {
+            g_projFanout.store(f, std::memory_order_relaxed);
+            MxytzBattle::SetProjFanout(f);
+        }
+    }
+    g_skillDmg.store(g_projFanout.load(std::memory_order_relaxed) > 1);
     g_noAd.store(features[MXYTZ_FEAT_NO_AD]);
     if (!g_libReady.load() && isLibraryLoaded(MXYTZ_TARGET_LIB)) Mxytz_TryInit(nullptr);
 

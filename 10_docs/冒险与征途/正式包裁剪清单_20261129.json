@@ -1,0 +1,16 @@
+{
+  "game_dir": "E:/nixiang/08_output/冒险与征途",
+  "keep": "冒险与征途_1.5.9_starry-final-releaseSigned.apk",
+  "keep_size": 884753271,
+  "keep_md5": "25c6376d9cbd014d1a27c0b1c2e17d3a",
+  "keep_sha256": "c7d73c0bd1df80237484a84bd0c27803ed1e90050efe27b587d4ac72b905249e",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "冒险与征途_1.5.9_starry-final-releaseSigned.apk.idsig",
+      "size": 6977051,
+      "md5": "60dcdfae7b431b73ecbb4c6010d5a5a9"
+    }
+  ],
+  "removed_count": 1
+}

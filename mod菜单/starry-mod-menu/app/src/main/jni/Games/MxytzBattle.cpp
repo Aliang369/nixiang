@@ -817,11 +817,12 @@ static void DoAttackFrame(void* a1, uint8_t argBase) {
  *  斌哥包与旧版生效路径都是投射物扇出。
  *
  *  本轮相对旧实现的改动（专治「发烫/卡顿」）：
- *    ① 扇出 5 → **3**（对象数按扇出线性涨，5 倍弹幕是发热主因）；
+ *    ① 扇出 **3**（2026-11-29 实测 5 倍在雷电掉帧至 Min=1 后闪退，用户当轮回退 3；对象数按扇出线性涨）；
  *    ② 删除 `_activeCountLimit` 写入（保留引擎自己的回收闸门，v47 已定案）；
  *    ③ 每秒「新增发数」硬预算，超了本次就**不放大**（不再靠 20s 挂起）；
  *    ④ 还原表按「我们写进去的值」精确还原（不再每帧做 maps 校验）。 */
-static constexpr float kProjFanout = 3.0f;
+/* 扇出倍率由菜单滑块驱动（1..5；1 = 关闭）。默认 3 = 历史验证值。 */
+static std::atomic<int> g_projFanout{3};
 static constexpr int32_t kProjCountCap = 120;
 static constexpr uint32_t kProjPerSecCap = 600;  // 每秒新增投射物预算（超出本次不放大）
 
@@ -988,7 +989,9 @@ static void ProjExecFrame(void* a1, uint8_t argBase) {
         /* 首次见到这个配置对象：记原始值（`base`），之后目标恒为 base × 扇出 */
         s->base = (cur < kProjCountCap) ? cur : kProjCountCap;
     }
-    int32_t target = static_cast<int32_t>(static_cast<float>(s->base) * kProjFanout + 0.5f);
+    const float fan = static_cast<float>(g_projFanout.load(std::memory_order_relaxed));
+    if (fan <= 1.0f) return;  // 滑块 = 1 ⇒ 关闭：不放大（历史语义「1 = 关」）
+    int32_t target = static_cast<int32_t>(static_cast<float>(s->base) * fan + 0.5f);
     if (target < 1) target = 1;
     if (target > kProjCountCap) target = kProjCountCap;
     if (target <= s->base) return;  // 原始 count 已经很大 ⇒ 不放大（只加不减）
@@ -1084,6 +1087,13 @@ void SetSwitches(bool killMob, bool invincible, bool skillDmg) {
     g_kill.store(killMob, std::memory_order_relaxed);
     if (skillWas && !skillDmg) RestoreProj("功能关闭");
     if (invWas && !invincible) RestoreInvulnBits();
+}
+
+void SetProjFanout(int fanout) {
+    const int f = fanout < 1 ? 1 : (fanout > 5 ? 5 : fanout);
+    const int was = g_projFanout.exchange(f, std::memory_order_relaxed);
+    /* 倍率归 1 = 关闭：把已写过的 _count 立刻还原（不留脏数据）；1→其它不还原。 */
+    if (was > 1 && f <= 1) RestoreProj("倍率归 1");
 }
 
 void OnFeatureChanged(int featNum, bool enabled) {

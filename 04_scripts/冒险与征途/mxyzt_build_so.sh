@@ -128,7 +128,7 @@ if [ -f "$STAMP" ] && [ "$(cat "$STAMP" 2>/dev/null)" != "$CFG_HASH" ]; then
 fi
 
 SO_MD5_BEFORE="none"
-[ -f "$SO" ] && SO_MD5_BEFORE="$(md5f "$SO")"
+if [ -f "$SO" ]; then SO_MD5_BEFORE="$(md5f "$SO")"; fi
 T0="$(mktemp)"; touch "$T0"
 
 BUILD_RC=0
@@ -172,7 +172,7 @@ check_menu() {
 }
 check_menu "Toggle_秒杀小怪"
 check_menu "Toggle_无敌"
-check_menu "Toggle_全模式技能伤害增加"
+check_menu "Slider_全模式技能伤害增加:1:5:1"
 check_menu "Toggle_免广告"
 
 echo "[build_so] done → $SO"

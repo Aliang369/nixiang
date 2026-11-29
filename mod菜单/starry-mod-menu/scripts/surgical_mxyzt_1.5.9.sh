@@ -37,8 +37,8 @@ NIXIANG="${NIXIANG_ROOT}"
 PKG="com.mxyzt.gzmy"
 SERIAL="${SERIAL:-127.0.0.1:16384}"
 
-ORIG_APK="${NIXIANG}/02_apks/冒险与征途/冒险与征途_1.5.9_official_base.apk"
-ORIG_SIZE=883770021
+ORIG_APK="${MXYTZ_BASE_APK:-${NIXIANG}/02_apks/冒险与征途/冒险与征途_taptap_1.5.9_原版.apk}"
+ORIG_SIZE=883778213
 
 # 菜单模板新鲜度门禁（2026-10-26 起）：模板必须与当前 Java 源码 HEAD 同步，
 # 否则复制的就是旧菜单 dex（无限升级 vc1637 / 镇邪人 7f94233e 同一根因）。
@@ -68,7 +68,7 @@ SO_SHA256="$("${NIXIANG_PYTHON:-python}" -c 'import hashlib,sys;print(hashlib.sh
 SO_SHA256_EXPECT="${SO_SHA256_EXPECT:-}"
 CXX_SRC="${STARRY_SRC}/libs_mxyzt/arm64-v8a/libc++_shared.so"
 MF_SRC="${NIXIANG}/07_patched/冒险与征途/surgical/AndroidManifest.xml"
-MF_SIZE=39148
+MF_SIZE=39332
 OUT_DIR="${NIXIANG}/08_output/冒险与征途"
 # 2026-10-27（加固轮）：允许另存，别覆盖上一版已验证的正式包（留可回滚）：
 #   MXYZT_FINAL_APK="$OUT_DIR/冒险与征途_1.5.9_harden-releaseSigned.apk" bash ...
@@ -120,7 +120,9 @@ osize="$(wc -c <"${ORIG_APK}" | tr -d ' ')"
 [[ "${osize}" == "${ORIG_SIZE}" ]] || die "官方底包体积不符：期望 ${ORIG_SIZE} 实得 ${osize}（底包被换过？禁止继续）"
 ssize="$(wc -c <"${SO_SRC}" | tr -d ' ')"
 [[ "${ssize}" == "${SO_SIZE}" ]] || die "so 体积自检失败：现算 ${SO_SIZE} 实得 ${ssize}（同一次运行内不可能不符，说明文件被并发改写）"
-(( ssize > 1000000 && ssize < 8000000 )) || die "so 体积异常：${ssize} B（预期 1–8 MB 量级的菜单 so；是不是拼到了别的 .so？）"
+# 体积下限 2026-11-29 调整：公共件退役（e08b8ba1 OTA/VPN/证书链整链路）后，本仓 strip so
+# 实测 86–250 KB（mfql 86,248 B / mxyzt 242,864 B）；旧 1 MB 下限会把正常产物误杀。
+(( ssize > 150000 && ssize < 8000000 )) || die "so 体积异常：${ssize} B（预期 150 KB–8 MB 量级的菜单 so；是不是拼到了别的 .so？）"
 msize="$(wc -c <"${MF_SRC}" | tr -d ' ')"
 [[ "${msize}" == "${MF_SIZE}" ]] || die "补丁清单体积不符：期望 ${MF_SIZE} 实得 ${msize}"
 if [[ -n "${DEX_SHA256_EXPECT}" ]]; then
@@ -146,7 +148,7 @@ else
   echo "[check] so sha256（现算）= ${SO_SHA256}  ← 需要锁定时设 SO_SHA256_EXPECT=<sha256>"
 fi
 # so 字节自检：四条菜单串 + 标签 + 目标库名
-for s in 'Toggle_秒杀小怪' 'Toggle_无敌' 'Toggle_全模式技能伤害增加' 'Toggle_免广告'; do
+for s in 'Toggle_秒杀小怪' 'Toggle_无敌' 'Slider_全模式技能伤害增加:1:5:1' 'Toggle_免广告'; do
   c="$(LC_ALL=C grep -ac "${s}" "${SO_SRC}" || true)"
   [[ "${c}" == "1" ]] || die "so 缺少菜单串 ${s}（grep -c=${c}）"
 done

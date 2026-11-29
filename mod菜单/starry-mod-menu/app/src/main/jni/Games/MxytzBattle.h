@@ -34,6 +34,9 @@ enum Frame : int {
 /** 开关同步（Mxytz_Tick 每拍调；内部只在值变化时做动作）。 */
 void SetSwitches(bool killMob, bool invincible, bool skillDmg);
 
+/** #3 投射扇出倍率（菜单滑块 1..5；1 = 关闭，不放大也不写 _count）。 */
+void SetProjFanout(int fanout);
+
 /** 开关变化（菜单回调路径）—— #3 关闭时**立刻**还原投射物字段。 */
 void OnFeatureChanged(int featNum, bool enabled);
 

@@ -206,7 +206,7 @@ is_tools_regen_allow() {
   return 1
 }
 
-[[ "$SUGGEST" == "1" ]] && suggest_paths "$GAME"
+if [[ "$SUGGEST" == "1" ]]; then suggest_paths "$GAME"; fi
 TMP="$(mktemp /tmp/trash_paths.XXXXXX)"
 trap 'rm -f "$TMP"' EXIT
 

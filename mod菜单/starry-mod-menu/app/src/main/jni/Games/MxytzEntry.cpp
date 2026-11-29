@@ -6,7 +6,7 @@
  *    0  Category_战斗
  *    1  Toggle_秒杀小怪              MXYTZ_FEAT_KILL_MOB
  *    2  Toggle_无敌                  MXYTZ_FEAT_INVINCIBLE
- *    3  Toggle_全模式技能伤害增加     MXYTZ_FEAT_SKILL_DMG
+ *    3  Slider_全模式技能伤害增加:1:5:1  MXYTZ_FEAT_SKILL_DMG（倍率 1..5，1 = 关闭）
  *    4  Toggle_免广告                MXYTZ_FEAT_NO_AD
  *
  *  初始化节奏：initRetryMax = 0 → 跳过启动期后台轮询。
@@ -23,7 +23,7 @@ static const char* kMxytz_Features[] = {
     "Category_战斗",              // 0（占位）
     "Toggle_秒杀小怪",            // 1  MXYTZ_FEAT_KILL_MOB
     "Toggle_无敌",                // 2  MXYTZ_FEAT_INVINCIBLE
-    "Toggle_全模式技能伤害增加",   // 3  MXYTZ_FEAT_SKILL_DMG
+    "Slider_全模式技能伤害增加:1:5:1",  // 3  MXYTZ_FEAT_SKILL_DMG（扇出倍率 1..5；1 = 关闭）
     "Toggle_免广告",              // 4  MXYTZ_FEAT_NO_AD
 };
 
