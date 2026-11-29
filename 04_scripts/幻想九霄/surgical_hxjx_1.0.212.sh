@@ -39,13 +39,13 @@ PKG="com.hundunjidian.hxjx"
 NIXIANG="${NIXIANG_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 STARRY_SRC="$NIXIANG/mod菜单/starry-mod-menu"
 
-ORIG_APK="$NIXIANG/02_apks/幻想九霄/原版/幻想九霄_1.0.212_installed_1809.apk"
+ORIG_APK="$NIXIANG/02_apks/幻想九霄/原版/幻想九霄_1.0.212_installed_1129.apk"
 DEX2_PATCHED="$NIXIANG/03_decompiled/幻想九霄/taptap/dex_out/classes2.dex"
 SO_SRC="$STARRY_SRC/app/src/main/jniLibs/arm64-v8a/libstarry_magic.so"
 
 ORIG_SHA_PREFIX="ff774c6e"
 ORIG_SIZE=301199144
-SO_SHA_PREFIX="8d158883"   # 2026-11-29 抓点四点 + ③仅玩家 maxHealth（修 BOSS 血条恒 100%）
+SO_SHA_PREFIX="5bc86b3d"   # 2026-11-29 抓点四点 + ③仅玩家 maxHealth（修 BOSS 血条恒 100%）
 
 OUT="$NIXIANG/08_output/幻想九霄"
 SIGNED="$OUT/幻想九霄_1.0.212_surgical-releaseSigned.apk"
@@ -54,18 +54,18 @@ TMP_ALIGNED="$OUT/.tmp_hxjx_aligned.apk"
 KS="${STARRY_KS:-$NIXIANG/01_tools/starry_release.jks}"
 KS_ALIAS="${STARRY_KS_ALIAS:-starry}"
 KS_PASS="${STARRY_KS_PASS:-starry2026}"
-NDK="${ANDROID_NDK_HOME:-/Users/aliang/Library/Android/sdk/ndk/27.0.12077973}"
-NDK_CXX="$NDK/toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
+NDK="${ANDROID_NDK_HOME:-/c/Users/Administrator/AppData/Local/Android/Sdk/ndk/27.0.12077973}"
+NDK_CXX="$NDK/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
 
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$NIXIANG/01_tools/apktool:/usr/local/bin:$PATH"
 [[ -n "${HOME:-}" ]] || export HOME="$(eval echo ~"$(id -un)")"
-export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17 2>/dev/null || true)}"
+export JAVA_HOME="${JAVA_HOME:-C:/Program Files/Microsoft/jdk-17.0.20.101-hotspot}"
 export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$PATH"
 
 BT=""
-for v in 36.0.0 35.0.0 34.0.0; do
-  if [[ -x "/Users/aliang/Library/Android/sdk/build-tools/$v/zipalign" ]]; then
-    BT="/Users/aliang/Library/Android/sdk/build-tools/$v"; break
+for v in 36.1.0 35.0.0 34.0.0; do
+  if [[ -x "/c/Users/Administrator/AppData/Local/Android/Sdk/build-tools/$v/zipalign" ]]; then
+    BT="/c/Users/Administrator/AppData/Local/Android/Sdk/build-tools/$v"; break
   fi
 done
 [[ -n "$BT" ]] || { echo "ERROR: build-tools zipalign missing" >&2; exit 1; }
@@ -82,10 +82,10 @@ command -v apktool >/dev/null || { echo "ERROR: apktool missing" >&2; exit 1; }
 [[ -f "$KS" ]] || { echo "ERROR: missing keystore $KS" >&2; exit 1; }
 
 md5of() { openssl md5 -r "$1" | awk '{print $1}'; }
-shaof() { shasum -a 256 "$1" | awk '{print $1}'; }
+shaof() { sha256sum "$1" | awk '{print $1}'; }
 
 echo "== [0/9] 输入指纹校验"
-[[ "$(stat -f%z "$ORIG_APK")" == "$ORIG_SIZE" ]] || { echo "ERROR: 底包 size 不符" >&2; exit 1; }
+[[ "$(stat -c%s "$ORIG_APK")" == "$ORIG_SIZE" ]] || { echo "ERROR: 底包 size 不符" >&2; exit 1; }
 ORIG_SHA="$(shaof "$ORIG_APK")"
 [[ "$ORIG_SHA" == "$ORIG_SHA_PREFIX"* ]] || { echo "ERROR: 底包 sha256 前缀不符 $ORIG_SHA" >&2; exit 1; }
 SO_SHA="$(shaof "$SO_SRC")"; SO_MD5="$(md5of "$SO_SRC")"
@@ -94,10 +94,10 @@ LC_ALL=C grep -aq '\[Hxjx\]' "$SO_SRC" || { echo "ERROR: so 无 [Hxjx] 标签" >
 LC_ALL=C grep -aq 'hxjx=' "$SO_SRC" || { echo "ERROR: so 无 hxjx= game_id" >&2; exit 1; }
 DEX2_MD5="$(md5of "$DEX2_PATCHED")"
 echo "  orig sha256=$ORIG_SHA ($ORIG_SIZE B)"
-echo "  dex2 md5=$DEX2_MD5 ($(stat -f%z "$DEX2_PATCHED") B)"
-echo "  so   sha256=$SO_SHA md5=$SO_MD5 ($(stat -f%z "$SO_SRC") B)"
+echo "  dex2 md5=$DEX2_MD5 ($(stat -c%s "$DEX2_PATCHED") B)"
+echo "  so   sha256=$SO_SHA md5=$SO_MD5 ($(stat -c%s "$SO_SRC") B)"
 
-AVAIL_GB="$(df -g "$NIXIANG" | awk 'NR==2{print $4}')"
+AVAIL_GB="$(df -BG "$NIXIANG" | awk 'NR==2{gsub(/G/,"",$4); print $4}')"
 [[ "${AVAIL_GB:-0}" -ge 4 ]] || { echo "ERROR: 磁盘可用 ${AVAIL_GB:-0}G < 4G" >&2; exit 1; }
 
 LOCK_DIR="/tmp/hxjx_surgical.lockdir"
@@ -132,12 +132,12 @@ if [[ "$USE_GRADLE" == "1" && -x "$STARRY_SRC/gradlew" ]]; then
   T0="$(date +%s)"
   ( cd "$STARRY_SRC" && ./gradlew assembleRelease --offline --console=plain -q )
   [[ -f "$MENU_APK" ]] || { echo "ERROR: gradle 未产出 $MENU_APK" >&2; exit 1; }
-  [[ "$(stat -f%m "$MENU_APK")" -ge "$T0" ]] || { echo "ERROR: app-release.apk 不是本次构建产物（新鲜度铁律）" >&2; exit 1; }
+  [[ "$(stat -c%Y "$MENU_APK")" -ge "$T0" ]] || { echo "ERROR: app-release.apk 不是本次构建产物（新鲜度铁律）" >&2; exit 1; }
   mkdir -p "$WORK/menu_apk"
   unzip -o -q "$MENU_APK" 'classes*.dex' -d "$WORK/menu_apk"
   MENU_DEX="$(find_menu_dex_in_dir "$WORK/menu_apk" || true)"
   [[ -n "$MENU_DEX" ]] || { echo "ERROR: gradle APK 内无含 StarryInitProvider+MenuService 的 dex" >&2; exit 1; }
-  MENU_SOURCE="gradle assembleRelease --offline（$(date -r "$(stat -f%m "$MENU_APK")" '+%Y-%m-%d %H:%M:%S') 新构建）: app-release.apk!/$(basename "$MENU_DEX")"
+  MENU_SOURCE="gradle assembleRelease --offline（$(date -d "@$(stat -c%Y "$MENU_APK")" '+%Y-%m-%d %H:%M:%S') 新构建）: app-release.apk!/$(basename "$MENU_DEX")"
 else
   echo "  --no-gradle：回落 templates/ 最新菜单 dex"
   CAND=""
@@ -157,7 +157,7 @@ MENU_MD5="$(md5of "$MENU_DEX")"
 MENU_SHA="$(shaof "$MENU_DEX")"
 echo "  来源 : $MENU_SOURCE"
 echo "  md5  : $MENU_MD5"
-echo "  sha256: $MENU_SHA  size=$(stat -f%z "$MENU_DEX") B"
+echo "  sha256: $MENU_SHA  size=$(stat -c%s "$MENU_DEX") B"
 echo "  → classes3.dex"
 
 echo "== [2/9] mini apk（剔 META-INF/assets/lib/classes*.dex）→ apktool 往返只取 AndroidManifest.xml"
@@ -247,11 +247,11 @@ PY
 apktool b -f "$WORK/orig_dec" -o "$WORK/mf_only.apk" >/dev/null
 unzip -p "$WORK/mf_only.apk" AndroidManifest.xml > "$WORK/AndroidManifest.xml"
 [[ -s "$WORK/AndroidManifest.xml" ]] || { echo "ERROR: 取回 AndroidManifest.xml 失败" >&2; exit 1; }
-echo "  binary AndroidManifest.xml $(stat -f%z "$WORK/AndroidManifest.xml") B（只取 Manifest，不整包重建）"
+echo "  binary AndroidManifest.xml $(stat -c%s "$WORK/AndroidManifest.xml") B（只取 Manifest，不整包重建）"
 
 mkdir -p "$WORK/lib/arm64-v8a"
 cp -f "$SO_SRC" "$WORK/lib/arm64-v8a/libstarry_magic.so"
-cp -f "$MENU_DEX" "$WORK/classes3.dex"
+[[ "$MENU_DEX" -ef "$WORK/classes3.dex" ]] || cp -f "$MENU_DEX" "$WORK/classes3.dex"
 
 echo "== [3/9] libc++_shared.so（底包无 ⇒ 从 NDK 拷）"
 if unzip -l "$ORIG_APK" | grep -q 'lib/arm64-v8a/libc++_shared.so'; then
@@ -259,7 +259,7 @@ if unzip -l "$ORIG_APK" | grep -q 'lib/arm64-v8a/libc++_shared.so'; then
 else
   [[ -f "$NDK_CXX" ]] || { echo "ERROR: missing $NDK_CXX" >&2; exit 1; }
   cp -f "$NDK_CXX" "$WORK/lib/arm64-v8a/libc++_shared.so"
-  echo "  + libc++_shared.so ← $NDK_CXX ($(stat -f%z "$NDK_CXX") B)"
+  echo "  + libc++_shared.so ← $NDK_CXX ($(stat -c%s "$NDK_CXX") B)"
 fi
 
 echo "== [4/9] 流式 zip 合并（classes.dex 原样 / classes2.dex 换补丁 / classes3.dex 星光菜单）"
@@ -385,7 +385,7 @@ rm -f "$TMP_ALIGNED"
 rm -f "$SIGNED.idsig"   # v4 签名副产物，交付目录不留
 [[ -f "$SIGNED" ]] || { echo "ERROR: 签名无产物" >&2; exit 1; }
 "$BT/apksigner" verify --print-certs "$SIGNED" 2>&1 | head -6 || true
-SIZE="$(stat -f%z "$SIGNED")"
+SIZE="$(stat -c%s "$SIGNED")"
 SHA="$(shaof "$SIGNED")"
 MD5="$(md5of "$SIGNED")"
 echo "  产物: $SIGNED"

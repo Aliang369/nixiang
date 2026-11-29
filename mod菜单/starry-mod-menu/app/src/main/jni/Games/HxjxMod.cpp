@@ -160,14 +160,14 @@ static bool RunGuarded(void (*fn)(void*), void* arg) {
 // 签名原文（hex 单一事实源；运行期解码，避免手抄 32 字节出错）。字符串混淆规则同 SecStrings。
 static const char* HexSigA() {
     static const std::string s = OBFUSCATE(
-        "0e0816287f470006087ccb080004254c110d6a5955110d16fe0311136039cb00");
+        "0e08162883470006087ccb080004254c110d6a5955110d16fe0311136039cb00");
     return s.c_str();
 }
 // A' 签名：既作写入点，也作 PE 校验锚点（base+0x197190 命中 A' = 真镜像证据）。
 static constexpr bool kEnableSigAp = true;    // A' 写入总开关
 static const char* HexSigAp() {
     static const std::string s = OBFUSCATE(
-        "066a7dcc08000411047bcb080004066a31091104066a7dcb0800047ecb260004");
+        "066a7dcc08000411047bcb080004066a31091104066a7dcb0800047ec9260004");
     return s.c_str();
 }
 
@@ -182,10 +182,10 @@ enum : int {
                                          // 下轮从被停下的段续扫（游标 g_scanStart）
 };
 
-// HotFix.dll 内文件偏移（PE 校验唯一基准）：A 签名窗口起点 = kPatchOffA - kSigPatchOff = 0x48985
-static constexpr uintptr_t kPatchOffA     = 0x48995;   // A 补丁点（11 0D → 16 00）
-static constexpr uintptr_t kPatchOffApSig = 0x197190;  // A' 签名窗口起点（同 base 判定用）
-static constexpr uintptr_t kPatchOffAp    = 0x1971A0;  // A' 补丁点 = 窗口起点 + kSigPatchOff
+// HotFix.dll 内文件偏移（PE 校验唯一基准）：A 签名窗口起点 = kPatchOffA - kSigPatchOff = 0x48A3D
+static constexpr uintptr_t kPatchOffA     = 0x48A4D;   // A 补丁点（11 0D → 16 00）
+static constexpr uintptr_t kPatchOffApSig = 0x19721C;  // A' 签名窗口起点（同 base 判定用）
+static constexpr uintptr_t kPatchOffAp    = 0x19722C;  // A' 补丁点 = 窗口起点 + kSigPatchOff
 
 static unsigned char g_sigA[kSigLen];
 static unsigned char g_sigAp[kSigLen];

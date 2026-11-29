@@ -47,10 +47,16 @@ python3 - "$WORK/smali_patched" "$CERT_MD5" "$D_IMPL" "$D_GATE" "$D_PROV" "$D_SI
 import sys, os
 root, cert, d_impl, d_gate, d_prov, d_sign = sys.argv[1:7]
 
+# Windows/Git-Bash 适配：baksmali 在 Windows 上按 CRLF 落盘，而本脚本的锚点按 LF 书写。
+# 读入时归一为 LF，写回时恢复原文件的换行风格；mac/Linux 上该处理为空操作，四处补丁语义不变。
 def rd(p):
-    with open(os.path.join(root,p),'rb') as f: return f.read()
+    with open(os.path.join(root,p),'rb') as f: b = f.read()
+    return b.replace(b'\r\n', b'\n')
 
 def wr(p,b):
+    with open(os.path.join(root,p),'rb') as f: orig = f.read()
+    if b'\r\n' in orig:
+        b = b.replace(b'\n', b'\r\n')
     with open(os.path.join(root,p),'wb') as f: f.write(b)
 
 def replace_method(buf, header, new_body):
@@ -124,17 +130,26 @@ echo "== [5/7] 回编译校验（重新 baksmali 后逐字节 diff）"
 # 5a 控制组 vs 补丁组：只允许 4 个目标类不同
 diff -rq "$WORK/smali_control" "$WORK/smali_check" > "$WORK/log/diff_control.txt" 2>&1 || true
 python3 - "$WORK/log/diff_control.txt" "$D_IMPL" "$D_GATE" "$D_PROV" "$D_SIGN" "$WORK/smali_control" <<'PY'
-import sys
+import sys, re
+
+# Git-Bash(MSYS) 把 POSIX 路径参数传给原生 python.exe 时会转成 'E:\\...'，
+# 而 diff 的输出里是 '/e/...'；比较前把两边统一成 '/e/...' 口径（纯路径适配，不改判定逻辑）。
+def norm(p):
+    p = p.replace('\\', '/')
+    m = re.match(r'^([A-Za-z]):/(.*)$', p)
+    return ('/' + m.group(1).lower() + '/' + m.group(2)) if m else p
+
 logp = sys.argv[1]
-allowed = set(sys.argv[2:6]); base = sys.argv[6]
+allowed = set(sys.argv[2:6]); base = norm(sys.argv[6])
 lines = [l.strip() for l in open(logp, encoding='utf-8').read().splitlines() if l.strip()]
 diffs = set()
 for l in lines:
     if l.startswith('Files ') and l.endswith(' differ'):
         rel = l[len('Files '):-len(' differ')]
         a, b = rel.split(' and ')
-        if not a.startswith(base + '/'): sys.exit('FAIL: 路径不在工作区: ' + l)
-        diffs.add(a[len(base)+1:])
+        an = norm(a)
+        if not an.startswith(base + '/'): sys.exit('FAIL: 路径不在工作区: ' + l)
+        diffs.add(an[len(base)+1:])
     elif l.startswith('Only in'):
         sys.exit('FAIL: 出现结构差异（类增删）: ' + l)
     else:
@@ -149,8 +164,15 @@ PY
 # 5b 原始反编译树 vs 补丁组：非目标类的差异只允许「静态字段默认初值被 round-trip 丢弃」
 diff -rq "$WORK/smali" "$WORK/smali_check" > "$WORK/log/diff_raw.txt" 2>&1 || true
 python3 - "$WORK/log/diff_raw.txt" "$WORK/smali" "$WORK/smali_check" "$D_IMPL" "$D_GATE" "$D_PROV" "$D_SIGN" <<'PY'
-import sys, difflib
+import sys, difflib, re
+
+def norm(p):
+    p = p.replace('\\', '/')
+    m = re.match(r'^([A-Za-z]):/(.*)$', p)
+    return ('/' + m.group(1).lower() + '/' + m.group(2)) if m else p
+
 logp, base_o, base_c = sys.argv[1:4]
+base_o_n = norm(base_o)
 allowed = set(sys.argv[4:8])
 lines = [l.strip() for l in open(logp, encoding='utf-8').read().splitlines() if l.strip()]
 other = []
@@ -158,8 +180,9 @@ for l in lines:
     if l.startswith('Files ') and l.endswith(' differ'):
         rel = l[len('Files '):-len(' differ')]
         a, b = rel.split(' and ')
-        if not a.startswith(base_o + '/'): sys.exit('FAIL: 路径不在工作区: ' + l)
-        relp = a[len(base_o)+1:]
+        an = norm(a)
+        if not an.startswith(base_o_n + '/'): sys.exit('FAIL: 路径不在工作区: ' + l)
+        relp = an[len(base_o_n)+1:]
         if relp in allowed: continue
         other.append(relp)
     elif l.startswith('Only in'):
@@ -266,7 +289,8 @@ PY
 
 echo "== [7/7] 输出"
 mkdir -p "$(dirname "$OUT")"
-cp "$PATCHED" "$OUT"
+# OUT 与组装产物同一路径时 cp 会报 "are the same file"（Git Bash/mac 均如此），此处跳过自拷贝
+if [ "$PATCHED" -ef "$OUT" ]; then echo "  (OUT == 组装产物，跳过自拷贝)"; else cp "$PATCHED" "$OUT"; fi
 echo "  patched dex: $OUT"
 if command -v sha256sum >/dev/null 2>&1; then sha256sum "$OUT"; else shasum -a 256 "$OUT"; fi
 echo "ALL ASSERTIONS PASSED"
