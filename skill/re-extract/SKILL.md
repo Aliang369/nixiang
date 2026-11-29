@@ -15,6 +15,8 @@
 | lib 目录 | `libSDKloading.so`（大小变体 586KB~23.7M 均有，勿用大小排除） |
 | lib 目录 | `libtoolChecker.so`（RootBeer） |
 | lib 目录 | 伪装 so：`libcodec2_server.so`（导出 `initUnitySdk`）/ `libunityluac.so`（瘦壳变体特征） |
+| lib 目录 | **`libwbmod.so`（约 3.4MB，仅导出 `JNI_OnLoad`）＝新版 WB 菜单**，见 [binge-menu-v2-wb.md](./binge-menu-v2-wb.md) |
+| 菜单 dex | **`bin/wb/WB`（73 类，dex 自绘悬浮窗）＝新版 WB 菜单**；旧版是 `com.android.support.*` |
 | Application | `KillerApplication193` / `SignatureSpoof` / `com.srp.patch.Init`（SRPatch 变体）/ `com.pengyou.cloneapp.SplashActivity`（双开容器）等 |
 | 嵌套原包 | `assets/base.apk`（全壳有，瘦壳无；与外层包 libil2cpp 字节一致，静态 dump 用它更干净） |
 | 远程菜单 URL | `https://menu-1255602259.file.myqcloud.com/game/<id>.html` |
@@ -28,6 +30,8 @@
 ### 有斌哥包 → 走 `binge-memdiff.md`
 
 这是最通用的路径，**70% 以上游戏走这条**。斌哥壳已内置菜单功能开关，通过差分即可提取所有 Hook 点。
+
+> **先分变体**：看到 `libwbmod.so` + `bin/wb` ⇒ 走 [binge-menu-v2-wb.md](./binge-menu-v2-wb.md)（新版 WB 菜单：文案表 `WBTCFG01` 可直接解密、功能项数看 `WB.ACTIONS`、逻辑直接打热更 DLL）；看到 `libSDKloading.so` + 单 native `Changes(...)` ⇒ 走下面的 memdiff。两套证据别混写。
 
 → **下一步：[binge-memdiff.md](./binge-memdiff.md)**（已升级为决策树版：先查固定不变量速查表和**斌哥游戏档案表**——同游戏版本未变直接复用历史 hook 点；未命中再按引擎分流 A 注入 JS 提取 / B 磁盘 vs 内存 diff / C 三态 memdiff / D HybridCLR 方法名过滤；解密按需触发，禁止默认解密）
 
@@ -89,6 +93,7 @@
 
 | 文件 | 说明 |
 |------|------|
+| `binge-menu-v2-wb.md` | **新版 WB 菜单**（`libwbmod.so` + `bin/wb`）识别、`WBTCFG01` 文案解密步骤、直接打热更 DLL 的抓点路径；与旧版 `libSDKloading` 的区分表 |
 | `binge-memdiff.md` | 斌哥壳抓点决策树（最核心：速查表 + 游戏档案表 + A/B/C/D 四路径 + 解密按需触发） |
 | `hotupdate-fingerprint-recheck.md` | **热更后功能失效**的指纹漂移重校（三查分流 + 先量后拉 + 离线复现先校准基线 + 两级指纹） |
 | `il2cpp-from-scratch.md` | Unity IL2CPP 从零抓点 |
