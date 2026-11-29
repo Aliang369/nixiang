@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 111 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 112 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -20,6 +20,7 @@
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [虚无之刃](games/虚无之刃.md) | 2026-10-15 | ⚠️ 1.39.160 未完成（20260909 盘点更正）：仅有 xwzr_so_only.sh 重编 so 塞已有外科签包 |
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
+| [流放地牢](games/流放地牢.md) | 2026-11-29 | ✅ 1.0 星光版直装：TapTap 静态改点（checkInitialize/showErrorToast/provide 恒WEB/getSign 回灌官方证书 MD5）+ 无敌/伤害倍率1..100/战斗速度1..5/免广告四功能，五项 JS 抓点全部真机验证 |
 | [雷霆战机](games/雷霆战机.md) | 2026-11-29 | ✅ 1.30.5 星光版直装：伤害倍率1..100滑块（calculateHitDamage 最终值）+ 无敌 + 免广告 + 战速，四项真机验证；运行面是 hot-assets 的 e67b5 脚本而非 APK 内 a4fb4 |
 | [魔法奇录](games/魔法奇录.md) | 2026-11-29 | ✅ 1.0.1(vc2) 星光版已交付真机：免广告=native evalString 内存补丁（不写热更文件、无需 root），L3 终审『可以了』；正式包 md5 10e948aa… / sha256 7b2ccbf1… |
 | [公主连结](games/公主连结.md) | 2026-11-28 | ✅ bilibili 渠道 11.7.2 重做：官方底包 + 二进制 Manifest 补丁（StarryApp/MenuService）+ classes5.dex 双 ABI 外科包，game_id=gzlj；雷电 x86_64 实测 native 加载、19 挂点全装、菜单与功能正常 |
@@ -61,10 +62,9 @@
 | [蛋壳战机](games/蛋壳战机.md) | 2026-11-21 | ✅ 国服1.2.1(vc44) 收官：唯一正式包 bafd52ca…（sha256 eb304dacff35…）双机已装，TapTap改包法，四项功能用户终审PASS |
 | [霸海争锋](games/霸海争锋.md) | 2026-11-21 | ✅ 1.1.036 b8 已交付：用户真机实测无敌/秒杀可用且敌人不生效（2026-11-14 03:24 终审） |
 | [999秒幸存者](games/999秒幸存者.md) | 2026-11-15 | ✅ V0.0866/vc866 星光版六项收官（用户 L3：全部功能正常）：无敌(hpcheck+enemyhurt/enemyhurtnotnac 拦截)/伤害倍率(nmhurte dimmul)/移速(player.move stat.sp)/解锁皮肤(onelock.haveac)/无限券(数据型 sd.unlockcoupon=0xBC=9999)/免广告(getadcheck 保链→LoadRewardAd 拦下直调 reward)；正式包 md5 77ee50fc…（95,421,205 B，so 044fdc0e→e8f37696）；真机 arm64 实测，雷电 houdini 下 RVA hook 不可用（so 全段 r--） |
-| [一念通天](games/一念通天.md) | 2026-11-15 | ✅ 789 收官：六项+TapTap 网页登录用户实测全通过；9 RVA 全漂移、序言 3 变 6 同、字段 0 变化；8/8 挂点日志留存 |
 
 > ⏸ 1 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：命运（详见 `archive_index.md`）
-> ⏸ 4 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：保卫向日葵、大话蜀山、汉克旅店、群侠传：幸存者
+> ⏸ 5 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：一念通天、保卫向日葵、大话蜀山、汉克旅店、群侠传：幸存者
 
 > 本表之外的游戏＝近 14 天无更新、超出 50 行上限或已挂起，全部在 [`archive_index.md`](archive_index.md)。
 
