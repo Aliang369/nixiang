@@ -1,0 +1,24 @@
+{
+  "template_id": "lfdl",
+  "name": "流放地牢",
+  "package": "com.lfdl.tap",
+  "source": "Games/LfdlEntry.cpp kLfdl_Features + Games/LfdlMod.h LfdlFeat @ 1.0",
+  "features": [
+    {
+      "feat_num": 1,
+      "name": "无敌"
+    },
+    {
+      "feat_num": 2,
+      "name": "伤害倍率"
+    },
+    {
+      "feat_num": 3,
+      "name": "战斗速度"
+    },
+    {
+      "feat_num": 4,
+      "name": "免广告"
+    }
+  ]
+}
