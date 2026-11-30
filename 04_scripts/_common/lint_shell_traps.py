@@ -19,6 +19,13 @@ lint_shell_traps.py — shell 环境坑位静态检查（2026-10-10 复盘 P2）
 退出码: 0=只有 WARN 或干净；1=存在 ERROR；2=用法错
 仅在 .sh/.bash/.mk/.py 上跑（其它扩展名直接放行）。
 """
+import sys as _sys
+try:  # Windows 控制台默认 GBK，打印 ⚠/✓ 会 UnicodeEncodeError 并被门禁当成 FAIL
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 import os
 import re
 import shutil
