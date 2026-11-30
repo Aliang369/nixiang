@@ -1,0 +1,20 @@
+{
+  "template_id": "mnsgc",
+  "name": "模拟三国城",
+  "package": "com.xianmenggame.monisanguocheng",
+  "source": "Games/MnsgcEntry.cpp kMnsgc_Features + Games/MnsgcMod.h MnsgcFeat",
+  "features": [
+    {
+      "feat_num": 1,
+      "name": "免广告"
+    },
+    {
+      "feat_num": 2,
+      "name": "无限铜币"
+    },
+    {
+      "feat_num": 3,
+      "name": "无限元宝"
+    }
+  ]
+}
