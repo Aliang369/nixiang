@@ -36,7 +36,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 GAME="群侠传：幸存者"
-VER="${QXZXCZ_VER:-0.2.3.10}"
+VER="${QXZXCZ_VER:-0.2.4.4}"
 ONLY_GDC=0
 
 for arg in "$@"; do
@@ -50,9 +50,9 @@ done
 
 GDRE="${QXZXCZ_GDRE:-$NIXIANG/01_tools/gdre/Godot RE Tools.app/Contents/MacOS/Godot RE Tools}"
 BYTECODE="${QXZXCZ_BYTECODE:-4.5.0}"
-PAD="$NIXIANG/03_decompiled/${GAME}/pad_gdc.py"
+PAD="$SCRIPT_DIR/pad_gdc.py"
 GD_SRC="${QXZXCZ_GD_SRC:-$NIXIANG/03_decompiled/${GAME}/gd_${VER}}"
-STARRY_SRC="${QXZXCZ_STARRY_SRC:-$NIXIANG/03_decompiled/${GAME}/gd_menu/starry_switch.gd}"
+STARRY_SRC="${QXZXCZ_STARRY_SRC:-$SCRIPT_DIR/starry_switch.gd}"
 SCRATCH="$NIXIANG/13_scratch/qxzxcz_gdc_${VER}"
 SRC="$SCRATCH/src"
 RAW="$SCRATCH/raw"
@@ -61,9 +61,10 @@ OUT="$NIXIANG/07_patched/${GAME}/gdc_menu_${VER}"
 
 # 三个条目的未压缩原始长度（zip ZipInfo.file_size / 解压后尺寸）—— 换版本必须重取
 case "$VER" in
+  0.2.4.4)  LEN_HEALTH=2928; LEN_PIPELINE=37749; LEN_ECONOMY=6630 ;;
   0.2.3.10) LEN_HEALTH=2841; LEN_PIPELINE=35739; LEN_ECONOMY=6630 ;;
   0.2.3.9)  LEN_HEALTH=2841; LEN_PIPELINE=34169; LEN_ECONOMY=6630 ;;
-  *) echo "ERROR: 未知版本 $VER —— 请先在脚本 case 里补三个条目的原始解压长度（0.2.3.9=2841/34169/6630，0.2.3.10=2841/35739/6630）" >&2; exit 2 ;;
+  *) echo "ERROR: 未知版本 $VER —— 请先在脚本 case 里补三个条目的原始文件长度（0.2.4.4=2928/37749/6630，0.2.3.10=2841/35739/6630）" >&2; exit 2 ;;
 esac
 LEN_HEALTH="${QXZXCZ_LEN_HEALTH:-$LEN_HEALTH}"
 LEN_PIPELINE="${QXZXCZ_LEN_PIPELINE:-$LEN_PIPELINE}"

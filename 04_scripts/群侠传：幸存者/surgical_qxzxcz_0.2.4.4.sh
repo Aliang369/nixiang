@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# script-policy: {"purpose": "群侠传：幸存者 0.2.3.10 单包总装：官方 APK 底包 + 登录补丁 dex（classes.dex 替换）+ 菜单 dex（classes2.dex 追加）+ libstarry_magic.so + 二进制 Manifest 补丁 + 3 个等长 .gdc 替换 + starry_switch 新增 + 对齐签名 + 成品自检 + 可选装机", "inputs": "02_apks/群侠传：幸存者/<VER>_official_from_device.apk；03_decompiled/群侠传：幸存者/<VER>/classes_mod_<VER>.dex（登录补丁产物，通配解析）；菜单 APK app-release.apk；libs_qxzxcz/arm64-v8a/libstarry_magic.so；07_patched/群侠传：幸存者/gdc_menu_<VER>/；patch_qxzxcz_binary_manifest.py；01_tools/starry_release.jks", "outputs": "08_output/群侠传：幸存者/群侠传：幸存者_<VER>_starry-menu-releaseSigned.apk（QXZXCZ_FAKE_DEX=1 干跑落 13_scratch）+ 07_patched/群侠传：幸存者/menu_<VER>/AndroidManifest.xml（Manifest 补丁缓存）", "boundary": "只做外科 zip 组装/对齐/签名/自检/可选装机；不改 assets 其它条目；不覆盖 libc++_shared.so / libgodot_android.so；不产出 dex 与 gdc 本身（分别由 patch_taptap_login_qxzxcz.sh / patch_gdc_qxzxcz.sh 产出）；不卸载、不清数据、不重装异签名", "prior_art": "04_scripts/群侠传：幸存者/surgical_qxzxcz_0.2.3.9.sh（同游戏上一版外科六段骨架）；04_scripts/伊莫/surgical_yimo_1.1.0.sh；04_scripts/_common/pre_install_gate.sh（装机前门禁）", "difference": "底包由现网 mod 包换成官方 from_device APK，并在同一次组装里补上登录 dex 替换（0.2.3.9 是直接吃现成 mod 包）；新增『底包无 classes2.dex』『成品 classes.dex 必须变（查12 会挡）』『成品各 dex 均无 SignSpoof』『其它条目逐字节+压缩方式不变』四类硬断言；新增 QXZXCZ_FAKE_DEX=1 干跑（假 dex 走通全链路，仅跳过『dex 未改』断言）", "evidence": "10_docs/群侠传：幸存者/星光菜单落地.md §4/§7/§8；10_docs/群侠传：幸存者/_state/0.2.3.10_gdc补丁.md"}
+# script-policy: {"purpose": "群侠传：幸存者 0.2.4.4 单包总装：官方 APK 底包 + 登录补丁 dex（classes.dex 替换）+ 菜单 dex（classes2.dex 追加）+ libstarry_magic.so + 二进制 Manifest 补丁 + 3 个等长 .gdc 替换 + starry_switch 新增 + 对齐签名 + 成品自检 + 可选装机", "inputs": "02_apks/群侠传：幸存者/<VER>_official_from_device.apk；03_decompiled/群侠传：幸存者/<VER>/classes_mod_<VER>.dex（登录补丁产物，通配解析）；菜单 APK app-release.apk；libs_qxzxcz/arm64-v8a/libstarry_magic.so；07_patched/群侠传：幸存者/gdc_menu_<VER>/；patch_qxzxcz_binary_manifest.py；01_tools/starry_release.jks", "outputs": "08_output/群侠传：幸存者/群侠传：幸存者_<VER>_starry-menu-releaseSigned.apk（QXZXCZ_FAKE_DEX=1 干跑落 13_scratch）+ 07_patched/群侠传：幸存者/menu_<VER>/AndroidManifest.xml（Manifest 补丁缓存）", "boundary": "只做外科 zip 组装/对齐/签名/自检/可选装机；不改 assets 其它条目；不覆盖 libc++_shared.so / libgodot_android.so；不产出 dex 与 gdc 本身（分别由 patch_taptap_login_qxzxcz.sh / patch_gdc_qxzxcz.sh 产出）；不卸载、不清数据、不重装异签名", "prior_art": "04_scripts/群侠传：幸存者/surgical_qxzxcz_0.2.3.9.sh（同游戏上一版外科六段骨架）；04_scripts/伊莫/surgical_yimo_1.1.0.sh；04_scripts/_common/pre_install_gate.sh（装机前门禁）", "difference": "底包由现网 mod 包换成官方 from_device APK，并在同一次组装里补上登录 dex 替换（0.2.3.9 是直接吃现成 mod 包）；新增『底包无 classes2.dex』『成品 classes.dex 必须变（查12 会挡）』『成品各 dex 均无 SignSpoof』『其它条目逐字节+压缩方式不变』四类硬断言；新增 QXZXCZ_FAKE_DEX=1 干跑（假 dex 走通全链路，仅跳过『dex 未改』断言）", "evidence": "10_docs/群侠传：幸存者/星光菜单落地.md §4/§7/§8；10_docs/群侠传：幸存者/_state/0.2.3.10_gdc补丁.md"}
 # ============================================================================
-# 群侠传：幸存者 0.2.3.10（com.nenlystudio.qunxiasurvivor.cn，Godot 4.6.1，TapTap 中国渠道）
+# 群侠传：幸存者 0.2.4.4（com.nenlystudio.qunxiasurvivor.cn，Godot 4.6.1，TapTap 中国渠道）
 #   → 星光悬浮菜单版（单包：登录改包 + 菜单）外科 zip 组装
 #
-# 底包 = 官方 APK（02_apks/…_official_from_device.apk，md5 7677c9c2fd301b06cc3ab245bb0cced0）
+# 底包 = 官方 APK（02_apks/…_official_from_device.apk，md5 a32cf701e0d93620021311e8af56ccd0）
 #        官方包只有 classes.dex；登录补丁与菜单 dex 都在本脚本里一次性落位。
 #
 # 组装内容（6 类）：
@@ -18,7 +18,7 @@
 #   ⚠️ .gdc 替换解压后长度必须与原条目完全一致，否则引擎 Error decompressing → GLThread SIGSEGV
 #
 # 用法：
-#   bash 04_scripts/群侠传：幸存者/surgical_qxzxcz_0.2.3.10.sh
+#   bash 04_scripts/群侠传：幸存者/surgical_qxzxcz_0.2.4.4.sh
 #   STARRY_INSTALL=1 SERIAL=f9a116a2 bash …                 # 装机前门禁 + install -r
 #   QXZXCZ_SKIP_GDC=1 …                                     # 只出菜单包（不换 gdc，回退用）
 #   QXZXCZ_FAKE_DEX=1 …                                     # 干跑：用底包 dex 冒充登录 dex，产物落 13_scratch
@@ -32,7 +32,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 GAME="群侠传：幸存者"
-VER="0.2.3.10"
+VER="0.2.4.4"
 PKG="com.nenlystudio.qunxiasurvivor.cn"
 TAG="Qxzxcz"
 GAME_ID="qxzxcz"
@@ -46,8 +46,8 @@ if [ "$FAKE_DEX" = "1" ]; then ALLOW_SAME=1; fi
 MENU_ROOT="$NIXIANG/mod菜单/starry-mod-menu"
 OFFICIAL_APK="$NIXIANG/02_apks/$GAME/${GAME}_${VER}_official_from_device.apk"
 BASE="${QXZXCZ_BASE_APK:-$OFFICIAL_APK}"
-BASE_MD5_EXPECT="7677c9c2fd301b06cc3ab245bb0cced0"
-BASE_SIZE_EXPECT=590953445
+BASE_MD5_EXPECT="a32cf701e0d93620021311e8af56ccd0"
+BASE_SIZE_EXPECT=590887961
 DEC_DIR="$NIXIANG/03_decompiled/$GAME/$VER"
 LOGIN_DEX="${QXZXCZ_LOGIN_DEX:-}"
 MENU_APK="${QXZXCZ_MENU_APK:-$MENU_ROOT/app/build/outputs/apk/release/app-release.apk}"
@@ -61,14 +61,14 @@ PY="${PYTHON:-python3}"
 MANIFEST_PATCH="$SCRIPT_DIR/patch_qxzxcz_binary_manifest.py"
 SKIP_GDC="${QXZXCZ_SKIP_GDC:-0}"
 
-# 三个 gdc 的原条目解压长度（0.2.3.10 现取：2841 / 35739 / 6630；0.2.3.9 为 2841 / 34169 / 6630）
-LEN_HEALTH=2841
-LEN_PIPELINE=35739
+# 三个 gdc 的原条目文件长度（0.2.4.4 现取：2928 / 37749 / 6630）
+LEN_HEALTH=2928
+LEN_PIPELINE=37749
 LEN_ECONOMY=6630
-MD5_HEALTH="2cf1bcbdfad58cd88a1ecee5e87bb89c"
-MD5_PIPELINE="5d95378d524ba4693977b856e95a25e4"
-MD5_ECONOMY="3b1765143ca348d4d510662e958eb77b"
-MD5_SWITCH="823f2526f454849fce4e0c9f87ce63b0"
+MD5_HEALTH="1e32825a501d187023c61bdf467c69a7"
+MD5_PIPELINE="69d9fe74fb4d9a19a0be8035bcc72182"
+MD5_ECONOMY="b67fce1202aad548a9011c63ce24084a"
+MD5_SWITCH="7e3a07ce555a55ebdece81bf84e7ddaf"
 MD5_REMAP="a27119f7d5295a3b2bc703038de83124"
 
 SUFFIX="starry-menu"
@@ -119,9 +119,9 @@ done
 B_SIZE="$(fsize "$BASE")"
 [ "$B_SIZE" = "$BASE_SIZE_EXPECT" ] || die "底包大小 ${B_SIZE} B ≠ 记录 ${BASE_SIZE_EXPECT} B（换版本必须重新取数）"
 B_MD5="$(m5 "$BASE")"
-[ "$B_MD5" = "$BASE_MD5_EXPECT" ] || die "底包 md5 ${B_MD5} ≠ 记录 ${BASE_MD5_EXPECT}（不是官方 0.2.3.10）"
+[ "$B_MD5" = "$BASE_MD5_EXPECT" ] || die "底包 md5 ${B_MD5} ≠ 记录 ${BASE_MD5_EXPECT}（不是官方 0.2.4.4）"
 echo "  base   = $BASE"
-echo "           ${B_SIZE} B, md5 ${B_MD5}（官方 0.2.3.10）"
+echo "           ${B_SIZE} B, md5 ${B_MD5}（官方 0.2.4.4）"
 echo "  menu   = $MENU_APK ($(fsize "$MENU_APK") B, md5 $(m5 "$MENU_APK"))"
 echo "  so     = $SO_SRC ($(fsize "$SO_SRC") B, md5 $(m5 "$SO_SRC"))"
 echo "  gdc    = $GDC_DIR (SKIP_GDC=${SKIP_GDC})"
@@ -133,22 +133,22 @@ for m in 'Slider_伤害倍率:1:100:1' 'Toggle_无敌' 'Toggle_无限银钱'; do
   n="$(LC_ALL=C grep -ac -- "$m" "$SO_SRC" || true)"
   [ "${n:-0}" -ge 1 ] || die "so 缺菜单串 $m"
 done
-LC_ALL=C grep -aq 'STARRYSTAMP1:EPOCH=' "$SO_SRC" || die "so 缺构建戳 STARRYSTAMP1:EPOCH=（pre_install_gate 查8 会 FAIL）"
-echo "  so 标签/game_id/3 个菜单串/构建戳 均齐备"
+# 构建戳 STARRYSTAMP1:EPOCH= 已于 2026-11-21 随 OTA 下线退役，不再要求
+echo "  so 标签/game_id/3 个菜单串 均齐备"
 
 if [ "$SKIP_GDC" != "1" ]; then
   for f in health_component.gdc economy_store.gdc combat_hit_pipeline.gdc starry_switch.gdc starry_switch.gd.remap; do
     [ -f "$GDC_DIR/$f" ] || die "缺 gdc 产物 $GDC_DIR/$f"
   done
   for pair in "health_component.gdc:$LEN_HEALTH:$MD5_HEALTH" "economy_store.gdc:$LEN_ECONOMY:$MD5_ECONOMY" \
-              "combat_hit_pipeline.gdc:$LEN_PIPELINE:$MD5_PIPELINE" "starry_switch.gdc:1202:$MD5_SWITCH" \
+              "combat_hit_pipeline.gdc:$LEN_PIPELINE:$MD5_PIPELINE" "starry_switch.gdc:1167:$MD5_SWITCH" \
               "starry_switch.gd.remap:48:$MD5_REMAP"; do
     fn="${pair%%:*}"; rest="${pair#*:}"; want_len="${rest%%:*}"; want_md5="${rest#*:}"
     got_len="$(fsize "$GDC_DIR/$fn")"; got_md5="$(m5 "$GDC_DIR/$fn")"
     [ "$got_len" = "$want_len" ] || die "$fn 大小 ${got_len} ≠ 记录 ${want_len}"
     [ "$got_md5" = "$want_md5" ] || die "$fn md5 ${got_md5} ≠ 记录 ${want_md5}（pad_gdc 未对齐/产物不是本版）"
   done
-  echo "  gdc 5 个产物：长度与 md5 全部符合 _state/0.2.3.10_gdc补丁.md 记录"
+  echo "  gdc 5 个产物：长度与 md5 全部符合 _state/0.2.4.4_gdc补丁.md 记录"
 fi
 
 if [ "$FAKE_DEX" = "1" ]; then
@@ -274,9 +274,9 @@ for entry, (fn, n) in EXPECT.items():
     got = os.path.getsize(os.path.join(gdir, fn))
     assert got == n, '%s 长 %d != 原条目 %d（pad_gdc 未对齐）' % (fn, got, n)
     print('  OK %s = %d B（解压后等长）' % (entry, got))
-for fn, md5want in (('health_component.gdc', '2cf1bcbdfad58cd88a1ecee5e87bb89c'),
-                    ('combat_hit_pipeline.gdc', '5d95378d524ba4693977b856e95a25e4'),
-                    ('economy_store.gdc', '3b1765143ca348d4d510662e958eb77b')):
+for fn, md5want in (('health_component.gdc', '1e32825a501d187023c61bdf467c69a7'),
+                    ('combat_hit_pipeline.gdc', '69d9fe74fb4d9a19a0be8035bcc72182'),
+                    ('economy_store.gdc', 'b67fce1202aad548a9011c63ce24084a')):
     got = hashlib.md5(open(os.path.join(gdir, fn), 'rb').read()).hexdigest()
     assert got == md5want, '%s md5 %s != 本版记录 %s' % (fn, got, md5want)
 print('  新增脚本：starry_switch.gdc %d B + .gd.remap %d B（新增文件无长度约束）'
