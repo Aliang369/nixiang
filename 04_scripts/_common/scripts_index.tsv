@@ -61,7 +61,7 @@ gradle_localize.py	py	6943	把 starry-mod-menu 的临时构建副本"本地化"�
 install_guard.sh	sh	11684	install_guard.sh — 装机策略闸门（P1-⑥，2026-10-11 无悔华夏会话复盘）	used	30
 install_starry_apk.sh	sh	15125	install_starry_apk.sh — 星光包「只装机 / 异签名卸载重装」统一入口（2026-10-16）	used	118
 lint_mod_thread.sh	sh	17742	lint_mod_thread.sh — mod so 的「线程 / 装钩」静态检查（构建前闸门）	used	14
-lint_shell_traps.py	py	11729	-*- coding: utf-8 -*-	used	23
+lint_shell_traps.py	py	12004	-*- coding: utf-8 -*-	used	24
 lua_struct_check.py	py	5226	lua_struct_check.py — xLua 内嵌 Lua chunk 结构体检（非完整语法检查）	used	14
 make_base_from_output.sh	sh	5395	make_base_from_output.sh — 从「已移植产物包」反推重建底包	used	7
 manifest_summary.sh	sh	1601	从 apktool 解出的 AndroidManifest.xml 抽包名/权限/组件	used	3
