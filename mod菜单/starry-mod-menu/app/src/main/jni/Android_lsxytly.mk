@@ -54,6 +54,10 @@ LOCAL_LDLIBS    := -llog -landroid
 LOCAL_ARM_MODE  := arm
 
 # ==== 游戏差异区（复制/生成后只改这里）====
+
+# 鉴权 game_id 选择（GameConfig.h 按 STARRY_GAME_* 映射出 STARRY_AUTH_GAME_ID）
+LOCAL_CFLAGS    += -DSTARRY_GAME_LSXYLY
+LOCAL_CPPFLAGS  += -DSTARRY_GAME_LSXYLY
 # 源文件三件套：现代入口 + 游戏 Mod + 注册表 Entry
 # Unity il2cpp 系保持下面默认（含 Il2CppApi）；
 # Cocos 系去掉 Unity/Il2CppApi.cpp，按需增 Games/LtzjAceSoft.cpp 等过检配套

@@ -1,0 +1,9 @@
+# 蓝色星原（com.manjuu.promilia 1.0.1 / game_id lsxytly）装机预检标记
+# 类别|ERE（ERE 内不要再出现 | 以免与分隔符混淆）
+pkg|com.manjuu.promilia
+menu_load|StarryNativeLoad
+menu_shown|native menu shown
+hook_hit|\[Lsxytly\] lua payload injected
+auth_ok|\[验证\] grant ok
+auth_fail|renew auth fail
+crash|FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|tombstone

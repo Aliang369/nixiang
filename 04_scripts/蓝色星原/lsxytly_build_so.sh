@@ -5,6 +5,8 @@
 #  产物：mod菜单/starry-mod-menu/libs_lsxytly/arm64-v8a/libstarry_magic.so
 #
 #  防呆四件套：
+#   0.5 STL 静态链：ACE 包禁止在 lib/ 新增条目，本 so 要挤进已有 so 槽位（等长替换），
+#       必须去掉 libc++_shared.so 依赖 ⇒ 用私有 Application_lsxytly.mk（APP_STL=c++_static）
 #   1 绝对路径 NDK_OUT / NDK_LIBS_OUT（相对路径会被解析到 app/ 下 → 假成功）
 #   2 obj stamp：mk / Application.mk / 开关变化 → 清 obj 全量重编
 #   3 链接活动保险：本次有新 .o 但 so 字节未变 = 旧 so 顶包 → FAIL
@@ -26,7 +28,7 @@ OUT_LIBS="$STARRY_SRC/libs_lsxytly"
 OBJ="$STARRY_SRC/obj_lsxytly"
 SO="$OUT_LIBS/arm64-v8a/libstarry_magic.so"
 MK="$JNI/Android_lsxytly.mk"
-APP_MK="$JNI/Application.mk"
+APP_MK="$JNI/Application_lsxytly.mk"   # 私有：APP_STL=c++_static（见文件内注释）
 TAG="lsxytly"
 
 hash256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum | awk '{print $1}'; else shasum -a 256 | awk '{print $1}'; fi; }
@@ -88,7 +90,7 @@ if [ "$STAGED" = "1" ]; then
   echo "[build_so] 路径非 ASCII → ASCII 暂存构建：$STAGE_ROOT"
   mkdir -p "$BUILD_JNI"
   cp -a "$JNI"/. "$BUILD_JNI"/
-  BUILD_MK="$BUILD_JNI/Android_lsxytly.mk"; BUILD_APP_MK="$BUILD_JNI/Application.mk"
+  BUILD_MK="$BUILD_JNI/Android_lsxytly.mk"; BUILD_APP_MK="$BUILD_JNI/Application_lsxytly.mk"
 else
   BUILD_MK="$MK"; BUILD_APP_MK="$APP_MK"
 fi
@@ -152,6 +154,7 @@ check_menu() {
 }
 check_menu "Toggle_无敌"
 check_menu "Toggle_秒杀"
+check_menu "Toggle_技能无CD"
 check_menu "Toggle_全屏秒杀"
 LC_ALL=C grep -aq '\[Lsxytly\]' "$SO" || { echo "ERROR: $SO 缺 [Lsxytly] 标签" >&2; exit 1; }
 LC_ALL=C grep -aq 'libxlua.so' "$SO" || { echo "ERROR: $SO 缺 libxlua.so 等待库名" >&2; exit 1; }

@@ -44,9 +44,15 @@ public final class StarryNativeLoad {
             return false;
         }
         if (!want) return false;
+        String alias = "SecShell-x86";
         try {
-            System.loadLibrary("SecShell-x86");
-            loadedPath = "loadLibrary(SecShell-x86)";
+            String declared = com.starry.magic.core.GameHooks.get().packagedSoAliasName();
+            if (declared != null && !declared.isEmpty()) alias = declared;
+        } catch (Throwable ignored) {
+        }
+        try {
+            System.loadLibrary(alias);
+            loadedPath = "loadLibrary(" + alias + ")";
             DONE.set(true);
             Log.i(TAG, "loaded packaged alias so via loadLibrary");
             try {
@@ -56,7 +62,7 @@ public final class StarryNativeLoad {
             }
             return true;
         } catch (UnsatisfiedLinkError e) {
-            Log.w(TAG, "loadLibrary SecShell-x86 failed", e);
+            Log.w(TAG, "loadLibrary " + alias + " failed", e);
             return false;
         }
     }

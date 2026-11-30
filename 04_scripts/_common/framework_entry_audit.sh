@@ -300,8 +300,30 @@ fi
 
 # ---------------- C. GameConfig.h 鉴权 / 包名 / 游戏名 ----------------
 hdr "[C] GameConfig.h 鉴权 game_id / PACKAGE / GAME_NAME 映射"
+# 2026-11-29（蓝色星原）：modern 注册表路线豁免本段 —— GameConfig.h 文件头自述「LEGACY 专属，新游戏禁止加映射」，
+# modern 的 game_id 在 Games/{Tag}Entry.cpp 的 authGameId 字段。判据：--mk 指向的私有 mk 用 MainModern.cpp 构建。
+# legacy 路线（不给 --mk 或指向公共 Android.mk）走原逻辑，行为不变。
+MODERN_ROUTE=0
+MODERN_ENTRY=""
+if [ -n "${MK_ARG:-}" ] && [ -f "${MK_ARG:-}" ] && grep -q 'MainModern\.cpp' "${MK_ARG:-}" 2>/dev/null; then
+  MODERN_ROUTE=1
+  _mkent="$(grep -E '^[[:space:]]*LOCAL_SRC_FILES' "$MK_ARG" | sed 's/.*[:+][[:space:]]*=//' | tr ' ' '\n' | grep -E 'Games/[A-Za-z0-9_]+Entry\.cpp$' | head -1)"
+  [ -n "$_mkent" ] && MODERN_ENTRY="$JNI/${_mkent#./}"
+fi
 if [ ! -f "$CFG" ]; then
   bad "缺文件 mod菜单/.../jni/GameConfig.h"
+elif [ "$MODERN_ROUTE" = "1" ]; then
+  sub "modern 注册表路线（--mk 用 MainModern.cpp）：GameConfig.h 为 LEGACY 专属，本段改查 Entry 的 authGameId"
+  if [ -z "$MODERN_ENTRY" ] || [ ! -f "$MODERN_ENTRY" ]; then
+    bad "私有 mk 未列出 Games/*Entry.cpp ⇒ 无法确认鉴权 game_id"
+  else
+    gid="$(sed -n 's/.*\.authGameId[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$MODERN_ENTRY" | head -1)"
+    if [ -z "$gid" ]; then
+      bad "${MODERN_ENTRY#$JNI/} 无 authGameId=\"...\" ⇒ 鉴权 game_id 缺失"
+    else
+      ok "鉴权 game_id = ${gid}（${MODERN_ENTRY#$JNI/} 的 authGameId；后台 games.game_id 须同名）"
+    fi
+  fi
 else
   macro="$(infer_macro)"
   if [ -z "$macro" ]; then
@@ -365,7 +387,9 @@ else
   done < "$tmpmk"
   rm -f "$tmpmk"
   hist="$(grep -cE '^[[:space:]]*#.*-DSTARRY_GAME_' "$MK")"
-  if [ -z "$act" ]; then
+  if [ -z "$act" ] && [ "$MODERN_ROUTE" = "1" ]; then
+    ok "modern 注册表：私有 mk 用 MainModern.cpp 入口，无 STARRY_GAME_* 宏（GameConfig.h 为 LEGACY 专属，无需登记）"
+  elif [ -z "$act" ]; then
     bad "Android.mk 无未注释的 LOCAL_CFLAGS -DSTARRY_GAME_* ⇒ 没选游戏（或只剩被注释的历史分支 ${hist} 行）"
   elif [ -z "$macro" ]; then
     note "已激活：${act}；宏名推断失败，无法与 --game ${GAME} 比对"

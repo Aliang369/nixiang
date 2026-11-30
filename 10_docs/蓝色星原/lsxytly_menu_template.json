@@ -1,0 +1,28 @@
+{
+  "template_id": "lsxyly",
+  "name": "蓝色星原",
+  "package": "com.manjuu.promilia",
+  "source": "Games/LsxytlyEntry.cpp GameMod_Get",
+  "features": [
+    {
+      "feat_num": 1,
+      "name": "无敌"
+    },
+    {
+      "feat_num": 2,
+      "name": "秒杀"
+    },
+    {
+      "feat_num": 3,
+      "name": "全屏秒杀"
+    },
+    {
+      "feat_num": 4,
+      "name": "技能无CD"
+    },
+    {
+      "feat_num": 5,
+      "name": "移速倍率（1-10）"
+    }
+  ]
+}

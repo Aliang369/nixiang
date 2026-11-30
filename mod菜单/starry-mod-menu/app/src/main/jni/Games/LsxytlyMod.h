@@ -23,8 +23,10 @@
 // 功能位号：必须与 {Game}Entry.cpp 的 featureList 数组下标一一对应
 enum LsxytlyFeat : int {
     LSXYTLY_FEAT_INV     = 1,  // Toggle_无敌      → EM.SetHeroIgnoreHurt
-    LSXYTLY_FEAT_KILL    = 2,  // Toggle_秒杀      → hp 下降即 EU.KillAliveEntity
+    LSXYTLY_FEAT_KILL    = 2,  // Toggle_秒杀      → 打到的怪立即判死
     LSXYTLY_FEAT_KILLALL = 3,  // Toggle_全屏秒杀  → 遍历 EM.GetAllMonsters 全判死
+    LSXYTLY_FEAT_NOCD    = 4,  // Toggle_技能无CD  → 清技能CD + SP回满
+    LSXYTLY_FEAT_SPEED   = 5,  // InputValue_移速倍率 → SPEED_RATIO 强制值
 };
 
 // 签名与 ModEntry.h 回调一致（Cocos 系需要 vm 挂 evalString；Unity 系忽略）

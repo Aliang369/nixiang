@@ -40,6 +40,8 @@
 -keep class com.starry.magic.menu.net.CdnVpnService { *; }
 -keep class com.starry.magic.StarryInitProvider { *; }
 -keep class com.starry.magic.boot.StarryInitProvider { *; }
+# 2026-11-29（蓝色星原）：Bootstrap 形态由主 dex 引导 smali 按全名反射
+-keep class com.starry.magic.boot.Boot { *; }
 -keep class com.starry.magic.StarryApp { *; }
 -keep class com.starry.magic.StarryAppCompFactory0 { *; }
 

@@ -17,22 +17,27 @@
 static const char* kLsxytly_Features[] = {
     "Category_战斗",        // 0（占位分组）
     "Toggle_无敌",          // 1  LSXYTLY_FEAT_INV
-    "Toggle_秒杀",          // 2  LSXYTLY_FEAT_KILL
+    "Toggle_秒杀",          // 2  LSXYTLY_FEAT_KILL（打到的怪立即死）
     "Toggle_全屏秒杀",      // 3  LSXYTLY_FEAT_KILLALL
+    "Toggle_技能无CD",      // 4  LSXYTLY_FEAT_NOCD
+    "Slider_移速倍率:1:10", // 5  LSXYTLY_FEAT_SPEED（1=原速，2..10 倍）
 };
 
 extern "C" const StarryGameMod* const GameMod_Get() {
     static const StarryGameMod mod = {
         .tag = "Lsxytly",
-        .authGameId = "lsxytly",   // TODO: 后台 games.game_id（官方中文名拼音首字母，勿与存量冲突）
+        .authGameId = "lsxyly",    // 蓝色星原：旅谣 -> L S X Y L Y（后台 games.game_id，勿与存量冲突）
         .featureList = kLsxytly_Features,
         .featureCount = (int)(sizeof(kLsxytly_Features) / sizeof(kLsxytly_Features[0])),
 
-        .waitLib = "libxlua.so",        // 本作 Lua VM 在 libxlua.so（游戏启动后由 xLua 装载）
-        .initDelayMs = 1500,            // 库映射后稍等，避开 xLua 初始化半程
-        .initRetryMax = 300,            // 启动期重试上限
-        .initRetryIntervalMs = 200,
-        .tickIntervalMs = 200,
+        // 本作 libxlua 只在「进战斗」时由 xLua 装载 ⇒ 不能 waitLib 死等（会把 mod 线程堵到 120s，
+        // 期间 tick 不跑、开关不同步，载荷注入后读到的全是 false）。
+        // 改为启动即进 tick：库一出现，tick 的 fallback 分支立即置 g_libReady 并装 veneer。
+        .waitLib = nullptr,
+        .initDelayMs = 1500000,         // 1.5s（单位＝微秒，见 ModEntry.h FW-22）
+        .initRetryMax = 1,              // 启动只试一次，之后交给 Tick 懒加载（libxlua 进战斗才有）
+        .initRetryIntervalMs = 200000,  // 200ms（微秒）
+        .tickIntervalMs = 200000,       // 200ms（微秒；写 200 会变成 5000 tick/秒）
 
         .onLoad = nullptr,              // TODO: EarlyHook / 过检补丁 / 菜单 bootstrap 在此挂
         .tryInit = Lsxytly_TryInit,

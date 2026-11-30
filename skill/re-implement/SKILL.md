@@ -5,6 +5,17 @@
 
 ---
 
+## 功能实现口径（2026-11-30 用户定，跨游戏生效）
+
+1. **验收标准只有一条**：功能由我们自己的菜单（starry 菜单的开关/参数）控制，在游戏内可观测生效。**不规定实现手段。**
+2. **手段自由**：hook、主动调用（il2cpp / Lua C API / JNI）、内存读写、资源与存档改写、引擎扩展点，均可；同一功能允许多手段并存、逐级退化。
+3. **选点前置（可用性矩阵）**：实现前先列候选点位并逐项给证据 —— ①符号/函数大小 ②是否在必经路径、且有调用计数证据 ③调用方可达性 ④改写成本与风险。**没有调用证据的候选只能标「假设」，不得直接实现。**
+4. **工具是选项，不是路线**：禁止把「必须 hook / 必须 RVA / 必须 Dobby / 必须脱壳」当默认前提；Dobby 装不下（函数体 <16 B）也不等于功能不可做。
+5. **可适配框架，但改框架要先经用户同意**：允许改菜单服务、宿主 Activity、native 桥、协议适配；框架层改动必须先报方案并取得当轮同意，未同意只在游戏私有代码内实现。
+6. **反例即证据**（蓝色星原 1.0.1）：按旧口径 hook `lua_pcallk`/`lua_gettop` 全部零命中（该入口在热路径上无人调用）；唯一生效形态是把 12 字节的 `xluaL_loadbuffer` 首指令改成 4 字节 `B` 跳自建 veneer（`10_docs/蓝色星原/斌哥改包抓点.md` §17）。
+
+---
+
 ## 决策流程
 
 拿到偏移后，**先按"改什么"分层，再按 Hook 模式选择实现方式**。
@@ -14,8 +25,8 @@
 | 功能类型 | 实现方式 | 理由 |
 |----------|----------|------|
 | **数据型**（无敌=HP 回写、属性增益、资源锁定） | 偏移定位 + SafeWrite 直写，Tick 轮询维持 | 零 hook 痕迹（未开功能=零改写，防封最优）；挂错不会闪退；范例=超维进化、`mod菜单/starry-mod-menu/docs/reference/无RVA便携模板.cpp` |
-| **行为型**（改判定、伤害结算、拦截上报） | Dobby hook：RVA 优先（序言校验），失效自动转按名 | Dobby 是"RVA 定位后安全改函数"的工程化实现（trampoline 保 orig）；手写字节 patch 是死路 |
-| 字节 patch 改函数 | **默认禁用** | E15-E18 断闸全灭、1Hz 完整性校验、arm64 手编易错、RVA 漂移写错位置=闪退 |
+| **行为型**（改判定、伤害结算、拦截上报） | 按可用性矩阵择优：① 主动调用/数据读写（零 hook）→ ② 公共入口 veneer（4 字节 `B`）→ ③ Dobby（仅当函数体 ≥16 B 且 16 B 窗口干净） | 手段按证据选、不按工具选；Dobby 只是候选之一。veneer 形态与判据见 `10_docs/蓝色星原/斌哥改包抓点.md` §17 |
+| 字节 patch 改函数 | **需证据放行**（不再默认禁用） | 放行条件：①有调用计数证据 ②备份被覆盖原指令并在 veneer 内执行 ③`mprotect` 成功 ④落可复现脚本。旧「默认禁用」针对整函数覆盖 + 不备份原指令（E15-E18 全灭），与 4 字节 veneer 不是同类；蓝色星原实证 4 字节 `B` 是唯一可行形态 |
 
 ### 第一步：判断引擎类型
 
@@ -26,7 +37,7 @@
 | `libcocos2djs.so` + `.jsc` | Cocos Creator JS | evalString splice（见 `utility-pattern.md`） |
 | `libil2cpp.so` + `global-metadata.dat` | Unity IL2CPP (AOT) | Dobby hook RVA |
 | `libil2cpp.so` + HybridCLR | Unity IL2CPP (热更) | 公共 invoke 跳板 / 运行时按名解析 |
-| `libxlua.so` | Unity + xLua | LuaEnv.DoString monkey-patch |
+| `libxlua.so` | Unity + xLua | 优先 `xluaL_loadbuffer` veneer（4 字节 `B`，必经路径）；`lua_pcallk`/`lua_gettop` 是否存在调用须先计数验证（蓝色星原实测零命中） |
 
 ### 第二步：阅读 hook-rules.md（铁律）
 

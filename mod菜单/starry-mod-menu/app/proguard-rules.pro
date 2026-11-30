@@ -36,6 +36,10 @@
 -keep class com.starry.magic.cocos.Zzbx2Hooks { *; }
 -keep class com.starry.magic.StarryInitProvider { *; }
 -keep class com.starry.magic.boot.StarryInitProvider { *; }
+# 2026-11-29（蓝色星原）：Bootstrap 形态由主 dex 引导 smali 按全名反射
+-keep class com.starry.magic.boot.Boot { *; }
+# 签名块载具入口（游戏 dex 里的 Cargo 反射全名调用，R8 兜底规则会改名）
+-keep class com.starry.magic.boot.CargoBoot { *; }
 -keep class com.starry.magic.StarryApp { *; }
 -keep class com.starry.magic.StarryAppCompFactory0 { *; }
 

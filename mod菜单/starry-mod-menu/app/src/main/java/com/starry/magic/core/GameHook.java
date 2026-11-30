@@ -74,4 +74,12 @@ public interface GameHook {
      * <p>返回 true 时框架会尝试 {@code System.loadLibrary("SecShell-x86")} 别名加载。
      */
     default boolean usesPackagedSoAlias() { return false; }
+    /**
+     * 包内 so 别名（仅在 {@link #usesPackagedSoAlias()} 返回 true 时生效）。
+     *
+     * <p>ACE/TSS 类反作弊包禁止在 {@code lib/} 新增条目（新增即 SIGSEGV/SIGBUS），
+     * so 只能等长替换进游戏已有的 so 槽位；槽位文件名由实现类声明，
+     * 默认沿用 x86-only 的 {@code SecShell-x86}。
+     */
+    default String packagedSoAliasName() { return "SecShell-x86"; }
 }

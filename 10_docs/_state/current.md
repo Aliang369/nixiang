@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 114 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 115 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -21,6 +21,7 @@
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [盗墓长生印](games/盗墓长生印.md) | 2026-11-30 | ✅ 3.3.8 TapTap 渠道星空版出包并装机：TapTap 四处改点过验签+网页登录；菜单三项（金钱/钻石/道具添加）、GM 道具面板（452 条可搜索）真机实测通过 |
 | [群侠传：幸存者](games/群侠传：幸存者.md) | 2026-11-30 | ✅ 0.2.4.4 星光菜单版已装机并通过用户 L3：伤害倍率/无敌/无限银钱三项实测无问题，TapTap 网页登录正常 |
+| [蓝色星原](games/蓝色星原.md) | 2026-11-30 | ✅ com.manjuu.promilia 1.0.1（SC011）星光版已交付：五项功能（无敌/秒杀/全屏秒杀/技能无CD+无限能量/移速倍率1-10）用户验收通过；正式包 md5 95de7704…（1,448,438,593 B），零条目增删 + 三 dex 等长覆盖 + 签名块 LSXY cargo |
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
 | [流放地牢](games/流放地牢.md) | 2026-11-29 | ✅ 1.0 星光版直装：TapTap 静态改点（checkInitialize/showErrorToast/provide 恒WEB/getSign 回灌官方证书 MD5）+ 无敌/伤害倍率1..100/战斗速度1..5/免广告四功能，五项 JS 抓点全部真机验证 |
 | [雷霆战机](games/雷霆战机.md) | 2026-11-29 | ✅ 1.30.5 星光版直装：伤害倍率1..100滑块（calculateHitDamage 最终值）+ 无敌 + 免广告 + 战速，四项真机验证；运行面是 hot-assets 的 e67b5 脚本而非 APK 内 a4fb4 |
@@ -61,10 +62,9 @@
 | [伊莫](games/伊莫.md) | 2026-11-21 | ✅ 1.1.0 星空版六项全通：移速走原生 il2cpp（SetVelocity 目标速度×N，锚点 speed native ok）；秒杀(多重命中)/无敌/跳跃/体力/瞬移均用户实测 |
 | [冒险战争](games/冒险战争.md) | 2026-11-21 | ✅ 1.1.036/vc7 星光版（game_id=mxzz，包 com.mxzz.zbml）：HybridCLR 程序集离线 IL 补丁 + 外科 zip 组装，秒杀/无敌挂 ClientLife::set_HP + LogicRecord_HPValue::PerformDoRecord + 死亡拦截；**正式包＝b11**（用户 2026-11-21 定案）sha256 447b4f0f… / md5 7ef6774b…（1,519,809,682 B），存于 08_output/冒险战争；b16 文件已丢失不入库；真机战斗表现未记录（not_proven） |
 | [墨守孤城](games/墨守孤城.md) | 2026-11-21 | ✅ ⛔ 收尾：Unity DOTS+Burst+HybridCLR 三层封死注入面，四项功能未实现；已出可玩包，全部地址/坑位已归档 |
-| [蛋壳战机](games/蛋壳战机.md) | 2026-11-21 | ✅ 国服1.2.1(vc44) 收官：唯一正式包 bafd52ca…（sha256 eb304dacff35…）双机已装，TapTap改包法，四项功能用户终审PASS |
 
 > ⏸ 2 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：虚无之刃、命运（详见 `archive_index.md`）
-> ⏸ 1 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：霸海争锋
+> ⏸ 2 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：蛋壳战机、霸海争锋
 
 > 本表之外的游戏＝近 14 天无更新、超出 50 行上限或已挂起，全部在 [`archive_index.md`](archive_index.md)。
 
