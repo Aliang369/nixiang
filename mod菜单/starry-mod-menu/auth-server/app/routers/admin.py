@@ -20,6 +20,8 @@ from ..models import (
     ToastMessage,
     UpdateRequest,
     WishRequest,
+    AUTH_MODES,
+    game_auth_mode,
 )
 from ..schemas import (
     AnnouncementCreate,
@@ -123,17 +125,35 @@ def _parse_iso_dt(value: str | None, *, end_of_day: bool = False) -> datetime | 
     return dt
 
 
+def _resolve_auth_mode(auth_mode: str | None, card_auth_enabled: bool | None) -> str:
+    """三态归一到权威值（2026-12-01）。
+
+    老后台/老客户端只会传 card_auth_enabled：true→card、false→off。
+    显式传 auth_mode 时以它为准；唯一例外是「auth_mode=off 又同时带
+    card_auth_enabled=true」——那按老接口的语义理解为要开卡密。
+    """
+    mode = (auth_mode or "").strip().lower()
+    if mode in AUTH_MODES:
+        if mode == "off" and card_auth_enabled:
+            return "card"
+        return mode
+    return "card" if card_auth_enabled else "off"
+
+
 def _game_dict(
     g: Game, feature_count: int | None = None, channels: list[str] | None = None
 ) -> dict:
     # channels 为空列表也算「已提供」；None 表示调用方没查 → 返回空数组
     ch_list = list(channels) if channels is not None else []
+    mode = game_auth_mode(g)
     data = {
         "id": g.id,
         "game_id": g.game_id,
         "name": g.name,
         "enabled": g.enabled,
-        "card_auth_enabled": bool(getattr(g, "card_auth_enabled", True)),
+        # 2026-12-01：auth_mode 为权威三态；card_auth_enabled 是它的派生兼容字段
+        "auth_mode": mode,
+        "card_auth_enabled": mode == "card",
         "menu_template": g.menu_template,
         "download_url": getattr(g, "download_url", None),
         # 渠道多值（2026-11-22）：前台「请求更新」按此列出可选渠道
@@ -563,7 +583,7 @@ def create_menu_template(
             name=data["name"],
             enabled=True,
             # 2026-11-23（lead 定）：模板联动自动建游戏也默认关卡密，需要卡密再手动开
-            card_auth_enabled=False,
+            # （auth_mode 走模型默认 off，不必再写派生字段）
             menu_template=data["id"],
         )
         db.add(g)
@@ -668,6 +688,7 @@ def delete_menu_template(
 def list_games(
     q: str | None = None,
     enabled: bool | None = None,
+    auth_mode: str | None = None,
     card_auth_enabled: bool | None = None,
     page: int = 1,
     page_size: int = 50,
@@ -683,8 +704,11 @@ def list_games(
         )
     if enabled is not None:
         query = query.filter(Game.enabled.is_(enabled))
-    if card_auth_enabled is not None:
-        query = query.filter(Game.card_auth_enabled.is_(card_auth_enabled))
+    # 2026-12-01：按权威三态筛选；老参数 card_auth_enabled 仍兼容（true→card、false→off）
+    if auth_mode is not None and (auth_mode or "").strip().lower() in AUTH_MODES:
+        query = query.filter(Game.auth_mode == (auth_mode or "").strip().lower())
+    elif card_auth_enabled is not None:
+        query = query.filter(Game.auth_mode == ("card" if card_auth_enabled else "off"))
 
     total = query.count()
     rows = (
@@ -716,11 +740,13 @@ def create_game(
     if db.query(Game).filter(Game.game_id == body.game_id).first():
         raise HTTPException(400, "游戏 ID 已存在")
     tid = menu_tpl.resolve_template_id(db, body.game_id, body.menu_template)
+    auth_mode = _resolve_auth_mode(body.auth_mode, body.card_auth_enabled)
+    # 只写权威三态：card_auth_enabled 是 Game 上的 hybrid property，自动派生，不再双写
     g = Game(
         game_id=body.game_id,
         name=body.name,
         enabled=body.enabled,
-        card_auth_enabled=body.card_auth_enabled,
+        auth_mode=auth_mode,
         menu_template=tid,
         download_url=body.download_url or None,
     )
@@ -754,7 +780,8 @@ def create_game(
             "game_id": g.game_id,
             "name": g.name,
             "enabled": g.enabled,
-            "card_auth_enabled": bool(g.card_auth_enabled),
+            "auth_mode": game_auth_mode(g),
+            "card_auth_enabled": game_auth_mode(g) == "card",
             "menu_template": g.menu_template,
             "download_url": g.download_url,
             "channels": channels,
@@ -779,8 +806,12 @@ def update_game(
         g.name = body.name
     if body.enabled is not None:
         g.enabled = body.enabled
-    if body.card_auth_enabled is not None:
-        g.card_auth_enabled = body.card_auth_enabled
+    # 2026-12-01：auth_mode 权威；老后台只传 card_auth_enabled 时按 true→card / false→off 兼容。
+    # 只写权威列：派生字段 card_auth_enabled 由 Game 的 hybrid property 自动跟随，不再双写。
+    if body.auth_mode is not None:
+        g.auth_mode = _resolve_auth_mode(body.auth_mode, body.card_auth_enabled)
+    elif body.card_auth_enabled is not None:
+        g.auth_mode = "card" if body.card_auth_enabled else "off"
     if body.menu_template is not None:
         g.menu_template = body.menu_template or None
     if body.download_url is not None:
@@ -799,6 +830,7 @@ def update_game(
         "games.update",
         detail=(
             f"游戏={g.game_id} 名称={g.name} 启用={'是' if g.enabled else '否'}"
+            f" 登录模式={game_auth_mode(g)}"
             f" 卡密={'是' if g.card_auth_enabled else '否'} 模板={g.menu_template or '—'}"
         ),
         ip=_client_ip(request),
@@ -1471,18 +1503,18 @@ def device_detail(
     did = (device_id or "").strip()
     if not did:
         raise HTTPException(400, "缺少 device_id")
-    # 在线判定与看板同口径：需卡用认证活动时间，免卡用观测 last_seen（90s 窗口）
-    game_modes = dict(db.query(Game.game_id, Game.card_auth_enabled).all())
+    # 在线判定与看板同口径：card / account 用认证活动时间，off 用观测 last_seen（90s 窗口）
+    game_modes = dict(db.query(Game.game_id, Game.auth_mode).all())
     now_utc = datetime.now(timezone.utc)
 
     def _online(p) -> bool | None:
-        card_auth = game_modes.get(p.game_id)
-        if card_auth is None:
+        mode = game_modes.get(p.game_id)
+        if mode is None:
             return None
         ts = (
-            getattr(p, "last_authenticated_at", None)
-            if card_auth
-            else p.last_seen_at
+            p.last_seen_at
+            if mode == "off"
+            else getattr(p, "last_authenticated_at", None)
         )
         if ts is None:
             return False
@@ -1503,7 +1535,14 @@ def device_detail(
             "last_authenticated_at": getattr(p, "last_authenticated_at", None).isoformat()
             if getattr(p, "last_authenticated_at", None)
             else None,
-            "card_auth_enabled": game_modes.get(p.game_id),
+            # 权威三态（2026-12-01）+ 派生兼容字段（老前端仍读 card_auth_enabled）
+            "auth_mode": game_modes.get(p.game_id),
+            "card_auth_enabled": (
+                None
+                if game_modes.get(p.game_id) is None
+                else game_modes.get(p.game_id) == "card"
+            ),
+            "wp_user_id": getattr(p, "wp_user_id", None),
             "is_online": _online(p),
             "created_at": p.created_at.isoformat() if getattr(p, "created_at", None) else None,
             "card_verified_at": p.card_verified_at.isoformat()

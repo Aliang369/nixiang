@@ -62,6 +62,10 @@ class Settings(BaseSettings):
     # X-Request-Token 头携带。**留空 = 提交接口直接 503（fail closed）**，
     # 避免任何人都能伪造 wp_user_id 直接 POST。前台页面永远拿不到这个值。
     request_submit_token: str = ""
+    # ---- 2026-12-01 社区账号登录 ----
+    # 社区库（WordPress）只读连接串。留空 = 由 database_url 派生：同主机/同账号，
+    # 只把 database 段换成 wp_59226015（社区库与星光库同实例）。**口令不落代码**。
+    wp_db_url: str = ""
 
 
 @lru_cache

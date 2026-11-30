@@ -30,6 +30,10 @@ def _aware(value: datetime | None) -> datetime | None:
 
 IDENTITY_CARD = "card"
 IDENTITY_GUEST = "guest"
+# 2026-12-01：社区账号会话（auth_mode=account）的在线身份
+IDENTITY_ACCOUNT = "account"
+# 「已认证」身份集合：游客上报不得把它们覆盖回 guest
+IDENTITY_VERIFIED = (IDENTITY_CARD, IDENTITY_ACCOUNT)
 
 
 def _apply_identity(
@@ -37,6 +41,7 @@ def _apply_identity(
     now: datetime,
     card_id: int | None,
     verified: bool,
+    wp_user_id: int | None = None,
 ) -> None:
     """统一维护身份快照（2026-11-23 游客统计）。
 
@@ -49,14 +54,15 @@ def _apply_identity(
     row.last_seen_at = now
     if verified:
         row.card_id = card_id
+        row.wp_user_id = wp_user_id
         row.card_verified_at = now
-        row.identity = IDENTITY_CARD
+        row.identity = IDENTITY_ACCOUNT if wp_user_id else IDENTITY_CARD
         # 事实列只前进不倒退（并发请求携带的 now 可能先后颠倒）
         prev = _aware(row.last_authenticated_at)
         row.last_authenticated_at = now if prev is None or now > prev else prev
         return
     row.guest_seen_at = now
-    if row.identity != IDENTITY_CARD:
+    if row.identity not in IDENTITY_VERIFIED:
         row.identity = IDENTITY_GUEST
 
 
@@ -67,9 +73,11 @@ def touch_presence(
     *,
     card_id: int | None = None,
     verified: bool = False,
+    wp_user_id: int | None = None,
 ) -> bool:
-    """刷新在线行。verified=True 表示调用方已通过 token/卡密认证。
+    """刷新在线行。verified=True 表示调用方已通过 token/卡密/账号认证。
 
+    wp_user_id 只对账号会话（identity=account）有意义；卡密会话传 None。
     返回是否发生写入（未写=非法设备、或 5 秒内重复）。
     """
     if not is_valid_device_id(device_id):
@@ -86,7 +94,7 @@ def touch_presence(
             seconds=WRITE_COALESCE_SECONDS
         ):
             return False
-        _apply_identity(row, now, card_id, verified)
+        _apply_identity(row, now, card_id, verified, wp_user_id)
         return True
 
     try:
@@ -101,7 +109,12 @@ def touch_presence(
                     last_seen_at=now,
                     created_at=now,  # 只有新行知道「首次观察时间」；历史行为 NULL=unknown
                     # 2026-11-23：身份快照与游客上报时间（游客行 card_id 恒为 NULL）
-                    identity=IDENTITY_CARD if verified else IDENTITY_GUEST,
+                    identity=(
+                        (IDENTITY_ACCOUNT if wp_user_id else IDENTITY_CARD)
+                        if verified
+                        else IDENTITY_GUEST
+                    ),
+                    wp_user_id=wp_user_id if verified else None,
                     guest_seen_at=None if verified else now,
                 )
             )
@@ -115,7 +128,7 @@ def touch_presence(
         )
         if row is None:
             return False
-        _apply_identity(row, now, card_id, verified)
+        _apply_identity(row, now, card_id, verified, wp_user_id)
         return True
 
 

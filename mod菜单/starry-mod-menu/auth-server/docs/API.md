@@ -53,6 +53,55 @@ Base URL：`http://<服务器IP>:8000`
 - `max_uses > 0` 或 `duration_type=count`：**每次登录扣 1 次**
 - `scope=global` 可用于任意 `game_id`；`scope=game` 仅匹配卡上的 `game_id`
 
+### 1b. 社区账号登录 `POST /v1/auth/account-login`（2026-12-01 新增）
+
+只对 `auth_mode=account` 的游戏开放（后台把游戏的登录模式设成「社区账号」）。
+账号是社区站（WordPress）的用户，服务端回头查 `wp_users` / `wp_usermeta` / `wp_options` 三张表。
+
+```json
+{
+  "username": "社区登录名或邮箱",
+  "password": "明文口令（只在内存里参与 WP 预哈希校验，不落库不落日志）",
+  "game_id": "starry_self",
+  "device_id": "v5 设备唯一ID"
+}
+```
+
+请求字段（全部必填）：`username` 1–96 字（登录名或邮箱，邮箱不区分大小写）、
+`password` 1–128 字、`game_id` 1–64、`device_id` 4–128（形态非法 → 400）。
+与 `/v1/auth/login` 共用同一份限流桶：换入口不能绕过试错次数。
+
+成功 `data`（结构对齐卡密登录：`card` 固定为 `null`，账号信息在 `account`）：
+
+| 字段 | 说明 |
+|---|---|
+| `token` | 会话令牌（心跳/在线/登出都用它；与本次 `device_id` 绑定） |
+| `expires_at` | 会话过期时间（ISO，UTC） |
+| `offline_cache_seconds` | 同上，离线宽限秒数 |
+| `card` | 恒为 `null`（账号登录没有卡密） |
+| `account.wp_user_id` | 社区用户 ID |
+| `account.username` | 社区登录名 |
+| `account.display_name` | 社区显示名（空则回退登录名） |
+| `account.vip_level` | VIP 等级，0 = 无 VIP（等级关闭/已过期/未配置都算 0） |
+| `account.vip_name` | VIP 等级名（取自 Zibll 主题配置），无 VIP 时为 `null` |
+| `account.vip_exp_date` | 到期时间原样回传（便于客户端显示「已过期」），无则 `null` |
+| `bootstrap` | 同 `/v1/bootstrap` 的返回体 |
+| `grant2` | v2 授权票（同卡密登录；客户端 Java/Native 验签后才放行） |
+
+失败口径：
+
+| 状态码 | 场景 | 客户端动作 |
+|---|---|---|
+| 401 | 账号不存在 / 口令错（**响应体完全一致**，防枚举） | 提示「用户名或密码错误」，留在登录页 |
+| 403 | 该游戏未开启账号登录（或游戏未注册/已停用） | 隐藏账号入口 |
+| 503 | 社区库不可用（fail closed） | 提示稍后重试；**不要**当成凭证错误 |
+| 400 | `device_id` 形态非法 | 重新生成设备号 |
+| 422 | 字段缺失/超长（敏感字段的提示固定为 `invalid`，不回显任何值） | 按提示改正 |
+
+设备口径：**不绑定设备指纹**（不写 `card_devices`、不做换机判定），但 `token` 与本次
+`device_id` 绑定，换机必须重新登录；单设备在线由「新登录撤销该账号全部旧会话」保证，
+被顶掉的旧会话心跳返回 401（原因 `kicked`）。
+
 ### 2. 心跳 `POST /v1/auth/heartbeat`
 
 ```json
@@ -112,12 +161,16 @@ Base URL：`http://<服务器IP>:8000`
 响应额外字段：
 
 - `startup_toasts`：开屏 Toast 队列（`[{content,type}]`，按排序依次弹出；空则启动不弹）
-- `card_auth_enabled`：游戏是否要求卡密（`false` 时客户端隐藏账号 Tab，功能仅需联网拉取配置）。
-  **2026-11-23 起后台新建游戏默认 `false`（关卡密）**，只有显式开启才要求卡密。
+- `auth_mode`：**权威登录模式三态**（2026-12-01）：`off` 免登录（默认）/ `card` 卡密 /
+  `account` 社区账号。未在后台注册的 `game_id` 一律返回 `off`。新客户端以本字段为准。
+- `card_auth_enabled`：**派生兼容字段**，恒等于 `auth_mode == "card"`（老客户端仍读它：
+  `false` 时隐藏卡密入口）。它不可写、不要再用它推断登录方式。
+  **2026-11-23 起后台新建游戏默认免登录（`off` / `false`）**，需卡密的显式开启。
 - `menu_enabled`：游戏是否启用；**未在后台注册的 `game_id` 一律返回 `false`**
 - `offline_cache_seconds`：离线缓存建议秒数（当前 86400，断网 1 天内仍可玩）
-- `grant2`：v2 授权票，仅当 `card_auth_enabled=false`、游戏已注册且带 `device_id` 时下发；
-  未注册 `game_id` **不签票**（客户端无票即锁死全部功能）
+- `grant2`：v2 授权票，仅当 `auth_mode=off`（免登录）、游戏已注册且带 `device_id` 时下发；
+  未注册 `game_id` **不签票**（客户端无票即锁死全部功能）；`card` / `account` 模式不下发——
+  必须先登录，票在登录响应里
 - `features`：后台已登记的功能开关；**只有登记且 `enabled=true` 的位进入票内掩码**，
   未登记位与停用位一律 0（后台一条记录都没有 ⇒ 掩码 0，票无效）
 

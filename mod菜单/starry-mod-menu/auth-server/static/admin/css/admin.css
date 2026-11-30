@@ -526,6 +526,8 @@
     .tag.warn { background: rgba(255,229,180,.15); color: var(--warning); border-color: rgba(255,229,180,.2); }
     .tag.bad { background: rgba(224,126,126,.15); color: var(--error); border-color: rgba(224,126,126,.2); }
     .tag.muted { background: rgba(120,120,150,.15); color: rgba(190,190,215,.85); border-color: rgba(120,120,150,.25); }
+    /* 登录模式「社区账号」（2026-12-01）：复用 --info 冷色，与需卡密/仅联网区分 */
+    .tag.acc { background: rgba(126,184,224,.15); color: var(--info); border-color: rgba(126,184,224,.25); }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--info); text-shadow: 0 0 12px rgba(158,200,240,.25); }
     /* 操作列：td 必须保持原生 table-cell（display:block/flex 会让 td 脱离表格行布局，
        匿名表格对象包裹导致行分隔线错位）；按钮用 inline 排列 + nowrap 保持一行 */

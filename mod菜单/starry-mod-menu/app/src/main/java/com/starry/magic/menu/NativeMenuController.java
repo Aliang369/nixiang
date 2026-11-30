@@ -112,6 +112,8 @@ public final class NativeMenuController {
     private static final String ANNOUNCE_ROLE_GO = "announce_go";
     private static final String ANNOUNCE_ROLE_CLOSE = "announce_close";
     private static final String ANNOUNCE_EXIT_DEFAULT_LABEL = "退出游戏";
+    /** 账号注册入口（系统浏览器打开，见 openExternalUrl） */
+    private static final String ACCOUNT_REGISTER_URL = "https://xgmfyx.cn";
 
     public enum AttachMode { ACTIVITY, OVERLAY, NONE }
 
@@ -157,18 +159,35 @@ public final class NativeMenuController {
     private final Map<String, Boolean> categoryOpenState = new HashMap<>();
     private LinearLayout authPane;
     private LinearLayout settingsPane;
+    /** 外层容器：卡密 / 账号两套登录区二选一显示；登录后整体隐藏 */
     private LinearLayout accountLoginBox;
+    /** 账号 Tab 登录区：卡密（auth_mode=card，原逻辑原样保留） */
+    private LinearLayout accountLoginCardBox;
+    /** 账号 Tab 登录区：账号 + 密码（auth_mode=account） */
+    private LinearLayout accountLoginAccountBox;
+    /** 账号 Tab 登录后区（外层，两种模式共用退出按钮） */
     private LinearLayout accountMainBox;
+    /** 登录后区：卡密内容（账号时间 / 剩余次数 / 解绑） */
+    private LinearLayout accountMainCardBox;
+    /** 登录后区：账号内容（用户名 / 会员等级） */
+    private LinearLayout accountMainAccountBox;
     private ScrollView featScroll;
     private ScrollView authScroll;
     private ScrollView setScroll;
     private TextView tabFeat;
     private TextView tabAuth;
     private TextView tabSet;
+    private TextView accountNameTv;
+    private TextView accountVipTv;
     private TextView accountExpireTv;
     private TextView accountUsesTv;
     private Button accountUnbindBtn;
     private EditText cardInput;
+    private EditText accountUserInput;
+    private EditText accountPassInput;
+    private Button accountLoginBtn;
+    /** 账号登录请求在途：防重复点击（按钮置灰） */
+    private boolean accountLoginInFlight;
     private boolean unbindArmed;
     private final Runnable unbindArmClear = () -> unbindArmed = false;
     private boolean bootstrapFetched;
@@ -557,11 +576,21 @@ public final class NativeMenuController {
         authPane = null;
         settingsPane = null;
         accountLoginBox = null;
+        accountLoginCardBox = null;
+        accountLoginAccountBox = null;
         accountMainBox = null;
+        accountMainCardBox = null;
+        accountMainAccountBox = null;
+        accountNameTv = null;
+        accountVipTv = null;
         accountExpireTv = null;
         accountUsesTv = null;
         accountUnbindBtn = null;
         cardInput = null;
+        accountUserInput = null;
+        accountPassInput = null;
+        accountLoginBtn = null;
+        accountLoginInFlight = false;
         dismissEditClipboardBar();
         unbindArmed = false;
         bootstrapFetched = false;
@@ -1287,10 +1316,10 @@ public final class NativeMenuController {
         else requestPanelRelayout();
     }
 
-    /** 关卡密时隐藏账号 Tab；若正停在账号页则切回功能 */
+    /** auth_mode=off（无需登录）时隐藏账号 Tab；若正停在账号页则切回功能 */
     private void updateAccountTabVisibility() {
         if (tabAuth == null) return;
-        boolean show = Preferences.isCardAuthRequired();
+        boolean show = !Preferences.isAuthModeOff();
         tabAuth.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show && tabAuth.isSelected()) {
             selectTab(0);
@@ -1504,6 +1533,57 @@ public final class NativeMenuController {
         return sv;
     }
 
+    /** 登录区标题（卡密 / 账号两套登录区共用样式） */
+    private TextView makeAuthLoginTitle(String text) {
+        TextView t = new TextView(appContext);
+        t.setText(text);
+        t.setTextColor(MagicRes.INK);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        setFs(t, FS_LOGIN_TITLE);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(SPACE_TIGHT), 0, dp(SPACE_TIGHT));
+        return t;
+    }
+
+    /** 登录输入框统一样式；焦点/悬浮窗输入法处理沿用原卡密输入框实现。 */
+    private EditText authInput(String hint) {
+        EditText et = new EditText(appContext);
+        et.setHint(hint);
+        et.setHintTextColor(MagicRes.INK_3);
+        et.setTextColor(MagicRes.INK);
+        et.setBackground(MagicRes.inputBg(appContext));
+        et.setGravity(Gravity.CENTER);
+        setFs(et, 13f);
+        et.setIncludeFontPadding(false);
+        et.setSingleLine(true);
+        et.setMaxLines(1);
+        et.setMinHeight(0);
+        et.setMinimumHeight(0);
+        et.setPadding(dp(14), dp(9), dp(14), dp(9));
+        et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        et.setOnFocusChangeListener((v, hasFocus) -> {
+            setWindowFocusableForIme(hasFocus);
+            MenuService.notifyOverlayInputFocus(hasFocus);
+        });
+        return et;
+    }
+
+    /**
+     * 密码框：密文输入类型 + 显式退出自动填充（避免系统密码管理器保存/回填到本包）。
+     * IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS 为 API 26 引入，低版本 try/catch 兜底。
+     */
+    private void applyPasswordField(EditText et) {
+        if (et == null) return;
+        et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        et.setTypeface(Typeface.DEFAULT);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                et.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private LinearLayout buildAuthPane() {
         LinearLayout box = new LinearLayout(appContext);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -1514,40 +1594,21 @@ public final class NativeMenuController {
 
         accountLoginBox.setPadding(0, 0, 0, 0);
 
-        TextView loginTitle = new TextView(appContext);
-        loginTitle.setText("账号登录");
-        loginTitle.setTextColor(MagicRes.INK);
-        loginTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        setFs(loginTitle, FS_LOGIN_TITLE);
-        loginTitle.setGravity(Gravity.CENTER);
-        loginTitle.setPadding(0, dp(SPACE_TIGHT), 0, dp(SPACE_TIGHT));
-        accountLoginBox.addView(loginTitle, new LinearLayout.LayoutParams(
+        // ===== 卡密登录区（auth_mode=card；控件与登录逻辑保持原实现）=====
+        accountLoginCardBox = new LinearLayout(appContext);
+        accountLoginCardBox.setOrientation(LinearLayout.VERTICAL);
+        accountLoginCardBox.setGravity(Gravity.CENTER_HORIZONTAL);
+        accountLoginCardBox.setPadding(0, 0, 0, 0);
+        accountLoginCardBox.addView(makeAuthLoginTitle("账号登录"), new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        cardInput = new EditText(appContext);
-        cardInput.setHint("请输入账号");
-        cardInput.setHintTextColor(MagicRes.INK_3);
-        cardInput.setTextColor(MagicRes.INK);
-        cardInput.setBackground(MagicRes.inputBg(appContext));
-        cardInput.setGravity(Gravity.CENTER);
+        cardInput = authInput("请输入账号");
         cardInput.setTypeface(Typeface.MONOSPACE);
-        setFs(cardInput, 13f);
-        cardInput.setIncludeFontPadding(false);
-        cardInput.setSingleLine(true);
-        cardInput.setMaxLines(1);
-        cardInput.setMinHeight(0);
-        cardInput.setMinimumHeight(0);
-        cardInput.setPadding(dp(14), dp(9), dp(14), dp(9));
-        cardInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        cardInput.setOnFocusChangeListener((v, hasFocus) -> {
-            setWindowFocusableForIme(hasFocus);
-            MenuService.notifyOverlayInputFocus(hasFocus);
-        });
         // 悬浮窗里系统长按菜单不可用：自绘全选/剪切/复制/粘贴弹条（111 已验证方案）
         enableOverlayNativeEditClipboard(cardInput);
         LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(dp(240), dp(36));
         inputLp.gravity = Gravity.CENTER_HORIZONTAL;
-        accountLoginBox.addView(cardInput, inputLp);
+        accountLoginCardBox.addView(cardInput, inputLp);
 
         Button login = magicButton("登录");
         login.setOnClickListener(v -> doAuthLogin());
@@ -1557,7 +1618,53 @@ public final class NativeMenuController {
         loginLp.topMargin = dp(SPACE);
         loginLp.gravity = Gravity.CENTER_HORIZONTAL;
         login.setLayoutParams(loginLp);
-        accountLoginBox.addView(login);
+        accountLoginCardBox.addView(login);
+
+        accountLoginBox.addView(accountLoginCardBox);
+
+        // ===== 账号密码登录区（auth_mode=account）=====
+        accountLoginAccountBox = new LinearLayout(appContext);
+        accountLoginAccountBox.setOrientation(LinearLayout.VERTICAL);
+        accountLoginAccountBox.setGravity(Gravity.CENTER_HORIZONTAL);
+        accountLoginAccountBox.setPadding(0, 0, 0, 0);
+        accountLoginAccountBox.setVisibility(View.GONE);
+        accountLoginAccountBox.addView(makeAuthLoginTitle("账号登录"), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        accountUserInput = authInput("账号 / 邮箱");
+        LinearLayout.LayoutParams userLp = new LinearLayout.LayoutParams(dp(240), dp(36));
+        userLp.gravity = Gravity.CENTER_HORIZONTAL;
+        accountLoginAccountBox.addView(accountUserInput, userLp);
+
+        accountPassInput = authInput("密码");
+        applyPasswordField(accountPassInput);
+        LinearLayout.LayoutParams passLp = new LinearLayout.LayoutParams(dp(240), dp(36));
+        passLp.gravity = Gravity.CENTER_HORIZONTAL;
+        passLp.topMargin = dp(SPACE);
+        accountLoginAccountBox.addView(accountPassInput, passLp);
+
+        accountLoginBtn = magicButton("登录");
+        accountLoginBtn.setOnClickListener(v -> doAccountLogin());
+        LinearLayout.LayoutParams accLoginLp =
+                (LinearLayout.LayoutParams) accountLoginBtn.getLayoutParams();
+        accLoginLp.width = dp(240);
+        accLoginLp.height = dp(34);
+        accLoginLp.topMargin = dp(SPACE);
+        accLoginLp.gravity = Gravity.CENTER_HORIZONTAL;
+        accountLoginBtn.setLayoutParams(accLoginLp);
+        accountLoginAccountBox.addView(accountLoginBtn);
+
+        Button register = magicButton("注册");
+        register.setOnClickListener(v -> openExternalUrl(ACCOUNT_REGISTER_URL));
+        LinearLayout.LayoutParams regLp = (LinearLayout.LayoutParams) register.getLayoutParams();
+        regLp.width = dp(240);
+        regLp.height = dp(34);
+        regLp.topMargin = dp(SPACE_TIGHT);
+        regLp.gravity = Gravity.CENTER_HORIZONTAL;
+        register.setLayoutParams(regLp);
+        accountLoginAccountBox.addView(register);
+
+        accountLoginBox.addView(accountLoginAccountBox);
         box.addView(accountLoginBox);
 
         accountMainBox = new LinearLayout(appContext);
@@ -1565,14 +1672,29 @@ public final class NativeMenuController {
         accountMainBox.setVisibility(View.GONE);
         accountMainBox.setPadding(0, 0, 0, 0);
 
-        accountExpireTv = addOptionValueRow(accountMainBox, "账号时间", "—");
-        accountUsesTv = addOptionValueRow(accountMainBox, "剩余次数", "不限");
+        // 卡密内容（account 模式整体 GONE，避免与账号信息串台）
+        accountMainCardBox = new LinearLayout(appContext);
+        accountMainCardBox.setOrientation(LinearLayout.VERTICAL);
+        accountMainCardBox.setPadding(0, 0, 0, 0);
+        accountExpireTv = addOptionValueRow(accountMainCardBox, "账号时间", "—");
+        accountUsesTv = addOptionValueRow(accountMainCardBox, "剩余次数", "不限");
 
-        LinearLayout unbindRow = addOptionRowShell(accountMainBox, "设备解绑");
+        LinearLayout unbindRow = addOptionRowShell(accountMainCardBox, "设备解绑");
         accountUnbindBtn = execButton("解绑", false);
         accountUnbindBtn.setOnClickListener(v -> doUnbind());
         unbindRow.addView(accountUnbindBtn);
+        accountMainBox.addView(accountMainCardBox);
 
+        // 账号内容（card 模式整体 GONE）
+        accountMainAccountBox = new LinearLayout(appContext);
+        accountMainAccountBox.setOrientation(LinearLayout.VERTICAL);
+        accountMainAccountBox.setPadding(0, 0, 0, 0);
+        accountMainAccountBox.setVisibility(View.GONE);
+        accountNameTv = addOptionValueRow(accountMainAccountBox, "用户名", "—");
+        accountVipTv = addOptionValueRow(accountMainAccountBox, "会员等级", "普通用户");
+        accountMainBox.addView(accountMainAccountBox);
+
+        // 退出登录：两种模式共用
         LinearLayout logoutRow = addOptionRowShell(accountMainBox, "退出登录");
         Button logout = execButton("退出", true);
         logout.setOnClickListener(v -> {
@@ -2640,17 +2762,35 @@ public final class NativeMenuController {
         }
     }
 
+    /** 按登录模式切换「登录区 / 登录后区」，并按模式填充卡密或账号信息 */
     private void refreshAuthStatus() {
         boolean ok = bridge.hasLiveNativeSession();
-        boolean cardAuth = Preferences.isCardAuthRequired();
-        boolean sessionOk = ok;
+        String mode = Preferences.getAuthMode();
+        boolean cardMode = Preferences.AUTH_MODE_CARD.equals(mode);
+        boolean accountMode = Preferences.AUTH_MODE_ACCOUNT.equals(mode);
+        boolean sessionOk = !Preferences.AUTH_MODE_OFF.equals(mode) && ok;
         if (accountLoginBox != null && accountMainBox != null) {
-            boolean showLoggedIn = cardAuth && sessionOk;
-            accountLoginBox.setVisibility(showLoggedIn ? View.GONE : View.VISIBLE);
-            accountMainBox.setVisibility(showLoggedIn ? View.VISIBLE : View.GONE);
+            accountLoginBox.setVisibility(sessionOk ? View.GONE : View.VISIBLE);
+            accountMainBox.setVisibility(sessionOk ? View.VISIBLE : View.GONE);
         }
-        if (cardAuth && sessionOk) {
-            applyCardMetaToAccountUi();
+        if (accountLoginCardBox != null) {
+            accountLoginCardBox.setVisibility(cardMode ? View.VISIBLE : View.GONE);
+        }
+        if (accountLoginAccountBox != null) {
+            accountLoginAccountBox.setVisibility(accountMode ? View.VISIBLE : View.GONE);
+        }
+        if (accountMainCardBox != null) {
+            accountMainCardBox.setVisibility(cardMode ? View.VISIBLE : View.GONE);
+        }
+        if (accountMainAccountBox != null) {
+            accountMainAccountBox.setVisibility(accountMode ? View.VISIBLE : View.GONE);
+        }
+        if (sessionOk) {
+            if (cardMode) {
+                applyCardMetaToAccountUi();
+            } else if (accountMode) {
+                applyAccountMetaToAccountUi();
+            }
         }
         syncTrailingDividers(accountMainBox);
         if (root != null) root.post(this::requestPanelRelayout);
@@ -2669,18 +2809,51 @@ public final class NativeMenuController {
 
     /** 开卡密：清会话与 grant，要求重新登录 */
     private void enterCardAuthMode() {
-        Preferences.setCardAuthRequired(true);
+        Preferences.setAuthMode(Preferences.AUTH_MODE_CARD);
         bridge.clearAuthSession();
         Preferences.saveAuthCardMeta("{}");
     }
 
-    /** 按本次 bootstrap 相对上次 prefs 的变化，对齐 HTML enterOpen / enterCard / menu 反馈 */
+    /** 开账号登录：清卡密会话与 grant，要求用账号密码重新登录 */
+    private void enterAccountAuthMode() {
+        Preferences.setAuthMode(Preferences.AUTH_MODE_ACCOUNT);
+        bridge.clearAuthSession("auth-mode:account");
+        Preferences.saveAuthCardMeta("{}");
+    }
+
+    /**
+     * 解析本次 bootstrap 的登录模式：优先 {@code data.auth_mode}；缺失/非法时按
+     * {@code card_auth_enabled} 派生（true→card，false→off）；仍判断不了就沿用上次模式
+     * （不擅自清会话）。
+     */
+    private static String resolveAuthMode(JSONObject data, String prevMode) {
+        if (data != null) {
+            String m = data.optString("auth_mode", "");
+            m = m == null ? "" : m.trim().toLowerCase(Locale.ROOT);
+            if (Preferences.AUTH_MODE_OFF.equals(m) || Preferences.AUTH_MODE_CARD.equals(m)
+                    || Preferences.AUTH_MODE_ACCOUNT.equals(m)) {
+                return m;
+            }
+            if (data.has("card_auth_enabled")) {
+                return data.optBoolean("card_auth_enabled", false)
+                        ? Preferences.AUTH_MODE_CARD : Preferences.AUTH_MODE_OFF;
+            }
+        }
+        return prevMode != null ? prevMode : Preferences.AUTH_MODE_OFF;
+    }
+
+    /**
+     * 按本次 bootstrap 相对上次 prefs 的变化，对齐 HTML enterOpen / enterCard / menu 反馈。
+     *
+     * <p>三态（auth_mode = off / card / account）：模式<b>未变</b>时维持原逻辑（不因 bootstrap
+     * 重放清会话，只做维护态/Menu 恢复提示）；模式<b>变化</b>时按目标模式重建登录态 ——
+     * →off 走联网开放，→card / →account 清会话要求重新登录。
+     */
     private List<String> applyBootstrapAuthGates(JSONObject data) {
         List<String> toasts = new ArrayList<>();
-        boolean prevCard = Preferences.isCardAuthRequired();
+        String prevMode = Preferences.getAuthMode();
         boolean prevMenu = Preferences.isMenuEnabled();
-        boolean cardAuth = data.has("card_auth_enabled")
-                ? data.optBoolean("card_auth_enabled", true) : prevCard;
+        String mode = resolveAuthMode(data, prevMode);
         boolean menuEnabled = data.has("menu_enabled")
                 ? data.optBoolean("menu_enabled", true) : prevMenu;
         int cacheSec = data.optInt("offline_cache_seconds", 600);
@@ -2689,33 +2862,18 @@ public final class NativeMenuController {
 
         Preferences.saveBootstrapJson(bootJson);
         Preferences.setMenuEnabled(menuEnabled);
+        Preferences.setAuthMode(mode);
 
-        if (prevCard && !cardAuth) {
-            enterOpenNetworkMode(grant, cacheSec, bootJson);
-            if (!menuEnabled) {
-                bridge.lockAllFeatures();
-                toasts.add("游戏停止使用，功能已关闭");
-            } else {
-                toasts.add("已关闭卡密验证，功能已开放");
-            }
-        } else if (!prevCard && cardAuth) {
-            enterCardAuthMode();
-            toasts.add("已开启卡密验证，请登录后使用");
-            if (!menuEnabled) {
-                bridge.lockAllFeatures();
-                toasts.add("游戏停止使用，功能已关闭");
-            }
-        } else if (!cardAuth) {
-            enterOpenNetworkMode(grant, cacheSec, bootJson);
-            if (!menuEnabled) {
-                bridge.lockAllFeatures();
-                toasts.add("游戏停止使用，功能已关闭");
-            } else if (!prevMenu) {
-                toasts.add("游戏已恢复，可使用功能");
-            }
-        } else {
-            Preferences.setCardAuthRequired(true);
-            if (!menuEnabled) {
+        if (mode.equals(prevMode)) {
+            if (Preferences.AUTH_MODE_OFF.equals(mode)) {
+                enterOpenNetworkMode(grant, cacheSec, bootJson);
+                if (!menuEnabled) {
+                    bridge.lockAllFeatures();
+                    toasts.add("游戏停止使用，功能已关闭");
+                } else if (!prevMenu) {
+                    toasts.add("游戏已恢复，可使用功能");
+                }
+            } else if (!menuEnabled) {
                 bridge.lockAllFeatures();
                 toasts.add("游戏停止使用，功能已关闭");
             } else {
@@ -2723,6 +2881,31 @@ public final class NativeMenuController {
                 if (!prevMenu) {
                     toasts.add("游戏已恢复，可使用功能");
                 }
+            }
+            return toasts;
+        }
+
+        if (Preferences.AUTH_MODE_OFF.equals(mode)) {
+            enterOpenNetworkMode(grant, cacheSec, bootJson);
+            if (!menuEnabled) {
+                bridge.lockAllFeatures();
+                toasts.add("游戏停止使用，功能已关闭");
+            } else {
+                toasts.add("已关闭卡密验证，功能已开放");
+            }
+        } else if (Preferences.AUTH_MODE_CARD.equals(mode)) {
+            enterCardAuthMode();
+            toasts.add("已开启卡密验证，请登录后使用");
+            if (!menuEnabled) {
+                bridge.lockAllFeatures();
+                toasts.add("游戏停止使用，功能已关闭");
+            }
+        } else {
+            enterAccountAuthMode();
+            toasts.add("已开启账号登录，请使用账号密码登录");
+            if (!menuEnabled) {
+                bridge.lockAllFeatures();
+                toasts.add("游戏停止使用，功能已关闭");
             }
         }
         return toasts;
@@ -2797,6 +2980,22 @@ public final class NativeMenuController {
             accountUnbindBtn.setAlpha(canUnbind ? 1f : 0.45f);
             accountUnbindBtn.setTag(canUnbind ? "1" : "0");
         }
+    }
+
+    /** 账号模式登录后区：用户名 / 会员等级（vip_name 为空按「普通用户」显示） */
+    private void applyAccountMetaToAccountUi() {
+        String name = "";
+        String vip = "";
+        try {
+            JSONObject acc = new JSONObject(Preferences.getAuthAccountJson());
+            name = acc.optString("display_name", "").trim();
+            if (name.isEmpty()) name = acc.optString("username", "").trim();
+            if ("null".equalsIgnoreCase(name)) name = "";
+            vip = acc.optString("vip_name", "").trim();
+            if ("null".equalsIgnoreCase(vip)) vip = "";
+        } catch (Exception ignored) {}
+        if (accountNameTv != null) accountNameTv.setText(name.isEmpty() ? "—" : name);
+        if (accountVipTv != null) accountVipTv.setText(vip.isEmpty() ? "普通用户" : vip);
     }
 
     private void doUnbind() {
@@ -3245,13 +3444,7 @@ public final class NativeMenuController {
                 Button goBtn = announceActionButton(label, MagicRes.INK_2,
                         MagicRes.announceBtnClose(appContext), ANNOUNCE_ROLE_GO);
                 goBtn.setOnClickListener(v -> {
-                    try {
-                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        appContext.startActivity(intent);
-                    } catch (Exception e) {
-                        showToast("无法打开链接", "error");
-                    }
+                    openExternalUrl(url);
                     finishCurrentAnnounce();
                 });
                 actions.addView(goBtn, announceActionLp(actions));
@@ -3475,7 +3668,11 @@ public final class NativeMenuController {
                 && (now - lastGrantRenewElapsed) < GRANT_RENEW_MIN_INTERVAL_MS) {
             return;
         }
-        if (Preferences.isCardAuthRequired()) {
+        if (Preferences.isAccountAuthRequired()) {
+            // 账号模式：密码不落盘，token 是唯一凭据；没有 token 就无从对账
+            String token = Preferences.getAuthToken();
+            if (token == null || token.isEmpty()) return;
+        } else if (Preferences.isCardAuthRequired()) {
             String token = Preferences.getAuthToken();
             boolean hasToken = token != null && !token.isEmpty();
             // 2026-10-04：token 被上一版误清、但卡密还在时也放行 —— 心跳会以「未登录」拒绝，
@@ -3495,7 +3692,9 @@ public final class NativeMenuController {
                 String deviceId = Preferences.getOrCreateDeviceId();
                 String gameId = Preferences.getAuthGameId();
                 String res;
-                if (Preferences.isCardAuthRequired()) {
+                if (!Preferences.isAuthModeOff()) {
+                    // card / account 共用 /v1/auth/heartbeat：body 相同（token/device/game），
+                    // 服务端按会话类型分支；account 不带任何卡密字段
                     JSONObject body = new JSONObject();
                     body.put("token", Preferences.getAuthToken());
                     body.put("device_id", deviceId);
@@ -3518,6 +3717,14 @@ public final class NativeMenuController {
                 }
                 JSONObject data = json.has("data") ? json.optJSONObject("data") : json;
                 if (data == null) data = json;
+                // 账号模式被顶号：401 detail 含「账号已在其他设备登录」/ reason=kicked
+                if (Preferences.isAccountAuthRequired() && isAccountKickedJson(json)) {
+                    Log.w(TAG, "renew kicked by another device (" + why + ")");
+                    grantRenewCycleDone = true;
+                    logAuthStoreVerdict("kick");
+                    mainHandler.post(() -> hardKickAuth("账号已在其他设备登录"));
+                    return;
+                }
                 // 认证失败分两档（2026-09-05 审查修正）：
                 // isHardAuthFailureJson 关键字命中 = 服务端权威卡密判定（封禁/删除/过期/解绑/设备）；
                 // looksLikeAuthFailure 是宽松形态（任意 detail/error，含网关 404/429/限流/非卡密错误）。
@@ -3528,7 +3735,9 @@ public final class NativeMenuController {
                     boolean authoritative = isHardAuthFailureJson(json);
                     Log.w(TAG, "renew auth fail (" + why + ", authoritative=" + authoritative
                             + "): " + json.optString("message", ""));
-                    if (coldStart && authoritative) {
+                    // account 模式不做硬踢：密码不落盘无法自愈，清档只会把用户挡在登录页且
+                    // 拿不到任何恢复手段（被顶号已在上面的 isAccountKickedJson 分支单独处理）。
+                    if (coldStart && authoritative && !Preferences.isAccountAuthRequired()) {
                         // 2026-10-04：设备漂移/会话失效属可自愈类（本地存着卡密），
                         // 先静默自愈重登；只有权威致命（封禁/用尽/过期/不存在）才踢。
                         // 二次修正：可自愈类失败**永远不踢**——自愈已试过或不可用时也不清档。
@@ -3563,7 +3772,22 @@ public final class NativeMenuController {
                 int cacheSec = data.optInt("offline_cache_seconds", 180);
                 JSONObject boot = data.optJSONObject("bootstrap");
                 String bootJson = boot != null ? boot.toString() : Preferences.getAuthBootstrapJson();
-                if (Preferences.isCardAuthRequired()) {
+                if (Preferences.isAccountAuthRequired()) {
+                    JSONObject accObj = data.optJSONObject("account");
+                    String accountJson = accObj != null
+                            ? accObj.toString() : Preferences.getAuthAccountJson();
+                    String token = data.optString("token", Preferences.getAuthToken());
+                    String expireAt = data.optString("expires_at", Preferences.getAuthExpireAt());
+                    if (boot == null) bootJson = data.toString();
+                    Preferences.saveAccountSession(token, System.currentTimeMillis(), cacheSec,
+                            expireAt, bootJson, grant, accountJson);
+                    if (data.has("menu_enabled")) {
+                        Preferences.setMenuEnabled(data.optBoolean("menu_enabled", true));
+                    }
+                    if (data.has("auth_mode")) {
+                        Preferences.setAuthMode(resolveAuthMode(data, Preferences.getAuthMode()));
+                    }
+                } else if (Preferences.isCardAuthRequired()) {
                     String token = data.optString("token", Preferences.getAuthToken());
                     String expireAt = data.optString("expires_at", Preferences.getAuthExpireAt());
                     JSONObject cardObj = data.optJSONObject("card");
@@ -3583,8 +3807,8 @@ public final class NativeMenuController {
                     if (data.has("menu_enabled")) {
                         Preferences.setMenuEnabled(data.optBoolean("menu_enabled", true));
                     }
-                    if (data.has("card_auth_enabled")) {
-                        Preferences.setCardAuthRequired(data.optBoolean("card_auth_enabled", false));
+                    if (data.has("auth_mode") || data.has("card_auth_enabled")) {
+                        Preferences.setAuthMode(resolveAuthMode(data, Preferences.getAuthMode()));
                     }
                 }
                 if (boot != null) {
@@ -3624,7 +3848,11 @@ public final class NativeMenuController {
     }
 
     private boolean shouldRunGrantBgRenew() {
-        // 存档里有登录态（卡密 token / grant / 卡密本体）才值得对账；与会话是否活着无关
+        // 存档里有登录态（账号/卡密 token / grant / 卡密本体）才值得对账；与会话是否活着无关
+        if (Preferences.isAccountAuthRequired()) {
+            String token = Preferences.getAuthToken();
+            return token != null && !token.isEmpty();
+        }
         if (Preferences.isCardAuthRequired()) {
             String token = Preferences.getAuthToken();
             if (token != null && !token.isEmpty()) return true;
@@ -3692,6 +3920,22 @@ public final class NativeMenuController {
         return false;
     }
 
+    /**
+     * 账号被顶号判定：同一账号只允许 1 台设备在线，第 2 台登录后旧设备心跳返回 401，
+     * detail 含「账号已在其他设备登录」或 reason=kicked。
+     */
+    private static boolean isAccountKickedJson(JSONObject json) {
+        if (json == null) return false;
+        String s = (json.optString("detail", "") + " " + json.optString("message", "")
+                + " " + json.optString("reason", "")).toLowerCase(Locale.ROOT);
+        if (s.trim().isEmpty()) {
+            s = json.toString().toLowerCase(Locale.ROOT);
+        }
+        return s.contains("其他设备") || s.contains("其他端") || s.contains("另一台")
+                || s.contains("another device") || s.contains("other device")
+                || s.contains("kicked");
+    }
+
     private static boolean isHardAuthFailureJson(JSONObject json) {
         if (json == null) return false;
         if (json.has("detail")) {
@@ -3750,6 +3994,11 @@ public final class NativeMenuController {
             Log.i(TAG, "[auth] self-heal already attempted this process, skip");
             return false;
         }
+        // account 模式密码不落盘 ⇒ 没有可用凭据，自愈路径不存在
+        if (Preferences.isAccountAuthRequired()) {
+            Log.i(TAG, "[auth] self-heal skipped: account mode has no stored credential");
+            return false;
+        }
         if (!Preferences.isCardAuthRequired()) return false;
         String card = Preferences.getAuthCardKey();
         if (card == null || card.isEmpty()) {
@@ -3801,6 +4050,23 @@ public final class NativeMenuController {
         }
     }
 
+    /** 用系统浏览器打开外链（公告「立即前往」与账号「注册」共用） */
+    private void openExternalUrl(String url) {
+        String u = url == null ? "" : url.trim();
+        if (u.isEmpty() || "null".equalsIgnoreCase(u)) {
+            showToast("链接无效", "error");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            appContext.startActivity(intent);
+        } catch (Exception e) {
+            Log.w(TAG, "openExternalUrl: " + e.getMessage());
+            showToast("无法打开链接", "error");
+        }
+    }
+
     private void doAuthLogin() {
         String card = cardInput != null ? cardInput.getText().toString().trim() : "";
         if (card.isEmpty()) {
@@ -3809,6 +4075,179 @@ public final class NativeMenuController {
         }
         showToast("登录中…", "info");
         authLoginWithCard(card, false);
+    }
+
+    /** 账号登录按钮置灰/恢复（防重复点击） */
+    private void setAccountLoginBusy(boolean busy) {
+        accountLoginInFlight = busy;
+        if (accountLoginBtn != null) {
+            accountLoginBtn.setEnabled(!busy);
+            accountLoginBtn.setAlpha(busy ? 0.55f : 1f);
+        }
+    }
+
+    /** 账号登录失败：清空密码框、恢复按钮、按服务端口径提示 */
+    private void failAccountLogin(String msg) {
+        final String text = msg == null || msg.isEmpty() ? "登录失败，请稍后重试" : msg;
+        mainHandler.post(() -> {
+            setAccountLoginBusy(false);
+            if (accountPassInput != null) accountPassInput.setText("");
+            showToast(text, "error");
+        });
+    }
+
+    /**
+     * 账号登录失败文案：401「账号或密码错误」/ 403「该游戏未开启账号登录」按服务端 detail 原样
+     * 呈现，其余取 detail，取不到才回通用文案（AuthClient 不透出 HTTP 状态码，只能按 detail 判定）。
+     */
+    private static String accountLoginErrorText(JSONObject root, JSONObject data) {
+        String detail = "";
+        if (root != null) {
+            Object d = root.opt("detail");
+            if (d instanceof String) detail = ((String) d).trim();
+        }
+        if (detail.isEmpty() && data != null) {
+            Object d = data.opt("detail");
+            if (d instanceof String) detail = ((String) d).trim();
+        }
+        if (!detail.isEmpty()) {
+            if (detail.contains("账号或密码错误")) return "账号或密码错误";
+            if (detail.contains("未开启账号登录")) return "该游戏未开启账号登录";
+            if (!looksLikeRawCode(detail)) return shortenToast(detail);
+            return "登录失败，请稍后重试";
+        }
+        return friendlyAuthError(root, "登录失败，请稍后重试");
+    }
+
+    /**
+     * 账号密码登录（POST /v1/auth/account-login）。
+     *
+     * <p>与卡密登录同口径：必须拿到 v2 票并被 native 接受才允许落盘成功；维护态（menu_enabled=false）
+     * 不激活零掩码票、只保留会话。密码只在本方法栈内使用，<b>绝不落盘</b>。
+     */
+    private void doAccountLogin() {
+        if (accountLoginInFlight) return;
+        String user = accountUserInput != null ? accountUserInput.getText().toString().trim() : "";
+        String pass = accountPassInput != null ? accountPassInput.getText().toString() : "";
+        if (user.isEmpty()) {
+            showToast("请输入账号", "error");
+            return;
+        }
+        if (pass.isEmpty()) {
+            showToast("请输入密码", "error");
+            return;
+        }
+        setAccountLoginBusy(true);
+        showToast("登录中…", "info");
+        runAuth(() -> {
+            try {
+                ModBridge.syncAuthGameIdFromNative();
+                String deviceId = Preferences.getOrCreateDeviceId();
+                String gameId = Preferences.getAuthGameId();
+                Log.i(TAG, "account login with game_id=" + gameId);
+                JSONObject body = new JSONObject();
+                body.put("username", user);
+                body.put("password", pass);
+                body.put("game_id", gameId);
+                body.put("device_id", deviceId);
+                String loginRes = AuthClient.request(Preferences.getAuthBaseUrl(), "POST",
+                        "/v1/auth/account-login", body.toString(), null);
+                JSONObject loginJson = new JSONObject(loginRes);
+
+                // AuthClient / 网关失败：{ok:false,message}
+                if (loginJson.has("ok") && !loginJson.optBoolean("ok", true)) {
+                    failAccountLogin(accountLoginErrorText(loginJson, null));
+                    return;
+                }
+                JSONObject data = loginJson.optJSONObject("data");
+                if (data == null) data = loginJson;
+                if (looksLikeAuthFailure(loginJson, data)) {
+                    failAccountLogin(accountLoginErrorText(loginJson, data));
+                    return;
+                }
+                String token = data.optString("token", loginJson.optString("token", ""));
+                if (token.isEmpty()) {
+                    failAccountLogin("登录失败：会话票据缺失，请稍后重试");
+                    return;
+                }
+                JSONObject accObj = data.optJSONObject("account");
+                String accountJson = accObj != null ? accObj.toString() : "{}";
+                String grant = Preferences.pickGrant(data);
+                int cacheSec = data.optInt("offline_cache_seconds", data.optInt("cache_sec", 600));
+                String expireAt = data.optString("expires_at", "");
+
+                JSONObject bootData = data.optJSONObject("bootstrap");
+                String bootRes = bootData != null ? bootData.toString() : "{}";
+                if (bootData == null) {
+                    String fetched = AuthClient.request(Preferences.getAuthBaseUrl(), "GET",
+                            "/v1/bootstrap?game_id=" + Uri.encode(gameId)
+                                    + "&device_id=" + Uri.encode(deviceId)
+                                    + "&logged_in=true",
+                            null, token);
+                    JSONObject boot = new JSONObject(fetched);
+                    bootData = boot.has("data") ? boot.optJSONObject("data") : boot;
+                    bootRes = fetched;
+                }
+                if (bootData != null) {
+                    if (grant.isEmpty()) {
+                        grant = Preferences.pickGrant(bootData);
+                    }
+                    if (bootData.has("menu_enabled")) {
+                        Preferences.setMenuEnabled(bootData.optBoolean("menu_enabled", true));
+                    }
+                    if (bootData.has("auth_mode")) {
+                        Preferences.setAuthMode(
+                                resolveAuthMode(bootData, Preferences.AUTH_MODE_ACCOUNT));
+                    }
+                }
+                boolean menuDisabled = !Preferences.isMenuEnabled();
+                if (menuDisabled) {
+                    Log.i(TAG, "[auth] menu disabled by server; skip grant activation (native rejects mask=0)");
+                } else {
+                    if (grant.isEmpty()) {
+                        Log.w(TAG, "[auth] account login ok(token) but no v2 grant2; refuse to store session");
+                        failAccountLogin("授权票据缺失，请稍后重试或联系客服");
+                        return;
+                    }
+                    if (!ModBridge.applyGrantNow(grant, deviceId, gameId)) {
+                        Log.w(TAG, "[auth] native rejected this grant2 (account login); refuse to store session");
+                        failAccountLogin("授权票据校验未通过，请稍后重试或联系客服");
+                        return;
+                    }
+                }
+                Preferences.saveAccountSession(token, System.currentTimeMillis(), cacheSec,
+                        expireAt, bootRes, menuDisabled ? "" : grant, accountJson);
+                if (menuDisabled) {
+                    bridge.lockAllFeatures();
+                }
+                String welcome = "";
+                if (accObj != null) {
+                    welcome = accObj.optString("display_name", "").trim();
+                    if (welcome.isEmpty()) welcome = accObj.optString("username", "").trim();
+                    if ("null".equalsIgnoreCase(welcome)) welcome = "";
+                }
+                final String greet = welcome;
+                mainHandler.post(() -> {
+                    setAccountLoginBusy(false);
+                    if (accountPassInput != null) accountPassInput.setText("");
+                    enforceServerFeatureFlags();
+                    updateAccountTabVisibility();
+                    refreshAuthStatus();
+                    refreshFeatures();
+                    grantRenewCycleDone = true;
+                    if (!Preferences.isMenuEnabled()) {
+                        showToast("游戏停止使用，功能已关闭", "error");
+                    } else if (greet.isEmpty()) {
+                        showToast("登录成功", "success");
+                    } else {
+                        showToast("登录成功，欢迎 " + greet, "success");
+                    }
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "account login", e);
+                failAccountLogin(friendlyExceptionMessage(e));
+            }
+        });
     }
 
     /**
@@ -3890,8 +4329,8 @@ public final class NativeMenuController {
                         // feature_grant 无对应后端字段，留着只会让「取不到票」被一个恒空串掩盖。
                         grant = Preferences.pickGrant(bootData);
                     }
-                    if (bootData.has("card_auth_enabled")) {
-                        Preferences.setCardAuthRequired(bootData.optBoolean("card_auth_enabled", true));
+                    if (bootData.has("auth_mode") || bootData.has("card_auth_enabled")) {
+                        Preferences.setAuthMode(resolveAuthMode(bootData, Preferences.AUTH_MODE_CARD));
                     }
                     if (bootData.has("menu_enabled")) {
                         Preferences.setMenuEnabled(bootData.optBoolean("menu_enabled", true));

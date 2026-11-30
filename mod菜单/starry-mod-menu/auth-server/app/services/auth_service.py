@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..deviceid import is_valid_device_id
+from . import wp_auth
 from .events import record_auth_event
 from .presence import clear_card_presence, touch_presence
 from ..models import (
@@ -25,6 +26,7 @@ from ..models import (
     OnlinePresence,
     SessionToken,
     ToastMessage,
+    game_auth_mode,
 )
 from ..security import add_duration, utcnow
 from .grant_service import (GrantSigningError, compute_feat_mask,
@@ -515,6 +517,213 @@ def login_card(
     }
 
 
+# ---------------------------------------------------------------- 社区账号（account）
+# 2026-12-01（lead 定）：games.auth_mode='account' 的游戏用社区账号（星光后台直读 WordPress 库）
+# 登录。设备口径：**不绑定设备指纹**（一个账号可以在任意设备登录），但会话 token 与登录时的
+# device_id 绑定 —— 心跳仍校验设备号，token 被复制到别的机器用不了；换机需重新登录。
+# 同一账号同时只允许 1 台在线（第 2 台登录撤销旧会话）。
+ACCOUNT_BAD_CREDENTIALS = "用户名或密码错误"
+ACCOUNT_AUTH_DISABLED = "该游戏未开启账号登录"
+ACCOUNT_KICKED = "账号已在其他设备登录，本机会话已失效"
+ACCOUNT_UNAVAILABLE = "账号服务暂不可用，请稍后重试"
+
+
+def _account_payload(
+    wp_user_id: int,
+    user_login: str,
+    display_name: Optional[str],
+    vip: dict[str, Any],
+) -> dict[str, Any]:
+    """账号信息公开部分（不含任何凭证；VIP 结论每次重新读，过期即降级）。"""
+    return {
+        "wp_user_id": int(wp_user_id),
+        "username": user_login,
+        "display_name": display_name or user_login,
+        "vip_level": int(vip.get("vip_level") or 0),
+        "vip_name": vip.get("vip_name"),
+        "vip_exp_date": vip.get("vip_exp_date"),
+    }
+
+
+def _revoke_account_sessions(db: Session, wp_user_id: int) -> int:
+    """撤销该社区账号下全部未撤销会话（单设备在线：新登录顶掉旧登录）。"""
+    return (
+        db.query(SessionToken)
+        .filter(
+            SessionToken.wp_user_id == wp_user_id,
+            SessionToken.revoked.is_(False),
+        )
+        .update({"revoked": True}, synchronize_session=False)
+    )
+
+
+def login_account(
+    db: Session,
+    username: str,
+    password: str,
+    game_id: str,
+    device_id: str,
+    request: Any = None,
+) -> dict[str, Any]:
+    """社区账号登录（auth_mode='account' 的游戏）。
+
+    与 login_card 返回结构对齐：card=None，账号信息放 account。
+    凭证错误统一 401 ACCOUNT_BAD_CREDENTIALS（不区分用户不存在/密码错，防枚举）。
+
+    设备口径：**不绑定设备指纹**——不写 card_devices、不做换机判定；但会话 token 与
+    本次登录的 device_id 绑定，heartbeat 会校验设备号（token 被复制到别的机器用不了），
+    换机必须重新登录。单设备在线由「新登录撤销同账号旧会话」保证。
+    """
+    settings = get_settings()
+    if not is_valid_device_id(device_id):
+        raise HTTPException(400, "设备标识无效")
+    _require_signing_ready()
+
+    game = db.query(Game).filter(Game.game_id == game_id).first()
+    if game is None or not bool(game.enabled) or game_auth_mode(game) != "account":
+        # 未注册 / 未启用 / 不是账号模式：一律按「该游戏未开启账号登录」拒绝
+        record_auth_event(
+            db,
+            "login_fail",
+            game_id=game_id,
+            device_id=device_id,
+            result="deny",
+            reason="account_auth_disabled",
+            identity="account",
+            request=request,
+        )
+        raise HTTPException(403, ACCOUNT_AUTH_DISABLED)
+
+    login = (username or "").strip()
+    try:
+        user = wp_auth.find_wp_user(login)
+        stored = wp_auth.password_hash_of(user["id"]) if user else None
+        ok = wp_auth.wp_check_password(password or "", stored or wp_auth.dummy_hash())
+        if not user or not stored or not ok:
+            record_auth_event(
+                db,
+                "login_fail",
+                game_id=game_id,
+                device_id=device_id,
+                wp_user_id=int(user["id"]) if user else None,
+                detail=("wp#%d" % int(user["id"])) if user else None,
+                result="deny",
+                reason="bad_credentials",
+                identity="account",
+                request=request,
+            )
+            raise HTTPException(401, ACCOUNT_BAD_CREDENTIALS)
+        vip = wp_auth.get_vip_info(int(user["id"]))
+    except wp_auth.WpLookupError as exc:
+        log.warning("社区库不可用：%s", exc)
+        raise HTTPException(503, ACCOUNT_UNAVAILABLE) from exc
+
+    uid = int(user["id"])
+    token = secrets.token_urlsafe(32)
+    expires_at = utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
+    # 单设备在线：先撤掉该账号的全部旧会话（含同设备重复登录）
+    _revoke_account_sessions(db, uid)
+    db.query(SessionToken).filter(
+        SessionToken.device_id == device_id,
+        SessionToken.game_id == game_id,
+        SessionToken.revoked.is_(False),
+    ).update({"revoked": True})
+    session = SessionToken(
+        token=token,
+        card_id=None,
+        wp_user_id=uid,
+        wp_username=user["user_login"],
+        game_id=game_id,
+        device_id=device_id,
+        expires_at=expires_at,
+        last_seen_at=utcnow(),
+    )
+    db.add(session)
+    touch_presence(db, game_id, device_id, wp_user_id=uid, verified=True)
+    # 先签票、后落库：签发失败整体回滚，不留会话/presence
+    boot = build_bootstrap(db, game_id, logged_in=True)
+    grant2 = _issue_menu_grant(
+        db,
+        device_id=device_id,
+        game_id=game_id,
+        boot=boot,
+        token=token,
+        offline_cache_seconds=settings.offline_cache_seconds,
+    )
+    db.commit()
+    record_auth_event(
+        db,
+        "login_ok",
+        game_id=game_id,
+        device_id=device_id,
+        wp_user_id=uid,
+        detail=f"wp#{uid}",
+        result="ok",
+        identity="account",
+        request=request,
+    )
+    return {
+        "token": token,
+        "expires_at": expires_at.isoformat(),
+        "offline_cache_seconds": settings.offline_cache_seconds,
+        "card": None,
+        "account": _account_payload(uid, user["user_login"], user.get("display_name"), vip),
+        "bootstrap": boot,
+        "grant2": grant2,
+    }
+
+
+def _heartbeat_account(
+    db: Session,
+    session: SessionToken,
+    device_id: str,
+    request: Any = None,
+) -> dict[str, Any]:
+    """账号会话的心跳：重新读 VIP（过期即降级），不涉及卡密与设备绑定。"""
+    settings = get_settings()
+    game = db.query(Game).filter(Game.game_id == session.game_id).first()
+    if game is None or game_auth_mode(game) != "account":
+        session.revoked = True
+        db.commit()
+        raise HTTPException(403, ACCOUNT_AUTH_DISABLED)
+    uid = int(session.wp_user_id)
+    try:
+        user = wp_auth.find_wp_user_by_id(uid)
+        if user is None:
+            raise HTTPException(401, "账号不存在，请重新登录")
+        vip = wp_auth.get_vip_info(uid)
+    except wp_auth.WpLookupError as exc:
+        # 社区库故障不踢人：会话保留，客户端下次心跳再试（fail closed 只针对放行）
+        log.warning("社区库不可用：%s", exc)
+        raise HTTPException(503, ACCOUNT_UNAVAILABLE) from exc
+    now = utcnow()
+    session.last_seen_at = now
+    session.expires_at = now + timedelta(minutes=settings.access_token_expire_minutes)
+    touch_presence(db, session.game_id, device_id, wp_user_id=uid, verified=True)
+    boot = build_bootstrap(db, session.game_id, logged_in=True)
+    grant2 = _issue_menu_grant(
+        db,
+        device_id=device_id,
+        game_id=session.game_id,
+        boot=boot,
+        token=session.token,
+        offline_cache_seconds=settings.offline_cache_seconds,
+    )
+    db.commit()
+    return {
+        "token": session.token,
+        "expires_at": session.expires_at.isoformat(),
+        "offline_cache_seconds": settings.offline_cache_seconds,
+        "card": None,
+        "account": _account_payload(
+            uid, user["user_login"], user.get("display_name"), vip
+        ),
+        "bootstrap": boot,
+        "grant2": grant2,
+        "authorized": True,
+    }
+
+
 def unbind_card(
     db: Session, card_key: str, device_id: str, request: Any = None
 ) -> dict[str, Any]:
@@ -583,6 +792,23 @@ def heartbeat(
     _require_signing_ready()
     session = db.query(SessionToken).filter(SessionToken.token == token).first()
     if not session or session.revoked:
+        # 账号会话被「单设备在线」顶掉时给明确原因（客户端据此提示「已在别处登录」）；
+        # 仅当同一账号存在更新的有效会话时才判定被顶号，避免把过期/登出误报成顶号。
+        if session is not None and int(session.wp_user_id or 0) > 0:
+            # 只有「同账号还有别的**未过期且未撤销**会话」才算被顶号；
+            # 单纯过期（没有新登录）不该报「已在其他设备登录」。
+            other = (
+                db.query(SessionToken.id)
+                .filter(
+                    SessionToken.wp_user_id == session.wp_user_id,
+                    SessionToken.revoked.is_(False),
+                    SessionToken.id != session.id,
+                    SessionToken.expires_at > utcnow(),
+                )
+                .first()
+            )
+            if other is not None:
+                raise HTTPException(401, ACCOUNT_KICKED)
         raise HTTPException(401, "会话无效，请重新登录")
     if session.game_id != game_id:
         raise HTTPException(401, "会话与设备/游戏不匹配")
@@ -609,6 +835,15 @@ def heartbeat(
         session.revoked = True
         db.commit()
         raise HTTPException(401, "会话已过期，请重新登录")
+
+    # 2026-12-01：会话分两种 —— 卡密会话（card_id）与社区账号会话（wp_user_id）。
+    # 账号会话没有卡密，直接走账号分支；两者都为空说明是脏数据，按无效会话处理。
+    if session.card_id is None:
+        if int(session.wp_user_id or 0) > 0:
+            return _heartbeat_account(db, session, device_id, request=request)
+        session.revoked = True
+        db.commit()
+        raise HTTPException(401, "会话无效，请重新登录")
 
     card = db.query(CardKey).filter(CardKey.id == session.card_id).first()
     if not card:
@@ -821,9 +1056,10 @@ def build_bootstrap(db: Session, game_id: str, logged_in: bool = False) -> dict[
     # 新包必须先到后台建游戏并连通，功能开关全部由后台下发；未注册不得放行。
     registered = game is not None
     menu_enabled = bool(game.enabled) if registered else False
-    card_auth_enabled = (
-        bool(getattr(game, "card_auth_enabled", False)) if registered else False
-    )
+    # 2026-12-01：登录模式以 games.auth_mode 为准（off/card/account）；
+    # card_auth_enabled 降级为派生字段（== 'card'），老客户端仍读它。
+    auth_mode = game_auth_mode(game) if registered else "off"
+    card_auth_enabled = auth_mode == "card"
 
     return {
         "game_id": game_id,
@@ -854,6 +1090,8 @@ def build_bootstrap(db: Session, game_id: str, logged_in: bool = False) -> dict[
         "startup_toasts": startup_toasts,
         "toasts": {},  # 兼容旧字段；业务提示改由客户端固定文案
         "menu_enabled": menu_enabled,
+        # 权威三态（2026-12-01）：off=免登录 / card=卡密 / account=社区账号
+        "auth_mode": auth_mode,
         "card_auth_enabled": card_auth_enabled,
         "offline_cache_seconds": get_settings().offline_cache_seconds,
     }
@@ -880,7 +1118,8 @@ def bootstrap_with_grant(
     if did and not is_valid_device_id(did):
         did = ""
     if did:
-        open_mode = not boot.get("card_auth_enabled", True)
+        # 只有 off（免登录）才下发 open 票；account 模式不发 —— 必须先账号登录
+        open_mode = boot.get("auth_mode") == "off"
         # 2026-11-23（lead 定）：未注册 game_id 不签票 —— 没有票客户端就锁死全部功能，
         # 这是「新包必须先到后台建游戏并连通才能用功能」的执行点。
         registered = (

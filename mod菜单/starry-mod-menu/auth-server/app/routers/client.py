@@ -3,7 +3,13 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Game, SessionToken
-from ..schemas import HeartbeatRequest, LoginRequest, PresenceRequest, UnbindRequest
+from ..schemas import (
+    AccountLoginRequest,
+    HeartbeatRequest,
+    LoginRequest,
+    PresenceRequest,
+    UnbindRequest,
+)
 from ..security_guard import client_ip
 from ..services import auth_service, dropstats, trust
 from ..services.events import record_failure_event, record_guest_seen
@@ -23,6 +29,15 @@ def _deny_reason(status_code: int, detail: str) -> str:
     text = detail or ""
     if "设备标识无效" in text:
         return "bad_device"
+    # 2026-12-01 社区账号（auth_mode=account）
+    if "未开启账号登录" in text:
+        return "account_auth_disabled"
+    if "用户名或密码错误" in text:
+        return "bad_credentials"
+    if "其他设备登录" in text:
+        return "kicked"
+    if "账号不存在" in text:
+        return "not_found"
     if status_code == 404 or "不存在" in text:
         return "not_found"
     if "封禁" in text:
@@ -38,6 +53,18 @@ def _deny_reason(status_code: int, detail: str) -> str:
     if status_code == 429:
         return "rate_limited"
     return "denied"
+
+
+def _session_identity(db: Session, token: str | None) -> tuple[str | None, int | None]:
+    """心跳失败时补身份：账号会话标 identity=account（带 wp_user_id），其余留 None（不猜）。"""
+    tok = (token or "").strip()
+    if not tok:
+        return None, None
+    row = db.query(SessionToken.wp_user_id).filter(SessionToken.token == tok).first()
+    uid = int(row[0]) if row and row[0] else 0
+    if uid > 0:
+        return "account", uid
+    return None, None
 
 
 @router.post("/auth/login")
@@ -67,6 +94,34 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
         raise
 
 
+@router.post("/auth/account-login")
+def account_login(
+    body: AccountLoginRequest, request: Request, db: Session = Depends(get_db)
+):
+    """社区账号登录（2026-12-01，auth_mode='account' 的游戏）。
+
+    与 /auth/login 共用一份限流桶（同一 IP 连续试错不该因为换个入口就绕过）。
+    失败事件由 service 层写（要带 identity=account 与 wp_user_id），这里不重复记；
+    凭证错误统一 401，响应体不区分「无此账号」与「密码错」。
+    """
+    assert_card_login_not_rate_limited(request)
+    try:
+        data = auth_service.login_account(
+            db,
+            body.username,
+            body.password,
+            body.game_id,
+            body.device_id,
+            request=request,
+        )
+        clear_card_login_failures(request)
+        return {"ok": True, "message": "登录成功", "data": data}
+    except HTTPException as exc:
+        if exc.status_code in (401, 403, 404):
+            record_card_login_failure(request)
+        raise
+
+
 @router.post("/auth/heartbeat")
 def heartbeat(body: HeartbeatRequest, request: Request, db: Session = Depends(get_db)):
     try:
@@ -76,12 +131,17 @@ def heartbeat(body: HeartbeatRequest, request: Request, db: Session = Depends(ge
         )
         return {"ok": True, "message": "ok", "data": data}
     except HTTPException as exc:
-        # 心跳成功不写事件（避免刷屏）；只在状态变化/被拒时记一条，便于按设备追溯
+        # 心跳成功不写事件（避免刷屏）；只在状态变化/被拒时记一条，便于按设备追溯。
+        # 账号会话（card_id 为空、wp_user_id 有值）要标 identity=account，否则设备日志
+        # 会把账号用户当成卡密/游客。
+        identity, wp_user_id = _session_identity(db, body.token)
         record_failure_event(
             db,
             "heartbeat_fail",
             game_id=body.game_id,
             device_id=body.device_id,
+            wp_user_id=wp_user_id,
+            identity=identity,
             reason=_deny_reason(exc.status_code, str(exc.detail)),
             request=request,
         )

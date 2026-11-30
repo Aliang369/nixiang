@@ -1,12 +1,52 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text, UniqueConstraint, func, text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    bindparam,
+    case,
+    func,
+    literal,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
+
+# ---- 游戏登录模式三态（2026-12-01）----
+# games.auth_mode 是权威字段：off=免登录（默认）/ card=卡密 / account=社区账号。
+# games.card_auth_enabled 降级为派生/兼容字段（== auth_mode=='card'），老后台/老客户端仍读它。
+AUTH_MODES = ("off", "card", "account")
+
+
+def game_auth_mode(g) -> str:
+    """取游戏的权威登录模式；历史行 auth_mode 为空时按 card_auth_enabled 兜底。"""
+    mode = (getattr(g, "auth_mode", None) or "").strip().lower()
+    if mode in AUTH_MODES:
+        return mode
+    return "card" if bool(getattr(g, "card_auth_enabled", False)) else "off"
+
+
+class _DerivedProperty(property):
+    """派生字段专用 property：类级被当作「可写列」解析时给出明确报错。
+
+    SQLAlchemy 的 bulk update 不认 property，也不认 hybrid setter：它把类级属性当列，
+    直接对值做赋值（实测会把布尔写进 auth_mode 变成 '0'/'1'）。这里补一个钩子，
+    让那条路在 Python 侧就失败，并指向唯一正确写法。
+    """
+
+    def _bulk_update_tuples(self, value):  # SQLAlchemy bulk update 的取值钩子
+        raise TypeError(
+            "card_auth_enabled 是派生字段，禁止 bulk update："
+            "请用 {Game.auth_mode: card_auth_enabled_case(True)} 显式写 CASE"
+        )
 
 
 class Game(Base):
@@ -18,9 +58,43 @@ class Game(Base):
     # 菜单模板 id，对应 menu_templates.template_id；用于一键同步功能门控
     menu_template: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
-    # True=客户端需卡密登录并显示账号 Tab；False=隐藏账号 Tab（默认关卡密），功能仍由服务端下发
-    # 2026-11-23（lead 定）：默认 False —— 后台新建游戏默认关卡密，只有显式打开才要求卡密登录
-    card_auth_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    # 权威登录模式三态（2026-12-01）：off=免登录 / card=卡密 / account=社区账号。
+    # 一切读写以本列为准；card_auth_enabled 只是它的派生兼容字段（见下面的 property）。
+    auth_mode: Mapped[str] = mapped_column(
+        String(8), default="off", server_default="off", nullable=False
+    )
+    # 历史列 games.card_auth_enabled：只在「老库数据」层面还有意义（启动期回填要读它，
+    # 老库/新库建表都要有这一列）。ORM 不直接用它，对外只暴露下面的 property。
+    _card_auth_enabled_legacy: Mapped[Optional[bool]] = mapped_column(
+        "card_auth_enabled", Boolean, nullable=True
+    )
+
+    @_DerivedProperty
+    def card_auth_enabled(self) -> bool:
+        """派生兼容字段（True == auth_mode=='card'）；老后台/老客户端仍按这个名字读写。"""
+        return (self.auth_mode or "").strip().lower() == "card"
+
+    @card_auth_enabled.setter
+    def card_auth_enabled(self, value: Optional[bool]) -> None:
+        """写 True → 'card'；写 False → 当前是 card 才降级 'off'，否则不动（不误伤 account）。
+
+        **只对 ORM 对象赋值生效；禁止用它做 bulk update。**
+        bulk update 不走 setter（它只认「列 + 值」），实测会把布尔直接写进 auth_mode，
+        落成 '0'/'1' 脏值；所以类级那条路已被 _DerivedProperty 直接拦成 TypeError。
+        批量改登录模式必须显式用 CASE：
+
+            db.query(Game).update(
+                {Game.auth_mode: card_auth_enabled_case(True)}, synchronize_session=False
+            )
+        """
+        if value is None:
+            return
+        if value:
+            self.auth_mode = "card"
+        elif (self.auth_mode or "").strip().lower() == "card":
+            self.auth_mode = "off"
+
+
     # 星光包下载渠道（JSON 数组 [{name,url}]，最多 3 个；旧数据为纯 URL 字符串）
     download_url: Mapped[Optional[str]] = mapped_column(String(2048), nullable=True)
     # 游戏渠道：2026-11-22 起改为多值，统一由 GameChannel 表维护。
@@ -33,6 +107,32 @@ class Game(Base):
     # 最近编辑时间（后台每次修改游戏自动刷新）
     updated_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True, onupdate=func.now()
+    )
+
+
+def card_auth_enabled_case(value: Any) -> Any:
+    """card_auth_enabled 派生字段的**唯一** SQL 批量写入表达式（CASE）。
+
+    语义与 Game.card_auth_enabled 的 setter 逐字一致：True → 'card'；False 只在当前是
+    'card' 时降级 'off'（不误伤 'account'），其它情况原值不动。生成 SQL：
+
+        SET auth_mode = CASE WHEN :card_auth_enabled THEN 'card'
+                             ELSE CASE WHEN auth_mode = 'card' THEN 'off'
+                                       ELSE auth_mode END END
+
+    用法（bulk update 必须走这条，不能传 card_auth_enabled 本身）：
+
+        db.query(Game).filter(...).update(
+            {Game.auth_mode: card_auth_enabled_case(True)}, synchronize_session=False
+        )
+    """
+    flag = bindparam("card_auth_enabled", bool(value), type_=Boolean)
+    return case(
+        (flag, literal("card")),
+        else_=case(
+            (Game.auth_mode == "card", literal("off")),
+            else_=Game.auth_mode,
+        ),
     )
 
 
@@ -103,7 +203,11 @@ class SessionToken(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     token: Mapped[str] = mapped_column(String(128), unique=True, index=True)
-    card_id: Mapped[int] = mapped_column(Integer, index=True)
+    # 会话主体二选一：卡密会话存 card_id；社区账号会话存 wp_user_id（card_id 为空）
+    card_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
+    # 社区账号会话（2026-12-01）：WordPress 用户 ID 与登录名（用户名仅留档，便于后台追溯）
+    wp_user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
+    wp_username: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     game_id: Mapped[str] = mapped_column(String(64), index=True)
     device_id: Mapped[str] = mapped_column(String(128), index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -210,6 +314,8 @@ class OnlinePresence(Base):
     game_id: Mapped[str] = mapped_column(String(64), index=True)
     device_id: Mapped[str] = mapped_column(String(128), index=True)
     card_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # 社区账号会话的在线归属（2026-12-01）；卡密在线行为 NULL，二者互斥
+    wp_user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     # 首次观察时间：**只有新写入的行才赋值**；加列前的历史行为 NULL（= unknown，不假装知道）
     created_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -249,6 +355,8 @@ class AuthEvent(Base):
     # 合法设备号原样存；非法/可疑只存 deviceid.device_fingerprint() 的 bad_xxx
     device_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     card_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # 社区账号身份（2026-12-01）：账号登录事件带 wp_user_id；卡密/游客事件为 NULL
+    wp_user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
     detail: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     # ok | deny | error —— 只有结果码，不放凭证
     result: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)

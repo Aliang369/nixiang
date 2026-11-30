@@ -13,14 +13,30 @@
       if (renderTable) await loadGamesTable();
     }
 
+    /** 登录模式取权威三态；老数据缺 auth_mode 时按派生字段回退（2026-12-01） */
+    function gameAuthMode(g) {
+      const m = (g && g.auth_mode) || '';
+      if (m === 'card' || m === 'account' || m === 'off') return m;
+      return (g && g.card_auth_enabled === false) ? 'off' : 'card';
+    }
+
+    /** 列表标签：需卡密 / 社区账号 / 仅联网 */
+    function authModeTag(g) {
+      const m = gameAuthMode(g);
+      if (m === 'account') return '<span class="tag acc">社区账号</span>';
+      if (m === 'card') return '<span class="tag ok">需卡密</span>';
+      return '<span class="tag warn">仅联网</span>';
+    }
+
     async function loadGamesTable() {
       const qs = new URLSearchParams();
       const q = document.getElementById('g-q')?.value.trim() || '';
       const en = boolParam(document.getElementById('g-enabled')?.value || '');
-      const ca = boolParam(document.getElementById('g-card-auth')?.value || '');
+      // 登录模式三态筛选（2026-12-01）：空=全部，其余直接传 auth_mode
+      const am = document.getElementById('g-card-auth')?.value || '';
       if (q) qs.set('q', q);
       if (en) qs.set('enabled', en);
-      if (ca) qs.set('card_auth_enabled', ca);
+      if (am) qs.set('auth_mode', am);
       qs.set('page', String(gamesPage));
       qs.set('page_size', String(gamesPageSize));
       const data = await api('/v1/admin/games?' + qs.toString());
@@ -35,9 +51,7 @@
             ? g.channels.map(c => `<span class="tag">${escapeHtml(c)}</span>`).join(' ')
             : '<span class="muted">—</span>'}</td>
           <td>${g.menu_template ? `<code>${escapeHtml(g.menu_template)}</code>` : '<span class="muted">未绑定</span>'}</td>
-          <td>${g.card_auth_enabled !== false
-            ? '<span class="tag ok">需卡密</span>'
-            : '<span class="tag warn">仅联网</span>'}</td>
+          <td>${authModeTag(g)}</td>
           <td>${g.enabled ? statusTag('active') : statusTag('banned')}</td>
           <td>${g.request_updates_enabled === false
             ? '<span class="tag bad">更新已停用</span>'
@@ -60,7 +74,7 @@
       closeGameRowMenu();
       const g = gamesRows.find(x => x.id === id) || gamesCache.find(x => x.id === id);
       if (!g) { toast('游戏数据不存在'); return; }
-      const noCard = g.card_auth_enabled === false;
+      const mode = gameAuthMode(g);
       const disabled = !g.enabled;
       // 「请求更新」展示开关（2026-11-22）：默认开；false=已停用更新
       const reqOff = g.request_updates_enabled === false;
@@ -70,7 +84,9 @@
       menu.innerHTML = `
         <div class="crm-item" data-act="edit">编辑游戏</div>
         <div class="crm-item" data-act="features">功能管理</div>
-        <div class="crm-item" data-act="card">${noCard ? '开启卡密' : '关闭卡密'}</div>
+        ${mode !== 'card' ? '<div class="crm-item" data-act="card">切换为卡密登录</div>' : ''}
+        ${mode !== 'account' ? '<div class="crm-item" data-act="account">切换为社区账号</div>' : ''}
+        ${mode !== 'off' ? '<div class="crm-item" data-act="off">关闭登录（仅联网）</div>' : ''}
         <div class="crm-item" data-act="toggle">${disabled ? '开启游戏' : '停止游戏'}</div>
         <div class="crm-item" data-act="update">${reqOff ? '启用更新' : '停用更新'}</div>
         <div class="crm-item crm-danger" data-act="del">删除游戏</div>`;
@@ -82,7 +98,7 @@
         closeGameRowMenu();
         if (act === 'edit') openGameModal(g);
         else if (act === 'features') goManageFeatures(g.game_id);
-        else if (act === 'card') toggleCardAuth(g.id, noCard);
+        else if (act === 'card' || act === 'account' || act === 'off') setAuthMode(g.id, act);
         else if (act === 'toggle') toggleGame(g.id, disabled);
         else if (act === 'update') toggleRequestUpdates(g.id, reqOff);
         else if (act === 'del') delGame(g.id, g.game_id);
@@ -91,7 +107,7 @@
       gameRowMenuEl = menu;
       const r = ev.currentTarget.getBoundingClientRect();
       menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 148)) + 'px';
-      menu.style.top = Math.min(r.bottom + 4, window.innerHeight - 260) + 'px';
+      menu.style.top = Math.min(r.bottom + 4, window.innerHeight - 320) + 'px';
     }
 
     function openGameModal(game) {
@@ -116,12 +132,13 @@
               searchPlaceholder: '搜索模板名称 / id',
             })}
           </div>
-          <div class="full"><label>卡密启用</label>
-            <select id="m-g-card-auth">
-              <option value="1" ${(game && game.card_auth_enabled === true) ? 'selected' : ''}>开启（需卡密 + 显示账号 Tab）</option>
-              <option value="0" ${(!game || game.card_auth_enabled === false) ? 'selected' : ''}>关闭（隐藏账号 Tab，仅需联网）</option>
+          <div class="full"><label>登录模式</label>
+            <select id="m-g-auth-mode">
+              <option value="off" ${(!game || gameAuthMode(game) === 'off') ? 'selected' : ''}>仅联网（不校验登录，仍需拉取服务器配置）</option>
+              <option value="card" ${(game && gameAuthMode(game) === 'card') ? 'selected' : ''}>需卡密（卡密登录 + 显示账号 Tab）</option>
+              <option value="account" ${(game && gameAuthMode(game) === 'account') ? 'selected' : ''}>社区账号（社区账号密码登录，不查卡密）</option>
             </select>
-            <p class="muted" style="margin:6px 0 0">关闭后客户端不走卡密登录，但仍需成功拉取服务器配置才能用功能；游戏未在后台注册时功能一律不可用。</p>
+            <p class="muted" style="margin:6px 0 0">仅联网：客户端不校验登录，但仍需成功拉取服务器配置才能用功能，游戏未在后台注册时功能一律不可用；需卡密：玩家输入卡密登录；社区账号：玩家用社区账号密码登录，不再发卡密。</p>
           </div>
           <div class="full"><label>下载渠道（前端下载弹窗展示，最多 3 个，可空）</label>
             <div id="m-g-dl-rows"></div>
@@ -320,7 +337,8 @@
         const game_id = document.getElementById('m-g-id').value.trim();
         const name = document.getElementById('m-g-name').value.trim();
         const menu_template = getGamePickerValue('m-g-template') || null;
-        const card_auth_enabled = document.getElementById('m-g-card-auth').value === '1';
+        // 登录模式三态（2026-12-01）：只提交 auth_mode，不再同时提交 card_auth_enabled
+        const auth_mode = document.getElementById('m-g-auth-mode').value;
         // 空渠道传空串而非 null：PATCH 中 null=不更新，无法清空
         const download_url = collectGameDownloads() || '';
         // 渠道多选：始终传数组；空数组=清空该游戏全部渠道
@@ -331,7 +349,7 @@
           const enabled = document.getElementById('m-g-enabled').value === '1';
           await api('/v1/admin/games/' + id, {
             method: 'PATCH',
-            body: JSON.stringify({ name, enabled, menu_template, card_auth_enabled, download_url, channels })
+            body: JSON.stringify({ name, enabled, menu_template, auth_mode, download_url, channels })
           });
           if (alsoSync) {
             const g = gamesCache.find(x => x.id === id) || { game_id };
@@ -345,7 +363,7 @@
         } else {
           const data = await api('/v1/admin/games', {
             method: 'POST',
-            body: JSON.stringify({ game_id, name, menu_template, card_auth_enabled, download_url, channels, sync_features: true })
+            body: JSON.stringify({ game_id, name, menu_template, auth_mode, download_url, channels, sync_features: true })
           });
           closeModal();
           await loadGames();
@@ -370,11 +388,18 @@
       } catch (e) { toast(e.message); }
     }
 
-    async function toggleCardAuth(id, enabled) {
+    /** 登录模式三态切换（2026-12-01）：card / account / off */
+    const AUTH_MODE_TOAST = {
+      card: '已切换为卡密登录，玩家需卡密登录',
+      account: '已切换为社区账号登录，玩家需登录社区账号',
+      off: '已关闭登录验证（仍需联网）',
+    };
+
+    async function setAuthMode(id, mode) {
       try {
-        await api('/v1/admin/games/' + id, { method: 'PATCH', body: JSON.stringify({ card_auth_enabled: enabled }) });
+        await api('/v1/admin/games/' + id, { method: 'PATCH', body: JSON.stringify({ auth_mode: mode }) });
         await loadGames();
-        toast(enabled ? '已开启卡密验证' : '已关闭卡密验证（仍需联网）');
+        toast(AUTH_MODE_TOAST[mode] || '已更新登录模式');
       } catch (e) { toast(e.message); }
     }
 

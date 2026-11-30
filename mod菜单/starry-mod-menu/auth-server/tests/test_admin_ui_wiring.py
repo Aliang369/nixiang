@@ -44,6 +44,7 @@ class AdminUiWiringTest(unittest.TestCase):
         cls.core = _read("js", "core.js")
         cls.dash = _read("js", "dashboard.js")
         cls.events = _read("js", "events.js")
+        cls.games = _read("js", "games.js")
         p = _Ids()
         p.feed(cls.html)
         cls.ids, cls.pages, cls.sections = p.ids, p.pages, p.sections
@@ -191,6 +192,12 @@ class AdminUiWiringTest(unittest.TestCase):
         self.assertIn("closest('code[data-copy], [data-copy]')", self.events)
         self.assertIn("}, true);", self.events)
         self.assertNotIn('onclick="copyText', self.events)
+
+
+    def test_games_login_mode_three_states_wired(self):
+        """2026-12-01：登录模式三态（off/card/account）的筛选控件与提交口径不得回退。"""
+        self.assertIn("g-card-auth", self.ids, "游戏列表筛选缺少登录模式控件")
+        self.assertIn("auth_mode", self.games, "games.js 未按 auth_mode 口径读写登录模式")
 
 
 if __name__ == "__main__":

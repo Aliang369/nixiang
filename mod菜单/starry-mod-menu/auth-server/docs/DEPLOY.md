@@ -12,7 +12,7 @@
 | 代码目录 | `/www/wwwroot/starlight-mod-auth` |
 | 虚拟环境 | `/www/wwwroot/starlight-mod-auth/.venv` |
 | 进程 | systemd `starlight-mod-auth`，uvicorn `127.0.0.1:8010`（**单进程**） |
-| 数据库 | MySQL 库 `starlight_mod`，账号 `starlight_mod`（仅本库权限） |
+| 数据库 | MySQL 库 `starlight_mod`，账号 `starlight_mod`（本库全权；另加社区库 `wp_59226015` 三表只读，见 §2） |
 | 站点 | `auth.xgmfyx.cn`，nginx vhost `starlight-mod-auth.conf` |
 | 证书 | Let's Encrypt（acme.sh），`/www/server/panel/vhost/cert/auth.xgmfyx.cn/` |
 
@@ -22,7 +22,7 @@
 |---|---|---|
 | 管理后台 | `https://auth.xgmfyx.cn/admin/` | 唯一后台入口 |
 | 健康检查 | `https://auth.xgmfyx.cn/health` | 只返回 `{"ok":true,...}` |
-| 客户端 API | `https://auth.xgmfyx.cn/v1/...` | login / heartbeat / unbind / bootstrap |
+| 客户端 API | `https://auth.xgmfyx.cn/v1/...` | login / account-login / heartbeat / unbind / bootstrap |
 | 根路径 | `https://auth.xgmfyx.cn/` | **返回 404**，不再跳转后台，避免暴露入口 |
 | 接口文档 | `/docs`、`/redoc`、`/openapi.json` | **生产默认关闭**；需要时 `.env` 设 `ENABLE_DOCS=true` 后重启 |
 
@@ -31,7 +31,7 @@
 
 ## 2. 与社区站的隔离边界
 
-本实例与同机的社区 WordPress 站点完全独立，互不影响：
+本实例与同机的社区 WordPress 站点在部署与运行上互相独立（唯一的交叉是账号登录对社区库三张表的只读查询，见本节末）：
 
 | 维度 | 社区站 | 本实例 |
 |---|---|---|
@@ -42,8 +42,15 @@
 | 数据库 | `wp_59226015` | `starlight_mod` |
 | 日志 | `/www/wwwlogs/154.94.232.231.log` | `/www/wwwlogs/starlight-mod-auth.*.log` |
 
-数据库账号只授权 `starlight_mod.*`，用应用账号 `show databases` 只能看到 `starlight_mod` 与 `information_schema`。
-部署与升级过程中**不读取、不写入、不修改**社区站的任何文件与数据。
+数据库账号的授权边界：**`starlight_mod.*` 全权**，另被授予社区库 `wp_59226015` 的
+`wp_users` / `wp_usermeta` / `wp_options` 三表 **SELECT（只读）**——账号登录要读这三张表
+（查人、校验 WP 密码、取 Zibll 的 VIP 等级名）。该授权须由 root 在发布时执行：
+`GRANT SELECT ON wp_59226015.wp_users TO 'starlight_mod'@'localhost'; ` 同理 wp_usermeta、wp_options，
+并 FLUSH PRIVILEGES（127.0.0.1 与 localhost 两个 host 行都要授）；
+**星光不写社区库**，本实例代码里也没有任何写社区库的语句（见 `app/services/wp_auth.py` 顶部三条纪律）。
+
+除这三张表的只读查询外，部署与升级过程中**不读取、不写入、不修改**社区站的任何文件与数据；
+用应用账号 `show databases` 能看到 `starlight_mod`、`wp_59226015` 与 `information_schema`。
 
 ## 3. 首次部署步骤
 

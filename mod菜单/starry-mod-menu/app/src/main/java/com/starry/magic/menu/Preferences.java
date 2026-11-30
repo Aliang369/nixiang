@@ -73,8 +73,15 @@ public class Preferences {
     private static final String KEY_AUTH_BACKUP_PREFIX = "auth_backup_";
     private static final String KEY_AUTH_BACKUP_AT = "auth_backup_at";
     private static final String KEY_AUTH_BACKUP_REASON = "auth_backup_reason";
-    /** 后台「卡密启用」：true 需卡密；false 仅需联网 bootstrap */
+    /** 后台「卡密启用」：true 需卡密；false 仅需联网 bootstrap（旧键，现由 auth_mode 派生写回） */
     private static final String KEY_CARD_AUTH_REQUIRED = "auth_card_required";
+    /** 登录模式：off / card / account（服务端 bootstrap.auth_mode 下发；旧机按上面的布尔键派生） */
+    private static final String KEY_AUTH_MODE = "auth_mode";
+    /**
+     * 账号登录的账号信息 JSON（username / display_name / vip_level / vip_name / vip_exp_date）。
+     * <b>密码绝不落盘</b>：写入前按白名单重建，见 {@link #saveAuthAccount(String)}。
+     */
+    private static final String KEY_AUTH_ACCOUNT_JSON = "auth_account_json";
     /** 后台游戏「启用」：false 时功能全关（设置 Tab 仍可用） */
     private static final String KEY_MENU_ENABLED = "auth_menu_enabled";
     /** 远程公告 once_device 已读 id 集合（key 沿用历史名 starry_ann_seen_v1，勿改以免丢已读状态） */
@@ -83,6 +90,10 @@ public class Preferences {
     private static final String KEY_FEATURE_SIG = "feature_list_sig";
     /** 内置验证服务器（标准 CA HTTPS + 系统主机名校验）；改服务器只改这里 */
     public static final String DEFAULT_AUTH_BASE_URL = "https://auth.xgmfyx.cn";
+    /** 登录模式取值：off=仅联网 / card=卡密 / account=账号密码 */
+    public static final String AUTH_MODE_OFF = "off";
+    public static final String AUTH_MODE_CARD = "card";
+    public static final String AUTH_MODE_ACCOUNT = "account";
     private static final int UI_FEAT_MIN = 50;
 
     private static SharedPreferences sharedPreferences;
@@ -653,16 +664,60 @@ public class Preferences {
         return DEFAULT_AUTH_BASE_URL;
     }
 
-    public static boolean isCardAuthRequired() {
+    /**
+     * 登录模式：off / card / account。
+     *
+     * <p>新键 {@code auth_mode} 优先（服务端 bootstrap.auth_mode 下发）；旧机没有该键时按旧布尔
+     * {@code auth_card_required} 派生（true→card，false→off），保证升级后行为不变。
+     * 2026-11-23（lead 定）：默认按「关卡密」——首启/未联网前不显示账号 Tab、不放功能。
+     */
+    public static String getAuthMode() {
         with(null);
-        // 2026-11-23（lead 定）：默认按「关卡密」——首启/未联网前不显示账号 Tab、不放功能；
-        // 联通 bootstrap 后由服务端 card_auth_enabled 覆盖（后台开卡密才显示账号 Tab）。
-        return sharedPreferences.getBoolean(KEY_CARD_AUTH_REQUIRED, false);
+        String mode = sharedPreferences.getString(KEY_AUTH_MODE, "");
+        if (mode != null) {
+            mode = mode.trim();
+            if (AUTH_MODE_OFF.equals(mode) || AUTH_MODE_CARD.equals(mode)
+                    || AUTH_MODE_ACCOUNT.equals(mode)) {
+                return mode;
+            }
+        }
+        return sharedPreferences.getBoolean(KEY_CARD_AUTH_REQUIRED, false)
+                ? AUTH_MODE_CARD : AUTH_MODE_OFF;
     }
 
-    public static void setCardAuthRequired(boolean required) {
+    /** 写 auth_mode；同时把旧布尔键派生写回（account 也属「要登录」），供旧调用点兼容。 */
+    public static void setAuthMode(String mode) {
         with(null);
-        sharedPreferences.edit().putBoolean(KEY_CARD_AUTH_REQUIRED, required).apply();
+        String v = AUTH_MODE_OFF;
+        if (AUTH_MODE_CARD.equals(mode)) {
+            v = AUTH_MODE_CARD;
+        } else if (AUTH_MODE_ACCOUNT.equals(mode)) {
+            v = AUTH_MODE_ACCOUNT;
+        }
+        commitChecked(sharedPreferences.edit()
+                        .putString(KEY_AUTH_MODE, v)
+                        .putBoolean(KEY_CARD_AUTH_REQUIRED, !AUTH_MODE_OFF.equals(v)),
+                KEY_AUTH_MODE, v);
+    }
+
+    /** 是否卡密登录模式（旧调用点语义保持不变）。 */
+    public static boolean isCardAuthRequired() {
+        return AUTH_MODE_CARD.equals(getAuthMode());
+    }
+
+    /** 是否账号密码登录模式。 */
+    public static boolean isAccountAuthRequired() {
+        return AUTH_MODE_ACCOUNT.equals(getAuthMode());
+    }
+
+    /** 是否无需登录（仅联网 bootstrap + grant）。 */
+    public static boolean isAuthModeOff() {
+        return AUTH_MODE_OFF.equals(getAuthMode());
+    }
+
+    /** @deprecated 用 {@link #setAuthMode(String)}；true→card，false→off。 */
+    public static void setCardAuthRequired(boolean required) {
+        setAuthMode(required ? AUTH_MODE_CARD : AUTH_MODE_OFF);
     }
 
     public static boolean isMenuEnabled() {
@@ -796,6 +851,42 @@ public class Preferences {
                 KEY_AUTH_CARD_META, v);
     }
 
+    /** 账号登录的账号信息（无则 "{}"）。 */
+    public static String getAuthAccountJson() {
+        with(null);
+        String s = sharedPreferences.getString(KEY_AUTH_ACCOUNT_JSON, "{}");
+        return s == null || s.isEmpty() ? "{}" : s;
+    }
+
+    /** 保存账号信息：<b>按白名单重建</b>，密码/token 之类字段永远进不了盘。 */
+    public static void saveAuthAccount(String accountJson) {
+        with(null);
+        String v = sanitizeAccountJson(accountJson);
+        commitChecked(sharedPreferences.edit().putString(KEY_AUTH_ACCOUNT_JSON, v),
+                KEY_AUTH_ACCOUNT_JSON, v);
+    }
+
+    /** 只保留展示所需的账号字段；未知字段（含 password/token）一律丢弃。 */
+    private static String sanitizeAccountJson(String accountJson) {
+        JSONObject out = new JSONObject();
+        if (accountJson == null || accountJson.isEmpty()) {
+            return out.toString();
+        }
+        try {
+            JSONObject src = new JSONObject(accountJson);
+            String[] keys = {"wp_user_id", "username", "display_name",
+                    "vip_level", "vip_name", "vip_exp_date"};
+            for (int i = 0; i < keys.length; i++) {
+                if (!src.has(keys[i])) continue;
+                Object v = src.opt(keys[i]);
+                if (v == null || v == JSONObject.NULL) continue;
+                out.put(keys[i], v);
+            }
+        } catch (Throwable ignored) {
+        }
+        return out.toString();
+    }
+
     /** 会话是否在离线缓存窗口内有效（Native / Bridge 门控用） */
     public static boolean isAuthSessionValid() {
         with(null);
@@ -811,8 +902,9 @@ public class Preferences {
         long now = System.currentTimeMillis();
         boolean within = lastOk > 0 && (now - lastOk) <= (cacheSec * 1000L);
         if (!within) return false;
-        // 关闭卡密：联网 bootstrap + grant；开启卡密：仍需 token
-        if (!isCardAuthRequired()) {
+        // off：联网 bootstrap + grant；card / account：都要求 token（离线宽限口径相同）
+        String mode = getAuthMode();
+        if (AUTH_MODE_OFF.equals(mode)) {
             String grant = sharedPreferences.getString(KEY_AUTH_GRANT, "");
             return grant != null && !grant.isEmpty();
         }
@@ -884,6 +976,7 @@ public class Preferences {
         if (sec > OFFLINE_GRACE_MAX_SEC) sec = OFFLINE_GRACE_MAX_SEC;
         SharedPreferences.Editor ed = sharedPreferences.edit()
                 .putBoolean(KEY_CARD_AUTH_REQUIRED, true)
+                .putString(KEY_AUTH_MODE, AUTH_MODE_CARD)
                 .putString(KEY_AUTH_TOKEN, token == null ? "" : token)
                 // 不再长期存明文卡密（防备份泄露）；仅会话期可选
                 .putString(KEY_AUTH_CARD, "")
@@ -912,6 +1005,41 @@ public class Preferences {
         saveAuthSession(token, cardKey, lastOkAt, cacheSec, expireAt, bootstrapJson, null);
     }
 
+    /**
+     * 账号登录会话落盘（auth_mode=account）。
+     *
+     * <p>与卡密会话同口径：token + 离线宽限 + 短票 grant；<b>不存密码</b>，账号信息只存白名单
+     * 字段（见 {@link #saveAuthAccount(String)}）。account 模式没有卡密，顺带清掉卡密残留
+     * （card_key / card_meta），避免切回卡密模式时 UI 显示上一位卡密的信息。
+     */
+    public static void saveAccountSession(String token, long lastOkAt, int cacheSec,
+                                          String expireAt, String bootstrapJson, String grant,
+                                          String accountJson) {
+        with(null);
+        int sec = cacheSec > 0 ? cacheSec : OFFLINE_GRACE_DEFAULT_SEC;
+        if (sec > OFFLINE_GRACE_MAX_SEC) sec = OFFLINE_GRACE_MAX_SEC;
+        SharedPreferences.Editor ed = sharedPreferences.edit()
+                .putString(KEY_AUTH_MODE, AUTH_MODE_ACCOUNT)
+                .putBoolean(KEY_CARD_AUTH_REQUIRED, true)
+                .putString(KEY_AUTH_TOKEN, token == null ? "" : token)
+                .putString(KEY_AUTH_CARD, "")
+                .putString(KEY_AUTH_CARD_META, "{}")
+                .putLong(KEY_AUTH_LAST_OK, lastOkAt)
+                .putInt(KEY_AUTH_CACHE_SEC, sec)
+                .putString(KEY_AUTH_EXPIRE, expireAt == null ? "" : expireAt)
+                .putString(KEY_AUTH_BOOTSTRAP, bootstrapJson == null ? "{}" : bootstrapJson)
+                .putString(KEY_AUTH_ACCOUNT_JSON, sanitizeAccountJson(accountJson));
+        if (grant != null && !grant.isEmpty()) {
+            ed.putString(KEY_AUTH_GRANT, grant);
+        } else {
+            ed.remove(KEY_AUTH_GRANT);
+        }
+        boolean ok = commitChecked(ed, KEY_AUTH_TOKEN, token == null ? "" : token);
+        if (!ok) {
+            Log.e(TAG, "saveAccountSession write-back failed; device=" + getDeviceIdSource());
+        }
+    }
+
     public static void clearAuthSession() {
         clearAuthSession("unspecified");
     }
@@ -927,7 +1055,7 @@ public class Preferences {
         } catch (Throwable t) {
             Log.w(TAG, "backup before clear failed: " + t);
         }
-        // 保留 card_auth_required，冷启动仍知是否显示账号 Tab
+        // 保留 card_auth_required / auth_mode：冷启动仍知是否显示账号 Tab、该显示哪套登录区
         commitChecked(sharedPreferences.edit()
                 .remove(KEY_AUTH_TOKEN)
                 .remove(KEY_AUTH_CARD)
@@ -935,7 +1063,8 @@ public class Preferences {
                 .remove(KEY_AUTH_EXPIRE)
                 .remove(KEY_AUTH_BOOTSTRAP)
                 .remove(KEY_AUTH_GRANT)
-                .remove(KEY_AUTH_CARD_META), KEY_AUTH_TOKEN, null);
+                .remove(KEY_AUTH_CARD_META)
+                .remove(KEY_AUTH_ACCOUNT_JSON), KEY_AUTH_TOKEN, null);
     }
 
     /** 把当前会话快照写进 auth_backup_*（空值也写空串：键在即证明「当时看过」）。 */
@@ -987,6 +1116,8 @@ public class Preferences {
             obj.put("cache_sec", sharedPreferences.getInt(KEY_AUTH_CACHE_SEC, OFFLINE_GRACE_DEFAULT_SEC));
             obj.put("expire_at", sharedPreferences.getString(KEY_AUTH_EXPIRE, ""));
             obj.put("card_auth_enabled", isCardAuthRequired());
+            obj.put("auth_mode", getAuthMode());
+            obj.put("account", new JSONObject(getAuthAccountJson()));
             obj.put("menu_enabled", isMenuEnabled());
             obj.put("grant", sharedPreferences.getString(KEY_AUTH_GRANT, ""));
             String boot = sharedPreferences.getString(KEY_AUTH_BOOTSTRAP, "{}");

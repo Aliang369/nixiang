@@ -41,6 +41,7 @@ DATABASE_URL=sqlite:///./starlight.db SECRET_KEY=devtest \
 | 公告 | 全游戏 / 单游戏 CRUD；`popup_mode`（每次打开 / 本机一次）；可见性 always / 已登录 / 未登录；按钮：关闭程序（`exit_enabled`/`exit_label`）/ 跳转（`action_url`/`action_label`）/ 关闭进游戏（`close_label`），文案与开关全部后台可配，不配=旧行为 |
 | 功能门控 | 按 `game_id` + `feat_num` 开关；菜单模板入库，后台 CRUD 后同步。**掩码只认后台登记位**：未登记/停用一律 0，后台没配功能的游戏功能不可用 |
 | 关卡密默认 | 新建游戏默认 `card_auth_enabled=false`（隐藏账号 Tab，免登录）；未在后台注册的 `game_id` 不发功能、不签票，客户端直接不可用 |
+| 社区账号登录 | `auth_mode` 三态互斥（`off` / `card` / `account`，`card_auth_enabled` 降级为派生只读字段）；`account` 模式直读社区 WP 库（`wp_users`/`wp_usermeta`/`wp_options`，**只读 SELECT**）校验 `$wp$2y$` 口令并取 Zibll VIP 等级；单设备在线（新登录撤销该账号全部旧会话，旧端心跳 401「账号已在其他设备登录」）；菜单登录区带「注册」按钮跳社区站 |
 | Toast | 按 key 远程文案 |
 | 站点设置 | 如 `custom_mod_qq`（菜单「定制 MOD」） |
 | 看板 | 总在线/卡密/游客（按设备、互斥）、分游戏在线；今日/7日/30日/历史活跃；卡密总数/激活/未激活/封禁、游戏数 |

@@ -1,3 +1,4 @@
+import logging
 import uuid
 from pathlib import Path
 
@@ -16,6 +17,8 @@ from .routers import admin, client, public
 from .security import hash_password
 from .services.feature_sync import sync_game_features
 from .services.menu_templates import resolve_template_id, seed_builtin_templates
+
+log = logging.getLogger(__name__)
 
 settings = get_settings()
 app = FastAPI(
@@ -52,7 +55,13 @@ async def request_id_middleware(request: Request, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def validation_exc_handler(request: Request, exc: RequestValidationError):
-    """Pydantic 校验失败（如缺字段/超长）也要留痕，避免「坏请求无审计」。"""
+    """Pydantic 校验失败（缺字段/超长/格式不符）的唯一出口：留痕 + 脱敏回显。
+
+    历史上这里注册过两个 RequestValidationError 处理器，Starlette 只保留最后一个，
+    于是「审计留痕」被静默顶掉、而响应体直接回 exc.errors()。Pydantic v2 的 error 带
+    input（请求原文，含明文口令）与 ctx，原样返回等于把密码回显给调用方（还会落日志/
+    反代缓存），因此现在只回 loc/msg/type 三项。
+    """
     from .services.events import record_failure_event
 
     db = SessionLocal()
@@ -70,7 +79,11 @@ async def validation_exc_handler(request: Request, exc: RequestValidationError):
         db.close()
     return JSONResponse(
         status_code=422,
-        content={"ok": False, "message": "请求参数不合法", "data": None},
+        content={
+            "ok": False,
+            "message": _human_validation_message(exc),
+            "data": _safe_validation_errors(exc),
+        },
     )
 
 
@@ -82,14 +95,6 @@ async def http_exc_handler(_: Request, exc: HTTPException):
     return JSONResponse(
         status_code=exc.status_code,
         content={"ok": False, "message": detail, "data": None},
-    )
-
-
-@app.exception_handler(RequestValidationError)
-async def validation_handler(_: Request, exc: RequestValidationError):
-    return JSONResponse(
-        status_code=422,
-        content={"ok": False, "message": _human_validation_message(exc), "data": exc.errors()},
     )
 
 
@@ -130,12 +135,209 @@ def _human_validation_message(exc: RequestValidationError) -> str:
     return "参数错误：" + "；".join(parts) if parts else "参数校验失败"
 
 
+# 口令/凭证字段：值绝不允许出现在任何响应里
+_SENSITIVE_LOC = {
+    "password", "old_password", "new_password", "card_key", "key_code", "token",
+}
+
+
+def _safe_validation_errors(exc: RequestValidationError) -> list[dict]:
+    """校验错误脱敏：只回 loc/msg/type。
+
+    input 是请求原文（含明文口令）、ctx 可能含自定义校验器塞进去的值/异常对象，
+    两者一律丢弃（丢掉 input 已经足够，不需要再从消息里抠子串）。
+
+    敏感字段（口令/卡密/会话）的 msg 一律固定写成 'invalid'，不做子串替换：
+    Pydantic 的默认提示形如「String should have at most 128 characters」，本身不含原值，
+    替换既没收益、又容易把字段名一起吃掉；固定文案保证无论上游怎么拼都不回显任何值。
+    其它字段保留原 msg（前端要按它给玩家看「哪里错了」）。
+    """
+    out: list[dict] = []
+    for err in exc.errors()[:5]:
+        loc = [str(x) for x in err.get("loc", ()) if x not in ("body", "query", "path")]
+        msg = str(err.get("msg", ""))
+        if loc and loc[-1].lower() in _SENSITIVE_LOC:
+            msg = "invalid"
+        out.append({"loc": loc, "msg": msg, "type": str(err.get("type", ""))})
+    return out
+
+
 @app.exception_handler(Exception)
 async def unhandled(_: Request, exc: Exception):
     msg = str(exc) if exc else "服务器内部错误"
     if msg and not any("\u4e00" <= ch <= "\u9fff" for ch in msg):
         msg = "服务器内部错误"
     return JSONResponse(status_code=500, content={"ok": False, "message": msg, "data": None})
+
+
+# ---------------------------------------------------------------- 老库结构迁移
+
+
+def _sqlite_relax_session_card_id(conn) -> None:
+    """SQLite：把 session_tokens.card_id 从 NOT NULL 放开（账号会话没有卡密）。
+
+    SQLite 改不了列约束，只能走标准表重建：CREATE ..._new → INSERT SELECT →
+    DROP 旧表 → RENAME → 重建索引。只在「确实还是 NOT NULL」且「本表无外键、
+    也没有别的表引用它」时执行；老库若真带外键，重建会破坏引用，宁可跳过。
+    """
+    rows = conn.execute(text("PRAGMA table_info(session_tokens)")).fetchall()
+    cols = {str(r[1]).lower(): r for r in rows}
+    card = cols.get("card_id")
+    if card is None or not int(card[3] or 0):
+        return  # 列不存在（新库由 create_all 建好）或已经是可空
+    if conn.execute(text("PRAGMA foreign_key_list(session_tokens)")).fetchall():
+        log.warning("session_tokens 自身带外键，跳过 card_id 放开（SQLite 重建会破坏引用）")
+        return
+    for (name,) in conn.execute(
+        text("SELECT name FROM sqlite_master WHERE type='table'")
+    ).fetchall():
+        name = str(name)
+        if name.startswith("sqlite_") or name == "session_tokens":
+            continue
+        fks = conn.execute(text('PRAGMA foreign_key_list("%s")' % name)).fetchall()
+        if any(str(fk[2]).lower() == "session_tokens" for fk in fks):
+            log.warning("表 %s 外键引用 session_tokens，跳过 card_id 放开", name)
+            return
+
+    # 索引 DDL 先抄下来：DROP 旧表会连索引一起删掉
+    index_sql = [
+        str(r[0])
+        for r in conn.execute(
+            text(
+                "SELECT sql FROM sqlite_master WHERE type='index' "
+                "AND tbl_name='session_tokens' AND sql IS NOT NULL"
+            )
+        ).fetchall()
+    ]
+    defs: list[str] = []
+    for r in rows:
+        name, ctype = str(r[1]), r[2]
+        notnull, dflt, pk = int(r[3] or 0), r[4], int(r[5] or 0)
+        parts = ['"%s"' % name, str(ctype or "")]
+        if pk:
+            parts.append("PRIMARY KEY")
+        elif notnull and name.lower() != "card_id":
+            parts.append("NOT NULL")
+        if dflt is not None:
+            parts.append("DEFAULT %s" % dflt)
+        defs.append(" ".join(x for x in parts if x))
+    names = ", ".join('"%s"' % str(r[1]) for r in rows)
+
+    conn.execute(text("PRAGMA foreign_keys=OFF"))
+    conn.execute(text("DROP TABLE IF EXISTS session_tokens_new"))
+    conn.execute(text("CREATE TABLE session_tokens_new (%s)" % ", ".join(defs)))
+    conn.execute(
+        text("INSERT INTO session_tokens_new (%s) SELECT %s FROM session_tokens" % (names, names))
+    )
+    conn.execute(text("DROP TABLE session_tokens"))
+    conn.execute(text("ALTER TABLE session_tokens_new RENAME TO session_tokens"))
+    for sql in index_sql:
+        conn.execute(text(sql))
+    conn.execute(text("PRAGMA foreign_keys=ON"))
+    log.info("session_tokens.card_id 已放开非空（SQLite 表重建完成）")
+
+
+# 按 wp_user_id 的归属查询（会话/在线行/事件）必须走索引
+_ACCOUNT_INDEXES = (
+    ("session_tokens", "ix_session_tokens_wp_user_id", "wp_user_id"),
+    ("online_presence", "ix_online_presence_wp_user_id", "wp_user_id"),
+    ("auth_events", "ix_auth_events_wp_user_id", "wp_user_id"),
+)
+
+# 启动期**不建索引**的表：auth_events 的索引与补列统一由 ops 前置脚本
+# add_account_columns.sql 执行（可重复、发布窗口可控、避免每次启动拿元数据锁），
+# 启动期只检测缺索引并告警。小表（会话/在线）启动期照旧自动补。
+_LARGE_INDEX_TABLES = {"auth_events"}
+
+# auth_events 的补列清单（MySQL 方言 DDL）。启动期不再执行，只用来检测 + 对照 ops 脚本：
+# auth_events 的加列与索引一律走部署前置步骤 add_account_columns.sql（统一、可重复、
+# 不拿元数据锁），启动期只检测缺列并告警。
+_AUTH_EVENT_COLS_MYSQL = (
+    ("result", "VARCHAR(8) NULL"),
+    ("reason", "VARCHAR(32) NULL"),
+    ("ip", "VARCHAR(45) NULL"),
+    ("ip_forwarded", "VARCHAR(45) NULL"),
+    ("ua", "VARCHAR(120) NULL"),
+    ("request_id", "VARCHAR(36) NULL"),
+    ("suppressed", "INT NOT NULL DEFAULT 0"),
+    ("last_occurred_at", "DATETIME NULL"),
+    ("identity", "VARCHAR(8) NULL"),
+    ("wp_user_id", "INT NULL"),
+)
+
+
+def _ensure_account_indexes(conn) -> None:
+    """wp_user_id 索引（三方言）；用 sqlite_master / information_schema 做幂等守卫。
+
+    列不存在就跳过（老库可能还没跑 ops 前置脚本），不在这里偷偷补列。
+    auth_events 的索引由 ops 前置脚本做：MySQL 分支只检测缺索引并告警。
+    """
+    dialect = conn.dialect.name
+    if dialect == "sqlite":
+        tables = {
+            str(r[0])
+            for r in conn.execute(
+                text("SELECT name FROM sqlite_master WHERE type='table'")
+            ).fetchall()
+        }
+        # 按 (表名, 索引名) 判重：同名索引可能建在别的表上，只比名字会误判「已存在」
+        have = {
+            (str(r[0]), str(r[1]))
+            for r in conn.execute(
+                text("SELECT tbl_name, name FROM sqlite_master WHERE type='index'")
+            ).fetchall()
+        }
+        for table, index_name, column in _ACCOUNT_INDEXES:
+            if table not in tables or (table, index_name) in have:
+                continue
+            cols = {
+                str(r[1])
+                for r in conn.execute(text("PRAGMA table_info(%s)" % table)).fetchall()
+            }
+            if column not in cols:
+                continue
+            conn.execute(text("CREATE INDEX %s ON %s (%s)" % (index_name, table, column)))
+    elif dialect.startswith(("mysql", "mariadb")):
+        for table, index_name, column in _ACCOUNT_INDEXES:
+            if not conn.execute(
+                text(
+                    "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() "
+                    "AND TABLE_NAME = :t AND COLUMN_NAME = :c LIMIT 1"
+                ),
+                {"t": table, "c": column},
+            ).first():
+                continue
+            if conn.execute(
+                text(
+                    "SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() "
+                    "AND TABLE_NAME = :t AND INDEX_NAME = :i LIMIT 1"
+                ),
+                {"t": table, "i": index_name},
+            ).first():
+                continue
+            if table in _LARGE_INDEX_TABLES:
+                log.warning(
+                    "%s 缺少索引 %s：启动期不建（统一走 ops 前置脚本），"
+                    "请由 ops 执行 auth-server/scripts/ops/add_account_columns.sql",
+                    table,
+                    index_name,
+                )
+                continue
+            conn.execute(text("CREATE INDEX %s ON %s (%s)" % (index_name, table, column)))
+    elif dialect.startswith("postgres"):
+        for table, index_name, column in _ACCOUNT_INDEXES:
+            if not conn.execute(
+                text(
+                    "SELECT 1 FROM information_schema.columns "
+                    "WHERE table_schema = current_schema() "
+                    "AND table_name = :t AND column_name = :c LIMIT 1"
+                ),
+                {"t": table, "c": column},
+            ).first():
+                continue
+            conn.execute(
+                text("CREATE INDEX IF NOT EXISTS %s ON %s (%s)" % (index_name, table, column))
+            )
 
 
 def ensure_schema() -> None:
@@ -150,6 +352,11 @@ def ensure_schema() -> None:
                 conn.execute(
                     text("ALTER TABLE games ADD COLUMN card_auth_enabled BOOLEAN DEFAULT 1")
                 )
+            # 2026-12-01：权威登录模式三态（off/card/account）。
+            # 刻意**不带默认值**加列：带 DEFAULT 会把存量行直接填成 'off'，
+            # 文末「按 card_auth_enabled 回填」就永远不命中（老库会把需卡游戏降级成免卡）。
+            if "auth_mode" not in game_cols:
+                conn.execute(text("ALTER TABLE games ADD COLUMN auth_mode VARCHAR(8)"))
             if "download_url" not in game_cols:
                 conn.execute(
                     text("ALTER TABLE games ADD COLUMN download_url VARCHAR(512)")
@@ -214,6 +421,17 @@ def ensure_schema() -> None:
                 conn.execute(
                     text("ALTER TABLE toast_messages ADD COLUMN sort_order INTEGER DEFAULT 0")
                 )
+            # 2026-12-01 社区账号会话：会话表新增 wp_user_id / wp_username
+            st_cols = {
+                r[1] for r in conn.execute(text("PRAGMA table_info(session_tokens)")).fetchall()
+            }
+            if "wp_user_id" not in st_cols:
+                conn.execute(text("ALTER TABLE session_tokens ADD COLUMN wp_user_id INTEGER"))
+            if "wp_username" not in st_cols:
+                conn.execute(text("ALTER TABLE session_tokens ADD COLUMN wp_username VARCHAR(64)"))
+            # card_id 放开非空（账号会话没有卡密）：SQLite 改不了列约束，走标准表重建。
+            # 只在「确实还是 NOT NULL 且无外键引用」时执行；新库由 create_all 直接建成可空。
+            _sqlite_relax_session_card_id(conn)
         elif dialect.startswith("mysql") or dialect.startswith("mariadb"):
             # MySQL 5.7 不支持 ADD COLUMN IF NOT EXISTS，只能先查 information_schema 再决定。
             # 新表（game_channels / update_requests）由上面的 create_all 自动建立，这里只补老表新增列。
@@ -234,6 +452,10 @@ def ensure_schema() -> None:
                         "TINYINT(1) NOT NULL DEFAULT 1"
                     )
                 )
+            # 2026-12-01：权威登录模式三态。先加**可空无默认值**列，让存量行为 NULL，
+            # 由文末按 card_auth_enabled 回填后再收紧为 NOT NULL DEFAULT 'off'。
+            if "auth_mode" not in game_cols:
+                conn.execute(text("ALTER TABLE games ADD COLUMN auth_mode VARCHAR(8) NULL"))
             # 2026-11-23 公告卡三按钮：MySQL 5.7 无 IF NOT EXISTS，先查 information_schema
             ann_cols = {
                 r[0]
@@ -280,6 +502,21 @@ def ensure_schema() -> None:
             )
             conn.execute(
                 text("ALTER TABLE games ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ")
+            )
+            # 2026-12-01：权威登录模式三态。加可空列 → 文末按 card_auth_enabled 回填 →
+            # 再收紧 NOT NULL DEFAULT 'off'（见文末「回填后收紧列约束」）。
+            conn.execute(
+                text("ALTER TABLE games ADD COLUMN IF NOT EXISTS auth_mode VARCHAR(8)")
+            )
+            # 账号会话没有卡密：card_id 放开非空 + 补 wp_* 列
+            conn.execute(
+                text("ALTER TABLE session_tokens ADD COLUMN IF NOT EXISTS wp_user_id INTEGER")
+            )
+            conn.execute(
+                text("ALTER TABLE session_tokens ADD COLUMN IF NOT EXISTS wp_username VARCHAR(64)")
+            )
+            conn.execute(
+                text("ALTER TABLE session_tokens ALTER COLUMN card_id DROP NOT NULL")
             )
             conn.execute(
                 text("ALTER TABLE card_keys ADD COLUMN IF NOT EXISTS legacy_device_ids TEXT")
@@ -343,8 +580,8 @@ def ensure_schema() -> None:
             )
 
         # 2026-11-15 遥测可信化：只做 additive 可空列（历史行保持 NULL = unknown，
-        # 不把「加列时刻」伪装成首次观察时间）。索引不在这里建：auth_events 已是百万级，
-        # 由 ops 用 CREATE INDEX CONCURRENTLY 单独执行，避免启动时锁表/超时。
+        # 不把「加列时刻」伪装成首次观察时间）。索引不在这里建：auth_events 的索引统一
+        # 由 ops 前置脚本 add_account_columns.sql 执行，启动期只检测并告警。
         if dialect == "sqlite":
             pcols = {
                 r[1]
@@ -372,6 +609,11 @@ def ensure_schema() -> None:
                 conn.execute(
                     text("ALTER TABLE online_presence ADD COLUMN identity VARCHAR(8)")
                 )
+            # 2026-12-01：账号在线归属（卡密行为 NULL）
+            if "wp_user_id" not in pcols:
+                conn.execute(
+                    text("ALTER TABLE online_presence ADD COLUMN wp_user_id INTEGER")
+                )
             ecols = {
                 r[1] for r in conn.execute(text("PRAGMA table_info(auth_events)")).fetchall()
             }
@@ -385,6 +627,7 @@ def ensure_schema() -> None:
                 ("suppressed", "INTEGER DEFAULT 0"),
                 ("last_occurred_at", "TIMESTAMP"),
                 ("identity", "VARCHAR(8)"),
+                ("wp_user_id", "INTEGER"),
             ):
                 if col not in ecols:
                     conn.execute(text(f"ALTER TABLE auth_events ADD COLUMN {col} {ddl}"))
@@ -415,6 +658,11 @@ def ensure_schema() -> None:
                     "ALTER TABLE online_presence ADD COLUMN IF NOT EXISTS identity VARCHAR(8)"
                 )
             )
+            conn.execute(
+                text(
+                    "ALTER TABLE online_presence ADD COLUMN IF NOT EXISTS wp_user_id INTEGER"
+                )
+            )
             for col, ddl in (
                 ("result", "VARCHAR(8)"),
                 ("reason", "VARCHAR(32)"),
@@ -425,6 +673,7 @@ def ensure_schema() -> None:
                 ("suppressed", "INTEGER DEFAULT 0"),
                 ("last_occurred_at", "TIMESTAMPTZ"),
                 ("identity", "VARCHAR(8)"),
+                ("wp_user_id", "INTEGER"),
             ):
                 conn.execute(
                     text(f"ALTER TABLE auth_events ADD COLUMN IF NOT EXISTS {col} {ddl}")
@@ -450,23 +699,99 @@ def ensure_schema() -> None:
                 ("last_authenticated_at", "DATETIME NULL"),
                 ("identity", "VARCHAR(8) NULL"),
                 ("guest_seen_at", "DATETIME NULL"),
+                ("wp_user_id", "INT NULL"),
             ):
                 if col not in pcols:
                     conn.execute(text(f"ALTER TABLE online_presence ADD COLUMN {col} {ddl}"))
+            # 2026-12-01（账号上线）：auth_events 的加列与索引一律走部署前置步骤
+            # add_account_columns.sql（统一、可重复、不拿元数据锁），
+            # 启动期只检测缺列并告警，**不在这里做 DDL**。
             ecols = _cols("auth_events")
+            missing = [col for col, _ddl in _AUTH_EVENT_COLS_MYSQL if col not in ecols]
+            if missing:
+                log.warning(
+                    "auth_events 缺少列 %s：启动期跳过 DDL（统一走 ops 前置脚本），"
+                    "请由 ops 执行 auth-server/scripts/ops/add_account_columns.sql",
+                    ", ".join(missing),
+                )
+
+            # 2026-12-01 社区账号会话：session_tokens 补 wp_* 列，card_id 放开非空
+            scols = _cols("session_tokens")
             for col, ddl in (
-                ("result", "VARCHAR(8) NULL"),
-                ("reason", "VARCHAR(32) NULL"),
-                ("ip", "VARCHAR(45) NULL"),
-                ("ip_forwarded", "VARCHAR(45) NULL"),
-                ("ua", "VARCHAR(120) NULL"),
-                ("request_id", "VARCHAR(36) NULL"),
-                ("suppressed", "INT NOT NULL DEFAULT 0"),
-                ("last_occurred_at", "DATETIME NULL"),
-                ("identity", "VARCHAR(8) NULL"),
+                ("wp_user_id", "INT NULL"),
+                ("wp_username", "VARCHAR(64) NULL"),
             ):
-                if col not in ecols:
-                    conn.execute(text(f"ALTER TABLE auth_events ADD COLUMN {col} {ddl}"))
+                if col not in scols:
+                    conn.execute(text(f"ALTER TABLE session_tokens ADD COLUMN {col} {ddl}"))
+            if scols:
+                nullable = conn.execute(
+                    text(
+                        "SELECT IS_NULLABLE FROM information_schema.COLUMNS "
+                        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'session_tokens' "
+                        "AND COLUMN_NAME = 'card_id'"
+                    )
+                ).fetchone()
+                # 只在确实还是 NOT NULL 时才 MODIFY（避免每次启动都拿元数据锁）
+                if nullable and str(nullable[0]).upper() == "NO":
+                    conn.execute(
+                        text("ALTER TABLE session_tokens MODIFY COLUMN card_id INT NULL")
+                    )
+
+        # 2026-12-01 老数据幂等回填：auth_mode 为空时按旧的布尔字段补值（只补空值）。
+        # 口径：card_auth_enabled=1 → 'card'，=0 → 'off'；该列本身为 NULL 的行保守按 'card'，
+        # 只有完全无依据的残行才落 'off'。
+        _true_lit = "TRUE" if dialect.startswith("postgres") else "1"
+        _false_lit = "FALSE" if dialect.startswith("postgres") else "0"
+        for _mode, _lit in (("card", _true_lit), ("off", _false_lit)):
+            conn.execute(
+                text(
+                    "UPDATE games SET auth_mode = :mode "
+                    "WHERE (auth_mode IS NULL OR auth_mode = '') "
+                    f"AND card_auth_enabled = {_lit}"
+                ),
+                {"mode": _mode},
+            )
+        # 走到这里仍是空值的行 = card_auth_enabled 本身为 NULL（历史脏数据）。
+        # 保守口径：NULL 按「需卡密」处理（'card'），与后台 _game_dict 的老兜底一致，
+        # 避免把真正的需卡游戏降级成免登录。
+        conn.execute(
+            text(
+                "UPDATE games SET auth_mode = 'card' "
+                "WHERE (auth_mode IS NULL OR auth_mode = '') "
+                "AND card_auth_enabled IS NULL"
+            )
+        )
+        conn.execute(
+            text(
+                "UPDATE games SET auth_mode = 'off' "
+                "WHERE auth_mode IS NULL OR auth_mode = ''"
+            )
+        )
+        # 回填后收紧列约束（只在确实需要时执行，避免每次启动拿元数据锁）。
+        # SQLite 无法改列约束：可空列在这里够用，新库由 create_all 直接建成
+        # NOT NULL DEFAULT 'off'，ORM 写入永远带值。
+        if dialect in ("mysql", "mariadb"):
+            info = conn.execute(
+                text(
+                    "SELECT IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS "
+                    "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'games' "
+                    "AND COLUMN_NAME = 'auth_mode'"
+                )
+            ).fetchone()
+            if info is not None and (
+                str(info[0]).upper() == "YES" or info[1] is None
+            ):
+                conn.execute(
+                    text(
+                        "ALTER TABLE games MODIFY COLUMN auth_mode "
+                        "VARCHAR(8) NOT NULL DEFAULT 'off'"
+                    )
+                )
+        elif dialect.startswith("postgres"):
+            conn.execute(
+                text("ALTER TABLE games ALTER COLUMN auth_mode SET DEFAULT 'off'")
+            )
+            conn.execute(text("ALTER TABLE games ALTER COLUMN auth_mode SET NOT NULL"))
 
         # 一码多设备（2026-10-31）：新表由 create_all 建好；这里兜底建一次并回填老数据
         CardDevice.__table__.create(bind=conn, checkfirst=True)
@@ -480,6 +805,10 @@ def ensure_schema() -> None:
                 "AND NOT EXISTS (SELECT 1 FROM card_devices d WHERE d.card_id = c.id)"
             )
         )
+
+        # 2026-12-01 社区账号：三张表按 wp_user_id 查询（会话/在线/事件），必须建索引。
+        # 幂等：sqlite_master / information_schema 先查后建；列不存在则跳过。
+        _ensure_account_indexes(conn)
 
 
 def seed_db() -> None:

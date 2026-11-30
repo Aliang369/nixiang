@@ -27,6 +27,33 @@ cd auth-server/scripts/ops
 
 可覆盖变量：`REMOTE` `ROOT` `SVC` `PORT` `OWNER` `PUBLIC_HEALTH`（deploy）、`BASE`（smoke）。
 
+## 账号登录上线前置（auth_mode=account）
+
+服务启动时 `ensure_schema()` 在 MySQL 上**只检测缺列/缺索引并打 warning，不做 DDL**：
+`auth_events` 实测仅数千行（2026-12-01：3609 行）；结构变更统一前置到脚本是为了可重复执行、
+发布窗口可控、避免启动期拿元数据锁。所以账号登录上线（以及任何结构变更）**先跑脚本、再部署**：
+
+```bash
+cd auth-server
+
+# 1) 发布窗口内先执行（可重复执行，口令交互输入，别写进命令历史/脚本）
+mysql -uroot -p starlight_mod < scripts/ops/add_account_columns.sql
+
+# 2) 再部署代码并重启
+bash scripts/ops/deploy_api.sh
+```
+
+`add_account_columns.sql` 覆盖：`auth_events` 的补列（result/reason/ip/.../wp_user_id）与
+`ix_auth_events_wp_user_id`、`online_presence` 与 `session_tokens` 的 `wp_*` 列及索引、
+`session_tokens.card_id` 放开非空。
+
+**没跑脚本就上线会怎样**：服务照常启动，日志里各打一条 warning ——
+`auth_events 缺少列 [...]：启动期跳过 DDL（统一走 ops 前置脚本），请由 ops 执行 ...`，
+以及 `auth_events 缺少索引 ix_auth_events_wp_user_id：启动期不建（统一走 ops 前置脚本）`。
+此时功能不报错，但按 `wp_user_id` 的账号归属查询会退化为全表扫描；补完脚本即恢复，无需重启。
+
+`session_tokens` / `online_presence` 是小表，启动期仍会自动补列、补索引；只有 `auth_events` 不动。
+
 ## 铁律
 
 1. **不碰** `.env` / `certs/` / `data/` / `keys/` / `backups/` / `*.db` / `.venv`；同步白名单只有 `app/`（+`static/`、`requirements.txt`）。

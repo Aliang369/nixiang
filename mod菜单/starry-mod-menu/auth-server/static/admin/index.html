@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/admin/css/time-picker.css?v=4" />
-  <link rel="stylesheet" href="/admin/css/admin.css?v=31" />
+  <link rel="stylesheet" href="/admin/css/admin.css?v=32" />
 
 
 </head>
@@ -364,18 +364,19 @@
               </select>
             </div>
             <div class="field">
-              <label for="g-card-auth">卡密</label>
+              <label for="g-card-auth">登录模式</label>
               <select id="g-card-auth">
                 <option value="">全部</option>
-                <option value="1">需卡密</option>
-                <option value="0">仅联网</option>
+                <option value="card">需卡密</option>
+                <option value="account">社区账号</option>
+                <option value="off">仅联网</option>
               </select>
             </div>
             <div class="field actions"><label>&nbsp;</label><button class="btn ghost" onclick="gamesPage=1;loadGamesTable()">筛选</button></div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>game_id</th><th>名称</th><th>渠道</th><th>菜单模板</th><th>卡密</th><th>状态</th><th>请求更新</th><th>操作</th></tr></thead>
+              <thead><tr><th>game_id</th><th>名称</th><th>渠道</th><th>菜单模板</th><th>登录模式</th><th>状态</th><th>请求更新</th><th>操作</th></tr></thead>
               <tbody id="games-body"></tbody>
             </table>
           </div>
@@ -552,7 +553,7 @@
   <script src="/admin/js/wishes.js?v=1"></script>
   <script src="/admin/js/features.js?v=3"></script>
   <script src="/admin/js/dashboard.js?v=10"></script>
-  <script src="/admin/js/games.js?v=12"></script>
+  <script src="/admin/js/games.js?v=13"></script>
   <script src="/admin/js/cards.js?v=4"></script>
   <script src="/admin/js/announcements.js?v=4"></script>
   <script src="/admin/js/toasts.js?v=2"></script>

@@ -20,6 +20,18 @@ class LoginRequest(BaseModel):
     legacy_device_ids: Optional[list[str]] = Field(default=None, max_length=32)
 
 
+class AccountLoginRequest(BaseModel):
+    """社区账号登录（2026-12-01，auth_mode='account' 的游戏）。
+
+    username 允许填登录名或邮箱；密码只在内存里参与 WP 预哈希校验，服务端不落明文。
+    """
+
+    username: str = Field(min_length=1, max_length=96)
+    password: str = Field(min_length=1, max_length=128)
+    game_id: str = Field(min_length=1, max_length=64)
+    device_id: str = Field(min_length=4, max_length=128)
+
+
 class HeartbeatRequest(BaseModel):
     token: str
     game_id: str
@@ -91,6 +103,8 @@ class GameCreate(BaseModel):
     enabled: bool = True
     # 2026-11-23（lead 定）：默认关卡密，前台隐藏账号 Tab；只有显式传 True 才要求卡密
     card_auth_enabled: bool = False
+    # 2026-12-01：权威登录模式三态。老后台只传 card_auth_enabled 时按 true→card / false→off 兼容。
+    auth_mode: str = Field(default="off", pattern="^(off|card|account)$")
     # 菜单模板 id（库表 menu_templates）；空则尝试用 game_id 匹配
     menu_template: Optional[str] = None
     # 星光包下载渠道（JSON 数组 [{name,url}]，最多 3 个；兼容旧纯 URL）
@@ -105,6 +119,8 @@ class GameUpdate(BaseModel):
     name: Optional[str] = None
     enabled: Optional[bool] = None
     card_auth_enabled: Optional[bool] = None
+    # 2026-12-01：None=不改；传值即权威（同时同步派生字段 card_auth_enabled）
+    auth_mode: Optional[str] = Field(default=None, pattern="^(off|card|account)$")
     menu_template: Optional[str] = None
     download_url: Optional[str] = Field(default=None, max_length=2048)
     # 渠道多选：None=不改；[]=清空全部渠道；数组=整体覆盖

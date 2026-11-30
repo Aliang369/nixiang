@@ -107,7 +107,8 @@ class BootstrapCardPreservationTest(unittest.TestCase):
 
     def test_self_reported_logged_in_on_open_game_is_not_verification(self):
         # 免卡游戏：可写观测行，但 logged_in 自报不得产生认证/关联
-        self.db.query(Game).filter(Game.game_id == self.gid).update({"card_auth_enabled": False})
+        # 2026-12-01：登录模式权威列是 auth_mode；card_auth_enabled 只是派生 hybrid，不能 bulk 写
+        self.db.query(Game).filter(Game.game_id == self.gid).update({"auth_mode": "off"})
         self.db.commit()
         auth_service.bootstrap_with_grant(self.db, self.gid, device_id=DEV40, logged_in=True)
         row = self.db.query(OnlinePresence).filter_by(game_id=self.gid, device_id=DEV40).one()
@@ -180,7 +181,7 @@ class DashboardTrustTest(unittest.TestCase):
             db.commit()
             gid = _new_game(db, "dash")
             # 用免卡游戏验证「形态过滤」本身（需卡口径另有专门用例）
-            db.query(Game).filter(Game.game_id == gid).update({"card_auth_enabled": False})
+            db.query(Game).filter(Game.game_id == gid).update({"auth_mode": "off"})
             db.commit()
             now = utcnow()
             db.add_all(
@@ -447,7 +448,7 @@ class LayeredActivityTest(unittest.TestCase):
         self.gid_card = _new_game(self.db, "cardg")
         self.gid_open = _new_game(self.db, "openg")
         self.db.query(Game).filter(Game.game_id == self.gid_open).update(
-            {"card_auth_enabled": False}
+            {"auth_mode": "off"}
         )
         self.db.commit()
 
