@@ -1,10 +1,9 @@
 {
   "template_id": "dhss",
-  "name": "大话蜀山 TapTap",
+  "name": "大话蜀山",
   "package": "com.cylj.rogue.tp479",
-  "source": "Games/DhssEntry.cpp",
+  "source": "Games/DhssEntry.cpp GameMod_Get",
   "features": [
-    {"feat_num": 0, "name": "战斗"},
     {"feat_num": 1, "name": "秒杀"},
     {"feat_num": 2, "name": "无敌"},
     {"feat_num": 3, "name": "免广告"},

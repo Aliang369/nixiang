@@ -20,6 +20,7 @@
 """
 import argparse
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -29,6 +30,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 DEX_NAME = "classes2.dex"
+
+
+def tool_argv(p):
+    """01_tools/smali/{smali,baksmali} 是 bash wrapper；Windows 上不能直接 CreateProcess。"""
+    return ["bash", str(p)] if os.name == "nt" else [str(p)]
 
 
 def die(msg):
@@ -74,7 +80,7 @@ def main():
 
     dec = work / "dec"
     print("[2/6] baksmali -> %s" % dec)
-    r = subprocess.run([str(baksmali), "d", "-o", str(dec), str(src_dex)],
+    r = subprocess.run(tool_argv(baksmali) + ["d", "-o", str(dec), str(src_dex)],
                        capture_output=True, text=True)
     if r.returncode != 0:
         die("baksmali rc=%d\n%s\n%s" % (r.returncode, r.stdout[-800:], r.stderr[-800:]))
@@ -115,7 +121,7 @@ def main():
 
     tmp = work / "classes2_patched.dex"
     print("[6/6] smali assemble -> %s" % tmp)
-    r = subprocess.run([str(smali), "assemble", "-o", str(tmp), str(dec)],
+    r = subprocess.run(tool_argv(smali) + ["assemble", "-o", str(tmp), str(dec)],
                        capture_output=True, text=True)
     if r.returncode != 0:
         die("smali assemble rc=%d\n%s\n%s" % (r.returncode, r.stdout[-1500:], r.stderr[-1500:]))

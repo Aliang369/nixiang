@@ -259,5 +259,25 @@ class CardAuthEnabledBulkUpdateTest(unittest.TestCase):
             db.close()
 
 
+class LegacyCardAuthColumnTest(unittest.TestCase):
+    """games.card_auth_enabled 自 2026-12-01 起只是遗留列。
+
+    权威语义在 auth_mode；ORM 必须保持「可空且无默认值」，否则：
+      · ORM 写成 NOT NULL ⇒ 新建游戏时被塞 None，老库（NOT NULL 无默认）直接 1048；
+      · ORM 写 default=False ⇒ 又把派生字段变成权威源，与 auth_mode 口径打架。
+    老库列约束的放开在 app/main.py::ensure_schema 的 mysql 分支完成。
+    """
+
+    def test_legacy_column_is_nullable_and_defaultless(self):
+        col = Game.__table__.c["card_auth_enabled"]
+        self.assertTrue(
+            col.nullable,
+            "games.card_auth_enabled 必须声明可空（遗留列，语义在 auth_mode）",
+        )
+        self.assertIsNone(
+            col.default, "遗留列不得设默认值：会给新建游戏塞 False，反而变成权威源"
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

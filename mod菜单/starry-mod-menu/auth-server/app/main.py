@@ -787,6 +787,29 @@ def ensure_schema() -> None:
                         "VARCHAR(8) NOT NULL DEFAULT 'off'"
                     )
                 )
+            # 2026-12-01：games.card_auth_enabled 自本日起只是「遗留列」——权威语义在 auth_mode，
+            # ORM 已把它映射成可空（models.Game._card_auth_enabled_legacy, nullable=True）。
+            # 但老库那一列还是 NOT NULL 且无 DEFAULT，建游戏时 SQLAlchemy 仍会把它带进 INSERT
+            # 并写 NULL ⇒ MySQL 直接 1048 IntegrityError（大话蜀山 dhss 新建游戏三连败实证）。
+            # 只在确实 NOT NULL 时 MODIFY：幂等，且不每次启动都拿元数据锁。
+            ca_null = conn.execute(
+                text(
+                    "SELECT IS_NULLABLE FROM information_schema.COLUMNS "
+                    "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'games' "
+                    "AND COLUMN_NAME = 'card_auth_enabled'"
+                )
+            ).fetchone()
+            if ca_null is not None and str(ca_null[0]).upper() == "NO":
+                conn.execute(
+                    text(
+                        "ALTER TABLE games MODIFY COLUMN card_auth_enabled "
+                        "TINYINT(1) NULL DEFAULT NULL"
+                    )
+                )
+                log.info(
+                    "games.card_auth_enabled 已放开为可空"
+                    "（遗留列，登录模式以 auth_mode 为准）"
+                )
         elif dialect.startswith("postgres"):
             conn.execute(
                 text("ALTER TABLE games ALTER COLUMN auth_mode SET DEFAULT 'off'")

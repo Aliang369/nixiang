@@ -84,8 +84,10 @@ static ApplyDamage_t g_origApplyDamage = nullptr;
 // ② 字段偏移与门控常量（dump.cs 实测）
 // ============================================================
 enum : size_t {
-    kOffIsSingle = 0x10,   // BattleRoom.isSingle
-    kOffCamp     = 0x670,  // AnimalEntity.Camp（0=Monster，1..20=玩家侧）
+    kOffIsSingle = 0x10,   // BattleRoom.isSingle（2.7 热更载荷未变）
+    kOffCamp     = 0x6A0,  // AnimalEntity.Camp（0=Monster，1..20=玩家侧）
+                           // 2.7 热更载荷 Layout：info 0x378→0x390，Camp 0x670→0x6A0
+                           // 证据：热更 libil2cpp.so ApplyDamage 读 [self,#0x6a0]（APK 内置那份仍是 0x670）
 };
 enum : int32_t {
     kCampMonster    = 0,
@@ -181,31 +183,69 @@ static int CollectLibPaths(char out[][512], int maxPaths) {
     return n;
 }
 
-// 地址是否落在可执行映射内；顺带回报所在映射路径与 RVA（诊断用）
-static bool AddrInExecMap(void* addr, char* pathOut, size_t pathLen, uintptr_t* rvaOut) {
+// 地址是否落在映射内；顺带回报所在映射路径、RVA 与该段是否可执行（诊断用）。
+//
+// 判据口径（skill/re-implement/hook-rules.md §30.2，2026-11-27 merged）：
+//   **成立条件只有「区间覆盖该地址」**；段权限含 x 只作为「多段命中时选谁」的排序偏好。
+//   真机 arm64 常态有 x 段；x86_64 + houdini 的模拟器里 guest 代码页不带 x（翻译后由宿主执行），
+//   旧写法「必须可执行」在那里恒为假 ⇒ 装钩被静默拒绝（[Dhss] 目标 … 不在可执行映射 — 拒绝安装）。
+//   无 x 段时退回只读段，并在日志打 "fallback to non-exec segment"，把静默失败变成可检索证据。
+//   一个覆盖该地址的映射都没有 ⇒ 仍然 fail-closed（返回 false，不装钩）。
+static bool AddrInModuleMap(void* addr, char* pathOut, size_t pathLen, uintptr_t* rvaOut,
+                            bool* execOut) {
     FILE* fp = fopen("/proc/self/maps", "rt");
     if (!fp) return false;
     char line[768];
-    uintptr_t a = reinterpret_cast<uintptr_t>(addr);
-    bool found = false;
+    const uintptr_t a = reinterpret_cast<uintptr_t>(addr);
+
+    bool haveAny = false, haveExec = false, haveLib = false;
+    uintptr_t anyRva = 0, execRva = 0, libRva = 0;
+    char anyPath[512] = {0}, execPath[512] = {0}, libPath[512] = {0};
+
     while (fgets(line, sizeof(line), fp)) {
         unsigned long start = 0, end = 0, off = 0;
         char perm[8] = {0};
         if (sscanf(line, "%lx-%lx %7s %lx", &start, &end, perm, &off) != 4) continue;
-        if (!strchr(perm, 'x')) continue;
         if (a < start || a >= end) continue;
-        found = true;
-        if (pathOut && pathLen) {
-            const char* p = strstr(line, "/");
-            snprintf(pathOut, pathLen, "%s", p ? p : "?");
-            char* nl = strchr(pathOut, '\n');
+
+        char path[512] = {0};
+        const char* q = strstr(line, "/");
+        if (q) {
+            snprintf(path, sizeof(path), "%s", q);
+            char* nl = strchr(path, '\n');
             if (nl) *nl = 0;
         }
-        if (rvaOut) *rvaOut = static_cast<uintptr_t>(a - start + off);
-        break;
+        const uintptr_t rva = static_cast<uintptr_t>(a - start + off);
+        const bool isExec = strchr(perm, 'x') != nullptr;
+        const bool isLib = strstr(line, "libil2cpp") != nullptr;
+
+        if (isExec && (isLib || !haveExec)) {
+            haveExec = true; execRva = rva;
+            snprintf(execPath, sizeof(execPath), "%s", path[0] ? path : "?");
+        }
+        if (isLib && !haveLib) {
+            haveLib = true; libRva = rva;
+            snprintf(libPath, sizeof(libPath), "%s", path[0] ? path : "?");
+        }
+        if (!haveAny) {
+            haveAny = true; anyRva = rva;
+            snprintf(anyPath, sizeof(anyPath), "%s", path[0] ? path : "?");
+        }
     }
     fclose(fp);
-    return found;
+
+    bool exec = false;
+    uintptr_t rva = 0;
+    const char* src = anyPath;
+    if (haveExec) { rva = execRva; src = execPath; exec = true; }
+    else if (haveLib) { rva = libRva; src = libPath; }
+    else if (haveAny) { rva = anyRva; src = anyPath; }
+    else return false;
+
+    if (pathOut && pathLen) snprintf(pathOut, pathLen, "%s", src);
+    if (rvaOut) *rvaOut = rva;
+    if (execOut) *execOut = exec;
+    return true;
 }
 
 // ============================================================
@@ -322,9 +362,13 @@ static void* ResolveMethodPtr(const char* ns, const char* cls, const char* metho
 static bool HookResolved(const char* tag, void* fn, void* hook, void** orig) {
     char path[512] = {0};
     uintptr_t rva = 0;
-    if (!AddrInExecMap(fn, path, sizeof(path), &rva)) {
-        LOGW(DHSS_LOG " %s 目标 %p 不在可执行映射 — 拒绝安装", tag, fn);
+    bool exec = false;
+    if (!AddrInModuleMap(fn, path, sizeof(path), &rva, &exec)) {
+        LOGW(DHSS_LOG " %s 目标 %p 无任何映射覆盖 — 拒绝安装", tag, fn);
         return false;
+    }
+    if (!exec) {
+        LOGI(DHSS_LOG " %s 目标 %p fallback to non-exec segment（无 x 段环境：翻译层/模拟器）", tag, fn);
     }
     if (DobbyHook(fn, hook, orig) != 0) {
         LOGW(DHSS_LOG " %s DobbyHook 失败 @%p", tag, fn);
