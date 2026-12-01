@@ -38,7 +38,8 @@ APKSIGNER="${NIXIANG_APKSIGNER:-$BUILD_TOOLS/apksigner.bat}"
 [ -f "$APKSIGNER" ] || APKSIGNER="$BUILD_TOOLS/apksigner"
 JAVA_BIN="$JAVA_HOME_J17/bin/java.exe"
 [ -f "$JAVA_BIN" ] || JAVA_BIN="$JAVA_HOME_J17/bin/java"
-PY="${NIXIANG_PYTHON:-python}"
+PY="${NIXIANG_PYTHON:-$(command -v python3 || command -v python || true)}"
+[ -n "$PY" ] || { echo "ERROR: 无 python3/python" >&2; exit 1; }
 
 [ -f "$UNSIGNED" ] || { echo "ERROR: missing ${UNSIGNED}（先跑 blfx_surgical_win.sh）" >&2; exit 1; }
 [ -f "$KS" ]       || { echo "ERROR: missing keystore $KS" >&2; exit 1; }

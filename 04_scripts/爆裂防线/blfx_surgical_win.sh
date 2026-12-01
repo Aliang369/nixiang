@@ -26,7 +26,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/blfx_win_common.sh"
 
 ORIG_APK="${BLFX_BASE_APK:-$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_original_from_device.apk}"
-ORIG_MD5="${BLFX_BASE_MD5:-c4f293d9009e90aa7098e29acea2d053}"
+ORIG_MD5="${BLFX_BASE_MD5:-a291fb6f27818fb13d04b665c1ab0dfa}"
 OUT="$NIXIANG/08_output/$GAME"
 UNSIGNED="$OUT/${GAME}_${VERSION}_surgical-unsigned.apk"
 MF_CACHE="$SURGICAL_DIR/AndroidManifest.xml"
@@ -35,12 +35,13 @@ NEW_DEX="$SURGICAL_DIR/classes3.dex"
 PATCHED_CLASSES="${BLFX_PATCHED_CLASSES:-$SURGICAL_DIR/classes.dex}"
 # 签名杀手 dex（blfx_build_killer_dex.py 输出）；存在则作为 classes4.dex 注入
 KILLER_DEX="${BLFX_KILLER_DEX:-$SURGICAL_DIR/classes4.dex}"
-LOGIN_CARRIER="$STARRY_SRC/app/src/main/java/com/starry/magic/sign/TapLoginForceWeb.java"
+LOGIN_CARRIER="$STARRY_SRC/app/src/main/java/com/starry/magic/games/blfx/GameHookImpl.java"
 AUTHORITY="$PKG.starryinit"
 
 JAVA_BIN="$JAVA_HOME_J17/bin/java.exe"
 [ -f "$JAVA_BIN" ] || JAVA_BIN="$JAVA_HOME_J17/bin/java"
-PY="${NIXIANG_PYTHON:-python}"
+PY="${NIXIANG_PYTHON:-$(command -v python3 || command -v python || true)}"
+[ -n "$PY" ] || { echo "ERROR: 无 python3/python" >&2; exit 1; }
 
 [ -f "$ORIG_APK" ] || { echo "ERROR: missing ${ORIG_APK}（BLFX_BASE_APK=... 可覆盖）" >&2; exit 1; }
 [ -f "$APKTOOL_JAR" ] || { echo "ERROR: missing ${APKTOOL_JAR}" >&2; exit 1; }
@@ -91,8 +92,8 @@ case "$TAP_PATH" in
     if [ "${BLFX_SKIP_LOGIN_WHITELIST_GATE:-0}" != "1" ]; then
       [ -f "$LOGIN_CARRIER" ] || { echo "ERROR: missing ${LOGIN_CARRIER}" >&2; exit 1; }
       grep -qF "\"$PKG\"" "$LOGIN_CARRIER" \
-        || { echo "ERROR: TapTap 新路径登录白名单缺 ${PKG}（改签后 SSO 会 signature not match）" >&2; exit 1; }
-      echo "[check] TapTap 登录白名单含 $PKG ✓"
+        || { echo "ERROR: TapTap 登录 SPI 未覆盖 ${PKG}（改签后 SSO 会 signature not match）" >&2; exit 1; }
+      echo "[check] TapTap 登录 SPI（games/blfx/GameHookImpl）覆盖 ${PKG} ✓"
     else
       echo "[check] WARN: 已跳过 TapTap 登录白名单门禁（登录可能失败，须在装机报告写明）"
     fi ;;
@@ -102,7 +103,8 @@ esac
 
 # ---- dex 内容校验（防旧 dex / 空 dex 混入）----------------------------------
 for s in "com/starry/magic/StarryInitProvider" "com/starry/magic/menu/MenuService" \
-         "com/starry/magic/sign/StarryAppComponentFactory" "com/starry/magic/sign/TapLoginForceWeb"; do
+         "com/starry/magic/sign/StarryAppComponentFactory" "com/starry/magic/sign/TapLoginForceWeb" \
+         "com/starry/magic/games/blfx/GameHookImpl"; do
   LC_ALL=C grep -aqF "$s" "$NEW_DEX" || { echo "ERROR: $NEW_DEX 缺 $s" >&2; exit 1; }
 done
 echo "[check] dex 关键类齐备"

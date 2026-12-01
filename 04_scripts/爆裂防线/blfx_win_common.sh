@@ -18,7 +18,7 @@ set -u
 _BLFX_COMMON_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NIXIANG="${NIXIANG:-$(cd "$_BLFX_COMMON_DIR/../.." && pwd)}"
 GAME="爆裂防线"
-VERSION="1.02.01"
+VERSION="${BLFX_VERSION:-1.03.01}"
 PKG="com.muyegame.blfx"
 TAG="blfx"
 
@@ -107,6 +107,7 @@ if [ -n "$BUILD_TOOLS" ]; then
   elif [ -f "$BUILD_TOOLS/aapt2" ]; then AAPT2_BIN="$BUILD_TOOLS/aapt2"; fi
 fi
 
-export NIXIANG GAME VERSION PKG HOST
+NIXIANG_ROOT="$NIXIANG"
+export NIXIANG NIXIANG_ROOT GAME VERSION PKG HOST
 export STARRY_SRC JNI_DIR OUT_LIBS SURGICAL_DIR
 export BUILD_TOOLS NDK_DIR APKTOOL_JAR SMALI_BIN AAPT2_BIN JAVA_HOME_J17

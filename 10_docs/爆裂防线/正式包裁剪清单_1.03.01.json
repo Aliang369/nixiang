@@ -1,0 +1,20 @@
+{
+  "game_dir": "/Users/aliang/Documents/nixiang/08_output/爆裂防线",
+  "keep": "爆裂防线_1.03.01_surgical-releaseSigned.apk",
+  "keep_size": 380033455,
+  "keep_md5": "01738a5d8a82a9f30d4ed3c6fb85acab",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "爆裂防线_1.03.01_surgical-releaseSigned.apk.idsig",
+      "size": 2999835,
+      "md5": "83fff2c3bb405eec7eb6f2b268bb67b5"
+    },
+    {
+      "name": "爆裂防线_1.03.01_surgical-unsigned.apk",
+      "size": 379774185,
+      "md5": "d02b584e9d8213a2f51335ec37643919"
+    }
+  ],
+  "removed_count": 2
+}

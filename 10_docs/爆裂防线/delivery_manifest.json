@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-10-22T17:33:23+00:00",
+  "generated_at": "2026-12-01T15:47:47+00:00",
   "game": "爆裂防线",
-  "version": "1.02.01",
+  "version": "1.03.01",
   "package": "com.muyegame.blfx",
   "pipeline_state": "04_scripts/爆裂防线/pipeline.json",
   "pipeline_status": {
@@ -17,61 +17,52 @@
     "device_ready": "done",
     "install": "done",
     "archive": "done",
-    "archive_close": "failed"
+    "archive_close": "done"
   },
-  "source_commit": "4bbc11affacfed8f4a226efa7ee7159dad5fa27e",
-  "source_tree": "4e42042fedf11629201553b772bee0a933d46d87",
+  "source_commit": "a10978a44fc225d154763d190b12bbd9d1787928",
+  "source_tree": "83d3563225f359a94295bc940efab10fd5bca9bd",
   "apk": {
-    "path": "08_output/爆裂防线/爆裂防线_1.02.01_surgical-releaseSigned.apk",
+    "path": "08_output/爆裂防线/爆裂防线_1.03.01_surgical-releaseSigned.apk",
     "available": true,
-    "size": 372750765,
-    "md5": "b8837473e0daa13e09ac5e0b40ff7a04",
-    "sha256": "de2e1d88623caf707647b0cbb4411258908241a992a9e6cc19180ee9d066b104"
+    "size": 380033455,
+    "md5": "01738a5d8a82a9f30d4ed3c6fb85acab",
+    "sha256": "3388c2d091fb672144567c6bc6a9dc043b09bfb844e1c7839b2c785de5dbbff5"
   },
   "artifacts": [
     {
       "stage": "check_apk",
-      "path": "02_apks/爆裂防线/爆裂防线_1.02.01_original_from_device.apk",
-      "recorded_md5": "c4f293d9009e90aa7098e29acea2d053",
+      "path": "02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk",
+      "recorded_md5": "a291fb6f27818fb13d04b665c1ab0dfa",
       "available": true,
-      "current_md5": "c4f293d9009e90aa7098e29acea2d053",
-      "current_sha256": "08ca59f4c028ab79f6fc637adbae2428a532f66090ed2227915ad20529e32419",
-      "matches_recorded_md5": true
-    },
-    {
-      "stage": "dump",
-      "path": "06_dumped/爆裂防线/hotfix_1.02.01/hotfix_script.dll",
-      "recorded_md5": "3a7a9bdeea4e9a491cd0c132cacf2605",
-      "available": true,
-      "current_md5": "3a7a9bdeea4e9a491cd0c132cacf2605",
-      "current_sha256": "c5dca953c693c057e71db0a218459276bafa55775793fd7247a89e6216086964",
+      "current_md5": "a291fb6f27818fb13d04b665c1ab0dfa",
+      "current_sha256": "b25811389f602e5622bbd295797e39e5dd873e6405fccaa3846b51edd313b4be",
       "matches_recorded_md5": true
     },
     {
       "stage": "anchor",
-      "path": "10_docs/爆裂防线/抓点_锚点_1.02.01.json",
-      "recorded_md5": "8f0679155ed9f8db1294aed3ac79c86b",
+      "path": "10_docs/爆裂防线/移植记录_星空版_1.03.01.md",
+      "recorded_md5": "40da6923c49287ff4e28abfafc62251b",
       "available": true,
-      "current_md5": "8f0679155ed9f8db1294aed3ac79c86b",
-      "current_sha256": "4c6b53aeebae9d570d203338e835ce46b354d55ceb897eca6c6d2aeb225fc503",
+      "current_md5": "40da6923c49287ff4e28abfafc62251b",
+      "current_sha256": "846fb56bfe8171c27d001637caaedd986a637677efc3c9bef8544237f2d7eb29",
       "matches_recorded_md5": true
     },
     {
       "stage": "impl_mod",
       "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.cpp",
-      "recorded_md5": "4470739bf5bfbab2adb236df8edc9e72",
+      "recorded_md5": "61ccc5a55959508b4c2307712d3954ff",
       "available": true,
-      "current_md5": "b10988c72b7e8679cc723e1e9a7efccb",
-      "current_sha256": "41e0a960737bc6fa9691da645567457dae0cd6145e1eae2649c5ec512f0059ea",
-      "matches_recorded_md5": false
+      "current_md5": "61ccc5a55959508b4c2307712d3954ff",
+      "current_sha256": "79a9e9a44883cc82df2c38811ef94b3452797a5a604b8f41363efb10b25eb45a",
+      "matches_recorded_md5": true
     },
     {
       "stage": "impl_mod",
       "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxEntry.cpp",
-      "recorded_md5": "386120908b04eb816e5b38917a2e026d",
+      "recorded_md5": "06935406d553dbf528e64552271f654d",
       "available": true,
-      "current_md5": "386120908b04eb816e5b38917a2e026d",
-      "current_sha256": "1812df27ad4f8c39375fcb3694bea4f63f34ee545b091fbe29b8444e0913aeb9",
+      "current_md5": "06935406d553dbf528e64552271f654d",
+      "current_sha256": "9c28a42914ce5d72fbfd6b7b126e94c40d47281d8dfe79992208aeb1d21d7e2d",
       "matches_recorded_md5": true
     },
     {
@@ -86,28 +77,19 @@
     {
       "stage": "build_so",
       "path": "mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so",
-      "recorded_md5": "0f9e8cce2ba9c77774ebb3e6cd3ce831",
+      "recorded_md5": "e3f237404a378d2a7b56de1acb372f93",
       "available": true,
-      "current_md5": "0f9e8cce2ba9c77774ebb3e6cd3ce831",
-      "current_sha256": "de671baece8b1bac221085ebb2e74eb4e05b964eb435628dae525eed2b0282da",
-      "matches_recorded_md5": true
-    },
-    {
-      "stage": "surgical",
-      "path": "07_patched/爆裂防线/surgical/AndroidManifest.xml",
-      "recorded_md5": "cf39d59593607ece6250b4e92d353024",
-      "available": true,
-      "current_md5": "cf39d59593607ece6250b4e92d353024",
-      "current_sha256": "0bf19949f58464dc047f395dfd6403e6c75c871c1cd36588c2dce3f3314cd129",
+      "current_md5": "e3f237404a378d2a7b56de1acb372f93",
+      "current_sha256": "7d1c07b029ed227e62eae18a7622e64920a99064983cb815e7315e79192744ba",
       "matches_recorded_md5": true
     },
     {
       "stage": "sign",
-      "path": "08_output/爆裂防线/爆裂防线_1.02.01_surgical-releaseSigned.apk",
-      "recorded_md5": "b8837473e0daa13e09ac5e0b40ff7a04",
+      "path": "08_output/爆裂防线/爆裂防线_1.03.01_surgical-releaseSigned.apk",
+      "recorded_md5": "01738a5d8a82a9f30d4ed3c6fb85acab",
       "available": true,
-      "current_md5": "b8837473e0daa13e09ac5e0b40ff7a04",
-      "current_sha256": "de2e1d88623caf707647b0cbb4411258908241a992a9e6cc19180ee9d066b104",
+      "current_md5": "01738a5d8a82a9f30d4ed3c6fb85acab",
+      "current_sha256": "3388c2d091fb672144567c6bc6a9dc043b09bfb844e1c7839b2c785de5dbbff5",
       "matches_recorded_md5": true
     },
     {
@@ -122,19 +104,19 @@
     {
       "stage": "install",
       "path": "04_scripts/爆裂防线/.install_ok",
-      "recorded_md5": "30f80f5e1f13957e369ab932290fce45",
+      "recorded_md5": "f99a5b02476c27f1e08aa7429279c490",
       "available": true,
-      "current_md5": "30f80f5e1f13957e369ab932290fce45",
-      "current_sha256": "6ceae7d24195bc12bea991eb9c5b464a5eeb19960e15246860c982cbc0ed43bc",
+      "current_md5": "f99a5b02476c27f1e08aa7429279c490",
+      "current_sha256": "a8022bd9495db2d05598ba7b9e583e25f81c455a95d45d8b722a5547a45f2d2e",
       "matches_recorded_md5": true
     },
     {
       "stage": "archive",
-      "path": "10_docs/爆裂防线/移植记录_星空版_1.02.01.md",
-      "recorded_md5": "3e67a81ee51d2c29537db14e0b561bcb",
+      "path": "10_docs/爆裂防线/移植记录_星空版_1.03.01.md",
+      "recorded_md5": "40da6923c49287ff4e28abfafc62251b",
       "available": true,
-      "current_md5": "3e67a81ee51d2c29537db14e0b561bcb",
-      "current_sha256": "6f3d0cdcd7f803294e6ab49eeb6209a3fcb84fbbd705eb9db93552d3e3d436d7",
+      "current_md5": "40da6923c49287ff4e28abfafc62251b",
+      "current_sha256": "846fb56bfe8171c27d001637caaedd986a637677efc3c9bef8544237f2d7eb29",
       "matches_recorded_md5": true
     }
   ],

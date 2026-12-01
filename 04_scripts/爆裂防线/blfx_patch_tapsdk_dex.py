@@ -25,6 +25,7 @@ LoginRequest.loginType / embedded_web），包内无旧版 com.taptap.sdk.ui.Tap
     --keep-work  保留反编译目录（排查用）
 """
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -34,6 +35,21 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 JAVA = None
+SMALI_DIR = REPO / "01_tools" / "smali"
+
+
+def smali_runner(main_class, fat_jar):
+    """返回调用 smali/baksmali 的命令前缀。
+
+    优先用 *-fat.jar（Windows 侧固化形态）；缺失时退回 classpath（mac 侧
+    只同步了 smali-fat.jar，baksmali-fat.jar 不在库里）。"""
+    java = java_bin()
+    if fat_jar.is_file():
+        return [java, "-jar", str(fat_jar)]
+    jars = [str(p) for p in sorted(SMALI_DIR.glob("*.jar"))]
+    if not jars:
+        die("01_tools/smali 下无 jar")
+    return [java, "-cp", os.pathsep.join(jars), main_class]
 
 
 def die(msg):
@@ -80,12 +96,8 @@ def main():
     if not apk.is_file():
         die("底包不存在: %s" % apk)
 
-    java = java_bin()
-    baksmali = REPO / "01_tools/smali/baksmali-fat.jar"
-    smali = REPO / "01_tools/smali/smali-fat.jar"
-    for j in (baksmali, smali):
-        if not j.is_file():
-            die("缺工具: %s" % j)
+    baksmali = smali_runner("org.jf.baksmali.Main", SMALI_DIR / "baksmali-fat.jar")
+    smali = smali_runner("org.jf.smali.Main", SMALI_DIR / "smali-fat.jar")
 
     dec = work / "dec"
     if work.exists():
@@ -101,7 +113,7 @@ def main():
     print("      %d B" % len(raw))
 
     print("[2/6] baksmali 反编译 → %s" % dec)
-    r = subprocess.run([java, "-jar", str(baksmali), "d", str(src_dex), "-o", str(dec)])
+    r = subprocess.run(baksmali + ["d", str(src_dex), "-o", str(dec)])
     if r.returncode != 0:
         die("baksmali rc=%d" % r.returncode)
 
@@ -152,7 +164,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp_dex = work / "classes_patched.dex"
     print("[6/6] smali 汇编 → %s" % tmp_dex)
-    r = subprocess.run([java, "-jar", str(smali), "assemble", str(dec), "-o", str(tmp_dex)])
+    r = subprocess.run(smali + ["assemble", str(dec), "-o", str(tmp_dex)])
     if r.returncode != 0:
         die("smali assemble rc=%d" % r.returncode)
 

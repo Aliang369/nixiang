@@ -46,6 +46,7 @@ if [ -n "$DEV_PATH" ]; then
   DEV_MD5="$(adbx -s "$SERIAL" shell "md5sum $DEV_PATH" 2>/dev/null | tr -d '\r\n' | awk '{print $1}' || true)"
   case "$DEV_MD5" in
     c4f293d9009e90aa7098e29acea2d053) echo "[install] 设备现存 = 官方原版 1.02.01（CN=my）" ;;
+    a291fb6f27818fb13d04b665c1ab0dfa) echo "[install] 设备现存 = 官方原版 1.03.01（CN=my）" ;;
     "$APK_MD5")                        echo "[install] 设备现存 = 本星光包（同包重装，不丢数据）" ;;
     "")                                echo "[install] 设备现存 md5 读取失败（按未知处理）" ;;
     *)                                 echo "[install] 设备现存 md5=${DEV_MD5}（未知版本）" ;;

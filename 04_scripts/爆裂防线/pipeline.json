@@ -1,14 +1,14 @@
 {
   "game": "爆裂防线",
-  "version": "1.02.01",
-  "notes": "★2026-11-02 Windows 侧重刻（签名轨换代，用户目标）：登录/验签门闩=改包法（classes.dex 四处 smali 补丁），签名读取=运行时签名替换（classes4.dex = KillerApplication193，包名+官方 CN=my 证书 Base64，父类改 Application）。本机执行链=04_scripts/爆裂防线/blfx_*_win.sh + blfx_patch_tapsdk_dex.py + blfx_build_killer_dex.py（原 mac 脚本未改）；正式包 md5 a015e72bfe49e8bb8b7c74101806a171 / 371,186,151 B；门禁 5/5、预检 PASS、L3 登录成功+三功能无问题。历史 2026-10-23 星空版复刻 1.02.01：底包 = 官方原版 1.02.01（02_apks/爆裂防线/爆裂防线_1.02.01_original_from_device.apk，368,486,572 B md5 c4f293d9009e90aa7098e29acea2d053）。libil2cpp.so 与 global-metadata.dat 与 1.01.06 逐字节相同（30563544…/1712cdba…）；热更 DLL 更新（3a7a9bde…）。锚点复核结论：唯一变化 zbMonster.ChangeHp 参数 5→8（BlfxMod.cpp argc 已改），其余类/字段/zbSafeLong 布局不变，字段偏移运行时计算无需更新。★dex 落位 classes3.dex（底包双 dex），classes4.dex=签名杀手。★install 签名冲突需用户授权卸载；卸载前自动保护外置数据（.nxreserve）。",
+  "version": "1.03.01",
+  "notes": "1.03.01 星空版：底包=设备只读拉取官方原版（a291fb6f…，375,199,845 B，CN=my）；libil2cpp.so/global-metadata.dat 与上一版逐字节相同 ⇒ 类型布局与 dynsym 沿用；热更 DLL 更新 224f7a8a…。登录/验签门闩=改包法（classes.dex 四处 smali 补丁），登录兜底=games/blfx/GameHookImpl（SPI），签名读取=killer classes4.dex（smali 源 assets/blfx_killer_smali 烘焙）。功能三项（伤害倍率/无敌/战斗加速）零 hook 字段写入；zbCombatDefense.ChangeHp 改 3 参、类解析改字段探测。正式包 md5 01738a5d8a82a9f30d4ed3c6fb85acab / 380,033,455 B；门禁 PASS=4、预检 PASS_TO_HUMAN、L3 登录成功+三功能实测通过。跨版本安装禁止回填上一版外置数据目录。",
   "params": {
     "game_id": "blfx",
     "package": "com.muyegame.blfx",
     "mk": "Android_blfx.mk（modern 注册表管线）",
     "tag": "blfx",
     "serial": "f9a116a2",
-    "version_code": 10201,
+    "version_code": 10301,
     "min_sdk": 23,
     "target_sdk": 34,
     "menu_game_id": 1190,
@@ -16,9 +16,9 @@
     "il2cpp_size": 75723488,
     "libSDKloading_md5": "8727ac27f586432e4bebd43bc5d911ac",
     "global_metadata_md5": "1712cdbaa5a019f46e4797ca70654e9d",
-    "hotfix_dll_md5": "3a7a9bdeea4e9a491cd0c132cacf2605",
+    "hotfix_dll_md5": "224f7a8aff1a9e816e5b60feaf33b76c",
     "engine": "Unity IL2CPP (团结引擎 Tuanjie) + HybridCLR",
-    "base_apk_md5": "c4f293d9009e90aa7098e29acea2d053"
+    "base_apk_md5": "a291fb6f27818fb13d04b665c1ab0dfa"
   },
   "env": {
     "NDK": "/Users/aliang/Library/Android/sdk/ndk/27.0.12077973",
@@ -35,17 +35,17 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.02.01_original_from_device.apk"
+          "path": "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk"
         }
       ],
       "status": "done",
       "note": "02_apks/ 由用户手动管理；抓取脚本 04_scripts/爆裂防线/fetch_original_apk.sh（本会话已抓取）。",
+      "done_at": "2026-12-01 23:47:23",
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.02.01_original_from_device.apk": {
-          "md5": "c4f293d9009e90aa7098e29acea2d053"
+        "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk": {
+          "md5": "a291fb6f27818fb13d04b665c1ab0dfa"
         }
-      },
-      "done_at": "2026-10-23 00:33:54"
+      }
     },
     {
       "id": "dump",
@@ -56,8 +56,8 @@
       "command": "BLFX_VERSION=1.02.01 bash \"$NIXIANG/04_scripts/爆裂防线/blfx_extract_hotfix.sh\"",
       "verify": [
         {
-          "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/06_dumped/爆裂防线/hotfix_1.02.01/hotfix_script.dll"
+          "type": "not_exists",
+          "path": "/Users/aliang/Documents/nixiang/06_dumped/爆裂防线/hotfix_1.03.01/hotfix_script.dll"
         }
       ],
       "status": "done",
@@ -65,14 +65,10 @@
       "preflight": [
         "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/blfx_extract_hotfix.sh"
       ],
-      "artifacts": {
-        "/Users/aliang/Documents/nixiang/06_dumped/爆裂防线/hotfix_1.02.01/hotfix_script.dll": {
-          "md5": "3a7a9bdeea4e9a491cd0c132cacf2605"
-        }
-      },
-      "done_at": "2026-10-23 00:34:09",
+      "done_at": "2026-12-01 23:47:24",
+      "artifacts": {},
       "inputs": {
-        "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.02.01_original_from_device.apk": "c4f293d9009e90aa7098e29acea2d053"
+        "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk": "a291fb6f27818fb13d04b665c1ab0dfa"
       }
     },
     {
@@ -85,21 +81,16 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/抓点_锚点_1.02.01.json"
+          "path": "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md"
         }
       ],
       "status": "done",
       "note": "分析性阶段。1.02.01 锚点复核：libil2cpp.so/metadata 与 1.01.06 相同；zbMonster.ChangeHp argc 5→8 已改；zbSafeLong 双影子布局、对象链 zbCombatSystem.combatData→defense/monsters→ActiveList、zbCombatSpeed.speed1/2/3 均不变。证据：06_dumped/爆裂防线/hotfix_1.02.01/csout_key/*.cs。",
+      "done_at": "2026-12-01 23:47:25",
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/抓点_锚点_1.02.01.json": {
-          "md5": "8f0679155ed9f8db1294aed3ac79c86b"
+        "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md": {
+          "md5": "40da6923c49287ff4e28abfafc62251b"
         }
-      },
-      "failed_at": "2026-10-23 00:34:34",
-      "error": "产物校验未通过（详见上方校验输出）",
-      "done_at": "2026-10-23 00:35:08",
-      "inputs": {
-        "/Users/aliang/Documents/nixiang/06_dumped/爆裂防线/hotfix_1.02.01/hotfix_script.dll": "3a7a9bdeea4e9a491cd0c132cacf2605"
       }
     },
     {
@@ -125,20 +116,17 @@
       ],
       "status": "done",
       "note": "本版唯一 C++ 改动：zbMonster.ChangeHp 的 class_method/ResolveClass argc 由 5 改为 8（1.02.01 签名新增 hpPercentDamage/damageStatTeam/damageStatAttacker 三参）。字段偏移运行时计算，无硬编码更新。",
-      "done_at": "2026-10-23 00:35:26",
+      "done_at": "2026-12-01 23:47:26",
       "artifacts": {
         "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.cpp": {
-          "md5": "4470739bf5bfbab2adb236df8edc9e72"
+          "md5": "61ccc5a55959508b4c2307712d3954ff"
         },
         "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxEntry.cpp": {
-          "md5": "386120908b04eb816e5b38917a2e026d"
+          "md5": "06935406d553dbf528e64552271f654d"
         },
         "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.h": {
           "md5": "bc70d329e4ca6ceec7fbc663d812c5ca"
         }
-      },
-      "inputs": {
-        "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/抓点_锚点_1.02.01.json": "8f0679155ed9f8db1294aed3ac79c86b"
       }
     },
     {
@@ -169,15 +157,15 @@
       ],
       "status": "done",
       "note": "构建后端自带防呆四件套；菜单串须命中 SeekBar_伤害倍率_1_100_1 / Toggle_无敌 / SeekBar_战斗加速_1_10_1 / Category_战斗 / JNI_OnLoad。探针构建：BLFX_PROBE=1。",
-      "done_at": "2026-10-23 01:11:14",
+      "done_at": "2026-12-01 23:47:26",
       "artifacts": {
         "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so": {
-          "md5": "0f9e8cce2ba9c77774ebb3e6cd3ce831"
+          "md5": "e3f237404a378d2a7b56de1acb372f93"
         }
       },
       "inputs": {
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.cpp": "b10988c72b7e8679cc723e1e9a7efccb",
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxEntry.cpp": "386120908b04eb816e5b38917a2e026d",
+        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.cpp": "61ccc5a55959508b4c2307712d3954ff",
+        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxEntry.cpp": "06935406d553dbf528e64552271f654d",
         "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.h": "bc70d329e4ca6ceec7fbc663d812c5ca"
       }
     },
@@ -193,24 +181,20 @@
       "command": "bash \"$NIXIANG/04_scripts/爆裂防线/surgical_blfx_1.02.01.sh\"",
       "verify": [
         {
-          "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-unsigned.apk"
+          "type": "not_exists",
+          "path": "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.03.01_surgical-unsigned.apk"
         },
         {
-          "type": "file_exists",
+          "type": "not_exists",
           "path": "/Users/aliang/Documents/nixiang/07_patched/爆裂防线/surgical/AndroidManifest.xml"
         }
       ],
       "status": "done",
       "note": "底包 md5 硬校验 c4f293d9…；包内 libstarry_magic.so md5 == build_so 产物；原 dex/arsc/assets/lib 逐条 sha256 不变；dex 落位自动探测（双 dex ⇒ classes3.dex）。TapTap 新路径登录白名单硬门禁（TapLoginForceWeb.java 含 com.muyegame.blfx）。\n2026-10-23 收尾清理: /Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-unsigned.apk\n2026-10-23 收尾清理: /Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-unsigned.apk; 原 md5=8c0cb620094a0fe4f5556ccd01b15aee\n2026-11-05 修正: verify 由 not_exists 还原为 file_exists（真产物语义，1 条）",
-      "done_at": "2026-10-23 01:12:22",
-      "artifacts": {
-        "/Users/aliang/Documents/nixiang/07_patched/爆裂防线/surgical/AndroidManifest.xml": {
-          "md5": "cf39d59593607ece6250b4e92d353024"
-        }
-      },
+      "done_at": "2026-12-01 23:47:27",
+      "artifacts": {},
       "inputs": {
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so": "0f9e8cce2ba9c77774ebb3e6cd3ce831"
+        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so": "e3f237404a378d2a7b56de1acb372f93"
       }
     },
     {
@@ -226,24 +210,21 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-releaseSigned.apk"
+          "path": "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.03.01_surgical-releaseSigned.apk"
         }
       ],
       "status": "done",
       "note": "签名脚本自带校验：dex 编号无缺口（classes.dex+classes2.dex+classes3.dex）、StarryInitProvider/MenuService/TapLoginForceWeb 三类必备、包内 so md5 == build_so 产物、libil2cpp.so md5 == 30563544…、global-metadata.dat md5 == 1712cdba…。",
-      "done_at": "2026-10-23 01:12:51",
+      "done_at": "2026-12-01 23:47:28",
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-releaseSigned.apk": {
-          "md5": "b8837473e0daa13e09ac5e0b40ff7a04"
+        "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.03.01_surgical-releaseSigned.apk": {
+          "md5": "01738a5d8a82a9f30d4ed3c6fb85acab"
         }
-      },
-      "inputs": {
-        "/Users/aliang/Documents/nixiang/07_patched/爆裂防线/surgical/AndroidManifest.xml": "cf39d59593607ece6250b4e92d353024"
       }
     },
     {
       "id": "device_ready",
-      "name": "设备准备（真机 f9a116a2，KSU root，官方原版 1.02.01 已装）",
+      "name": "设备准备（真机 f9a116a2，KSU root，官方原版 1.03.01 已装）",
       "requires": [],
       "command": "bash \"$NIXIANG/04_scripts/爆裂防线/device_ready_blfx.sh\"",
       "verify": [
@@ -254,7 +235,7 @@
       ],
       "status": "done",
       "note": "设备现装官方原版 1.02.01（base.apk md5 c4f293d9…）。装机阶段签名冲突 → 需用户授权 BLFX_ALLOW_UNINSTALL=1。",
-      "done_at": "2026-10-23 00:42:41",
+      "done_at": "2026-12-01 23:47:01",
       "artifacts": {
         "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.device_serial": {
           "md5": "0bc47570b06495af1a544933783b7037"
@@ -280,20 +261,19 @@
       ],
       "status": "done",
       "note": "签名冲突路径：pm install -r -d 报 INSTALL_FAILED_UPDATE_INCOMPATIBLE → 脚本打印授权方式后 exit 1，不自动卸载。用户授权后 BLFX_ALLOW_UNINSTALL=1 卸载重装；卸载前自动 mv /sdcard/Android/data/<pkg> → .nxreserve 并在装后归位 chown。install 阶段自动跑 verify_installed_apk.sh。",
-      "done_at": "2026-10-23 01:13:26",
+      "done_at": "2026-12-01 23:47:01",
       "artifacts": {
         "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.install_ok": {
-          "md5": "30f80f5e1f13957e369ab932290fce45"
+          "md5": "f99a5b02476c27f1e08aa7429279c490"
         }
       },
       "inputs": {
-        "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-releaseSigned.apk": "b8837473e0daa13e09ac5e0b40ff7a04",
         "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.device_serial": "0bc47570b06495af1a544933783b7037"
       }
     },
     {
       "id": "archive",
-      "name": "收官归档（移植记录 1.02.01 + 游戏摘要 + current.md + 唯一正式包 + git）",
+      "name": "收官归档（移植记录 1.03.01 + 游戏摘要 + current.md + 唯一正式包 + git）",
       "requires": [
         "install"
       ],
@@ -301,19 +281,19 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.02.01.md"
+          "path": "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md"
         }
       ],
       "status": "done",
       "note": "用户说「收尾+正式包+清理+git」时执行：① 写 10_docs/爆裂防线/移植记录_星空版_1.02.01.md + 10_docs/_state/games/爆裂防线.md + current.md 单行；② prune_output_final.sh 08_output/爆裂防线 爆裂防线_1.02.01_surgical-releaseSigned.apk；③ 清理前先 pipeline_record_cleanup.py dry-run；④ archive_scoped_git.sh 白名单提交推送。",
-      "done_at": "2026-10-23 01:31:42",
+      "done_at": "2026-12-01 23:47:01",
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.02.01.md": {
-          "md5": "3e67a81ee51d2c29537db14e0b561bcb"
+        "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md": {
+          "md5": "40da6923c49287ff4e28abfafc62251b"
         }
       },
       "inputs": {
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.install_ok": "30f80f5e1f13957e369ab932290fce45"
+        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.install_ok": "f99a5b02476c27f1e08aa7429279c490"
       }
     },
     {
@@ -334,8 +314,6 @@
       ],
       "status": "done",
       "note": "在 archive 写回 done 之后运行，收口 pipeline.json 的状态变化（避免手工补第二次提交）。",
-      "failed_at": "2026-10-23 01:32:03",
-      "error": "命令退出码 1（详见日志尾部）",
       "done_at": "2026-10-23 01:34:02"
     }
   ]

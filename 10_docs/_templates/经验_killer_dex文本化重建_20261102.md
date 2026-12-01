@@ -1,15 +1,15 @@
 ---
 experience_id: exp-20261102-killer-dex-text-source
 class: tech
-status: candidate
+status: merged
 scope: "Android / TapTap 类验签 B 轨：MT ApkSignatureKillerEx 形态的 killer dex 以「参数化 smali 源码 + 构建机烘焙脚本」入库，替代不可入库的 *.dex 二进制"
 source: "10_docs/正中靶心2/星空落地_1.9_20261102_双轨制复刻.md"
 evidence: "10_docs/正中靶心2/星空落地_1.9_20261102_双轨制复刻.md"
 targets: "skill/re-analyze/login/taptap-web-login.md#现行口径 / 10_docs/_templates/经验_运行时签名替换挂载点与dex等长改包_20261029.md"
-approved_by:
-approved_at:
-approval_ref:
-merged_commit:
+approved_by: user（2026-12-01 会话指令「只需要1就可以」）
+approved_at: 2026-12-01
+approval_ref: "skill/re-analyze/login/taptap-web-login.md#killer（B 轨运行时签名替换）的资产形态"
+merged_commit: 随 2026-12-01 爆裂防线 1.03.01 提交
 ---
 
 # 经验候选卡：killer dex 的「文本源码化 + 构建机烘焙」可复现方案

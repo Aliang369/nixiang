@@ -21,6 +21,30 @@
 - **判据**：`TapSignKit.getSign` 的返回值等于官方证书指纹（官方证书从原包 `META-INF` 取 DER 算 MD5，命令见本文「官方证书指纹提取」节）。
 - 底包无门闩类（如无 `GatekeeperRepository`、无 `TapSignKit`）就不需要处理。
 
+### killer（B 轨运行时签名替换）的资产形态：必须 smali 源码入库
+
+**铁律：killer 模板禁止以 `*.dex` 文件固化入库。** 仓库 `.gitignore` 有全局 `*.dex`（:164），
+二进制**从未被 git 收录**；换机、清理、或换个工作区重出包时必然「缺 killer 模板」，
+只能回头找斌哥包重新提取 —— 爆裂防线在 2026-12-01 已因此第三次复现。
+
+| 项 | 规定 |
+|---|---|
+| 资产位置 | `04_scripts/{游戏}/assets/{tag}_killer_smali/mt/signature/*.smali`（13 份，MT ApkSignatureKillerEx 形态，可直接从任一已 smali 化的游戏复制） |
+| 目录结构 | **根目录不要带 `bin/`**（`04_scripts/**/bin/` 同样被忽略）；构建时再 `cp -R src/. $WORK/smali/bin/` 还原成 `Lbin/mt/signature/...` |
+| 可变输入 | 只有两项：**包名** 与 **官方证书 DER**；其余是固定源码 |
+| 占位符 | `@@CERT_B64_WRAPPED@@`（base64 每 64 字符用字面 `\n` 折行）、`"@@PKG@@"` |
+| 证书取法 | 优先 `META-INF/*.RSA`（v1）；现代包只有 v2/v3 时解析 `APK Sig Block 42` → id `0x7109871a`/`0xf05368c0` → signers → signed_data → certificates 取第一张 DER |
+| 父类 | `.super Landroid/app/Application;`（跨包复用的模板会指向原包桥接类，不改 ⇒ `ClassNotFoundException` 被静默跳过，日志只有 `SignatureKiller absent`） |
+| 断言（缺一不可） | `super=Application`、包名常量、证书 Base64 前缀、无 `mxyzt` 残留、无 `@@` 残留；有记录值时再断言 dex md5 |
+
+- **反例（勿再犯）**：爆裂防线 1.02.01 把模板固化成 `assets/killer_template.dex`（md5 `6aaed994…`），
+  `git log --all --diff-filter=A -- '*killer*.dex'` 零记录 ⇒ 1.03.01 重出时缺文件。2026-12-01 改为
+  `assets/blfx_killer_smali`（13 份 smali）后恢复，`git check-ignore` 确认可入库。
+- **现状盘点（2026-12-01）**：16 个游戏用 killer，15 个已有 smali 源 + 生成器；
+  **仅失落城堡2** 仍只有 `surgical_slcb2_1.0.3.sh` 引用 `*_signature_killer.dex`，无生成器、无 smali 源 ⇒ 它下次重出包必再踩。
+- **检查者**：生成脚本自身断言 + 新游戏评审看 `assets/*_killer_smali/` 是否存在（无独立机器关）。
+- 来源：`10_docs/_templates/经验_killer_dex文本化重建_20261102.md`（正中靶心2 首次落地，2026-12-01 合并进本文）。
+
 ### 走 SPI 路线时（唯一正路，无例外）
 
 ```java

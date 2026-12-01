@@ -164,7 +164,9 @@ echo "[5/5] 字节自检 + 发布 → $SURGICAL_DIR/$DEX_NAME"
 mkdir -p "$SURGICAL_DIR"
 cp -f "$STAGE_ROOT/out/classes.dex" "$SURGICAL_DIR/$DEX_NAME"
 
-"${NIXIANG_PYTHON:-python}" - "$SURGICAL_DIR/$DEX_NAME" "$DEX_NAME" <<'PY' || die "dex 字节自检失败"
+PYTHON_BIN="${NIXIANG_PYTHON:-$(command -v python3 || command -v python || true)}"
+[ -n "$PYTHON_BIN" ] || die "无 python3/python"
+"$PYTHON_BIN" - "$SURGICAL_DIR/$DEX_NAME" "$DEX_NAME" <<'PY' || die "dex 字节自检失败"
 import hashlib, sys, re
 p, name = sys.argv[1], sys.argv[2]
 b = open(p, 'rb').read()
