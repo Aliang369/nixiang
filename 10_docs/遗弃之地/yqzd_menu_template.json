@@ -1,0 +1,20 @@
+{
+  "template_id": "yqzd",
+  "name": "遗弃之地",
+  "package": "com.hortor.yqzd",
+  "source": "Games/YqzdEntry.cpp kYqzd_Features",
+  "features": [
+    {
+      "feat_num": 1,
+      "name": "无敌"
+    },
+    {
+      "feat_num": 2,
+      "name": "伤害倍率"
+    },
+    {
+      "feat_num": 3,
+      "name": "免广告"
+    }
+  ]
+}

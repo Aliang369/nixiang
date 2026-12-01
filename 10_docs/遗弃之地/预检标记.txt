@@ -1,0 +1,8 @@
+# 遗弃之地（com.hortor.yqzd 0.1.70 / game_id yqzd）装机预检标记
+# 类别|ERE（ERE 内不要再出现 | 以免与分隔符混淆）
+pkg|com.hortor.yqzd
+menu_load|StarryNativeLoad
+menu_shown|native menu shown
+hook_hit|\[STARRY-YQZD\] js patch installed
+cargo_ok|StarryYqzd
+crash|FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|tombstone

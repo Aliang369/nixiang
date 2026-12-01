@@ -96,6 +96,7 @@ https://menu-1255602259.file.myqcloud.com/game/<id>.html
 | 圣翼传说 7.5.10 | Unity IL2CPP | 瘦壳 | 1189 | B：磁盘 vs 内存 memdiff（15 跳桩）+ 壳内中文串 | 百倍伤害 / 玩家无敌 / 战斗速度 / 怪物+BOSS瞬刷 / 全屏攻击 | `10_docs/圣翼传说/斌哥改包抓点_20260924.md` |
 | 失落城堡2 1.0.3 | Unity IL2CPP v31 + HybridCLR | 瘦壳（乐变 LBApplication + 易盾 4.23） | **1216** | C'：内存代码段扫 `ADRP+ADD+BR` 跳桩（目标落壳 rx 区间）⇒ 8 桩；语义从壳内**明文第二段格式串**直读；旗标在壳 `.data +0x730/+0x734/+0x738` | 百倍伤害 / 无敌 / 免CD / 不耗蓝（+营地社区入口×2、Q群按钮常驻隐藏）；**无免广告** | `10_docs/失落城堡2/斌哥改包抓点_20261029.md` |
 | 流放地牢 1.0 (com.lfdl.tap) | Cocos Creator 3 | 新版 WB（libwbmod+bin/wb） | — | E：热更目录注入 JS 实体文件（main/index.js 追加 16 KB） | 无敌 / 百倍伤害 / 战斗加速 | `10_docs/流放地牢/抓点_20261129.md` |
+| 遗弃之地 0.1.70 (com.hortor.yqzd) | Cocos Creator 3.x（libcocos 28.8MB，ACE） | 签名块壳（`1ZWB`/`BWP2` + `com.bw.lsxy`，lib/ 无新增 so） | — | A：`dump_binge_shell_mem.sh` 取 `shell_rw_bss` → 抓 `var PLAN=`（20 模块 33 条）；注入走 `se::ScriptEngine::evalString`（dlsym 优先 + 特征扫描兜底），劫持 `System.register` 重建模块 | 百倍伤害 / 无敌 / 免广告（+上报伤害÷_MODmul、时长÷timeScale 反校验） | `10_docs/遗弃之地/遗弃之地_0.1.70_实现.md` |
 | 蓝色星原：旅谣 1.0.1 | Unity IL2CPP + xLua | 签名块壳（LSXY/SXYL，lib/ 无新增 so） | **1220** | E：签名块 cargo 取 Lua 载荷源码；`xluaL_loadbuffer` 首 4B 改 B veneer 注入 | 无敌 / 秒杀 / 全屏秒杀 / 技能无CD（含 SP 回满）/ 移速倍率 1–10 | `10_docs/蓝色星原/实现与挂点.md` |
 
 > 新游戏抓点完成后，**回填本表一行**（这是每次接手的第一入口）。
