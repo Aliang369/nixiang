@@ -1713,9 +1713,10 @@ public final class NativeMenuController {
     }
 
     private static final String DISCLAIMER =
-            "本模组由 AI 生成，仅供个人学习与技术研究，不得用于商业用途。"
-                    + "安装、启用或使用本模组，即表示您已知晓并自愿承担全部风险（含账号封禁、数据丢失、设备异常及法律纠纷等）。"
-                    + "因使用产生的一切后果均由使用者自行承担。";
+            "您好，我们是一个手游安全BUG研究平台，研究出的BUG全部免费无偿的移交给游戏官方。"
+                    + "我们立志要为国家移动安全作出贡献，如果想要您公司游戏BUG，请带软著或者能证明这游戏是您们公司的东西也可以。"
+                    + "给您们BUG后游戏将永久性的从本站删除，永久不在发布。"
+                    + "联系邮箱：9484571@qq.com。我们也期待与您们游戏公司合作，如果有游戏安全方面的合作-请与我们联系";
 
     private LinearLayout buildSettingsPane() {
         LinearLayout box = new LinearLayout(appContext);
@@ -1926,6 +1927,10 @@ public final class NativeMenuController {
             return "过检测中，还剩 " + left + " 秒";
         }
         if (!bridge.hasLiveNativeSession()) {
+            // 2026-12-01：按登录模式给对应文案（账号模式不提「授权」，玩家看不懂）
+            if (Preferences.isAccountAuthRequired()) {
+                return "未登录，请先登录社区账号";
+            }
             return "未授权，请先登录";
         }
         return "功能暂不可用";

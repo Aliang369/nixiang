@@ -194,6 +194,17 @@ class AdminUiWiringTest(unittest.TestCase):
         self.assertNotIn('onclick="copyText', self.events)
 
 
+    def test_identity_supports_account_dimension(self):
+        """2026-12-01：设备日志/看板新增「账号」身份（社区账号登录），三档口径不得回退。"""
+        self.assertIn("account: '账号'", self.events, "IDENTITY_LABELS 缺 account")
+        for code in ("bad_credentials", "account_auth_disabled", "kicked"):
+            self.assertIn(f"{code}:", self.events, f"账号登录原因码 {code} 缺中文映射")
+        self.assertIn('<option value="account">账号</option>', self.html, "身份筛选缺账号选项")
+        # 账号设备没有卡密：「卡密」列回落到账号 ID，但仍标记为弱化文本
+        self.assertIn("账号#", self.events, "设备日志「卡密」列未显示账号 ID")
+        self.assertIn("online_account", self.dash, "看板未渲染账号维度")
+        self.assertIn("today_account_devices", self.dash)
+
     def test_games_login_mode_three_states_wired(self):
         """2026-12-01：登录模式三态（off/card/account）的筛选控件与提交口径不得回退。"""
         self.assertIn("g-card-auth", self.ids, "游戏列表筛选缺少登录模式控件")

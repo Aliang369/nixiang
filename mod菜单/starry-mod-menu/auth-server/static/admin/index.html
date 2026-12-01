@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/admin/css/time-picker.css?v=4" />
-  <link rel="stylesheet" href="/admin/css/admin.css?v=32" />
+  <link rel="stylesheet" href="/admin/css/admin.css?v=33" />
 
 
 </head>
@@ -124,8 +124,8 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>game_id</th><th>游戏</th><th>在线</th><th>卡密</th><th>游客</th><th>7日活跃</th><th>30日活跃</th><th>历史活跃</th></tr></thead>
-              <tbody id="online-by-game"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+              <thead><tr><th>game_id</th><th>游戏</th><th>在线</th><th>卡密</th><th>账号</th><th>游客</th><th>7日活跃</th><th>30日活跃</th><th>历史活跃</th></tr></thead>
+              <tbody id="online-by-game"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
             </table>
           </div>
           <div class="pager" id="dash-pager"></div>
@@ -406,6 +406,7 @@
                 <option value="">全部</option>
                 <option value="card">卡密</option>
                 <option value="guest">游客</option>
+                <option value="account">账号</option>
               </select>
             </div>
             <div class="field">
@@ -548,11 +549,11 @@
   <script src="/admin/js/time-picker.js?v=3"></script>
   <script src="/admin/js/core.js?v=7"></script>
   <script src="/admin/js/audit.js?v=2"></script>
-  <script src="/admin/js/events.js?v=7"></script>
+  <script src="/admin/js/events.js?v=8"></script>
   <script src="/admin/js/requests.js?v=3"></script>
   <script src="/admin/js/wishes.js?v=1"></script>
   <script src="/admin/js/features.js?v=3"></script>
-  <script src="/admin/js/dashboard.js?v=10"></script>
+  <script src="/admin/js/dashboard.js?v=11"></script>
   <script src="/admin/js/games.js?v=13"></script>
   <script src="/admin/js/cards.js?v=4"></script>
   <script src="/admin/js/announcements.js?v=4"></script>

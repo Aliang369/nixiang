@@ -336,7 +336,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             activity_at >= online_cut,
             OnlinePresence.game_id.in_(registered_ids),
             trusted_device,
-            # 2026-11-23：只认有身份快照的行（card/guest）。identity 为空 =
+            # 2026-11-23：只认有身份快照的行（card/guest/account）。identity 为空 =
             # 历史行或未经可信判定的直接插库（如已清理的假数据），一律不计入。
             OnlinePresence.identity.isnot(None),
         )
@@ -344,10 +344,12 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             q = q.filter(extra)
         return q.scalar() or 0
 
-    # 2026-11-23：卡密与游客**按设备去重后互斥**，不再用「总数 − 卡密」的减法。
-    # 判定顺序：该设备在当前窗口内任一游戏有过认证上报 ⇒ 卡密；否则 ⇒ 游客。
+    # 2026-11-23：卡密 / 账号 / 游客**按设备去重后互斥**，不再用「总数 − 卡密」的减法。
+    # 判定顺序：该设备在当前窗口内任一游戏有过认证上报 ⇒ 卡密/账号；否则 ⇒ 游客。
     total_online = _online_devices()
     online_card = _online_devices(OnlinePresence.identity == "card")
+    # 2026-12-01：社区账号登录的设备单列一档（旧 *_card* 字段语义不变，仍只算 card）
+    online_account = _online_devices(OnlinePresence.identity == "account")
     online_guest = _online_devices(
         (OnlinePresence.identity == "guest")
         & ~OnlinePresence.device_id.in_(
@@ -355,7 +357,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
                 activity_at >= online_cut,
                 OnlinePresence.game_id.in_(registered_ids),
                 trusted_device,
-                OnlinePresence.identity == "card",
+                OnlinePresence.identity.in_(("card", "account")),
             )
         )
     )
@@ -369,7 +371,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
         q = db.query(OnlinePresence.game_id, func.count(OnlinePresence.id)).filter(
             OnlinePresence.game_id.in_(registered_ids),
             trusted_device,
-            # 2026-11-23：与总览同口径 —— 只认有身份快照（card/guest）的行
+            # 2026-11-23：与总览同口径 —— 只认有身份快照（card/guest/account）的行
             OnlinePresence.identity.isnot(None),
             activity_at.isnot(None),
         )
@@ -382,6 +384,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
     # 分游戏：当前在线 + 7/30/历史活跃（看哪款玩的人多）
     by_game_total = _by_game_count(online_cut)
     by_game_card = _by_game_count(online_cut, OnlinePresence.identity == "card")
+    by_game_account = _by_game_count(online_cut, OnlinePresence.identity == "account")
     by_game_guest = _by_game_count(online_cut, OnlinePresence.identity == "guest")
     by_game_d7 = _by_game_count(d7_start)
     by_game_d30 = _by_game_count(d30_start)
@@ -394,6 +397,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             "game_id": gid,
             "online": by_game_total.get(gid, 0),
             "online_card": by_game_card.get(gid, 0),
+            "online_account": by_game_account.get(gid, 0),
             "online_guest": by_game_guest.get(gid, 0),
             "d7_active": by_game_d7.get(gid, 0),
             "d30_active": by_game_d30.get(gid, 0),
@@ -422,7 +426,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
     def _active_split(since=None):
         """活跃按 device_id 去重。
         注意：同机若各游戏包算出不同 dev_*（指纹 v1/v2），会被当成多台设备。
-        返回 (去重设备, 卡密设备, 游客设备)。
+        返回 (去重设备, 卡密设备, 账号设备, 游客设备)。
         """
 
         def _distinct(extra=None) -> int:
@@ -440,11 +444,13 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
 
         total = _distinct()
         card = _distinct(OnlinePresence.identity == "card")
-        # 游客：窗口内有游客上报、且同一设备在窗口内没有任何认证行的设备
+        # 2026-12-01：账号设备与卡密设备并列（旧 card 口径不动）
+        account = _distinct(OnlinePresence.identity == "account")
+        # 游客：窗口内有游客上报、且同一设备在窗口内没有任何认证行（card/account）的设备
         authed = db.query(OnlinePresence.device_id).filter(
             OnlinePresence.game_id.in_(registered_ids),
             trusted_device,
-            OnlinePresence.identity == "card",
+            OnlinePresence.identity.in_(("card", "account")),
         )
         if since is not None:
             authed = authed.filter(activity_at >= since)
@@ -452,12 +458,14 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             (OnlinePresence.identity == "guest")
             & ~OnlinePresence.device_id.in_(authed)
         )
-        return total, card, guest
+        return total, card, account, guest
 
-    today_active_devices, today_card_devices, today_guest_devices = _active_split(today_start)
-    d7_active_devices, d7_card_devices, d7_guest_devices = _active_split(d7_start)
-    d30_active_devices, d30_card_devices, d30_guest_devices = _active_split(d30_start)
-    all_active_devices, all_card_devices, all_guest_devices = _active_split(None)
+    (
+        today_active_devices, today_card_devices, today_account_devices, today_guest_devices
+    ) = _active_split(today_start)
+    d7_active_devices, d7_card_devices, d7_account_devices, d7_guest_devices = _active_split(d7_start)
+    d30_active_devices, d30_card_devices, d30_account_devices, d30_guest_devices = _active_split(d30_start)
+    all_active_devices, all_card_devices, all_account_devices, all_guest_devices = _active_split(None)
 
     def _verified_devices(since) -> int:
         """窗口内「成功验证过卡密」的设备：只认 login/heartbeat 写下的 card_verified_at。
@@ -494,7 +502,8 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
         "data": {
             "total_online": total_online,
             "online_card": online_card,
-            "online_guest": online_guest,  # 非卡密登录设备
+            "online_guest": online_guest,  # 既无卡密也无账号登录的设备
+            "online_account": online_account,  # 社区账号登录的设备
             "online_by_game": online_by_game,
             "cards_total": cards_total,
             "cards_active": cards_active,
@@ -504,15 +513,19 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             "today_activate": today_activate,
             "today_active_devices": today_active_devices,
             "today_card_devices": today_card_devices,
+            "today_account_devices": today_account_devices,
             "today_guest_devices": today_guest_devices,
             "d7_active_devices": d7_active_devices,
             "d7_card_devices": d7_card_devices,
+            "d7_account_devices": d7_account_devices,
             "d7_guest_devices": d7_guest_devices,
             "d30_active_devices": d30_active_devices,
             "d30_card_devices": d30_card_devices,
+            "d30_account_devices": d30_account_devices,
             "d30_guest_devices": d30_guest_devices,
             "all_active_devices": all_active_devices,
             "all_card_devices": all_card_devices,
+            "all_account_devices": all_account_devices,
             "all_guest_devices": all_guest_devices,
             # ---- 2026-11-15 新增：可信口径（与上面旧字段并列，不替换） ----
             "today_verified_devices": today_verified,
@@ -532,8 +545,10 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             ),
             "verified_definition": "同一窗口内由 token/卡密登录成功确认过的设备（card_verified_at）",
             "identity_definition": (
-                "按 (游戏, 设备) 行记录：card=最近一次是认证上报；guest=最近一次是未认证上报。"
-                "总览里同一设备只要有一个游戏是 card 就计入卡密，否则计入游客（两者互斥、按设备去重）"
+                "按 (游戏, 设备) 行记录：card=最近一次是卡密认证上报；account=最近一次是社区账号认证上报；"
+                "guest=最近一次是未认证上报。"
+                "总览里同一设备只要有一个游戏是 card/account 就计入对应认证类，"
+                "否则计入游客（三类互斥、按设备去重）"
             ),
             "data_note": (
                 "设备数≠人数；在线/活跃=online_presence 最后上报时间快照，不能还原任意历史日期，"
@@ -1414,6 +1429,8 @@ def _event_dict(r: AuthEvent, card_keys: dict[int, str] | None = None) -> dict:
         "event_type": r.event_type,
         # 2026-11-23：身份快照（card/guest）；历史行 None，前端显示「—」
         "identity": getattr(r, "identity", None),
+        # 2026-12-01：社区账号事件带 wp_user_id（卡密/游客为 NULL），设备日志据此显示账号主体
+        "wp_user_id": getattr(r, "wp_user_id", None),
         "game_id": r.game_id,
         "device_id": mask_device_id(r.device_id),
         # 完整值供管理端列表「点击复制」与详情回查（接口本身 require_admin）；列表**展示**仍用打码值

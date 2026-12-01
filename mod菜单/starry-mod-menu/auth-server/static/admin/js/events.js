@@ -12,8 +12,8 @@
       unbind: '解绑', unbind_fail: '解绑失败', heartbeat_device_drift: '设备漂移',
       request_invalid: '请求参数非法', guest_seen: '游客出现',
     };
-    // 2026-11-23：身份列（卡密 / 游客）。历史行没有身份，显示「—」而不是猜。
-    const IDENTITY_LABELS = { card: '卡密', guest: '游客' };
+    // 2026-11-23：身份列（卡密 / 游客 / 账号）。历史行没有身份，显示「—」而不是猜。
+    const IDENTITY_LABELS = { card: '卡密', guest: '游客', account: '账号' };
     function formatIdentity(v) {
       if (!v) return '—';
       return IDENTITY_LABELS[v] || ('未知身份（' + v + '）');
@@ -31,6 +31,9 @@
       unauthorized: '未认证或会话失效',
       rate_limited: '请求过于频繁',
       validation_error: '请求参数不合法',
+      bad_credentials: '账号或密码错误',
+      account_auth_disabled: '游戏未开启账号登录',
+      kicked: '账号已在其他设备登录',
       denied: '被拒绝',
     };
     // 同一 code 在不同事件下含义不同（not_found：登录=卡密不存在；心跳=会话/卡已失效）
@@ -64,6 +67,8 @@
 
     function cardCell(r) {
       if (r.card_key) return keyCellHtml(r.card_key);
+      // 2026-12-01：账号登录的设备没有卡密；身份为 account 时在「卡密」列显示账号 ID
+      if (!r.card_id && r.wp_user_id) return `<span class="muted">账号#${r.wp_user_id}</span>`;
       if (r.card_id) return `<span class="muted">已删除（card#${r.card_id}）</span>`;
       return '—';
     }
