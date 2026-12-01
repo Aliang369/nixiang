@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-10-10T09:40:40+00:00",
+  "generated_at": "2026-12-01T13:18:37+00:00",
   "game": "追迹迷城",
-  "version": "1.0.20261009",
+  "version": "1.0.20261127",
   "package": "com.TeaMelo.DungeonChasers",
   "pipeline_state": "04_scripts/追迹迷城/pipeline.json",
   "pipeline_status": {
@@ -21,9 +21,15 @@
     "cleanup": "done",
     "archive": "done"
   },
-  "source_commit": "f423c0ce67453b8ad38efb83d93ddd6468489ad1",
-  "source_tree": "1fac60b8a42a1491637bd90bac33d0ffd5e5eede",
-  "apk": null,
+  "source_commit": "20297e2278b655112041914f35d17517be5d195d",
+  "source_tree": "2c5cbc2ade3532f800e9d95706f4ca957cdb3758",
+  "apk": {
+    "path": "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk",
+    "available": true,
+    "size": 1177349434,
+    "md5": "4cfa398d8f57eda555598e45fce9adfd",
+    "sha256": "dcab09ce5e8f8786ed5aeb7607dbf66c7884a2833c7223ff23785dcc32fb68e2"
+  },
   "artifacts": [
     {
       "stage": "device_ready",
@@ -37,68 +43,146 @@
     {
       "stage": "pull_device",
       "path": "04_scripts/追迹迷城/official_apk.json",
-      "recorded_md5": "43129311e03eff92b6c8d9b3b90fabbe",
+      "recorded_md5": "ded8f08464be8267da6565bbee00009c",
       "available": true,
-      "current_md5": "6528c6a61507eaa1ef08307e07478984",
-      "current_sha256": "6b143f175b19edc87a35bb0c9fcc506569ced412e27f7cf91aee884d85f88833",
-      "matches_recorded_md5": false
+      "current_md5": "ded8f08464be8267da6565bbee00009c",
+      "current_sha256": "7a8d235bf605bed94115b51b22ffff7c98107d009446982f4212d0743140a75d",
+      "matches_recorded_md5": true
     },
     {
       "stage": "check_apk",
       "path": "04_scripts/追迹迷城/check_summary.json",
-      "recorded_md5": "817b01a71639cb9211ce2203c2790e22",
+      "recorded_md5": "8ce190c0c5f8d74365cec6757b3dc292",
       "available": true,
-      "current_md5": "817b01a71639cb9211ce2203c2790e22",
-      "current_sha256": "db8121cb6f1984c535929ae2c2e09c54225d7fe0323c13ec8ed2919e7cf33c05",
+      "current_md5": "8ce190c0c5f8d74365cec6757b3dc292",
+      "current_sha256": "10aa1a1f9361e89ef087044f7eb048fd212c7a6f36ed8961fc31a19e8413f6f0",
       "matches_recorded_md5": true
     },
     {
       "stage": "dump",
       "path": "03_decompiled/追迹迷城/current/AndroidManifest.xml",
-      "recorded_md5": "15490ab63eeb954d840ef7194e46cd4e",
+      "recorded_md5": "282af0e8cf976d6fd0b6012fe550fd9e",
       "available": false
     },
     {
       "stage": "dump",
       "path": "06_dumped/追迹迷城/current/dump.cs",
-      "recorded_md5": "82fed0909dd53e697832cad27c68b134",
+      "recorded_md5": "525e82bf58ed474a4171d646a47322f8",
       "available": false
     },
     {
       "stage": "dump",
       "path": "06_dumped/追迹迷城/current/script.json",
-      "recorded_md5": "c0adacda777d1256b7e17d11b0e232ff",
+      "recorded_md5": "dac8b4d108d2519cf46c8b3620973af1",
       "available": false
     },
     {
+      "stage": "anchor",
+      "path": "10_docs/追迹迷城/路线锁定.md",
+      "recorded_md5": "2560c2389f3c54a5ea8f2c8f52eddb20",
+      "available": true,
+      "current_md5": "2560c2389f3c54a5ea8f2c8f52eddb20",
+      "current_sha256": "8418fba4e5766b8146117fd9f6fedb7e5294cbf2943db99a425d24edc05bbfd3",
+      "matches_recorded_md5": true
+    },
+    {
       "stage": "impl_mod",
-      "path": "07_patched/追迹迷城/surgical_1.0.20260912/AndroidManifest.xml",
-      "recorded_md5": "722d54e7c398ede2ecf56c93f3e59f31",
-      "available": false
+      "path": "10_docs/追迹迷城/路线锁定.md",
+      "recorded_md5": "2560c2389f3c54a5ea8f2c8f52eddb20",
+      "available": true,
+      "current_md5": "2560c2389f3c54a5ea8f2c8f52eddb20",
+      "current_sha256": "8418fba4e5766b8146117fd9f6fedb7e5294cbf2943db99a425d24edc05bbfd3",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "impl_mod",
+      "path": "10_docs/追迹迷城/zjmc_menu_template.json",
+      "recorded_md5": "1c168e2e4bce2b396a91dccbdb7263c9",
+      "available": true,
+      "current_md5": "1c168e2e4bce2b396a91dccbdb7263c9",
+      "current_sha256": "88c6cb5abbf3e7d1a6ba3164a98d48f4465480fc1d2cf91a8198d544391b1387",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_so",
+      "path": "mod菜单/starry-mod-menu/libs_zjmc/arm64-v8a/libstarry_magic.so",
+      "recorded_md5": "dbac0d606bbd5c649fe982399a59eea8",
+      "available": true,
+      "current_md5": "dbac0d606bbd5c649fe982399a59eea8",
+      "current_sha256": "30661f7253f082d855e16fdb7f620f68ef076241736ef81138bfcfc40a04b7dd",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "surgical",
+      "path": "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk",
+      "recorded_md5": "4cfa398d8f57eda555598e45fce9adfd",
+      "available": true,
+      "current_md5": "4cfa398d8f57eda555598e45fce9adfd",
+      "current_sha256": "dcab09ce5e8f8786ed5aeb7607dbf66c7884a2833c7223ff23785dcc32fb68e2",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "sign",
+      "path": "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk",
+      "recorded_md5": "4cfa398d8f57eda555598e45fce9adfd",
+      "available": true,
+      "current_md5": "4cfa398d8f57eda555598e45fce9adfd",
+      "current_sha256": "dcab09ce5e8f8786ed5aeb7607dbf66c7884a2833c7223ff23785dcc32fb68e2",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "uninstall_official",
+      "path": "04_scripts/追迹迷城/uninstall_done.json",
+      "recorded_md5": "99cdec493aedb59ea3b27ccc2c4eab00",
+      "available": true,
+      "current_md5": "99cdec493aedb59ea3b27ccc2c4eab00",
+      "current_sha256": "d3dcf266f2319d37609458967f929cf98747c114d43be1e14c79e73fce84addd",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "04_scripts/追迹迷城/uninstall_done.json",
+      "recorded_md5": "99cdec493aedb59ea3b27ccc2c4eab00",
+      "available": true,
+      "current_md5": "99cdec493aedb59ea3b27ccc2c4eab00",
+      "current_sha256": "d3dcf266f2319d37609458967f929cf98747c114d43be1e14c79e73fce84addd",
+      "matches_recorded_md5": true
     },
     {
       "stage": "cleanup",
       "path": "04_scripts/追迹迷城/cleanup_summary.json",
-      "recorded_md5": "376f9aae89d4c1d95b38feda2ea3b569",
+      "recorded_md5": "1a00a3a7a6cc980448063acd8bd43c40",
       "available": true,
-      "current_md5": "38e8fb5d7c604030c2e612164169ff8b",
-      "current_sha256": "677e1cbbd21e873bf8370e4b6c32351426a45f8a0ce32f4aa4794614598edfe9",
-      "matches_recorded_md5": false
+      "current_md5": "1a00a3a7a6cc980448063acd8bd43c40",
+      "current_sha256": "ebca9a84ddbcfa8a8fe93a90e1596bc0db75fdb0a0dd4623215b669b81446b3a",
+      "matches_recorded_md5": true
     },
     {
       "stage": "cleanup",
-      "path": "06_dumped/追迹迷城/1.0.20260912_il2cpp/dump.cs",
-      "recorded_md5": "82fed0909dd53e697832cad27c68b134",
-      "available": false
+      "path": "10_docs/追迹迷城/清理清单_20261201.json",
+      "recorded_md5": "693dfe32299c3909c60a51908381d854",
+      "available": true,
+      "current_md5": "693dfe32299c3909c60a51908381d854",
+      "current_sha256": "402f9633c62f196fba5e7dbcbbc3f7a9d02ee9f590d49ced6a9bfc382cc1ad09",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "cleanup",
+      "path": "10_docs/追迹迷城/正式包裁剪清单_20261201.json",
+      "recorded_md5": "f7d2a4529575fd4682a3082eac155fc3",
+      "available": true,
+      "current_md5": "f7d2a4529575fd4682a3082eac155fc3",
+      "current_sha256": "646ddfd3515be09f67d669d38814839f9e10b9e65eeae40ffd19cda42eab556f",
+      "matches_recorded_md5": true
     },
     {
       "stage": "archive",
-      "path": "10_docs/追迹迷城/收尾清单_1.0.20260912_20260914.md",
-      "recorded_md5": "6fab6c6897dfb851ebcf6ee48bf6c9a3",
+      "path": "10_docs/追迹迷城/收尾清单_20261201.md",
+      "recorded_md5": "f3f79f606d158b9f6b2b55fdcf2965e8",
       "available": true,
-      "current_md5": "42c96f40a192de2cef380a39ee8741e0",
-      "current_sha256": "b2a2fd9703f8fe778df288e51de508a418cebe32a535aca54b7b5eb3711cd42f",
-      "matches_recorded_md5": false
+      "current_md5": "f3f79f606d158b9f6b2b55fdcf2965e8",
+      "current_sha256": "3ebe6988eb63b2bbdd0bc81a4a731184c290ce70659455c4836922806732a54c",
+      "matches_recorded_md5": true
     }
   ],
   "not_proven": [

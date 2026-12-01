@@ -1,14 +1,14 @@
 {
   "package": "com.TeaMelo.DungeonChasers",
   "game": "追迹迷城",
-  "apk_path": "/Users/aliang/Documents/nixiang/02_apks/追迹迷城/追迹迷城_1.0.20261111_official.apk",
-  "version_name": "1.0.20261111",
-  "version_code": 104502,
+  "apk_path": "/Users/aliang/Documents/nixiang/02_apks/追迹迷城/追迹迷城_1.0.20261127_official.apk",
+  "version_name": "1.0.20261127",
+  "version_code": 106103,
   "installer": "com.android.packageinstaller",
   "primary_cpu_abi": "arm64-v8a",
   "serial": "f9a116a2",
-  "remote_path": "/data/app/~~uuJtEmiMwM5kWA3kxSYzgg==/com.TeaMelo.DungeonChasers-gilM6CGZpRruvhf7hWCOvQ==/base.apk",
-  "size": 1154529548,
-  "sha256": "b8ad4b889993acbfe0cda7e097455db8e42404822e4838484fd7349c54126a4a",
-  "md5": "7e9ca4066ee4a1e3f3da2080aa7b6eef"
+  "remote_path": "/data/app/~~GaFsrWbdJC0Mjq2BFhfwIA==/com.TeaMelo.DungeonChasers-oNVzf_mkV-0OinuKn1qwGw==/base.apk",
+  "size": 1182054123,
+  "sha256": "f78cb689682abb71ed7c923de436367a59b7b00ecd9d7241390a4e08c114d18f",
+  "md5": "5d7fda216ad57b06057cb2612883a270"
 }

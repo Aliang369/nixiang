@@ -1,0 +1,9 @@
+# 追迹迷城 装机预检标记（2026-12-01，1.0.20261127 星空包）
+pkg|com.TeaMelo.DungeonChasers
+menu_load|StarryMagic
+menu_shown|native menu shown
+hook_hit|\[Zjmc\] hooked
+auth_ok|auth game_id synced
+auth_fail|renew auth fail
+crash|FATAL EXCEPTION|Fatal signal|ANR in com.TeaMelo.DungeonChasers
+crash_ignore|记录先前处理器

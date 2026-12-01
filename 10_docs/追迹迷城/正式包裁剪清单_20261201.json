@@ -1,0 +1,15 @@
+{
+  "game_dir": "/Users/aliang/Documents/nixiang/08_output/追迹迷城",
+  "keep": "追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk",
+  "keep_size": 1177349434,
+  "keep_md5": "4cfa398d8f57eda555598e45fce9adfd",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk.idsig",
+      "size": 9279003,
+      "md5": "8141b2b9260595e00af354d2e8ff36cc"
+    }
+  ],
+  "removed_count": 1
+}

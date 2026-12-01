@@ -1,0 +1,85 @@
+{
+  "root": "/Users/aliang/Documents/nixiang",
+  "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333",
+  "timestamp": "20261201_211333",
+  "mode": "apply",
+  "items": [
+    {
+      "path": "03_decompiled/追迹迷城",
+      "type": "dir",
+      "size_kib": 3253508,
+      "source": "/Users/aliang/Documents/nixiang/03_decompiled/追迹迷城",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/03_decompiled/追迹迷城"
+    },
+    {
+      "path": "06_dumped/追迹迷城",
+      "type": "dir",
+      "size_kib": 452604,
+      "source": "/Users/aliang/Documents/nixiang/06_dumped/追迹迷城",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/06_dumped/追迹迷城"
+    },
+    {
+      "path": "07_patched/追迹迷城",
+      "type": "dir",
+      "size_kib": 920,
+      "source": "/Users/aliang/Documents/nixiang/07_patched/追迹迷城",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/07_patched/追迹迷城"
+    },
+    {
+      "path": "09_test/追迹迷城",
+      "type": "dir",
+      "size_kib": 3744,
+      "source": "/Users/aliang/Documents/nixiang/09_test/追迹迷城",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/09_test/追迹迷城"
+    },
+    {
+      "path": "13_scratch/zjmc_1127",
+      "type": "dir",
+      "size_kib": 331080,
+      "source": "/Users/aliang/Documents/nixiang/13_scratch/zjmc_1127",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/13_scratch/zjmc_1127"
+    },
+    {
+      "path": "mod菜单/starry-mod-menu/app/build",
+      "type": "dir",
+      "size_kib": 28076,
+      "source": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/build",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/mod菜单/starry-mod-menu/app/build"
+    },
+    {
+      "path": "mod菜单/starry-mod-menu/build",
+      "type": "dir",
+      "size_kib": 132,
+      "source": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/build",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/mod菜单/starry-mod-menu/build"
+    },
+    {
+      "path": "mod菜单/starry-mod-menu/.gradle",
+      "type": "dir",
+      "size_kib": 1152,
+      "source": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/.gradle",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/mod菜单/starry-mod-menu/.gradle"
+    },
+    {
+      "path": "mod菜单/starry-mod-menu/obj_zjmc",
+      "type": "dir",
+      "size_kib": 3980,
+      "source": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/obj_zjmc",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/mod菜单/starry-mod-menu/obj_zjmc"
+    },
+    {
+      "path": "09_logs/zjmc_dump_20261201.log",
+      "type": "file",
+      "size_kib": 12,
+      "source": "/Users/aliang/Documents/nixiang/09_logs/zjmc_dump_20261201.log",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/09_logs/zjmc_dump_20261201.log"
+    },
+    {
+      "path": "09_logs/zjmc_surgical_1127.log",
+      "type": "file",
+      "size_kib": 8,
+      "source": "/Users/aliang/Documents/nixiang/09_logs/zjmc_surgical_1127.log",
+      "quarantine": "/Users/aliang/.Trash/nixiang______20261201_20261201_211333/09_logs/zjmc_surgical_1127.log"
+    }
+  ]
+}

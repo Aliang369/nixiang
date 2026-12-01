@@ -1,20 +1,23 @@
 {
   "game": "追迹迷城",
-  "before_kb": 3541516,
-  "after_kb": 12,
-  "released_kb": 3541504,
-  "before_at": "2026-11-02 16:45:25",
-  "after_at": "2026-11-02 16:45:32",
+  "before_kb": 0,
+  "after_kb": 0,
+  "released_kb": 0,
+  "before_at": "2026-12-01 21:17:35",
+  "after_at": "2026-12-01 21:17:36",
   "kept": [
-    "02_apks/追迹迷城",
-    "08_output/追迹迷城",
-    "06_dumped/追迹迷城/1.0.20260912_il2cpp/dump.cs",
-    "06_dumped/追迹迷城/1.0.20260912_il2cpp/stringliteral.json",
-    "06_dumped/追迹迷城/1.0.20260912_il2cpp/rva_targets.json"
+    "02_apks/追迹迷城（官方底包，设备已换包后不可再取得）",
+    "08_output/追迹迷城（唯一正式包）",
+    "10_docs/追迹迷城（现行文档）",
+    "mod菜单/starry-mod-menu/libs_zjmc（构建产物，验证器 F1 依赖，可重编）",
+    "01_tools/starry_release.jks（签名密钥）"
   ],
   "removed_roots": [
     "03_decompiled/追迹迷城",
+    "06_dumped/追迹迷城",
     "07_patched/追迹迷城",
-    "06_dumped/追迹迷城 ignored binaries"
+    "09_test/追迹迷城",
+    "13_scratch/zjmc_1127",
+    "mod菜单/starry-mod-menu/{app/build,build,.gradle,obj_zjmc}"
   ]
 }

@@ -13,26 +13,16 @@ cd "$NIXIANG_ROOT"
 
 [[ -d "02_apks/$GAME" ]] || { echo "错误: 缺少官方包目录 02_apks/$GAME" >&2; exit 1; }
 [[ -d "08_output/$GAME" ]] || { echo "错误: 缺少正式包目录 08_output/$GAME" >&2; exit 1; }
-# 2026-11-02（1.0.20261030）：dump 大件不入库；唯一要保活的文本证据＝rva_targets.json（已入库）
-KEEP_RVA="06_dumped/$GAME/1.0.20261030_il2cpp/rva_targets.json"
-[[ -f "$KEEP_RVA" ]] || { echo "错误: 缺少需要保留的 $KEEP_RVA" >&2; exit 1; }
+# 中间物（03/06/07/09_test/13_scratch + gradle 目录）由 trash_paths.sh 统一隔离（可回滚、有清单）；
+# 本脚本只兜底清理 /tmp 临时树与设备 /data/local/tmp 的两个明确临时件。
 
 BEFORE_KB="$((du -sk 03_decompiled/$GAME 06_dumped/$GAME 07_patched/$GAME 2>/dev/null || true) | awk '{s+=$1} END {print s+0}')"
 BEFORE_AT="$(date '+%Y-%m-%d %H:%M:%S')"
 
-# 已入库的 rva_targets.json 不受 git clean -xdf 影响（只删未跟踪文件），这里仍显式确认一次
-git ls-files --error-unmatch "$KEEP_RVA" >/dev/null 2>&1 \
-  || { echo "错误: $KEEP_RVA 未被 git 跟踪，清理会删掉它" >&2; exit 1; }
-
-echo "==> dry-run: 06_dumped/$GAME"
-git clean -xdn -- "06_dumped/$GAME" | sed -n '1,120p'
-
-git clean -xdf -- "03_decompiled/$GAME"
-git clean -xdf -- "07_patched/$GAME"
-git clean -xdf -- "06_dumped/$GAME"
-git clean -xdf -- "09_test/$GAME" 2>/dev/null || true
-
-[[ -f "$KEEP_RVA" ]] || { echo "错误: $KEEP_RVA 被误删" >&2; exit 1; }
+echo "==> 目录态（中间物应已被 trash_paths.sh 隔离）"
+for d in "03_decompiled/$GAME" "06_dumped/$GAME" "07_patched/$GAME" "09_test/$GAME"; do
+  [[ -e "$d" ]] && echo "  仍存在: $d" || echo "  已清空: $d"
+done
 [[ -d "02_apks/$GAME" ]] || { echo "错误: 02_apks 被误删" >&2; exit 1; }
 [[ -d "08_output/$GAME" ]] || { echo "错误: 08_output 被误删" >&2; exit 1; }
 
@@ -68,16 +58,19 @@ data = {
     "before_at": before_at,
     "after_at": after_at,
     "kept": [
-        "02_apks/追迹迷城",
-        "08_output/追迹迷城",
-        "06_dumped/追迹迷城/1.0.20260912_il2cpp/dump.cs",
-        "06_dumped/追迹迷城/1.0.20260912_il2cpp/stringliteral.json",
-        "06_dumped/追迹迷城/1.0.20260912_il2cpp/rva_targets.json",
+        "02_apks/追迹迷城（官方底包，设备已换包后不可再取得）",
+        "08_output/追迹迷城（唯一正式包）",
+        "10_docs/追迹迷城（现行文档）",
+        "mod菜单/starry-mod-menu/libs_zjmc（构建产物，验证器 F1 依赖，可重编）",
+        "01_tools/starry_release.jks（签名密钥）",
     ],
     "removed_roots": [
         "03_decompiled/追迹迷城",
+        "06_dumped/追迹迷城",
         "07_patched/追迹迷城",
-        "06_dumped/追迹迷城 ignored binaries",
+        "09_test/追迹迷城",
+        "13_scratch/zjmc_1127",
+        "mod菜单/starry-mod-menu/{app/build,build,.gradle,obj_zjmc}",
     ],
 }
 Path(out).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

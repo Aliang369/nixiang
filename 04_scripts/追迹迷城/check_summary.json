@@ -1,14 +1,14 @@
 {
   "package": "com.TeaMelo.DungeonChasers",
-  "apk_path": "/Users/aliang/Documents/nixiang/02_apks/追迹迷城/追迹迷城_1.0.20261111_official.apk",
+  "apk_path": "/Users/aliang/Documents/nixiang/02_apks/追迹迷城/追迹迷城_1.0.20261127_official.apk",
   "serial": "f9a116a2",
-  "version_name": "1.0.20261111",
-  "version_code": 104502,
-  "apk_md5": "7e9ca4066ee4a1e3f3da2080aa7b6eef",
-  "apk_sha256": "b8ad4b889993acbfe0cda7e097455db8e42404822e4838484fd7349c54126a4a",
+  "version_name": "1.0.20261127",
+  "version_code": 106103,
+  "apk_md5": "5d7fda216ad57b06057cb2612883a270",
+  "apk_sha256": "f78cb689682abb71ed7c923de436367a59b7b00ecd9d7241390a4e08c114d18f",
   "signer_cert_md5": "4684a2b2249e978c74230f8895635894",
   "old_20260906_cert_md5": "4684a2b2249e978c74230f8895635894",
   "cert_changed_vs_20260906": false,
-  "libil2cpp_md5": "180f301cbf4461e9aae12f0efe7e435d",
-  "global_metadata_md5": "dcc59335ab09d5d7565f6dec013f60c8"
+  "libil2cpp_md5": "4aba6932714c90b5543b8cc790431320",
+  "global_metadata_md5": "7277d0ebc8438fdc3aef737bdf035790"
 }

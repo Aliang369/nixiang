@@ -5,7 +5,7 @@ set -euo pipefail
 # ── 本轮卸载确认门（2026-11-11 修复 F4）────────────────────────────────────────
 # 卸载属破坏性操作（连带清 app 私有数据 + /sdcard/Android/data），依据 AGENTS §4 必须用户当轮授权。
 # 本脚本默认**在任何设备写动作之前非零退出**；只有显式传入本轮唯一令牌才允许继续：
-#   --confirm zjmc-uninstall:1.0.20261111:com.TeaMelo.DungeonChasers:f9a116a2
+#   --confirm zjmc-uninstall:1.0.20261127:com.TeaMelo.DungeonChasers:f9a116a2
 #   （或同名环境变量 ZJMC_UNINSTALL_CONFIRM；不含 serial/版本/包名的令牌一律拒绝）
 # --dry-run 只打印将执行的设备命令，不调用任何设备工具、不写卸载标记（离线自检用）。
 # 不要为此新增「自动允许」环境变量，也不要用旧日期标记绕过。
@@ -13,7 +13,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
 PKG="com.TeaMelo.DungeonChasers"
 ADB_BIN="${ADB_BIN:-adb}"
-VERSION="1.0.20261111"
+VERSION="1.0.20261127"
 SERIAL_EXPECT="${ZJMC_SERIAL:-f9a116a2}"
 DRY_RUN=0
 CONFIRM="${ZJMC_UNINSTALL_CONFIRM:-}"

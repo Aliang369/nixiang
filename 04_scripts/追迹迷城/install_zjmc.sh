@@ -5,17 +5,17 @@ set -euo pipefail
 # ── 本轮装机确认门（2026-11-11 修复 F4）────────────────────────────────────────
 # 原实现只判断 uninstall_done.json「存在」，任何历史标记都能放行（含 2026-11-02 旧标记）。
 # 现在要求三件事同时成立才允许任何设备写动作：
-#   ① 显式本轮令牌 --confirm zjmc-install:1.0.20261111:com.TeaMelo.DungeonChasers:f9a116a2
+#   ① 显式本轮令牌 --confirm zjmc-install:1.0.20261127:com.TeaMelo.DungeonChasers:f9a116a2
 #      （或环境变量 ZJMC_INSTALL_CONFIRM）；
 #   ② .device_serial == f9a116a2（本轮授权设备）；
 #   ③ 卸载标记必须是**本轮带令牌卸载**生成的：serial/package/version 全等，且
-#      confirm == zjmc-uninstall:1.0.20261111:com.TeaMelo.DungeonChasers:f9a116a2。
+#      confirm == zjmc-uninstall:1.0.20261127:com.TeaMelo.DungeonChasers:f9a116a2。
 # 默认（未传令牌）在任何设备动作前 exit 3；--dry-run 只打印计划、零设备调用。
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
 UNINSTALL_MARK="$SCRIPT_DIR/uninstall_done.json"
-VERSION="1.0.20261111"
+VERSION="1.0.20261127"
 SERIAL_EXPECT="${ZJMC_SERIAL:-f9a116a2}"
 DRY_RUN=0
 CONFIRM="${ZJMC_INSTALL_CONFIRM:-}"
