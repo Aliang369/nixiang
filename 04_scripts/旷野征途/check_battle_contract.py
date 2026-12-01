@@ -174,16 +174,43 @@ checks = [
    and "kInsnIntegritySigner    = 0xD10183FFu" in t
    and "0x2B81D40" in t and "0x2B81518" in t),          # RVA 对照（file = RVA - 0x4000）
   ("3.6 反篡改版本门 + 无门控安装",
-   "if (ver != 36) {" in t                                # 版本门：其它版本不硬套旧偏移
+   "} else if (ver == 36) {" in t                         # 4.2 在前、3.6 在后：地址与序言成对取，禁跨版本借用
+   and "if (ver == 42) {" in t
    and "static HookSlot kIntegritySlots[] = {" in t       # 独立槽表，未混入 kSlots[]
    and "if (g_integrityDone.load()) return 0;" in t       # 幂等标记
    and 'LOGI(TPL_LOG " integrity hooks: ok=%d dead=%d ver=%d"' in t
-   and "if (verGate == 36) {" in t                       # 3.6 版本门（与 3.5 的 35 分支互斥）
+   and "if (verGate == 36 || verGate == 42) {" in t       # 3.6/4.2 共用「延迟 2s 再装」分支（与 3.5 的 35 分支互斥）
    and t.index("        InstallIntegrityHooks();") < t.index("    SyncHooks();")  # 装在 SyncHooks 之前（绕开 AnyFeatureOn）
    and "kSize36Lib = 66383744ull" in t
+   and t.index("{42, kOff42Show}") < t.index("{36, kOff36Show}")
    and t.index("{36, kOff36Show}") < t.index("{35, kOff35Show}")
    and t.index("{35, kOff35Show}") < t.index("{33, kOff33Show}")
    and t.index("{33, kOff33Show}") < t.index("{32, kOff32Show}")),
+
+  # ---- 4.2 合同（2026-12-01 静态实测；底包 旷野征途_4.2_taptap_official.apk / vc42 / libil2cpp 66,399,256 B）----
+  ("4.2 挂点常量", "kOff42Show   = 0x1D06290u" in t and "kOff42Interp = 0x19FF9C0u" in t
+                   and "kOff42Timescale = 0x37CF9C8u" in t and "kOff42HandleNative = 0x1D06008u" in t
+                   and "kSize42Lib = 66399256ull" in t),
+  ("4.2 探针表首 + 分支", "{42, kOff42Show}" in t and "if (pr.ver == 42) {" in t
+                          and "verprobe 4.2 cond show=%d interp=%d size=%d/%llu" in t
+                          and "fsz42 == kSize42Lib" in t),
+  ("4.2 三处版本门放行", "verHook == 42" in t and "g_libVer.load() == 42" in t
+                        and "(ver == 42) ? kOff42Timescale" in t
+                        and "(ver == 42) ? kOff42Interp" in t
+                        and "(ver == 42) ? kOff42Show" in t
+                        and "(ver == 42) ? kOff42HandleNative" in t),
+  ("4.2 反篡改挂点（file + 序言成对）", "kOff42IntegrityContents = 0x2B7F374u" in t
+                        and "kOff42IntegritySigner   = 0x2B80850u" in t
+                        and "kInsn42IntegrityContents = 0xD10283FFu" in t
+                        and "kInsn42IntegritySigner   = 0xD10183FFu" in t
+                        and "0x2B83374" in t and "0x2B84850" in t),
+  ("4.2 与 3.6 序言不混用", "if (ver == 42) {" in t and "} else if (ver == 36) {" in t
+                        and "kInsnIntegrityContents  = 0xD10203FFu" in t),
+  ("4.2 ApplyHp 合同锚点", "rva 0x119394" in t and "body 1768 B" in t
+                        and "IL_0290" in t and "IL_02BD" in t and "IL_05E0" in t
+                        and "get_curHp 0x11C66E/7" in t and "set_curHp 0x11C676/8" in t
+                        and "get_isGod 0x11BA05/24" in t),
+  ("4.2 经济编码未变", "RotateKey(int) 0x4B5F0/26" in t and "RotateKey(long) 0x4B60B/37" in t),
 ]
 
 CLAMP = -2.1474835e9

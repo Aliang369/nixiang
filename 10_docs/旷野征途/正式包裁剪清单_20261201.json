@@ -1,0 +1,20 @@
+{
+  "game_dir": "/Users/aliang/Documents/nixiang/08_output/旷野征途",
+  "keep": "旷野征途_4.2_starry-releaseSigned.apk",
+  "keep_size": 180235082,
+  "keep_md5": "9f4a2b562cf250036d250f75230f6d25",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "旷野征途_4.2_starry-unsigned.apk",
+      "size": 180090521,
+      "md5": "6207f039913d08b2958daa844d6db591"
+    },
+    {
+      "name": "旷野征途_4.2_starry-releaseSigned.apk.idsig",
+      "size": 1426971,
+      "md5": "c70d2c501529a70422783d878a4df041"
+    }
+  ],
+  "removed_count": 2
+}
