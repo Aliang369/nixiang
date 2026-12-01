@@ -1,5 +1,5 @@
 /* ================================================================
- *  BlfxMod — 爆裂防线（com.muyegame.blfx）1.02.01  ★星空版
+ *  BlfxMod — 爆裂防线（com.muyegame.blfx）1.03.01  ★星空版
  *  斌哥改包复刻
  *
  *  ── 功能位（BlfxEntry.cpp featureList 下标）─────────────────
@@ -321,7 +321,7 @@ static void InstallHookOnce() {
     if (g_clsMonster && api.class_method)
         g_miMonsterChangeHp = api.class_method(g_clsMonster, "ChangeHp", 8);
     if (g_clsDefense && api.class_method)
-        g_miDefenseChangeHp = api.class_method(g_clsDefense, "ChangeHp", 2);
+        g_miDefenseChangeHp = api.class_method(g_clsDefense, "ChangeHp", 3);
     g_slotMon.mi = g_miMonsterChangeHp;
     g_slotDef.mi = g_miDefenseChangeHp;
     void* fpMon = g_miMonsterChangeHp ? *(void**)g_miMonsterChangeHp : nullptr;
@@ -552,7 +552,10 @@ static void ResolveTargets() {
     }
 
     if (!g_clsMonster) g_clsMonster = ResolveClass("zbMonster", "ChangeHp", 8);
-    if (!g_clsDefense) g_clsDefense = ResolveClass("zbCombatDefense", "ChangeHp", 2);
+    // zbCombatDefense.ChangeHp 在 1.03.01 热更为 3 参
+    // （float positionX, long value, float extraShieldDamageRatio = 0），1.02.01 为 2 参；
+    // 这里改按字段探测，避免参数数再变导致整条「无敌」链解析失败。
+    if (!g_clsDefense) g_clsDefense = ResolveClass("zbCombatDefense", "curHp", 0);
     if (!g_clsSpeed)   g_clsSpeed   = ResolveClass("zbCombatSpeed", "speed1", 0);
 
     if (g_clsSpeed && !g_fSpeed1 && api.class_get_field) {
