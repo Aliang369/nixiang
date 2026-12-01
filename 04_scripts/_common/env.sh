@@ -6,6 +6,24 @@
 #   不要用 mapfile / readarray / declare -A / local -n / ${v^^} / ;;& / &>>。
 #   改动后两台机器都要跑：bash 04_scripts/_common/preflight.sh 04_scripts/_common/env.sh
 
+# --- 环境自愈（2026-12-01 实测）-----------------------------------------------
+# AI 会话 / python 子进程里跑脚本时，exec 环境可能缺 HOME 且 PATH 里没有 /sbin：
+#   缺 HOME ⇒ SDK 默认路径前少一级用户目录（`$HOME` 为空），build-tools
+#             三项（BUILD_TOOLS/ZIPALIGN/APKSIGNER）解析为空；
+#   缺 /sbin ⇒ `md5` 直接 command not found，依赖它的校验静默拿到空哈希（假 PASS）。
+# 登录 shell 里两者都正常（md5 在 /sbin，登录 PATH 自带），故只在此处自愈，
+# 各脚本的 `md5 -q` / `${HOME}/...` 调用写法一律不动。
+if [ -z "${HOME:-}" ]; then
+  _h="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6)"
+  [ -n "$_h" ] || _h="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+  [ -n "$_h" ] || _h="$(cd ~ 2>/dev/null && pwd -P)"
+  if [ -n "$_h" ] && [ -d "$_h" ]; then HOME="$_h"; export HOME; fi
+  unset _h
+fi
+if ! command -v md5 >/dev/null 2>&1 && [ -x /sbin/md5 ]; then
+  PATH="/sbin:/usr/sbin:$PATH"
+  export PATH
+fi
 NIXIANG_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 export NIXIANG_ROOT
 

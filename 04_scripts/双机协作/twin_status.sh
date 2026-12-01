@@ -55,6 +55,21 @@ if [ -z "$ROOT" ]; then
   ROOT="$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd -P)"
 fi
 
+# 环境自愈（与 env.sh 同源，2026-12-01 实测）：体检脚本自己不能依赖被检对象 ——
+# 精简 shell 里 HOME 可能为空、PATH 可能没有 /sbin，会让「垫片」与「env.sh 六项」
+# 两项同时误报 FAIL。这里先补齐并显式说明，避免把环境残缺当成机器故障。
+_healed=""
+if [ -z "${HOME:-}" ]; then
+  _h="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6)"
+  [ -n "$_h" ] || _h="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+  [ -n "$_h" ] || _h="$(cd ~ 2>/dev/null && pwd -P)"
+  if [ -n "$_h" ] && [ -d "$_h" ]; then HOME="$_h"; export HOME; _healed="HOME"; fi
+  unset _h
+fi
+if ! command -v md5 >/dev/null 2>&1 && [ -x /sbin/md5 ]; then
+  PATH="/sbin:/usr/sbin:$PATH"; export PATH; _healed="${_healed:+$_healed+}/sbin";
+fi
+[ -n "$_healed" ] && printf '       自愈: 精简 shell 缺 %s，已补（登录 shell 里正常）\n' "$_healed"
 printf 'nixiang 双机体检  host=%s  root=%s\n' "$HOST" "$ROOT"
 
 # --------------------------------------------------------------------------
@@ -137,8 +152,9 @@ if printf x > "$probe" 2>/dev/null; then
   sz="$(stat -f %z "$probe" 2>/dev/null || true)"
   sh="$(shasum -a 256 "$probe" 2>/dev/null | awk '{print $1}')"
   cm="$(bash -c "md5 -q $probe" 2>/dev/null || true)"
-  info "md5 -q = ${m:-<空>}"; info "stat -f %z = ${sz:-<空>}"; info "shasum -a 256 = ${sh:-<空>}"
-  if [ "$m" = "$MD5_X" ]; then pass "md5 垫片正确"; else fail "md5 -q 不符合预期 (期望 $MD5_X)"; fi
+  info "md5 = ${m:-<空>}  ($(command -v md5 2>/dev/null || echo 未找到))"
+  info "stat -f %z = ${sz:-<空>}"; info "shasum -a 256 = ${sh:-<空>}"
+  if [ "$m" = "$MD5_X" ]; then pass "md5 垫片正确"; else fail "md5 -q 不符合预期 (期望 ${MD5_X}；md5=$(command -v md5 2>/dev/null || echo 未找到))"; fi
   if [ "$sz" = "1" ]; then pass "stat -f %z 垫片正确"; else fail "stat -f %z 不是 1 (GNU stat 没被垫住?)"; fi
   if [ "$sh" = "$SHA_X" ]; then pass "shasum -a 256 正确"; else fail "shasum -a 256 不符合预期"; fi
   if [ -n "$cm" ] && [ "$cm" = "$m" ]; then pass "垫片可被非交互子 bash 继承 (bash -c)"; else fail "bash -c 里垫片没继承 (检查 export -f / BASH_ENV)"; fi
