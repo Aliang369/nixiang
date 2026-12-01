@@ -1,8 +1,8 @@
 # ============================================================
 #  Android_modern_template.mk — 新游戏私有构建模板（modern 注册表入口）
 #
-#  生成：new_game_mod.sh 自动复制为 Android_<tag>.mk 并替换 Lsxytly
-#  手工使用：复制本文件 → 替换两处 Lsxytly → 差异区按注释调整
+#  生成：new_game_mod.sh 自动复制为 Android_<tag>.mk 并替换 Lsxyly
+#  手工使用：复制本文件 → 替换两处 Lsxyly → 差异区按注释调整
 #
 #  构建铁律（并行会话互不踩 / obj 不污染）：
 #    cd app/src/main/jni && ndk-build NDK_PROJECT_PATH=../.. \
@@ -55,13 +55,13 @@ LOCAL_ARM_MODE  := arm
 
 # ==== 游戏差异区（复制/生成后只改这里）====
 
-# 鉴权 game_id 选择（GameConfig.h 按 STARRY_GAME_* 映射出 STARRY_AUTH_GAME_ID）
-LOCAL_CFLAGS    += -DSTARRY_GAME_LSXYLY
-LOCAL_CPPFLAGS  += -DSTARRY_GAME_LSXYLY
+# 鉴权 game_id = Games/LsxylyEntry.cpp 的 authGameId（"lsxyly"）。
+# 现代注册表入口不经 GameConfig.h 映射（该文件 legacy 专属，无本作分支）；
+# 历史两行 -DSTARRY_GAME_* 属空转宏（无任何 #ifdef 消费），2026-12-01 已删，勿再加。
 # 源文件三件套：现代入口 + 游戏 Mod + 注册表 Entry
 # Unity il2cpp 系保持下面默认（含 Il2CppApi）；
 # Cocos 系去掉 Unity/Il2CppApi.cpp，按需增 Games/LtzjAceSoft.cpp 等过检配套
-LOCAL_SRC_FILES := MainModern.cpp Games/LsxytlyMod.cpp Games/LsxytlyEntry.cpp Unity/Il2CppApi.cpp
+LOCAL_SRC_FILES := MainModern.cpp Games/LsxylyMod.cpp Games/LsxylyEntry.cpp Unity/Il2CppApi.cpp
 
 # MainModern.cpp 的 JNI_OnLoad 无条件引用 SignalQuarantine_Start /
 # FgoBoot_InjectEarlyFromOnLoad，不加本文件即 ld.lld: undefined symbol。

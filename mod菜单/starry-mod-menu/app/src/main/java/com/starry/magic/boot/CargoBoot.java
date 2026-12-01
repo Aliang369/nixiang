@@ -39,6 +39,8 @@ public final class CargoBoot {
             System.load(soPath);
             loaded = true;
             Log.i(TAG, "native loaded: " + soPath);
+            // 登记给统一加载器：避免其在 ensureLoaded 的三条包内路径里空转并打 E 级假故障
+            com.starry.magic.ota.StarryNativeLoad.markLoaded(soPath);
         } catch (Throwable t) {
             Log.e(TAG, "System.load failed: " + soPath, t);
         }

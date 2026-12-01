@@ -14,8 +14,8 @@
 #      少改一个官方 dex = 少一份 ACE 风险面（ACE 按 dex 字节校验，终末地实锤）。
 #
 # 用法：
-#   python 04_scripts/蓝色星原/lsxytly_taptap_dexpatch.py --base-apk 02_apks/蓝色星原/promilia_1.0.1_official_taptap.apk --out-dir 07_patched/蓝色星原/surgical/tapdex
-#   python 04_scripts/蓝色星原/lsxytly_taptap_dexpatch.py --verify 08_output/蓝色星原/xxx.apk
+#   python 04_scripts/蓝色星原/lsxyly_taptap_dexpatch.py --base-apk 02_apks/蓝色星原/promilia_1.0.1_official_taptap.apk --out-dir 07_patched/蓝色星原/surgical/tapdex
+#   python 04_scripts/蓝色星原/lsxyly_taptap_dexpatch.py --verify 08_output/蓝色星原/xxx.apk
 import argparse
 import hashlib
 import re

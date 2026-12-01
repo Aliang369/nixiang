@@ -15,26 +15,26 @@
  *    槽位熔断（g_slotDead[]：炸过的槽位本次会话不再重试）
  *  铁律全文：docs/GAME_MOD_GUIDE.md + skill/re-implement/hook-rules.md
  * ================================================================ */
-#ifndef STARRY_LSXYTLY_MOD_H
-#define STARRY_LSXYTLY_MOD_H
+#ifndef STARRY_LSXYLY_MOD_H
+#define STARRY_LSXYLY_MOD_H
 
 #include <jni.h>
 
 // 功能位号：必须与 {Game}Entry.cpp 的 featureList 数组下标一一对应
-enum LsxytlyFeat : int {
-    LSXYTLY_FEAT_INV     = 1,  // Toggle_无敌      → EM.SetHeroIgnoreHurt
-    LSXYTLY_FEAT_KILL    = 2,  // Toggle_秒杀      → 打到的怪立即判死
-    LSXYTLY_FEAT_KILLALL = 3,  // Toggle_全屏秒杀  → 遍历 EM.GetAllMonsters 全判死
-    LSXYTLY_FEAT_NOCD    = 4,  // Toggle_技能无CD  → 清技能CD + SP回满
-    LSXYTLY_FEAT_SPEED   = 5,  // InputValue_移速倍率 → SPEED_RATIO 强制值
+enum LsxylyFeat : int {
+    LSXYLY_FEAT_INV     = 1,  // Toggle_无敌      → EM.SetHeroIgnoreHurt
+    LSXYLY_FEAT_KILL    = 2,  // Toggle_秒杀      → 打到的怪立即判死
+    LSXYLY_FEAT_KILLALL = 3,  // Toggle_全屏秒杀  → 遍历 EM.GetAllMonsters 全判死
+    LSXYLY_FEAT_NOCD    = 4,  // Toggle_技能无CD  → 清技能CD + SP回满
+    LSXYLY_FEAT_SPEED   = 5,  // InputValue_移速倍率 → SPEED_RATIO 强制值
 };
 
 // 签名与 ModEntry.h 回调一致（Cocos 系需要 vm 挂 evalString；Unity 系忽略）
-bool Lsxytly_TryInit(JavaVM* vm);
-bool Lsxytly_IsReady();
-void Lsxytly_OnFeatureChanged(int featNum, bool enabled);
-void Lsxytly_OnValueChanged(int featNum, int value);
-void Lsxytly_Tick(const bool* features, const int* values);
-void Lsxytly_ForceClear();
+bool Lsxyly_TryInit(JavaVM* vm);
+bool Lsxyly_IsReady();
+void Lsxyly_OnFeatureChanged(int featNum, bool enabled);
+void Lsxyly_OnValueChanged(int featNum, int value);
+void Lsxyly_Tick(const bool* features, const int* values);
+void Lsxyly_ForceClear();
 
-#endif  // STARRY_LSXYTLY_MOD_H
+#endif  // STARRY_LSXYLY_MOD_H

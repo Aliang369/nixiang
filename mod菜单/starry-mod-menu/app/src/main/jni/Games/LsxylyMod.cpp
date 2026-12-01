@@ -22,7 +22,7 @@
 //    字节 patch 改函数 → 默认禁用（E15–E18 死路清单）
 // ============================================================================
 
-#include "LsxytlyMod.h"
+#include "LsxylyMod.h"
 
 #include <atomic>
 #include <cstdint>
@@ -45,8 +45,8 @@
 
 using Il2Cpp::GetApi;
 
-// 生成器把 [Lsxytly] 替换为本游戏标签（如 [jfqs]），日志过滤用 adb logcat -s Mod_Menu
-#define TPL_LOG "[Lsxytly]"
+// 生成器把 [Lsxyly] 替换为本游戏标签（如 [jfqs]），日志过滤用 adb logcat -s Mod_Menu
+#define TPL_LOG "[Lsxyly]"
 
 // 注册表模式不依赖 GameConfig.h（legacy 配置中心）。
 // Cocos 系生成后把下面这处（含各 hook 内引用）统一换成目标库名。
@@ -1215,7 +1215,7 @@ static void SyncHooks() {
 // ============================================================================
 //  ⑧ 对外接口（ModEntry.h 注册表契约，签名不可改）
 // ============================================================================
-bool Lsxytly_TryInit(JavaVM* /*vm*/) {
+bool Lsxyly_TryInit(JavaVM* /*vm*/) {
     static bool s_preallocTried = false;
     if (!s_preallocTried) { s_preallocTried = true; EnsurePreallocVeneerPage(); }
     if (g_libReady.load()) return true;
@@ -1228,41 +1228,41 @@ bool Lsxytly_TryInit(JavaVM* /*vm*/) {
     return true;
 }
 
-bool Lsxytly_IsReady() {
+bool Lsxyly_IsReady() {
     return g_libReady.load();
 }
 
-void Lsxytly_OnFeatureChanged(int featNum, bool enabled) {
+void Lsxyly_OnFeatureChanged(int featNum, bool enabled) {
     switch (featNum) {
-        case LSXYTLY_FEAT_INV:     g_inv.store(enabled); break;
-        case LSXYTLY_FEAT_KILL:     g_mul.store(enabled ? 1 : 0); break;
-        case LSXYTLY_FEAT_KILLALL: g_killAll.store(enabled); break;
-        case LSXYTLY_FEAT_NOCD:    g_noCd.store(enabled); break;
+        case LSXYLY_FEAT_INV:     g_inv.store(enabled); break;
+        case LSXYLY_FEAT_KILL:     g_mul.store(enabled ? 1 : 0); break;
+        case LSXYLY_FEAT_KILLALL: g_killAll.store(enabled); break;
+        case LSXYLY_FEAT_NOCD:    g_noCd.store(enabled); break;
         default: break;
     }
     SyncHooks();
 }
 
-void Lsxytly_OnValueChanged(int featNum, int value) {
-    if (featNum == LSXYTLY_FEAT_KILL) {
+void Lsxyly_OnValueChanged(int featNum, int value) {
+    if (featNum == LSXYLY_FEAT_KILL) {
         g_mul.store(value != 0 ? 1 : 0);   // 秒杀开关：0/1
         SyncHooks();
         return;
     }
-    if (featNum == LSXYTLY_FEAT_SPEED) {
+    if (featNum == LSXYLY_FEAT_SPEED) {
         g_speedMul.store(value < 1 ? 1 : (value > 10 ? 10 : value));
     }
 }
 
-void Lsxytly_Tick(const bool* features, const int* values) {
+void Lsxyly_Tick(const bool* features, const int* values) {
     if (!features) return;
 
-    g_inv.store(features[LSXYTLY_FEAT_INV]);
+    g_inv.store(features[LSXYLY_FEAT_INV]);
     // Toggle 的状态在 features[]，values[] 只对 Slider 有意义（Toggle 恒 0）——
     // 用 values 会每 tick 把 OnFeatureChanged 写进来的 1 覆盖成 0。
-    g_mul.store(features[LSXYTLY_FEAT_KILL] ? 1 : 0);
+    g_mul.store(features[LSXYLY_FEAT_KILL] ? 1 : 0);
     (void) values;
-    g_killAll.store(features[LSXYTLY_FEAT_KILLALL]);
+    g_killAll.store(features[LSXYLY_FEAT_KILLALL]);
     // g_noCd 只由 OnFeatureChanged 写（featNum=4 不在 features[] 稳定位置，用它会冲掉开关值）
 
     // 兜底：库晚于首帧映射时，这里补一次
@@ -1276,7 +1276,7 @@ void Lsxytly_Tick(const bool* features, const int* values) {
     // ★ 禁止在此触达 Lua（Tick 频率高且非 Lua 线程）：注入只在 lua_pcallk 钩子里做
 }
 
-void Lsxytly_ForceClear() {
+void Lsxyly_ForceClear() {
     g_inv.store(false);
     g_mul.store(1);
     g_killAll.store(false);

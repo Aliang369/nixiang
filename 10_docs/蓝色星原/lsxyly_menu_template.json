@@ -2,7 +2,7 @@
   "template_id": "lsxyly",
   "name": "蓝色星原",
   "package": "com.manjuu.promilia",
-  "source": "Games/LsxytlyEntry.cpp GameMod_Get",
+  "source": "Games/LsxylyEntry.cpp GameMod_Get",
   "features": [
     {
       "feat_num": 1,

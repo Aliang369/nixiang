@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-# script-policy: {"purpose":"蓝色星原 1.0.1 · 用 dexsrc 里的三个等长 dex 覆盖官方包，重建 c163 形态（ACE 存活形态）","inputs":"02_apks/蓝色星原/promilia_1.0.1_official_taptap.apk（md5 51f55481…）、mod菜单/starry-mod-menu/libs_lsxytly/dexsrc/{classes.dex,classes3.dex,classes6.dex}","outputs":"--out 指定的 APK（条目字段/顺序与官方一致，仅三个 dex 内容替换）","boundary":"只做 raw deflate 原地覆盖；不动 CD/CRC/usz/csz；不签名、不插 cargo","evidence":"10_docs/蓝色星原/实现与挂点.md §2（ACE 只校 zip 布局）"}
+# script-policy: {"purpose":"蓝色星原 1.0.1 · 用 dexsrc 里的三个等长 dex 覆盖官方包，重建 c163 形态（ACE 存活形态）","inputs":"02_apks/蓝色星原/promilia_1.0.1_official_taptap.apk（md5 51f55481…）、mod菜单/starry-mod-menu/libs_lsxyly/dexsrc/{classes.dex,classes3.dex,classes6.dex}","outputs":"--out 指定的 APK（条目字段/顺序与官方一致，仅三个 dex 内容替换）","boundary":"只做 raw deflate 原地覆盖；不动 CD/CRC/usz/csz；不签名、不插 cargo","evidence":"10_docs/蓝色星原/实现与挂点.md §2（ACE 只校 zip 布局）"}
 """蓝色星原 · 等长 dex 覆盖：官方包 + dexsrc → c163 形态（未签名）。
 
 用法：
-  python 04_scripts/蓝色星原/lsxytly_dex_overlay_raw.py \
+  python 04_scripts/蓝色星原/lsxyly_dex_overlay_raw.py \
       --base 02_apks/蓝色星原/promilia_1.0.1_official_taptap.apk \
-      --dexdir mod菜单/starry-mod-menu/libs_lsxytly/dexsrc \
+      --dexdir mod菜单/starry-mod-menu/libs_lsxyly/dexsrc \
       --out 13_scratch/c163_rebuilt.apk
 """
 import argparse, os, struct, sys, zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lsxytly_dex_pack import deflate_to_exact
+from lsxyly_dex_pack import deflate_to_exact
 
 ENTRIES = ("classes.dex", "classes3.dex", "classes6.dex")
 

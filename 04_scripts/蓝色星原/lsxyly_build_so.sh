@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ================================================================
 #  蓝色星原 (com.manjuu.promilia 1.1.1 / vc42) — build_so 阶段后端
-#  modern 注册表版：直编 Android_lsxytly.mk（不切共享 Android.mk）
-#  产物：mod菜单/starry-mod-menu/libs_lsxytly/arm64-v8a/libstarry_magic.so
+#  modern 注册表版：直编 Android_lsxyly.mk（不切共享 Android.mk）
+#  产物：mod菜单/starry-mod-menu/libs_lsxyly/arm64-v8a/libstarry_magic.so
 #
 #  防呆四件套：
 #   0.5 STL 静态链：ACE 包禁止在 lib/ 新增条目，本 so 要挤进已有 so 槽位（等长替换），
-#       必须去掉 libc++_shared.so 依赖 ⇒ 用私有 Application_lsxytly.mk（APP_STL=c++_static）
+#       必须去掉 libc++_shared.so 依赖 ⇒ 用私有 Application_lsxyly.mk（APP_STL=c++_static）
 #   1 绝对路径 NDK_OUT / NDK_LIBS_OUT（相对路径会被解析到 app/ 下 → 假成功）
 #   2 obj stamp：mk / Application.mk / 开关变化 → 清 obj 全量重编
 #   3 链接活动保险：本次有新 .o 但 so 字节未变 = 旧 so 顶包 → FAIL
@@ -16,7 +16,7 @@
 #   A. 本机 NDK 27 **只有 ndk-build.cmd**，没有 bash 版 ndk-build
 #      → 直调 $NDK/prebuilt/windows-x86_64/bin/make.exe -f build/core/build-local.mk
 #   B. 仓库路径含中文（mod菜单）→ Windows 侧 clang 收到 GBK 乱码路径全灭
-#      → 在 ASCII 暂存目录构建，再把 so 拷回 libs_lsxytly
+#      → 在 ASCII 暂存目录构建，再把 so 拷回 libs_lsxyly
 # ================================================================
 set -euo pipefail
 
@@ -24,12 +24,12 @@ SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="${NIXIANG:-$(cd "$SELF_DIR/../.." && pwd)}"
 STARRY_SRC="$NIXIANG/mod菜单/starry-mod-menu"
 JNI="$STARRY_SRC/app/src/main/jni"
-OUT_LIBS="$STARRY_SRC/libs_lsxytly"
-OBJ="$STARRY_SRC/obj_lsxytly"
+OUT_LIBS="$STARRY_SRC/libs_lsxyly"
+OBJ="$STARRY_SRC/obj_lsxyly"
 SO="$OUT_LIBS/arm64-v8a/libstarry_magic.so"
-MK="$JNI/Android_lsxytly.mk"
-APP_MK="$JNI/Application_lsxytly.mk"   # 私有：APP_STL=c++_static（见文件内注释）
-TAG="lsxytly"
+MK="$JNI/Android_lsxyly.mk"
+APP_MK="$JNI/Application_lsxyly.mk"   # 私有：APP_STL=c++_static（见文件内注释）
+TAG="lsxyly"
 
 hash256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum | awk '{print $1}'; else shasum -a 256 | awk '{print $1}'; fi; }
 md5f()    { if command -v md5sum   >/dev/null 2>&1; then md5sum "$1" | awk '{print $1}'; else md5 -q "$1"; fi; }
@@ -90,14 +90,14 @@ if [ "$STAGED" = "1" ]; then
   echo "[build_so] 路径非 ASCII → ASCII 暂存构建：$STAGE_ROOT"
   mkdir -p "$BUILD_JNI"
   cp -a "$JNI"/. "$BUILD_JNI"/
-  BUILD_MK="$BUILD_JNI/Android_lsxytly.mk"; BUILD_APP_MK="$BUILD_JNI/Application_lsxytly.mk"
+  BUILD_MK="$BUILD_JNI/Android_lsxyly.mk"; BUILD_APP_MK="$BUILD_JNI/Application_lsxyly.mk"
 else
   BUILD_MK="$MK"; BUILD_APP_MK="$APP_MK"
 fi
 
 # ---- obj stamp：mk / Application.mk / 开关变化 → 清 obj 强制全量重编 ----
 CFG_HASH="$( (cat "$MK" "$APP_MK"; printf 'PROBE=%s\nTRACE=%s\nDIAG=%s\n' \
-  "${STARRY_LSXYTLY_PROBE:-}" "${STARRY_TRACE:-}" "${STARRY_DIAG:-}") | hash256 )"
+  "${STARRY_LSXYLY_PROBE:-}" "${STARRY_TRACE:-}" "${STARRY_DIAG:-}") | hash256 )"
 STAMP="$OBJ/.build_stamp"
 CFG_CHANGED=0
 if [ -f "$STAMP" ] && [ "$(cat "$STAMP" 2>/dev/null)" != "$CFG_HASH" ]; then
@@ -156,7 +156,7 @@ check_menu "Toggle_无敌"
 check_menu "Toggle_秒杀"
 check_menu "Toggle_技能无CD"
 check_menu "Toggle_全屏秒杀"
-LC_ALL=C grep -aq '\[Lsxytly\]' "$SO" || { echo "ERROR: $SO 缺 [Lsxytly] 标签" >&2; exit 1; }
+LC_ALL=C grep -aq '\[Lsxyly\]' "$SO" || { echo "ERROR: $SO 缺 [Lsxyly] 标签" >&2; exit 1; }
 LC_ALL=C grep -aq 'libxlua.so' "$SO" || { echo "ERROR: $SO 缺 libxlua.so 等待库名" >&2; exit 1; }
 
 echo "[build_so] done → $SO"

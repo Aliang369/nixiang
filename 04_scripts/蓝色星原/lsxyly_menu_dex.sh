@@ -9,23 +9,25 @@
 #      **不手写 sdk.dir**（转义易错，实测写空值 gradle 直接 FAIL）
 #   3) gradle 必须 </dev/null：daemon 持管道会让调用方挂满 10 分钟
 #
-#  用法: bash 04_scripts/蓝色星原/lsxytly_menu_dex.sh
-#  产物: 13_scratch/lsxytly_stage/menu-release.apk（只取其中的 com/starry dex）
+#  用法: bash 04_scripts/蓝色星原/lsxyly_menu_dex.sh
+#  产物: 13_scratch/lsxyly_stage/menu-release.apk（只取其中的 com/starry dex）
 # ================================================================
 set -euo pipefail
 
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="${NIXIANG:-$(cd "$SELF_DIR/../.." && pwd)}"
 SRC="$NIXIANG/mod菜单/starry-mod-menu"
-STAGE_ROOT="$NIXIANG/13_scratch/lsxytly_stage"
+STAGE_ROOT="$NIXIANG/13_scratch/lsxyly_stage"
 STAGE="$STAGE_ROOT/menu"
 OUT_APK="$STAGE_ROOT/menu-release.apk"
 
 # SDK 解析顺序：$ANDROID_HOME → %LOCALAPPDATA%/Android/Sdk → 仓库 01_tools/android-sdk
 # 判据：必须有 platforms/ 目录（仓库那份只有 build-tools+ndk，不能当 SDK 用）
 SDK=""
+# 非交互 shell（自动化调用）常没有 LOCALAPPDATA ⇒ 追加 $HOME 兜底，避免"找不到 SDK"每日复现
 for cand in "${ANDROID_HOME:-}" \
             "$(cygpath -u "${LOCALAPPDATA:-}" 2>/dev/null)/Android/Sdk" \
+            "$(cygpath -u "${HOME:-/c/Users/Administrator}" 2>/dev/null)/AppData/Local/Android/Sdk" \
             "$NIXIANG/01_tools/android-sdk"; do
   [ -n "$cand" ] && [ -d "$cand/platforms" ] && { SDK="$cand"; break; }
 done

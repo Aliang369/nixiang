@@ -25,6 +25,20 @@ public final class StarryNativeLoad {
     }
 
     /**
+     * 登记「so 已由包外/自带加载器用绝对路径加载完成」。
+     *
+     * <p>用于签名块 cargo 形态（so 解到 code_cache 后 {@code System.load(绝对路径)}）：
+     * 该形态下 {@link #ensureLoaded} 的三条路径（包内别名 / APK lib 目录 / loadLibrary）
+     * 必然都找不到 so —— 不登记就会在启动日志留下一条
+     * {@code E loadLibrary starry_magic failed} 假故障（2026-12-01 蓝色星原实测）。
+     * 仅登记状态与路径，不加载任何东西；不调用则行为与原先完全一致。
+     */
+    public static void markLoaded(String path) {
+        loadedPath = path == null ? "" : path;
+        DONE.set(true);
+    }
+
+    /**
      * SecShell APK cannot accept a new libstarry_magic.so entry. The surgical
      * package stores the statically-linked library under an existing x86-only
      * native entry instead; arm64 devices never load that entry through the

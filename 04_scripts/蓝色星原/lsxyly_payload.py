@@ -7,8 +7,8 @@
   条目:  nameLen u16 | name | rawLen u64 | defLen u64 | data(raw deflate 或 stored)
 
 用法：
-  python lsxytly_payload.py build --dex <framework.dex> --so <libstarry_magic.so> --out cargo.bin
-  python lsxytly_payload.py list  --file cargo.bin
+  python lsxyly_payload.py build --dex <framework.dex> --so <libstarry_magic.so> --out cargo.bin
+  python lsxyly_payload.py list  --file cargo.bin
 """
 import argparse, os, struct, sys, zlib
 
