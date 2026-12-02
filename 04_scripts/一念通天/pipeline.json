@@ -123,31 +123,12 @@
       ],
       "verify": [
         {
-          "type": "file_exists",
-          "path": "06_dumped/一念通天/binge_719/static/summary.txt"
-        },
-        {
-          "type": "file_exists",
-          "path": "06_dumped/一念通天/official_720/static/summary.txt"
-        },
-        {
-          "type": "file_exists",
-          "path": "06_dumped/一念通天/official_728/static/summary.txt"
+          "type": "not_exists",
+          "path": "06_dumped/一念通天"
         }
       ],
       "status": "done",
       "done_at": "2026-09-14 22:51:35",
-      "artifacts": {
-        "06_dumped/一念通天/binge_719/static/summary.txt": {
-          "md5": "f4671b4ef922afee8f177ff465f0a622"
-        },
-        "06_dumped/一念通天/official_720/static/summary.txt": {
-          "md5": "51dbd06f22f0f13755e5ce2c129cc214"
-        },
-        "06_dumped/一念通天/official_728/static/summary.txt": {
-          "md5": "df0569c91954ac7d6475e8bf98a79a4b"
-        }
-      },
       "inputs": {
         "04_scripts/一念通天/mod_check.json": "ed54d5d26ae2ae5fd134865c09e145a4",
         "04_scripts/一念通天/mod_badging.txt": "2df8302ffe2d7485ee676e562697a553",
@@ -195,17 +176,12 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "06_dumped/一念通天/official_814/rva_targets.json"
+          "path": "10_docs/一念通天/抓点_锚点_814.json"
         }
       ],
       "status": "done",
       "note": "2026-10-30 收尾清理: /Users/aliang/Documents/nixiang/06_dumped/一念通天/official_768/static/il2cpp_dump/dump.cs\n2026-10-30 收尾清理: /Users/aliang/Documents/nixiang/06_dumped/一念通天/official_768/static/libil2cpp.so\n2026-10-30 收尾清理: /Users/aliang/Documents/nixiang/06_dumped/一念通天/official_768/static/global-metadata.dat\n2026-10-30 收尾清理: 06_dumped/一念通天/official_768/static/il2cpp_dump/dump.cs; 原 md5=2f4a24c3201c09a7948ca305b6d4c2c5\n2026-10-30 收尾清理: 06_dumped/一念通天/official_768/static/libil2cpp.so; 原 md5=67aaf355b700c664325bac1c2364b7ec\n2026-10-30 收尾清理: 06_dumped/一念通天/official_768/static/global-metadata.dat; 原 md5=57978c9ed57057936fe65c7a243977df",
       "done_at": "2026-12-02 23:53:21",
-      "artifacts": {
-        "06_dumped/一念通天/official_814/rva_targets.json": {
-          "md5": "48023c93bdd85b1b06b8cb9a30aec6de"
-        }
-      },
       "inputs": {
         "04_scripts/一念通天/official_apk.json": "1074284f992df5e18ab19eeb9e907811"
       }
@@ -232,9 +208,6 @@
         "mod菜单/starry-mod-menu/libs_yntt/arm64-v8a/libstarry_magic.so": {
           "md5": "17782b31088c70df7051292e4a40bb3c"
         }
-      },
-      "inputs": {
-        "06_dumped/一念通天/official_814/rva_targets.json": "48023c93bdd85b1b06b8cb9a30aec6de"
       }
     },
     {
@@ -267,7 +240,6 @@
         ]
       },
       "done_at": "2026-12-03 00:10:25",
-      "artifacts": {},
       "inputs": {
         "mod菜单/starry-mod-menu/libs_yntt/arm64-v8a/libstarry_magic.so": "17782b31088c70df7051292e4a40bb3c"
       }
@@ -294,8 +266,7 @@
         "08_output/一念通天/一念通天_814_surgical-releaseSigned.apk": {
           "md5": "e6715f4188b76f32d9328a8b26e121c8"
         }
-      },
-      "inputs": {}
+      }
     },
     {
       "id": "install",
@@ -346,22 +317,15 @@
           "path": "07_patched/一念通天"
         },
         {
-          "type": "file_exists",
-          "path": "06_dumped/一念通天/official_814/rva_targets.json"
-        },
-        {
           "type": "not_exists",
-          "path": "06_dumped/一念通天/official_814/static/il2cpp_dump/dump.cs"
+          "path": "06_dumped/一念通天"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-03 00:16:53",
+      "done_at": "2026-12-03 00:32:05",
       "artifacts": {
         "04_scripts/一念通天/cleanup_summary.json": {
-          "md5": "43f3532f41ea6b934b167ce643c4e6fa"
-        },
-        "06_dumped/一念通天/official_814/rva_targets.json": {
-          "md5": "48023c93bdd85b1b06b8cb9a30aec6de"
+          "md5": "5d98be04b2981738fbeab0fb6717d074"
         }
       },
       "inputs": {
@@ -385,17 +349,14 @@
         }
       ],
       "status": "done",
-      "failed_at": "2026-12-03 00:18:57",
-      "error": "命令退出码 1（详见日志尾部）",
-      "done_at": "2026-12-03 00:20:14",
+      "done_at": "2026-12-03 00:32:29",
       "artifacts": {
         "10_docs/一念通天/收尾与最小复现清单_814_20261203.md": {
           "md5": "3a0998cb0794f720eb045d368c05c9f9"
         }
       },
       "inputs": {
-        "04_scripts/一念通天/cleanup_summary.json": "43f3532f41ea6b934b167ce643c4e6fa",
-        "06_dumped/一念通天/official_814/rva_targets.json": "48023c93bdd85b1b06b8cb9a30aec6de"
+        "04_scripts/一念通天/cleanup_summary.json": "5d98be04b2981738fbeab0fb6717d074"
       }
     }
   ]

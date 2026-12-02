@@ -2,25 +2,27 @@
   "game": "一念通天",
   "version": "814",
   "final_apk": "/Users/aliang/Documents/nixiang/08_output/一念通天/一念通天_814_surgical-releaseSigned.apk",
-  "before_kb": 367028,
-  "after_kb": 8,
-  "released_kb": 367020,
-  "before_at": "2026-12-03 00:16:52",
-  "after_at": "2026-12-03 00:16:53",
+  "before_kb": 0,
+  "after_kb": 0,
+  "released_kb": 0,
+  "before_at": "2026-12-03 00:32:05",
+  "after_at": "2026-12-03 00:32:05",
   "kept": [
     "02_apks/一念通天（用户管理，未动）",
     "08_output/一念通天（正式包由 prune_output_final.sh 单独裁剪）",
-    "06_dumped/一念通天 git-tracked text archives",
-    "06_dumped/一念通天/official_814/rva_targets.json 锚点摘录",
-    "09_test/一念通天（本轮证据）",
+    "10_docs/一念通天/抓点_锚点_814.json（锚点摘录，06 零保留）",
     "04_scripts/一念通天",
     "10_docs/一念通天",
     "mod菜单 Yntt sources"
   ],
   "removed_roots": [
     "03_decompiled/一念通天",
+    "05_ida/一念通天",
+    "06_dumped/一念通天",
     "07_patched/一念通天",
-    "06_dumped/一念通天/official_814 ignored binaries (dump.cs/script.json/il2cpp.h/stringliteral.json/DummyDll)",
+    "09_logs/一念通天",
+    "09_test/一念通天",
+    "13_scratch/一念通天",
     "tmp yntt analysis directories"
   ]
 }

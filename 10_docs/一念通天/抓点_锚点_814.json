@@ -3,7 +3,7 @@
   "package": "com.qinglv.Immortal",
   "version": "814",
   "game_id": "yntt",
-  "note": "锚点摘录；整份 dump.cs 可再生（dump_static_official_yntt_814.sh）。",
+  "note": "锚点摘录（9 挂点 + 12 字段 + 序言实测）。整份 dump 可再生：bash 04_scripts/pipeline.sh 一念通天 run dump_official（+ yntt_rva_extract.py 重算本文件）。",
   "targets": [
     {
       "tag": "MonsterReduceHP",
@@ -164,5 +164,5 @@
     "npcData.ZLDGTili": "0x20",
     "NpcStatus.type": "0x20"
   },
-  "verified": false
+  "verified": true
 }
