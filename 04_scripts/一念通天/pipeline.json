@@ -1,7 +1,7 @@
 {
   "game": "一念通天",
-  "version": "789",
-  "notes": "2026-11-15 789 版本重定位：真机当前官方 789/vc789（com.qinglv.Immortal，TapTap 渠道，signer CN=demo，signer SHA-256 7b061a08… 与 768/779/784 同一把官方 key；442,860,195 B，md5 e5b857e0a55c43b6022f1e1e21c57e26）为底重 dump（dump.cs 888,931 行）并重定位六项功能（秒杀/无敌/战斗加速滑条/无限体力/无限货币/免广告）与 TapTap 内嵌网页登录；9 个挂点 file_offset 相对 784 全部漂移、序言 3 条变化（MonsterDot/NpcDot/PlayerDamage）⇒ kRva* 全换 + kIns* 改 3 条、字段 12 项 0 变化；.text 段仍 p_offset≠p_vaddr（seg_delta 0x4000，kRva* 取 file_offset）；原包 CN=demo 与星光包 CN=StarryMagic 异签，覆盖安装必然失败，卸载重装（会删本地数据）已由用户当轮授权；789 dex 内 GatekeeperRepository 命中 0 ⇒ 验签门闩不适用（装机门禁查12 仍 SKIP）；网页登录走既有 TapLoginForceWeb + games/yntt/GameHookImpl SPI，白名单 47 / GAME_IDS 8 基线未动。",
+  "version": "814",
+  "notes": "2026-12-02 814 版本重定位：真机当前官方 814/vc814（com.qinglv.Immortal，TapTap 渠道，signer CN=demo，signer SHA-256 7b061a08… 与 789/784/779/768 同一把官方 key；463,624,055 B，md5 58bdb59dc61a71c44cb1b6af3ddc0018）为底重 dump（dump.cs 914,435 行）并重定位六项功能（秒杀/无敌/战斗加速滑条/无限体力/无限货币/免广告）与 TapTap 内嵌网页登录；9 个挂点 file_offset 相对 789 全部漂移、序言 6 条变化 ⇒ kRva* 全换 + kIns* 改 6 条；字段 7 项漂移（gas 0xC8/tili 0xD0/lingshi 0xD8/money 0xE0/NPCData 0x308/fumodata 0x310/adRequest 0x4B8），fumoData.tili 0x28/tili_zq 0x48/tili_guoqin 0x80/npcData.ZLDGTili 0x20 四项未变；ABI 变化：monsterStatus.ReduceHP argc 4→5（新增 Action onSuccessfulRepel）、charStatus.onDamage argc 2→8，函数指针与 hook 已同步改（objdump 序言保存序列反推核对）；.text 段仍 p_offset≠p_vaddr（seg_delta 0x4000，kRva* 取 file_offset）；原包 CN=demo 与星光包 CN=StarryMagic 异签，覆盖安装必然失败，卸载重装需用户当轮授权。",
   "params": {
     "game_id": "yntt",
     "package": "com.qinglv.Immortal",
@@ -172,10 +172,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-11-11 00:28:26",
+      "done_at": "2026-12-02 23:53:21",
       "artifacts": {
         "04_scripts/一念通天/official_apk.json": {
-          "md5": "8bde2c82e1eaf2d6121236b3e655b44d"
+          "md5": "1074284f992df5e18ab19eeb9e907811"
         }
       },
       "inputs": {
@@ -195,19 +195,19 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "06_dumped/一念通天/official_789/rva_targets.json"
+          "path": "06_dumped/一念通天/official_814/rva_targets.json"
         }
       ],
       "status": "done",
       "note": "2026-10-30 收尾清理: /Users/aliang/Documents/nixiang/06_dumped/一念通天/official_768/static/il2cpp_dump/dump.cs\n2026-10-30 收尾清理: /Users/aliang/Documents/nixiang/06_dumped/一念通天/official_768/static/libil2cpp.so\n2026-10-30 收尾清理: /Users/aliang/Documents/nixiang/06_dumped/一念通天/official_768/static/global-metadata.dat\n2026-10-30 收尾清理: 06_dumped/一念通天/official_768/static/il2cpp_dump/dump.cs; 原 md5=2f4a24c3201c09a7948ca305b6d4c2c5\n2026-10-30 收尾清理: 06_dumped/一念通天/official_768/static/libil2cpp.so; 原 md5=67aaf355b700c664325bac1c2364b7ec\n2026-10-30 收尾清理: 06_dumped/一念通天/official_768/static/global-metadata.dat; 原 md5=57978c9ed57057936fe65c7a243977df",
-      "done_at": "2026-11-15 17:51:56",
+      "done_at": "2026-12-02 23:53:21",
       "artifacts": {
-        "06_dumped/一念通天/official_789/rva_targets.json": {
-          "md5": "1fff4ebca77f2e211b6d290f5b1d40d2"
+        "06_dumped/一念通天/official_814/rva_targets.json": {
+          "md5": "48023c93bdd85b1b06b8cb9a30aec6de"
         }
       },
       "inputs": {
-        "04_scripts/一念通天/official_apk.json": "7d8413a354b17aa5e2a5defeebcef709"
+        "04_scripts/一念通天/official_apk.json": "1074284f992df5e18ab19eeb9e907811"
       }
     },
     {
@@ -227,15 +227,14 @@
         }
       ],
       "status": "done",
-      "notes": "",
-      "done_at": "2026-11-15 17:53:14",
+      "done_at": "2026-12-03 00:09:38",
       "artifacts": {
         "mod菜单/starry-mod-menu/libs_yntt/arm64-v8a/libstarry_magic.so": {
-          "md5": "2eacc2ad7d7838bdc445bc37c336cd3d"
+          "md5": "17782b31088c70df7051292e4a40bb3c"
         }
       },
       "inputs": {
-        "06_dumped/一念通天/official_789/rva_targets.json": "1fff4ebca77f2e211b6d290f5b1d40d2"
+        "06_dumped/一念通天/official_814/rva_targets.json": "48023c93bdd85b1b06b8cb9a30aec6de"
       }
     },
     {
@@ -250,12 +249,12 @@
       ],
       "verify": [
         {
-          "type": "file_exists",
-          "path": "08_output/一念通天/一念通天_789_surgical-unsigned.apk"
+          "type": "not_exists",
+          "path": "08_output/一念通天/一念通天_814_surgical-unsigned.apk"
         }
       ],
       "status": "done",
-      "note": "2026-10-30 收尾清理: /Users/aliang/Documents/nixiang/08_output/一念通天/一念通天_768_surgical-unsigned.apk\n2026-10-30 收尾清理: 08_output/一念通天/一念通天_768_surgical-unsigned.apk; 原 md5=c9e35decaaf1fbae0fd372ea822e0bb4\n2026-11-05 收尾清理: /Users/aliang/Documents/nixiang/08_output/一念通天/一念通天_779_surgical-unsigned.apk\n2026-11-05 收尾清理: 08_output/一念通天/一念通天_779_surgical-unsigned.apk; 原 md5=279cd96dd25ccee8c89a771f80ab5543\n2026-11-05 修正: verify 由 not_exists 还原为 file_exists（真产物语义，1 条）\n2026-11-11 收尾清理: 08_output/一念通天/一念通天_784_surgical-unsigned.apk; 原 md5=b1dcace70701d421be0fe18a3f559834\n2026-11-15 收尾清理: 08_output/一念通天/一念通天_789_surgical-unsigned.apk; 原 md5=84ec0654a67643ffafa6b6dfbea603cd",
+      "note": "2026-12-03 收尾裁剪：unsigned 已删（原 md5=199535ff71b74d13d17980c8d073442c），正式包为唯一产物",
       "cleaned": {
         "2026-11-05": [
           "08_output/一念通天/一念通天_779_surgical-unsigned.apk"
@@ -267,9 +266,10 @@
           "08_output/一念通天/一念通天_789_surgical-unsigned.apk"
         ]
       },
-      "done_at": "2026-11-15 17:54:12",
+      "done_at": "2026-12-03 00:10:25",
+      "artifacts": {},
       "inputs": {
-        "mod菜单/starry-mod-menu/libs_yntt/arm64-v8a/libstarry_magic.so": "2eacc2ad7d7838bdc445bc37c336cd3d"
+        "mod菜单/starry-mod-menu/libs_yntt/arm64-v8a/libstarry_magic.so": "17782b31088c70df7051292e4a40bb3c"
       }
     },
     {
@@ -285,16 +285,17 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/一念通天/一念通天_789_surgical-releaseSigned.apk"
+          "path": "08_output/一念通天/一念通天_814_surgical-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-11-15 17:54:53",
+      "done_at": "2026-12-03 00:10:49",
       "artifacts": {
-        "08_output/一念通天/一念通天_789_surgical-releaseSigned.apk": {
-          "md5": "f7b64c0033e2dee7f8c1c6aac752ecf5"
+        "08_output/一念通天/一念通天_814_surgical-releaseSigned.apk": {
+          "md5": "e6715f4188b76f32d9328a8b26e121c8"
         }
-      }
+      },
+      "inputs": {}
     },
     {
       "id": "install",
@@ -310,18 +311,18 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/一念通天/一念通天_789_surgical-releaseSigned.apk"
+          "path": "08_output/一念通天/一念通天_814_surgical-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-11-15 18:01:39",
+      "done_at": "2026-12-03 00:11:29",
       "artifacts": {
-        "08_output/一念通天/一念通天_789_surgical-releaseSigned.apk": {
-          "md5": "f7b64c0033e2dee7f8c1c6aac752ecf5"
+        "08_output/一念通天/一念通天_814_surgical-releaseSigned.apk": {
+          "md5": "e6715f4188b76f32d9328a8b26e121c8"
         }
       },
       "inputs": {
-        "08_output/一念通天/一念通天_789_surgical-releaseSigned.apk": "f7b64c0033e2dee7f8c1c6aac752ecf5",
+        "08_output/一念通天/一念通天_814_surgical-releaseSigned.apk": "e6715f4188b76f32d9328a8b26e121c8",
         "04_scripts/一念通天/.device_serial": "0bc47570b06495af1a544933783b7037"
       }
     },
@@ -346,25 +347,25 @@
         },
         {
           "type": "file_exists",
-          "path": "06_dumped/一念通天/official_789/rva_targets.json"
+          "path": "06_dumped/一念通天/official_814/rva_targets.json"
         },
         {
           "type": "not_exists",
-          "path": "06_dumped/一念通天/official_789/static/il2cpp_dump/dump.cs"
+          "path": "06_dumped/一念通天/official_814/static/il2cpp_dump/dump.cs"
         }
       ],
       "status": "done",
-      "done_at": "2026-11-15 18:13:00",
+      "done_at": "2026-12-03 00:16:53",
       "artifacts": {
         "04_scripts/一念通天/cleanup_summary.json": {
-          "md5": "9fa2940c67a72b476d532e577963bff2"
+          "md5": "43f3532f41ea6b934b167ce643c4e6fa"
         },
-        "06_dumped/一念通天/official_789/rva_targets.json": {
-          "md5": "1fff4ebca77f2e211b6d290f5b1d40d2"
+        "06_dumped/一念通天/official_814/rva_targets.json": {
+          "md5": "48023c93bdd85b1b06b8cb9a30aec6de"
         }
       },
       "inputs": {
-        "08_output/一念通天/一念通天_789_surgical-releaseSigned.apk": "f7b64c0033e2dee7f8c1c6aac752ecf5"
+        "08_output/一念通天/一念通天_814_surgical-releaseSigned.apk": "e6715f4188b76f32d9328a8b26e121c8"
       }
     },
     {
@@ -380,20 +381,10 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/一念通天/收尾与最小复现清单_789_20261115.md"
+          "path": "10_docs/一念通天/收尾与最小复现清单_814_20261203.md"
         }
       ],
-      "status": "done",
-      "done_at": "2026-11-15 18:13:51",
-      "artifacts": {
-        "10_docs/一念通天/收尾与最小复现清单_789_20261115.md": {
-          "md5": "9d5583044befd02828ac20c3ce77bcc1"
-        }
-      },
-      "inputs": {
-        "04_scripts/一念通天/cleanup_summary.json": "9fa2940c67a72b476d532e577963bff2",
-        "06_dumped/一念通天/official_789/rva_targets.json": "1fff4ebca77f2e211b6d290f5b1d40d2"
-      }
+      "status": "pending"
     }
   ]
 }

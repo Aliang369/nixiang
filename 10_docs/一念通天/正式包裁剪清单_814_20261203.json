@@ -1,0 +1,20 @@
+{
+  "game_dir": "/Users/aliang/Documents/nixiang/08_output/一念通天",
+  "keep": "一念通天_814_surgical-releaseSigned.apk",
+  "keep_size": 465411882,
+  "keep_md5": "e6715f4188b76f32d9328a8b26e121c8",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "一念通天_814_surgical-releaseSigned.apk.idsig",
+      "size": 3671579,
+      "md5": "3ab78a4ffad5916931f777dce21d1f73"
+    },
+    {
+      "name": "一念通天_814_surgical-unsigned.apk",
+      "size": 465302120,
+      "md5": "199535ff71b74d13d17980c8d073442c"
+    }
+  ],
+  "removed_count": 2
+}

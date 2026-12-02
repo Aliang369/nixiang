@@ -57,10 +57,18 @@ static thread_local bool t_inShowAd = false;
 
 // 739: monsterStatus.ReduceHP 在 728 的 bool isAreaDamge 后新增 bool zhanlijue；
 // NpcStatus.ReduceHP 在 728 的两参后新增 bool zhanlijue。两者仍不能共用函数指针类型。
-typedef void (*MonsterReduceHp_t)(void* self, void* skillCfg, double damage, bool isAreaDamage, bool zhanlijue, void* method);
-typedef void (*NpcReduceHp_t)(void* self, void* skillCfg, double damage, bool zhanlijue, void* method);
+// 814: 扣血实现搬到 ApplyHpDamage（ReduceHP 只是可选参数 thunk，战斗主路径 SettlePlayerHit 直接调
+// ApplyHpDamage 绕过 thunk）⇒ 秒杀挂点必须是 ApplyHpDamage；monster 7 参（x4 回调 / x5 out bool /
+// x6 recordSkill）、npc 5 参（x3 out bool / x4 recordSkill）。
+// charStatus.onDamage 由 2 参扩到 8 参（x1..x7 + s0，method 上栈）⇒ 类型按 dump.cs 逐参对齐。
+typedef void (*MonsterReduceHp_t)(void* self, void* skillCfg, double damage, bool isAreaDamage, bool zhanlijue,
+                                  void* onSuccessfulRepel, void* lostHealth, void* recordSkill, void* method);
+typedef void (*NpcReduceHp_t)(void* self, void* skillCfg, double damage, bool zhanlijue,
+                              void* lostHealth, void* recordSkill, void* method);
 typedef void (*OnDamageBuff_t)(void* self, int32_t buffId, int32_t overLayer, void* method);
-typedef void (*PlayerOnDamage_t)(void* self, int64_t hate, void* skillOwner, void* method);
+typedef void (*PlayerOnDamage_t)(void* self, int64_t hate, void* skillOwner, bool isCritical,
+                                 float criticalMultiplier, void* sourceSkill, void* sourceNpcSkill,
+                                 bool isReflected, void* combatSourceOwner, void* method);
 typedef void (*SetTimeScale_t)(float value, void* method);
 typedef void (*GameUpdate_t)(void* self, void* method);
 typedef void (*ShowAd_t)(void* self, void* request, void* method);
@@ -80,9 +88,22 @@ static void* g_onADSuccessMethod = nullptr;
 static WbarrierSetField_t g_wbarrierSetField = nullptr;
 
 // ============================================================
-// ② 字段偏移与 RVA（789 dump.cs / 序言实测；换包必须重 dump）
+// ② 字段偏移与 RVA（814 dump.cs / 序言实测；换包必须重 dump）
 // 重定位工具：python3 04_scripts/一念通天/yntt_rva_extract.py（--prev 对照打印漂移）
-// 789 复核结论（2026-11-15）：9 个挂点 file_offset 相对 784 全部漂移；**序言首指令有 3 条变化**
+// 814 复核结论（2026-12-02）：9 个挂点 file_offset 相对 789 全部漂移；**序言首指令 6 条变化**
+//   （MonsterReduce 0xD102C3FF→0xF81F0FFE、NpcReduce 0xD10283FF→0xF81F0FFE、
+//    MonsterDot 0xD10483FF→0xD10443FF、PlayerDamage 0xD10303FF→0xD10643FF、
+//    ShowAD 0xD10183FF→0xF81C0FFE；NpcDot / SetTimeScale / GameUpdate 三条未变）。
+//   **ABI 变化（本轮新坑）**：monsterStatus.ReduceHP 新增第 5 参 Action onSuccessfulRepel（argc 4→5）、
+//   charStatus.onDamage 由 2 参扩到 8 参（argc 2→8）⇒ 函数指针类型与 hook 必须同步改，否则回调和
+//   method 寄存器错位（objdump 序言保存序列反推核对：onDamage 保存 x1..x7 + s0，method 在栈）。
+//   字段 7 项漂移：gas 0xB0→0xC8（字段名改 analytics_gas）、tili 0xB8→0xD0、lingshi 0xC0→0xD8、
+//   money 0xC8→0xE0、NPCData 0x2F0→0x308、fumodata 0x2F8→0x310、adRequest 0x478→0x4B8；
+//   属性 getter/setter 反汇编核对（get_tili ldr [x0,#0xD0]、set_tili str [x0,#0xD0] 等）；
+//   NpcStatus.type 仍 0x20（ENEMY=2）；fumoData.tili 0x28 / tili_zq 0x48 / tili_guoqin 0x80 /
+//   npcData.ZLDGTili 0x20 四项未变。
+//   .text 段仍 p_offset≠p_vaddr（差 0x4000）⇒ kRva* 继续填 file offset。
+// 789 复核结论（2026-11-15）：9 挂点全漂移；序言 3 变 6 同；字段 12 项未变；argc 4/3/2/2/2/1/0/1。
 //   （其余 5 条与 784 逐字节相同，llvm-objdump 8/8 首指令核对通过）：
 //   MonsterOnDamageBuff 0xD10443FF→0xD10483FF、NpcOnDamageBuff 0xD10383FF→0xD10403FF、
 //   charStatus.onDamage 0xD102C3FF→0xD10303FF；
@@ -104,14 +125,14 @@ static WbarrierSetField_t g_wbarrierSetField = nullptr;
 //     必须取 dump.cs 的 Offset 列，不是 RVA/VA 列。
 // ============================================================
 enum : size_t {
-    kOffNpcType       = 0x20,    // 789 同 784（NPCTYPE.ENEMY=2）
-    kOffGas           = 0xB0,    // 789 同 784
-    kOffTili          = 0xB8,    // 789 同 784
-    kOffLingShi       = 0xC0,    // 789 同 784
-    kOffMoney         = 0xC8,    // 789 同 784
-    kOffNpcData       = 0x2F0,   // 789 同 784
-    kOffFuMoData      = 0x2F8,   // 789 同 784
-    kOffAdRequest     = 0x478,   // 789 同 784
+    kOffNpcType       = 0x20,    // 814 同 789（NPCTYPE.ENEMY=2）
+    kOffGas           = 0xC8,    // 814 变更：789 为 0xB0（字段改名 analytics_gas，get_gas ldr [x0,#0xC8]）
+    kOffTili          = 0xD0,    // 814 变更：789 为 0xB8（get_tili ldr [x0,#0xD0] / set_tili str [x0,#0xD0]）
+    kOffLingShi       = 0xD8,    // 814 变更：789 为 0xC0
+    kOffMoney         = 0xE0,    // 814 变更：789 为 0xC8
+    kOffNpcData       = 0x308,   // 814 变更：789 为 0x2F0
+    kOffFuMoData      = 0x310,   // 814 变更：789 为 0x2F8
+    kOffAdRequest     = 0x4B8,   // 814 变更：789 为 0x478（ShowAD str x20,[x19,#0x4B8]）
     kOffFuMoTili      = 0x28,
     kOffFuMoTiliZq    = 0x48,
     kOffFuMoTiliGq    = 0x80,
@@ -119,25 +140,25 @@ enum : size_t {
 };
 
 enum : uintptr_t {
-    kRvaMonsterReduce = 0x2596DD0,   // 789 变更：784 为 0x257A5FC
-    kRvaNpcReduce     = 0x22A3248,   // 789 变更：784 为 0x2297DA8
-    kRvaMonsterDot    = 0x258760C,   // 789 变更：784 为 0x256AF94
-    kRvaNpcDot        = 0x2298804,   // 789 变更：784 为 0x228D430
-    kRvaPlayerDamage  = 0x240DD14,   // 789 变更：784 为 0x241466C
-    kRvaSetTimeScale  = 0x46FE4A0,   // 789 变更：784 为 0x46E0600
-    kRvaGameUpdate    = 0x253CE08,   // 789 变更：784 为 0x2520460
-    kRvaShowAD        = 0x253B368,   // 789 变更：784 为 0x251E9C0
+    kRvaMonsterReduce = 0x270E858,   // 814: monsterStatus.ApplyHpDamage（ReduceHP thunk 转发目标，战斗主路径直调）
+    kRvaNpcReduce     = 0x23C8528,   // 814: NpcStatus.ApplyHpDamage（同上）
+    kRvaMonsterDot    = 0x26FE724,   // 814 变更：789 为 0x258760C
+    kRvaNpcDot        = 0x23BD790,   // 814 变更：789 为 0x2298804
+    kRvaPlayerDamage  = 0x253F020,   // 814 变更：789 为 0x240DD14
+    kRvaSetTimeScale  = 0x498DA88,   // 814 变更：789 为 0x46FE4A0
+    kRvaGameUpdate    = 0x26844D4,   // 814 变更：789 为 0x253CE08
+    kRvaShowAD        = 0x2682A3C,   // 814 变更：789 为 0x253B368
 };
 
 enum : uint32_t {
-    kInsMonsterReduce = 0xD102C3FF,   // 789 同 784
-    kInsNpcReduce     = 0xD10283FF,   // 789 同 784
-    kInsMonsterDot    = 0xD10483FF,   // 789 变更：784 为 0xD10443FF
-    kInsNpcDot        = 0xD10403FF,   // 789 变更：784 为 0xD10383FF
-    kInsPlayerDamage  = 0xD10303FF,   // 789 变更：784 为 0xD102C3FF
-    kInsSetTimeScale  = 0xFC1E0FE8,   // 789 同 784
-    kInsGameUpdate    = 0xD100C3FF,   // 789 同 784
-    kInsShowAD        = 0xD10183FF,   // 789 同 784
+    kInsMonsterReduce = 0xD102C3FF,   // 814 ApplyHpDamage 序言（sub sp,#0xb0）
+    kInsNpcReduce     = 0xD10283FF,   // 814 ApplyHpDamage 序言（sub sp,#0xa0）
+    kInsMonsterDot    = 0xD10443FF,   // 814 变更：789 为 0xD10483FF
+    kInsNpcDot        = 0xD10403FF,   // 814 同 789
+    kInsPlayerDamage  = 0xD10643FF,   // 814 变更：789 为 0xD10303FF（sub sp,#0x190，8 参）
+    kInsSetTimeScale  = 0xFC1E0FE8,   // 814 同 789
+    kInsGameUpdate    = 0xD100C3FF,   // 814 同 789
+    kInsShowAD        = 0xF81C0FFE,   // 814 变更：789 为 0xD10183FF（str x30,[sp,#-0x40]!）
 };
 
 enum : int32_t {
@@ -385,19 +406,21 @@ static void InstallTable(const HookSlot* slots, size_t count) {
 // ============================================================
 // ⑤ hook 函数与挂点表（TODO：一个具体方法一个槽；绝不 hook 共享 invoke 入口）
 // ============================================================
-static void Hooked_MonsterReduce(void* self, void* cfg, double damage, bool isAreaDamage, bool zhanlijue, void* method) {
+static void Hooked_MonsterReduce(void* self, void* cfg, double damage, bool isAreaDamage, bool zhanlijue,
+                                  void* onSuccessfulRepel, void* lostHealth, void* recordSkill, void* method) {
     if (g_kill.load() && !t_inCombatHook) {
         t_inCombatHook = true;
-        if (g_origMonsterReduce) g_origMonsterReduce(self, cfg, ScaleDamage(damage), isAreaDamage, zhanlijue, method);
+        if (g_origMonsterReduce) g_origMonsterReduce(self, cfg, ScaleDamage(damage), isAreaDamage, zhanlijue, onSuccessfulRepel, lostHealth, recordSkill, method);
         t_inCombatHook = false;
         return;
     }
-    if (g_origMonsterReduce) g_origMonsterReduce(self, cfg, damage, isAreaDamage, zhanlijue, method);
+    if (g_origMonsterReduce) g_origMonsterReduce(self, cfg, damage, isAreaDamage, zhanlijue, onSuccessfulRepel, lostHealth, recordSkill, method);
 }
 
-static void Hooked_NpcReduce(void* self, void* cfg, double damage, bool zhanlijue, void* method) {
+static void Hooked_NpcReduce(void* self, void* cfg, double damage, bool zhanlijue,
+                             void* lostHealth, void* recordSkill, void* method) {
     const bool scale = g_kill.load() && IsEnemyNpc(self) && !t_inCombatHook;
-    if (g_origNpcReduce) g_origNpcReduce(self, cfg, scale ? ScaleDamage(damage) : damage, zhanlijue, method);
+    if (g_origNpcReduce) g_origNpcReduce(self, cfg, scale ? ScaleDamage(damage) : damage, zhanlijue, lostHealth, recordSkill, method);
 }
 
 static void Hooked_MonsterDot(void* self, int32_t buffId, int32_t overLayer, void* method) {
@@ -410,9 +433,16 @@ static void Hooked_NpcDot(void* self, int32_t buffId, int32_t overLayer, void* m
     if (g_origNpcDot) g_origNpcDot(self, buffId, scale ? ScaleLayers(overLayer) : overLayer, method);
 }
 
-static void Hooked_PlayerDamage(void* self, int64_t hate, void* skillOwner, void* method) {
+// 814: 8 参（hate/skillOwner/isCritical/criticalMultiplier/sourceSkill/sourceNpcSkill/isReflected/combatSourceOwner），
+// 只改 hate，其余原样透传；参数顺序与 dump.cs 签名逐位对应，顺序错会让 s0 与 x4 错位。
+static void Hooked_PlayerDamage(void* self, int64_t hate, void* skillOwner, bool isCritical,
+                               float criticalMultiplier, void* sourceSkill, void* sourceNpcSkill,
+                               bool isReflected, void* combatSourceOwner, void* method) {
     if (g_inv.load() && hate > 0) hate = 0;
-    if (g_origPlayerDamage) g_origPlayerDamage(self, hate, skillOwner, method);
+    if (g_origPlayerDamage) {
+        g_origPlayerDamage(self, hate, skillOwner, isCritical, criticalMultiplier, sourceSkill,
+                           sourceNpcSkill, isReflected, combatSourceOwner, method);
+    }
 }
 
 static void Hooked_SetTimeScale(float value, void* method) {
@@ -474,9 +504,9 @@ static void Hooked_ShowAd(void* self, void* request, void* method) {
 }
 
 static const HookSlot kKillSlots[] = {
-    {"MonsterReduceHP", kRvaMonsterReduce, kInsMonsterReduce, "", "monsterStatus", "ReduceHP", 4,
+    {"MonsterReduceHP", kRvaMonsterReduce, kInsMonsterReduce, "", "monsterStatus", "ApplyHpDamage", 7,
      (void*)Hooked_MonsterReduce, (void**)&g_origMonsterReduce},
-    {"NpcReduceHP", kRvaNpcReduce, kInsNpcReduce, "", "NpcStatus", "ReduceHP", 3,
+    {"NpcReduceHP", kRvaNpcReduce, kInsNpcReduce, "", "NpcStatus", "ApplyHpDamage", 5,
      (void*)Hooked_NpcReduce, (void**)&g_origNpcReduce},
     {"MonsterOnDamageBuff", kRvaMonsterDot, kInsMonsterDot, "", "monsterStatus", "OnDamageBuff", 2,
      (void*)Hooked_MonsterDot, (void**)&g_origMonsterDot},
@@ -485,7 +515,7 @@ static const HookSlot kKillSlots[] = {
 };
 
 static const HookSlot kInvSlots[] = {
-    {"charStatus.onDamage", kRvaPlayerDamage, kInsPlayerDamage, "", "charStatus", "onDamage", 2,
+    {"charStatus.onDamage", kRvaPlayerDamage, kInsPlayerDamage, "", "charStatus", "onDamage", 8,
      (void*)Hooked_PlayerDamage, (void**)&g_origPlayerDamage},
 };
 
