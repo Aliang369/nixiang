@@ -236,7 +236,11 @@ fi
 
 if [[ "$STAGED_ONLY" == "0" ]]; then
   for path in "${PATHS[@]}"; do
-    if [[ ! -e "$path" ]] && [[ -z "$(git ls-files -- "$path")" ]]; then
+    # 第三种合法情形：已暂存的删除（git add -A 之后文件既不在工作区、也不在索引，
+    # 但仍在 HEAD 里）。2026-12-02 山海幻境收尾实测：删除项与「路径不存在」判据
+    # 死锁 —— 不带 --path 报「白名单外」、带 --path 报「不存在」，只能拆两次提交。
+    if [[ ! -e "$path" ]] && [[ -z "$(git ls-files -- "$path")" ]] \
+       && ! git cat-file -e "HEAD:$path" 2>/dev/null; then
       echo "错误: 白名单路径不存在且未被 Git 跟踪: $path" >&2
       exit 1
     fi

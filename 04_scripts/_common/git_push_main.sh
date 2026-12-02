@@ -78,6 +78,15 @@
 #
 # 退出码：0 = 已推送（含 up-to-date / 仅落本地镜像）   1 = 未推送（本地提交保留，绝不强推）
 #         2 = 用法/参数错误                            3 = 远端分叉（需 fetch/rebase，不是网络问题）
+# 直接执行防护（2026-12-02 山海幻境收尾实测）：本文件是**可 source 的库**，脚本体只定义函数；
+# `bash git_push_main.sh` 会瞬间 rc=0 且零输出，容易被误读成「已推送」。直接执行时明确报错。
+if [[ "${BASH_SOURCE[0]:-}" == "$0" ]]; then
+  echo "错误: git_push_main.sh 是可 source 的库，直接执行不会推送任何东西。" >&2
+  echo "  推送:   source 04_scripts/_common/git_push_main.sh && push_main main" >&2
+  echo "  体检:   source 04_scripts/_common/git_push_main.sh && push_main --selftest" >&2
+  exit 2
+fi
+
 _pg_log() { [ "${PUSH_QUIET:-0}" = "1" ] || echo "[push] $*"; }
 
 # 所有 git 调用共用的传输层参数（耐慢 + HTTP/1.1 抗代理抖动）。
