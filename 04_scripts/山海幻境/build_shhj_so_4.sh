@@ -56,6 +56,8 @@ if not inserted_flags or not inserted_src:
 p.write_text("\n".join(out) + "\n", encoding="utf-8")
 print("Android.mk -> SHHJ (isolated)")
 PY
+# 留档：把实际参与编译的 mk 复制到产物目录，供 framework_entry_audit --mk 复读
+cp -f "$WORK/src/app/src/main/jni/Android.mk" "$OUT_DIR/Android.mk"
 
 (
   cd "$WORK/src/app/src/main/jni"

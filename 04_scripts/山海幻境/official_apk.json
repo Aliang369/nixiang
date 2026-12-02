@@ -2,15 +2,15 @@
   "package": "com.chx.shhj",
   "game": "山海幻境",
   "kind": "official_from_device",
-  "apk_path": "/Users/aliang/Documents/nixiang/02_apks/山海幻境/山海幻境_4.3_official_from_device.apk",
-  "version_name": "4.3",
-  "version_code": 69,
+  "apk_path": "/Users/aliang/Documents/nixiang/02_apks/山海幻境/山海幻境_4.5_official_from_device.apk",
+  "version_name": "4.5",
+  "version_code": 70,
   "installer": "com.android.packageinstaller",
   "originating_package": "com.taptap",
   "primary_cpu_abi": "arm64-v8a",
   "serial": "f9a116a2",
-  "remote_path": "/data/app/~~2tKfycaXBB7a810Oek1F2w==/com.chx.shhj-oyHQMmaB5oCE8y0YRULhRA==/base.apk",
-  "size": 1296756453,
-  "sha256": "f475b7570df15abe85b7af0f87b3c4d32ec8c1a6341c22e02ff824f914d89da6",
-  "md5": "9adc1108637c17326a5845d90f067c3c"
+  "remote_path": "/data/app/~~S5HCL6KIYJ5pXXMw_Bujiw==/com.chx.shhj-kRDYgszWiOISxFIMWkqvMg==/base.apk",
+  "size": 1285116062,
+  "sha256": "dfc01af076dce508178583e8848ead5102fd05e2b17644ad1b0010b2ccfa8e79",
+  "md5": "7a0ca5acc48dc56f5aab25e517a80169"
 }

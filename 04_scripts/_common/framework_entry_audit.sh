@@ -305,7 +305,7 @@ hdr "[C] GameConfig.h 鉴权 game_id / PACKAGE / GAME_NAME 映射"
 # legacy 路线（不给 --mk 或指向公共 Android.mk）走原逻辑，行为不变。
 MODERN_ROUTE=0
 MODERN_ENTRY=""
-if [ -n "${MK_ARG:-}" ] && [ -f "${MK_ARG:-}" ] && grep -q 'MainModern\.cpp' "${MK_ARG:-}" 2>/dev/null; then
+if [ -n "${MK_ARG:-}" ] && [ -f "${MK_ARG:-}" ] && grep -E '^[[:space:]]*LOCAL_SRC_FILES.*MainModern\.cpp' "${MK_ARG:-}" >/dev/null 2>&1; then
   MODERN_ROUTE=1
   _mkent="$(grep -E '^[[:space:]]*LOCAL_SRC_FILES' "$MK_ARG" | sed 's/.*[:+][[:space:]]*=//' | tr ' ' '\n' | grep -E 'Games/[A-Za-z0-9_]+Entry\.cpp$' | head -1)"
   [ -n "$_mkent" ] && MODERN_ENTRY="$JNI/${_mkent#./}"
