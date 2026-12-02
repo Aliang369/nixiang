@@ -1,6 +1,6 @@
 name	kind	bytes	summary	status	refs
 archive_close_git.sh	sh	5142	archive_close：生成机器交付 manifest，并把 manifest 与管线状态一起收口。	used	27
-archive_scoped_git.sh	sh	15659	通用收官 Git 固化：只暂存显式白名单路径，禁止把其他会话改动带入提交。	used	132
+archive_scoped_git.sh	sh	15659	通用收官 Git 固化：只暂存显式白名单路径，禁止把其他会话改动带入提交。	used	134
 audit_experience_registry.py	py	7785	Audit the structured metadata of experience cards.	used	42
 audit_game_docs_coverage.py	py	8636	-*- coding: utf-8 -*-	used	14
 audit_rule_gate_map.py	py	4762	-*- coding: utf-8 -*-	used	15
@@ -54,7 +54,7 @@ gate_note.sh	sh	3062	gate_note.sh — 门禁即时记账（P7）	used	20
 gen_game_doc_index.py	py	14890	生成/校验每个游戏目录的 `_index.md`：本目录有哪些文件、哪个是当前有效、哪些是历史。	used	271
 gen_state_index.py	py	25027	生成跨游戏状态索引：current.md（当前工作集）＋ archive_index.md（全量）。	used	25
 gen_util.py	py	1638	代码生成器公共工具：幂等写盘。	used	5
-git_push_main.sh	sh	22404	git_push_main.sh —— 推送到 origin/<branch> 的**四通道自适应 + 自愈重试**实现	used	41
+git_push_main.sh	sh	22404	git_push_main.sh —— 推送到 origin/<branch> 的**四通道自适应 + 自愈重试**实现	used	43
 gradle_cn_mirrors.py	py	2173	在 build.gradle 的每个 repositories{} 块最前面插入国内镜像仓库。	used	2
 gradle_cycle.sh	sh	18313	gradle_cycle.sh — 助手类（gradle 工程）一键出包链路（P5）	used	28
 gradle_localize.py	py	6943	把 starry-mod-menu 的临时构建副本"本地化"到本机 Android SDK + 国内镜像。	used	5
@@ -96,11 +96,11 @@ starry_post_install.sh	sh	791	星光菜单：装机后公共收尾（悬浮窗 +
 starry_prefs_edit.sh	sh	15701	starry_prefs_edit.sh — 星光 mod 偏好文件（授权会话 / 功能开关）预置与体检	used	40
 start_frida_server.sh	sh	1191	启动魔改 Frida server（phantom-frida，旧名 start_florida_server.sh 已替换）	used	10
 state_digest.sh	sh	4479	state_digest.sh — 大状态文档「分片速读」摘要器	used	14
-test_archive_git_exit.py	py	9816	Exit-code contract tests for the two archive git entry points. Run python3 -B.	used	2
+test_archive_git_exit.py	py	9816	Exit-code contract tests for the two archive git entry points. Run python3 -B.	used	3
 test_audit_experience_registry.py	py	7816	Tests for experience metadata audit; use disposable markdown fixtures.	used	11
 test_audit_workspace_docs.py	py	22154	Temporary-fixture tests. Run with python3 -B to avoid bytecode files.	used	8
 test_delivery_manifest.py	py	2407	Offline tests for delivery manifest generation using disposable Git repositories.	used	1
-test_push_main_rewrite.py	py	6173	Tests for git_push_main.sh's HTTPS-route URL rewrite. Run with python3 -B.	used	2
+test_push_main_rewrite.py	py	6173	Tests for git_push_main.sh's HTTPS-route URL rewrite. Run with python3 -B.	used	3
 trash_paths.sh	sh	14543	安全隔离清理：默认只预演；--apply 才把显式路径移动到 macOS Trash 下的隔离目录。	used	104
 verify_installed_apk.sh	sh	4680	verify_installed_apk.sh — 装机完整性校验（防"装了旧包"假成功）	used	155
 with_timeout.sh	sh	2229	with_timeout.sh — 超时垫片（macOS 无 GNU `timeout`）	used	7
