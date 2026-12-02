@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# 暗影格斗3 1.45.3 — 从「参数化 smali 源码」重建 killer smali 树（B 轨运行时签名替换）
+# 暗影格斗3 1.46.1 — 从「参数化 smali 源码」重建 killer smali 树（B 轨运行时签名替换）
 #
 # 配方来源（同一 MT ApkSignatureKillerEx 形态）：04_scripts/追迹迷城/build_killer_dex_zjmc.sh
 # 为什么不入库 dex：仓库 .gitignore 把 *.dex 排除（:164）。killer 的可变输入只有两项——
@@ -26,7 +26,7 @@ fsize() { stat -c '%s' "$1" 2>/dev/null || stat -f '%z' "$1"; }
 export PYTHONUTF8=1
 
 GAME="暗影格斗3"
-VERSION="1.45.3"
+VERSION="1.46.1"
 PKG="com.wanda.sf3.wd"
 ORIG_APK="${SF3_BASE_APK:-$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_taptap_official_from_device.apk}"
 SMALI_SRC="$NIXIANG/04_scripts/$GAME/assets/sf3_killer_smali"

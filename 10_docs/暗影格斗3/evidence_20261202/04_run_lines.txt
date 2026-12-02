@@ -1,0 +1,37 @@
+# 运行关键行（2026-12-02 装机后）
+
+## 装机预检（precheck_20261202_230718）
+Parcel caches cleared
+logcat.txt:12-02 23:07:22.397 16057 16057 I ModBridge: auth game_id synced from native: aygd3
+logcat.txt:12-02 23:07:22.397 16057 16057 I ModBridge: auth game_id synced from native: aygd3
+logcat.txt:12-02 23:07:22.398 16057 16057 I ModBridge: auth game_id synced from native: aygd3
+logcat.txt:12-02 23:07:22.398 16057 16057 I ModBridge: auth game_id synced from native: aygd3
+logcat.txt:12-02 23:07:22.424 16057 16252 I ModBridge: auth game_id synced from native: aygd3
+logcat.txt:12-02 23:07:22.424 16057 16057 I MenuService: native menu shown mode=ACTIVITY
+logcat.txt:12-02 23:07:24.569 16057 16057 I ModBridge: auth game_id synced from native: aygd3
+
+## 冷启 4 次
+### cold1
+LaunchState: COLD
+TotalTime: 487
+12-02 23:15:30.566 22911 23066 I Mod_Menu: [sf3] lib ready (dual-path, lazy hooks)
+12-02 23:15:30.567 22911 23066 I StarryMagic: MOD 已就绪 tag=sf3 ready=1
+crash_lines=0
+### cold2
+LaunchState: COLD
+TotalTime: 437
+12-02 23:17:09.863 24595 24780 I Mod_Menu: [sf3] lib ready (dual-path, lazy hooks)
+12-02 23:17:09.863 24595 24780 I StarryMagic: MOD 已就绪 tag=sf3 ready=1
+crash_lines=0
+### cold3
+LaunchState: COLD
+TotalTime: 488
+12-02 23:18:48.907 26114 26254 I Mod_Menu: [sf3] lib ready (dual-path, lazy hooks)
+12-02 23:18:48.907 26114 26254 I StarryMagic: MOD 已就绪 tag=sf3 ready=1
+crash_lines=0
+### cold4
+LaunchState: COLD
+TotalTime: 406
+12-02 23:20:12.375 27578 27708 I Mod_Menu: [sf3] lib ready (dual-path, lazy hooks)
+12-02 23:20:12.376 27578 27708 I StarryMagic: MOD 已就绪 tag=sf3 ready=1
+crash_lines=0

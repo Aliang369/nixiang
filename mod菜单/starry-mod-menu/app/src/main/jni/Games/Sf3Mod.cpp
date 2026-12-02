@@ -2,7 +2,7 @@
  *  Sf3Mod.cpp — 暗影格斗3 (com.wanda.sf3.wd / TapTap 1.45.3 / vc907)
  *
  *  三项功能（2026-10-29 用户口径：定怪整体删除，见下）：
- *    1 伤害倍率(1-100) IKHOBFONGIE.OGFLOMPOMCI           file 0x5F51968
+ *    1 伤害倍率(1-100) FJEKNKHKIMM.HNNAJDOECJM           file 0x654D688
  *                      —— 斌哥改包同款挂点：受作用单位 == self+0x68(玩家)
  *                         / self+0x70(敌人) 时改「伤害值容器」LJMJLLJNEMK；
  *                         容器值 XOR 加密，必须走 getter/setter，禁止直写 +0x10。
@@ -102,33 +102,23 @@ static SetTimeScale_t  g_origSetTimeScale = nullptr;
 // 伤害值容器 getter/setter（不 hook，只当函数指针调用；XOR 解密由游戏自己做）
 static ValueGet_t g_valueGet = nullptr;
 static ValueSet_t g_valueSet = nullptr;
-static void* g_containerClass = nullptr;  // LJMJLLJNEMK
-static void* g_unitClass = nullptr;       // HJGEAPMLNAF
+static void* g_containerClass = nullptr;  // ABDBPCCGAJP
+static void* g_unitClass = nullptr;       // PMGOJMDNEFD
 
 // ============================================================
 // ② 字段偏移与 file offset（= vaddr - 0x4000，il2cpp 段 p_offset≠p_vaddr）
-//    来源：06_dumped/暗影格斗3/static_inspect/key_files/libil2cpp.so 反汇编实测
+//    来源：1.46.1 libil2cpp.so（md5 946ab2c0…）反汇编实测 + LibCpp2IL 元数据
 // ============================================================
 enum : size_t {
-    kOffPlayerUnit = 0x68,   // IKHOBFONGIE.JOLEGCBKHKI : HJGEAPMLNAF
-    kOffEnemyUnit  = 0x70,   // IKHOBFONGIE.AJBHLLFGAEA : HJGEAPMLNAF
+    kOffPlayerUnit = 0x68,   // FJEKNKHKIMM.<HCPBGFKKKBD>k__BackingField : PMGOJMDNEFD
+    kOffEnemyUnit  = 0x70,   // FJEKNKHKIMM.<LBGIKIKFGJE>k__BackingField : PMGOJMDNEFD
 };
 
 enum : uintptr_t {
-    kFileChangeLife   = 0x5F51968,   // IKHOBFONGIE.OGFLOMPOMCI           (vaddr 0x5F55968)
-    kFileValueGet     = 0x5F3AAE8,   // LJMJLLJNEMK.JDMGBLEBMAJ           (vaddr 0x5F3EAE8)
-    kFileValueSet     = 0x5F3AB5C,   // LJMJLLJNEMK.JBEFILOFEKD           (vaddr 0x5F3EB5C)
-    kFileSetTimeScale = 0x6BB5C6C,   // UnityEngine.Time.set_timeScale    (vaddr 0x6BB9C6C)
-    kFileMoveTo       = 0x6267D0C,   // HJGEAPMLNAF.OCKKGGKHNIP(Vector3,string) (vaddr 0x626BD0C)
-    kFileFightHud     = 0x5AFFCB4,   // BattleInterface.InitializeFightHud      (vaddr 0x5B03CB4)
-    kFilePlayerHud    = 0x5BA19F8,   // NativePlayerHUD.Setup(HJGEAPMLNAF, ...) (vaddr 0x5BA59F8)
-    kFileUnitTick     = 0x624AE9C,   // HHMOEJIHADJ.FOMCOJAKEGK(in AJJGHOHIMGI) 单位状态机 tick (vaddr 0x624EE9C)
-    kFileUnitMove     = 0x624B598,   // HHMOEJIHADJ.LKLGGGOLEOK(float,bool,bool,float) 位移施加 (vaddr 0x624F598)
-    kFileActorUpdate  = 0x62709D0,   // HJGEAPMLNAF.GHEEBIDJCCH(float)   actor 逐帧 (vaddr 0x62749D0)
-    kFileActorInput   = 0x6271254,   // HJGEAPMLNAF.INHGOFJJPIB(AJJGHOHIMGI,bool,float,bool) 指令/输入施加 (vaddr 0x6275254)
-    kFileActorTick1   = 0x6271540,   // HJGEAPMLNAF.LMCFAKNGBCN(float)   (vaddr 0x6275540)
-    kFileActorTick2   = 0x6274950,   // HJGEAPMLNAF.JAMIMDGMHEC(float)   (vaddr 0x6278950)
-    kFileActorTick3   = 0x62759EC,   // HJGEAPMLNAF.AOOFGEDOPHN(float)   (vaddr 0x62799EC)
+    kFileChangeLife   = 0x654D688,   // FJEKNKHKIMM.HNNAJDOECJM           (vaddr 0x6551688)
+    kFileValueGet     = 0x653604C,   // ABDBPCCGAJP.CLJFHPDEHGB()         (vaddr 0x653A04C)
+    kFileValueSet     = 0x65360C0,   // ABDBPCCGAJP.LBDPKJMABCA(float)    (vaddr 0x653A0C0)
+    kFileSetTimeScale = 0x71C8E68,   // UnityEngine.Time.set_timeScale    (vaddr 0x71CCE68)
 };
 
 // 序言首字（llvm-objdump 原样值，小端读入即此值；不匹配 = 版本漂移，拒绝挂）
@@ -137,16 +127,6 @@ enum : uint32_t {
     kInsValueGet     = 0xA9BE57FE,
     kInsValueSet     = 0xFC1D0FE8,
     kInsSetTimeScale = 0xFC1E0FE8,
-    kInsMoveTo       = 0xFC1B0FEA,   // stp x28, x6, [sp, #-0x10]!
-    kInsFightHud     = 0xD10183FF,   // sub sp, sp, #0x60
-    kInsPlayerHud    = 0xA9BA7BFD,   // stp x29, x30, [sp, #-0x60]!
-    kInsUnitTick     = 0xA9BE57FE,   // stp x30, x21, [sp, #-0x20]!
-    kInsUnitMove     = 0x6DBB23E9,   // stp d9, d8, [sp, #-0x50]!
-    kInsActorUpdate  = 0xFC1E0FE8,   // str d8, [sp, #-0x20]!
-    kInsActorInput   = 0xD10103FF,   // sub sp, sp, #0x40
-    kInsActorTick1   = 0xBD00D800,   // str s0, [sp, #0xd8]
-    kInsActorTick2   = 0xBD009C00,   // str s0, [sp, #0x9c]
-    kInsActorTick3   = 0xF81F0FFE,   // str x30, [sp, #-0x10]!
 };
 
 // 伤害入口完整 12 字节序言（ff8303d1 e83b00fd fd7b08a9）
@@ -530,7 +510,7 @@ static void Hooked_SetTimeScale(float value, void* method) {
 }
 
 static const HookSlot kDamageSlots[] = {
-    {"ChangeLife(OGFLOMPOMCI)", kFileChangeLife, kInsChangeLife, "", "IKHOBFONGIE", "OGFLOMPOMCI", 5,
+    {"ChangeLife(HNNAJDOECJM)", kFileChangeLife, kInsChangeLife, "", "FJEKNKHKIMM", "HNNAJDOECJM", 5,
      (void*)Hooked_ChangeLife, (void**)&g_origChangeLife, kPrologueChangeLife, sizeof(kPrologueChangeLife)},
 };
 
@@ -545,21 +525,21 @@ static const HookSlot kSpeedSlots[] = {
 static bool ResolveDamageBits() {
     if (!EnsureApi()) return false;
     auto& api = GetApi();
-    if (!g_containerClass) g_containerClass = api.FindClassByShortName("LJMJLLJNEMK");
-    if (!g_unitClass) g_unitClass = api.FindClassByShortName("HJGEAPMLNAF");
+    if (!g_containerClass) g_containerClass = api.FindClassByShortName("ABDBPCCGAJP");
+    if (!g_unitClass) g_unitClass = api.FindClassByShortName("PMGOJMDNEFD");
     if (!g_valueGet) {
         void* va = VaAtFileOffChecked("ValueGet", kFileValueGet, kInsValueGet);
         if (!va) {
-            void* k = FindClassNs("", "LJMJLLJNEMK");
-            va = MethodFn(k, "JDMGBLEBMAJ", 0);
+            void* k = FindClassNs("", "ABDBPCCGAJP");
+            va = MethodFn(k, "CLJFHPDEHGB", 0);
         }
         g_valueGet = reinterpret_cast<ValueGet_t>(va);
     }
     if (!g_valueSet) {
         void* va = VaAtFileOffChecked("ValueSet", kFileValueSet, kInsValueSet);
         if (!va) {
-            void* k = FindClassNs("", "LJMJLLJNEMK");
-            va = MethodFn(k, "JBEFILOFEKD", 1);
+            void* k = FindClassNs("", "ABDBPCCGAJP");
+            va = MethodFn(k, "LBDPKJMABCA", 1);
         }
         g_valueSet = reinterpret_cast<ValueSet_t>(va);
     }

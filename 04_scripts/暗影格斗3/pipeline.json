@@ -1,6 +1,6 @@
 {
   "game": "暗影格斗3",
-  "version": "1.45.3",
+  "version": "1.46.1",
   "notes": "2026-10-29 现状：菜单三项（Slider_伤害倍率:1:100:1 / Toggle_上帝模式 / Slider_战斗速度:1:10:1），定怪已按用户指令整体删除（代码级清除，见 10_docs/_state/规范变更日志.md 2026-10-29 02:4x 条）。过验签＝双轨：签名走运行时替换（MT ApkSignatureKillerEx 形态，改 MultiDexApplication.super 挂 killer，killer dex=classes9.dex，源在 07_patched/暗影格斗3/surgical/killer_smali）+ 登录走改包法（classes.dex 的 IntentHelper action 改名 → 网页登录）。libil2cpp.so / global-metadata.dat / libaccess.so / libcpp.so / libcore.so 全部官方零改动（sign 阶段硬断言）。验收基线：连续 3 次冷启 InitSuccessCallBack + LoginSuccessCallBack。",
   "params": {
     "game_id": "sf3",
@@ -51,7 +51,7 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/02_apks/暗影格斗3/暗影格斗3_1.45.3_binge_from_device.apk"
+          "path": "/Users/aliang/Documents/nixiang/02_apks/暗影格斗3/暗影格斗3_1.46.1_binge_from_device.apk"
         }
       ],
       "status": "pending"
@@ -69,13 +69,13 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/02_apks/暗影格斗3/暗影格斗3_1.45.3_taptap_official_from_device.apk"
+          "path": "/Users/aliang/Documents/nixiang/02_apks/暗影格斗3/暗影格斗3_1.46.1_taptap_official_from_device.apk"
         }
       ],
       "status": "done",
       "done_at": "2026-11-24 19:32:54",
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/02_apks/暗影格斗3/暗影格斗3_1.45.3_taptap_official_from_device.apk": {
+        "/Users/aliang/Documents/nixiang/02_apks/暗影格斗3/暗影格斗3_1.46.1_taptap_official_from_device.apk": {
           "md5": "7ac7591436e92136f22b715c91b5b930"
         }
       },
@@ -105,7 +105,7 @@
       ],
       "status": "done",
       "done_at": "2026-09-19 00:07:23",
-      "note": "2026-09-20：输入斌哥包（02_apks/暗影格斗3/暗影格斗3_1.45.3_binge_from_device.apk）已被会话清理删除，无法重跑；产物（zip_entries.txt/static_identity.json 等）仍在 06_dumped 且为 2026-09-19 真实运行所得，故按 _common/stages.md「收官口令」第 4 条恢复 done 并留空 inputs（输入缺失时 set_status done 同样得到空 inputs），避免 check_stale 永久判上游过期。"
+      "note": "2026-09-20：输入斌哥包（02_apks/暗影格斗3/暗影格斗3_1.46.1_binge_from_device.apk）已被会话清理删除，无法重跑；产物（zip_entries.txt/static_identity.json 等）仍在 06_dumped 且为 2026-09-19 真实运行所得，故按 _common/stages.md「收官口令」第 4 条恢复 done 并留空 inputs（输入缺失时 set_status done 同样得到空 inputs），避免 check_stale 永久判上游过期。"
     },
     {
       "id": "anchor",
@@ -259,9 +259,9 @@
       "requires": [
         "build_so"
       ],
-      "command": "bash '/Users/aliang/Documents/nixiang/04_scripts/暗影格斗3/surgical_sf3_1.45.3.sh'",
+      "command": "bash '/Users/aliang/Documents/nixiang/04_scripts/暗影格斗3/surgical_sf3_1.46.1.sh'",
       "preflight": [
-        "/Users/aliang/Documents/nixiang/04_scripts/暗影格斗3/surgical_sf3_1.45.3.sh"
+        "/Users/aliang/Documents/nixiang/04_scripts/暗影格斗3/surgical_sf3_1.46.1.sh"
       ],
       "note": "2026-10-28 切回完整外科后端（上游 build_so/anchor 已重跑、原版 TapTap 包已在 02_apks 归位）：本次除 native 外还要改 dex —— TapTap 登录入口按「改包法」把 LoginActivityImpl 的 ClientLoginHandler/PhoneLoginHandler 换成 WebHandler（classes4.dex），并在 zip merge 里对「未被替换的条目」逐条 sha256 硬校验字节不变。so-only 后端 sf3_so_only.sh 仍保留，只改 native 的迭代可换回。",
       "verify": [
@@ -271,15 +271,15 @@
         },
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes.dex"
+          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes2.dex"
         },
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes.dex"
+          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes2.dex"
         },
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes5.dex"
+          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes6.dex"
         },
         {
           "type": "file_exists",
@@ -287,7 +287,7 @@
         },
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes5.dex"
+          "path": "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes6.dex"
         }
       ],
       "status": "done",
@@ -296,19 +296,19 @@
         "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes8.dex": {
           "md5": "bae75d2311b2460189d13c01ac05312c"
         },
-        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes.dex": {
+        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes2.dex": {
           "md5": "1ce45282a0d80b610e1232bd04789a76"
         },
-        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes.dex": {
+        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes2.dex": {
           "md5": "1209ce4cc88fb29872e6fdb1896eb78d"
         },
-        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes5.dex": {
+        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes6.dex": {
           "md5": "c51323c4e2e2e1def039e85271b9fa14"
         },
         "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/classes9.dex": {
           "md5": "a48292257a37369ae91c6b4c88a56849"
         },
-        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes5.dex": {
+        "/Users/aliang/Documents/nixiang/07_patched/暗影格斗3/surgical/orig_classes6.dex": {
           "md5": "37525995a2468019a1763f3752fd51aa"
         }
       }
@@ -326,7 +326,7 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/08_output/暗影格斗3/暗影格斗3_1.45.3_surgical-releaseSigned.apk"
+          "path": "/Users/aliang/Documents/nixiang/08_output/暗影格斗3/暗影格斗3_1.46.1_surgical-releaseSigned.apk"
         }
       ],
       "status": "pending"
@@ -341,7 +341,7 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/08_output/暗影格斗3/暗影格斗3_1.45.3_surgical-releaseSigned.apk"
+          "path": "/Users/aliang/Documents/nixiang/08_output/暗影格斗3/暗影格斗3_1.46.1_surgical-releaseSigned.apk"
         }
       ],
       "status": "pending",
@@ -379,11 +379,11 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/暗影格斗3/收尾与最小复现清单_1.45.3_20260919.md"
+          "path": "10_docs/暗影格斗3/收尾与最小复现清单_1.46.1_20260919.md"
         },
         {
           "type": "not_exists",
-          "path": "08_output/暗影格斗3/暗影格斗3_1.45.3_surgical-unsigned.apk"
+          "path": "08_output/暗影格斗3/暗影格斗3_1.46.1_surgical-unsigned.apk"
         }
       ],
       "status": "failed",

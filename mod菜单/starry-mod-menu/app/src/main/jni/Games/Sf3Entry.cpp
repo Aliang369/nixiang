@@ -1,5 +1,5 @@
 /* ================================================================
- *  Sf3Entry.cpp — 暗影格斗3 (com.wanda.sf3.wd / TapTap 1.45.3) 注册表入口
+ *  Sf3Entry.cpp — 暗影格斗3 (com.wanda.sf3.wd / TapTap 1.46.1) 注册表入口
  *
  *  Unity IL2CPP / libil2cpp.so
  *

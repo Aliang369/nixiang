@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ================================================================
-#  暗影格斗3 1.45.3 (com.wanda.sf3.wd) — 管线 install 后端
+#  暗影格斗3 1.46.1 (com.wanda.sf3.wd) — 管线 install 后端
 #
 #  授权语义（本项目政策：不默认卸载、不默认清数据）：
 #    默认      = 只做"同签名覆盖安装"（pm install -r -d）。
@@ -27,7 +27,7 @@ if command -v md5sum >/dev/null 2>&1; then
   md5() { if [ "${1:-}" = "-q" ]; then shift; md5sum "$@" | awk '{print $1}'; else md5sum "$@"; fi; }
 fi
 GAME="暗影格斗3"
-VERSION="1.45.3"
+VERSION="1.46.1"
 PKG="com.wanda.sf3.wd"
 SERIAL_FILE="$NIXIANG/04_scripts/$GAME/.device_serial"
 APK="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_surgical-releaseSigned.apk"
@@ -77,7 +77,7 @@ ERROR: 覆盖安装失败（设备上多半还是官方签名的包）。
 本脚本不会自动卸载：卸载会清掉游戏数据/存档，属破坏性操作，需要用户明确授权。
 用户确认「可以卸载官方包、接受数据丢失」后，用下面任一条重跑：
     SF3_ALLOW_UNINSTALL=1 bash 04_scripts/暗影格斗3/sf3_install.sh
-回退路径：官方原包仍在 02_apks/暗影格斗3/暗影格斗3_1.45.3_taptap_official_from_device.apk
+回退路径：官方原包仍在 02_apks/暗影格斗3/暗影格斗3_1.46.1_taptap_official_from_device.apk
 EOM
     exit 1
   fi

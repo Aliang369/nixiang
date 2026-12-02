@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 暗影格斗3 1.45.3 — 签名阶段（pipeline sign）
+# 暗影格斗3 1.46.1 — 签名阶段（pipeline sign）
 set -euo pipefail
 
 # ============================================================================
@@ -20,7 +20,7 @@ fi
 fsize() { stat -c '%s' "$1" 2>/dev/null || stat -f '%z' "$1"; }
 
 GAME="暗影格斗3"
-VERSION="1.45.3"
+VERSION="1.46.1"
 OUT="$NIXIANG/08_output/$GAME"
 UNSIGNED="$OUT/${GAME}_${VERSION}_surgical-unsigned.apk"
 SIGNED="$OUT/${GAME}_${VERSION}_surgical-releaseSigned.apk"
@@ -122,10 +122,10 @@ IN_SO_MD5="$(unzip -p "$SIGNED" lib/arm64-v8a/libstarry_magic.so | md5 -q)"
 # 期望值为官方底包实测（02_apks/暗影格斗3/…_taptap_official_from_device.apk，2026-11-24 重算）；
 # 硬约束 A-3「游戏本体二进制保持官方零改动」——任一不等即 FAIL，禁止放宽。
 IL2CPP_MD5="$(unzip -p "$SIGNED" lib/arm64-v8a/libil2cpp.so | md5 -q)"
-[[ "$IL2CPP_MD5" == "53345cdb4d31dff336fdd575fb87b667" ]] \
+[[ "$IL2CPP_MD5" == "946ab2c04ea04efdf9084cb6361996a6" ]] \
   || { echo "ERROR: libil2cpp.so 被改动（${IL2CPP_MD5}）" >&2; exit 1; }
 META_MD5="$(unzip -p "$SIGNED" assets/bin/Data/Managed/Metadata/global-metadata.dat | md5 -q)"
-[[ "$META_MD5" == "809ec525f0875c2092dc7f21e73fb288" ]] \
+[[ "$META_MD5" == "383e034cac037aa2fddd4d9bcff0b062" ]] \
   || { echo "ERROR: global-metadata.dat 被改动（${META_MD5}）" >&2; exit 1; }
 ACCESS_MD5="$(unzip -p "$SIGNED" lib/arm64-v8a/libaccess.so | md5 -q)"
 [[ "$ACCESS_MD5" == "82ee8142fa3a5996cb5eb7bd4a43677e" ]] \

@@ -1,8 +1,8 @@
 /* ================================================================
- *  星光菜单游戏模块 — 暗影格斗3（com.wanda.sf3.wd / TapTap 1.45.3）
+ *  星光菜单游戏模块 — 暗影格斗3（com.wanda.sf3.wd / TapTap 1.46.1）
  *
  *  四项功能（featureList 下标 = featNum，见 Sf3Entry.cpp）：
- *    1 Slider_伤害倍率:1:100:1 IKHOBFONGIE.OGFLOMPOMCI 伤害容器 ×倍率（斌哥同款入口）
+ *    1 Slider_伤害倍率:1:100:1 FJEKNKHKIMM.HNNAJDOECJM 伤害容器 ×倍率（斌哥同款入口）
  *    2 Toggle_上帝模式         同入口，玩家受击伤害清零（斌哥同款入口）
  *    3 Slider_战斗速度:1:10:1  UnityEngine.Time.set_timeScale
  *  （原 #4 Toggle_定怪 已于 2026-10-29 按用户指令整体删除：多轮挂点实测均无法真正冻住敌方）
