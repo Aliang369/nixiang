@@ -384,7 +384,19 @@
           "path": "10_docs/一念通天/收尾与最小复现清单_814_20261203.md"
         }
       ],
-      "status": "pending"
+      "status": "done",
+      "failed_at": "2026-12-03 00:18:57",
+      "error": "命令退出码 1（详见日志尾部）",
+      "done_at": "2026-12-03 00:20:14",
+      "artifacts": {
+        "10_docs/一念通天/收尾与最小复现清单_814_20261203.md": {
+          "md5": "3a0998cb0794f720eb045d368c05c9f9"
+        }
+      },
+      "inputs": {
+        "04_scripts/一念通天/cleanup_summary.json": "43f3532f41ea6b934b167ce643c4e6fa",
+        "06_dumped/一念通天/official_814/rva_targets.json": "48023c93bdd85b1b06b8cb9a30aec6de"
+      }
     }
   ]
 }
