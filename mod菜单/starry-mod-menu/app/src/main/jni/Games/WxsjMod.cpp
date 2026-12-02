@@ -76,7 +76,16 @@ extern "C" const uint8_t _binary_wxsj_hf5_start[];
 extern "C" const uint8_t _binary_wxsj_hf5_end[];
 extern "C" const uint8_t _binary_wxsj_hf6_start[];
 extern "C" const uint8_t _binary_wxsj_hf6_end[];
+extern "C" const uint8_t _binary_wxsj_hf7_start[];
+extern "C" const uint8_t _binary_wxsj_hf7_end[];
 static constexpr DllVariant kDllVariants[] = {
+    // 2026-12-02 官方热更换代（真机 /proc/<pid>/mem 直读实锤，段 0x6eb0000000+0x12eb950）：
+    // 2,835,968 B / fnv 0x0b74f39bcb2a3892 / sha256 81a7f1d9…；1281 类型 / 13723 方法（比 2748416 版多 40 类型）。
+    // 同一数组的 il2cpp 头（max_length@+0x18）读到 2,883,586 ⇒ 该版热更缓冲被撑长 47,618 B（尾部全零），
+    // 两条 (len, fnv) 都登记：真实命中哪条由首次冷启 Exec call len= 决定，二者指向同一份补丁。
+    // 补丁 2,848,768 B（> 2,835,968 ⇒ selfarray；≤ 2,883,586 ⇒ 原地覆写+尾零），两种路径都成立。
+    {2835968, 0x0b74f39bcb2a3892ULL, 0x2cf7c635e8ea15f6ULL, _binary_wxsj_hf7_start, _binary_wxsj_hf7_end},
+    {2883586, 0xea546afd1de95562ULL, 0x2cf7c635e8ea15f6ULL, _binary_wxsj_hf7_start, _binary_wxsj_hf7_end},
     // 2026-11-19 14:23 官方在 hf5 之后又推一版（DIAG 二次落盘实锤：files/wxsj_dump_2748416_4d5a9000.bin，
     // 2,748,416 B / fnv 0x2ab99f0abb45f1ea / sha256 219926211e7d5e75…；BSJB@0x16317c、.text +0x800，属另一 build）。
     // 补丁 2,761,216 B **大于**官方数组（+12,800）⇒ mode=selfarray。
@@ -481,8 +490,9 @@ static bool TryHookOnce() {
     size_t hf4Len = (size_t)(_binary_wxsj_hf4_end - _binary_wxsj_hf4_start);
     size_t hf5Len = (size_t)(_binary_wxsj_hf5_end - _binary_wxsj_hf5_start);
     size_t hf6Len = (size_t)(_binary_wxsj_hf6_end - _binary_wxsj_hf6_start);
-    LOGI(WXSJ_LOG " hook installed @base=%p +0x%zx orig=%p variants=hf2:%zuB+hf3:%zuB+hf4:%zuB+hf5:%zuB+hf6:%zuB",
-         (void*)base, kExecRva, orig, hf2Len, hf3Len, hf4Len, hf5Len, hf6Len);
+    size_t hf7Len = (size_t)(_binary_wxsj_hf7_end - _binary_wxsj_hf7_start);
+    LOGI(WXSJ_LOG " hook installed @base=%p +0x%zx orig=%p variants=hf2:%zuB+hf3:%zuB+hf4:%zuB+hf5:%zuB+hf6:%zuB+hf7:%zuB",
+         (void*)base, kExecRva, orig, hf2Len, hf3Len, hf4Len, hf5Len, hf6Len, hf7Len);
     // v7.2：屏蔽封号执法为基线功能——无条件武装字节替换（清数据/首装同样生效）。
     // 旧逻辑「配置里有功能开启才武装」在清数据后导致原版 dll 运行，封号弹窗+COS上传全链复活。
     // ★玩家不需要任何操作：钩子装上即武装。触发链与菜单无关：

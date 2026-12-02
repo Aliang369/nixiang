@@ -1,0 +1,80 @@
+== ilverify merged_try1.dll  stage=merged  types(top)=1281 all=2022
+[A] StarryConfig 骨架
+  [PASS] StarryConfig::Get  存在 ins=51
+  [PASS] StarryConfig::GetBool  存在 ins=18
+  [PASS] StarryConfig::GetInt  存在 ins=15
+  [PASS] StarryConfig::NoteBlockedRpc  存在 ins=21
+  [PASS] StarryConfig::StrictBlockedRpc  存在 ins=61
+[B] ilpatch 31 条落点标记
+  [PASS] #1 ItemUseAnomalyMonitor::CheckAmount  "block_report"×1  签名=(String,Int64,Int64)
+  [PASS] #2 ItemAddSourceAnomalyMonitor::CheckAddSource  "block_report"×1  签名=(String,Int64,String)
+  [PASS] #3 DamageCheatRecordData::Record  "block_report"×1  签名=(Single)
+  [PASS] #4 NetWorkPlayerMgr::CheckBan  "block_report"×1  签名=(String)
+  [PASS] #5 NetWorkPlayerMgr::CheckBanReport  "block_report"×1  签名=(String)
+  [PASS] #6 NetWorkPlayerMgr::CheckBan2  "block_report"×1  签名=(String)
+  [PASS] #7 NetWorkPlayerMgr::BanGameAciton  "block_report"×1  签名=(String)
+  [PASS] #8 NetWorkPlayerMgr::Report  "block_report"×1  签名=(Int32,String)
+  [PASS] #9 NetBehaviour::SendRT  "CheckMMM"×2  签名=(Byte,String,Object[])
+  [PASS] #10 AccountMgrClient::SendRT  "CheckMMM"×2  签名=(Byte,String,Object[])
+  [PASS] #11 NetConver::ForceBanGameAciton  "block_report"×1  签名=()
+  [PASS] #12 PlayerMgr::OnHit  "god"×1  签名=(Enemy,Boolean,Boolean,LargeNumber,BuffData,Single)
+  [PASS] #13 Enemy::OnHit  "oneshot"×1  签名=(Damage,Boolean,String,Single,Single,Boolean)
+  [PASS] #14 BossEnemy::OnHit  "oneshot"×1  签名=(Damage,Boolean,String,Single,Single,Boolean)
+  [PASS] #15 Calculater::CalculateSkillUpgrad  "skill_free"×1  签名=(Int32,Int32)
+  [PASS] #16 SkillDetialWindow::QuickUpgrade  "skill_free"×1  签名=()
+  [PASS] #17 SkillDetialWindow::CanLevelUp  "skill_free"×1  签名=()
+  [PASS] #18 GameData::MinusItem  "item_keep"×1  签名=(String,Int64)
+  [PASS] #19 GameData::AddItem（2 重载中唯一命中）  "item_double"×1  签名=(String,Int64,Boolean,String)
+  [PASS] #20 NetWorkPlayerMgr::GetAdsRewardCallBack  "ads_reward_x"×1  签名=(String,Int32)
+  [PASS] #21 DataManager::AddExp  "exp_multi"×1  签名=(LargeNumber)
+  [PASS] #22 EnemyGroupData::CanChanllage  "mijing_free"×4  签名=(Int32&,Int32&,Boolean&)
+  [PASS] #23 GameData::GetAmount  "skin_unlock"×1  签名=(String)
+  [PASS] #24 GameData::MinusItem  "skin_unlock"×1  签名=(String,Int64)
+  [PASS] #25 GameData::HasClothes（2 重载中唯一命中）  "skin_unlock"×1  签名=(Int16)
+  [PASS] #26 SkillDetialWindow::RefreshSkillSkins  "skin_unlock"×1  签名=()
+  [PASS] #27 FuntionButtonMgr::Check  "func_unlock"×1  签名=(String)
+  [PASS] #28 UnLockChecker::CheckIsUnlock（3 重载中唯一命中）  "func_unlock"×1  签名=(UnLockCondition)
+  [PASS] #29 CiYuan_DiffCell::IsUnLock  "func_unlock"×1  签名=()
+  [PASS] #30 WorldSelectCell::CanUse  "func_unlock"×1  签名=(Int32)
+  [PASS] #31 WorldSelectCell::Show  "func_unlock"×3  签名=(Int32)
+  [PASS] #22 免广告 AdsManager/ShowAdsNewFlow::Show  "free_ads"×1（merged 另含 AdsManager.AdsFree 直发，见 C 段）
+[C] delta 层断言（stage=merged）
+  [PASS] 重定位 PlayerOnLine -> $C  已插 无条件 ret  ins=41
+  [PASS] 重定位 GetAllPlayerPFR -> $B  已插 block_report 门  ins=29
+  [PASS] 重定位 GetInventory -> $G  已插 block_report 门  ins=297
+  [PASS] 重定位 GetBaoShiWeight -> $H  已插 block_report 门  ins=355
+  [PASS] 重定位 GetUsdDaoJu -> $i  已插 block_report 门  ins=24
+  [PASS] 重定位 GetDataInfo -> $L  已插 block_report 门  ins=45
+  [PASS] GetMiFaInventory($h) 未被注入（13.101 落点无法确信 ⇒ 待验证，防封覆盖 18/19 通道）
+  [PASS] 无条件 no-op NetConver::ForceBanGameAciton  首条=ret
+  [PASS] 无条件 no-op NetWorkPlayerMgr::BanGameAciton  首条=ret
+  [PASS] 无条件 no-op NetWorkPlayerMgr::BanGame  首条=ret
+  [PASS] 无条件 no-op NetConver::UpDateBanStatu  首条=ret
+  [PASS] 无条件 no-op NetConver::CheckGamePlayerAction  首条=ret
+  [PASS] 静默防封闭环 StarryConfig::StrictBlockedRpc 调用点 19 个（历史口径 19）
+  [PASS] CLS Enqueue 入口门已插
+  [PASS] CLS TryBeginFlush 入口门已插
+  [PASS] CLS ConsumeFlushRequest 入口门已插
+  [PASS] COS UploadMainSaveAsync 入口 throw 已插
+  [PASS] COS UploadBanSaveAsync 入口 throw 已插
+[D] 8 项增量断言（feat13-20，stage=merged，--feat11 跳过）
+  [N/A ] --feat11：按 11 项旧口径复核，跳过 8 项断言
+[F] 版本钉死族（stage=merged）
+  [PASS] ResVersionApi.GetVersion() 未钉死（基线口径）  ins=3
+  [PASS] 版本门 NetWorkPlayerMgr::Vch 未 no-op（基线）
+  [PASS] 版本门 NetWorkPlayerMgr::BlockVersion 未 no-op（基线）
+  [PASS] 版本门 MainUIFuntions::ShowNewVersion 未 no-op（基线）
+  [PASS] 版本门 MainUIFuntions::OnNewVersionClick 未 no-op（基线）
+  [PASS] 版本门 LowVersionMgr::NeedUpdate 未 no-op（基线）
+  [PASS] 版本门 LowVersionMgr::OpenUrl 未 no-op（基线）
+  [PASS] 版本门 LowVersionMgr_InitScene::ShowOnShow 未 no-op（基线）
+  [PASS] 版本门 LowVersionMgr_InitScene::OnDownLoadClick 未 no-op（基线）
+  [PASS] 版本门 NetDataCalculater::$o 未 no-op（基线）
+  [PASS] CurrentVersion→$o 原体保留（含 Application.get_version，指纹仍可复核）
+  [PASS] Application.version TransferHandler::CfgCallBack 保持官方 get_version  (get_version=1, 999999x0)
+  [PASS] Application.version NetWorkPlayerMgr::UpDatePlayerData 保持官方 get_version  (get_version=1, 999999x0)
+  [PASS] Application.version NetWorkPlayerMgr::UpDatePlayerMainData 保持官方 get_version  (get_version=1, 999999x0)
+[E] 结构完整性（分支目标 / ret 存在性）
+  [PASS] 全模块 13523 个方法 / 429019 条指令：分支目标全部在本体内，void 方法均有出口
+
+== 汇总: PASS=70 FAIL=0

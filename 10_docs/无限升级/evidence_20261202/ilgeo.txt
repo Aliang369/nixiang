@@ -1,0 +1,15 @@
+== merged_try1.dll  len=2848768  sections=3  SizeOfImage=0x2BE000  ImageBase=0x400000  align(sec/file)=8192/512
+   sec .text    VA=0x00002000 VSize=0x2B6E54 Raw=0x2B7000@00000200
+   sec .rsrc    VA=0x002BA000 VSize=0x0002BC Raw=0x000400@002B7200
+   sec .reloc   VA=0x002BC000 VSize=0x00000C Raw=0x000200@002B7600
+   CLR dir rva=0x00002008 size=72  cb=72  flags=0x00000001  entryTok=0x00000000
+   MetaData rva=0x00173BCC size=1331752
+   streams=5
+     #~           off=0x00006C size=0x0B90DC
+     #Strings     off=0x0B9148 size=0x03BD14
+     #US          off=0x0F4E5C size=0x02E6F4
+     #GUID        off=0x123550 size=0x000010
+     #Blob        off=0x123560 size=0x021CC8
+   TypeDef(all)=2022  MethodDef=13723  TypeRef=590  MemberRef=5846  AssemblyRef=47
+   bodies: ok=0 noRva=200 codeSizeMismatch=0 ehOOB=0 overlaps=0
+   RESULT: CLEAN

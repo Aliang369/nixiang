@@ -1,0 +1,36 @@
+12-02 17:46:39.781 29991 29991 I StarryMagic: [桥接] RegisterNatives 20/20 完成（跳过 dex 未声明 0 个，不影响 JNI_OnLoad）
+12-02 17:46:40.671 29991 29991 I ModBridge: auth game_id synced from native: wxsj
+12-02 17:46:40.671 29991 29991 I MenuService: auth game_id=wxsj
+12-02 17:46:40.671 29991 29991 I ModBridge: auth game_id synced from native: wxsj
+12-02 17:46:40.672 29991 29991 I ModBridge: auth game_id synced from native: wxsj
+12-02 17:46:40.672 29991 29991 I ModBridge: auth game_id synced from native: wxsj
+12-02 17:46:40.692 29991 30129 I ModBridge: auth game_id synced from native: wxsj
+12-02 17:46:40.693 29991 29991 I MenuService: native menu shown mode=ACTIVITY
+12-02 17:46:40.693 29991 30130 I Mod_Menu: [Wxsj] fast-retry thread started
+12-02 17:46:40.693 29991 30131 I Mod_Menu: [Wxsj] hook installed @base=0x6f46236000 +0x2b890d8 orig=0x716a5de000 variants=hf2:2024960B+hf3:2023424B+hf4:2752000B+hf5:2759168B+hf6:2760704B+hf7:2848768B
+12-02 17:46:40.693 29991 30131 I Mod_Menu: [Wxsj] config block_report=1 (exists=1)
+12-02 17:46:40.993 29991 30130 I StarryMagic: [Wxsj] 初始化成功
+12-02 17:46:41.053 29991 30129 I Mod_Menu: [Wxsj] config god=0 (exists=1)
+12-02 17:46:41.062 29991 30129 I Mod_Menu: [Wxsj] config oneshot=0 (exists=1)
+12-02 17:46:41.076 29991 30129 I Mod_Menu: [Wxsj] config free_ads=0 (exists=1)
+12-02 17:46:41.084 29991 30129 I Mod_Menu: [Wxsj] config item_keep=0 (exists=1)
+12-02 17:46:41.092 29991 30129 I Mod_Menu: [Wxsj] config skill_free=0 (exists=1)
+12-02 17:46:41.101 29991 30129 I Mod_Menu: [Wxsj] config ads_reward_x=1 (exists=1)
+12-02 17:46:41.101 29991 30129 I Mod_Menu: [Wxsj] config item_double=0 (exists=1)
+12-02 17:46:41.101 29991 30129 I Mod_Menu: [Wxsj] config mijing_free=0 (exists=1)
+12-02 17:46:41.101 29991 30129 I Mod_Menu: [Wxsj] config skin_unlock=0 (exists=1)
+12-02 17:46:41.101 29991 30129 I Mod_Menu: [Wxsj] config func_unlock=0 (exists=1)
+12-02 17:46:41.101 29991 30129 I Mod_Menu: [Wxsj] ForceClear (hook kept, features config-driven)
+12-02 17:46:41.108 29991 30129 I Mod_Menu: [Wxsj] config god=0 (exists=1)
+12-02 17:46:41.116 29991 30129 I Mod_Menu: [Wxsj] config oneshot=0 (exists=1)
+12-02 17:46:41.124 29991 30129 I Mod_Menu: [Wxsj] config free_ads=0 (exists=1)
+12-02 17:46:41.141 29991 30129 I Mod_Menu: [Wxsj] config item_keep=0 (exists=1)
+12-02 17:46:41.173 29991 30129 I Mod_Menu: [Wxsj] config skill_free=0 (exists=1)
+12-02 17:46:41.201 29991 30129 I Mod_Menu: [Wxsj] config ads_reward_x=1 (exists=1)
+12-02 17:46:41.201 29991 30129 I Mod_Menu: [Wxsj] config item_double=0 (exists=1)
+12-02 17:46:41.201 29991 30129 I Mod_Menu: [Wxsj] config mijing_free=0 (exists=1)
+12-02 17:46:41.202 29991 30129 I Mod_Menu: [Wxsj] config skin_unlock=0 (exists=1)
+12-02 17:46:41.202 29991 30129 I Mod_Menu: [Wxsj] config func_unlock=0 (exists=1)
+12-02 17:46:41.202 29991 30129 I Mod_Menu: [Wxsj] ForceClear (hook kept, features config-driven)
+12-02 17:46:43.066 29991 30113 I Mod_Menu: [Wxsj] Exec call len=2835968 head=4d5a9000 armed=1
+12-02 17:46:43.075 29991 30113 I Mod_Menu: [Wxsj] patched dll injected (hit #1 mode=selfarray loaded=official-2835968 fnv=0b74f39bcb2a3892 patched=2848768 pad=12800 buf=0xb40000705e600000)

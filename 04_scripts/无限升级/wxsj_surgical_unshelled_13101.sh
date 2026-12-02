@@ -85,7 +85,10 @@ check_hash "$KOTLIN_DEX"  "cee16e65a28214d9191a497faa171821dbfd60c8de0cd39bbebd5
 if [[ -z "${WXSJ_MENU_TPL:-}" ]]; then
   check_hash "$STARRY_DEX" "82a41668434bba91de66bce6cb139bd1ffa818b305f41ee39832e23c6e1ba22a"
 fi
-check_hash "$STARRY_SO"   "a8f5f523783f9d360a5685a7f38cae50bef6246b88c41e6c5b65ba70e9d87893"
+# 2026-12-02：so 换版（新增 hf7 载荷）后由调用方显式指定并自证，不再钉旧 sha
+if [[ -z "${WXSJ_STARRY_SO:-}" ]]; then
+  check_hash "$STARRY_SO"   "a8f5f523783f9d360a5685a7f38cae50bef6246b88c41e6c5b65ba70e9d87893"
+fi
 RUNTIME_DEXES=()
 add_runtime_dex() {
   local file="$1"

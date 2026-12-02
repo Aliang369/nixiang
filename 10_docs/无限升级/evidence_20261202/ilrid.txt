@@ -1,0 +1,52 @@
+== targetfuntional_official_20261202_2835968.dll  vs  merged_try1.dll
+MethodDef rows: 13718 / 13723   TypeDef: 2022 / 2022   FieldDef: 12014 / 12017
+
+[1] MethodDef 前缀逐行比对
+  MethodDef: 比较 13718 行, 不一致 0 行（逐行一致）
+  MethodDef: 行数 off=13718 patch=13723
+
+[2] TypeDef 前缀逐行比对
+  TypeDef: 比较 2022 行, 不一致 0 行（逐行一致）
+  TypeDef: 行数 off=2022 patch=2022
+
+[3] FieldDef 前缀逐行比对
+  FieldDef: 比较 12014 行, 不一致 0 行（逐行一致）
+  FieldDef: 行数 off=12014 patch=12017
+
+[4] 补丁侧尾部新增行（RID > 官方行数）
+  M rid=13719  $Obfuz$ConstFieldHolder$0::Get
+  M rid=13720  $Obfuz$ConstFieldHolder$0::GetBool
+  M rid=13721  $Obfuz$ConstFieldHolder$0::GetInt
+  M rid=13722  $Obfuz$ConstFieldHolder$0::NoteBlockedRpc
+  M rid=13723  $Obfuz$ConstFieldHolder$0::StrictBlockedRpc
+  F rid=12015  $Obfuz$ConstFieldHolder$0::lines
+  F rid=12016  $Obfuz$ConstFieldHolder$0::nextCheck
+  F rid=12017  $Obfuz$ConstFieldHolder$0::blocked
+
+[6] 官方侧三张表的尾部 8 行（判断「追加安全宿主」）
+  M rid=13711  ACTManager.GongGaoSystem.LinkType::.ctor
+  M rid=13712  ACTManager.GongGaoSystem.Float4::op_Implicit
+  M rid=13713  ACTManager.GongGaoSystem.LinkText::SetLinkType
+  M rid=13714  ACTManager.GongGaoSystem.LinkText::OnPointerClick
+  M rid=13715  ACTManager.GongGaoSystem.LinkText::.ctor
+  M rid=13716  <PrivateImplementationDetails>::ComputeStringHash
+  M rid=13717  $Obfuz$RVA$0::.cctor
+  M rid=13718  $Obfuz$ConstFieldHolder$0::.cctor
+  F rid=12007  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value104
+  F rid=12008  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value105
+  F rid=12009  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value106
+  F rid=12010  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value107
+  F rid=12011  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value108
+  F rid=12012  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value109
+  F rid=12013  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value110
+  F rid=12014  $Obfuz$ConstFieldHolder$0::$Obfuz$RVA_Value111
+  T rid=2017  <PrivateImplementationDetails>/__StaticArrayInitTypeSize=88
+  T rid=2018  <PrivateImplementationDetails>/__StaticArrayInitTypeSize=41838
+  T rid=2019  <PrivateImplementationDetails>/__StaticArrayInitTypeSize=78796
+  T rid=2020  $ObfuzRVA$DataHolder2048
+  T rid=2021  $Obfuz$RVA$0
+  T rid=2022  $Obfuz$ConstFieldHolder$0
+
+[5] 补丁侧 StarryConfig 成员 RID 连续性
+  方法数=0  RID=
+  字段数=0  RID=

@@ -71,6 +71,13 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := wxsj_dll_hf6
 LOCAL_SRC_FILES := Games/WxsjPatchedDll_hf6.a
 include $(PREBUILT_STATIC_LIBRARY)
+# 2026-12-02 官方热更换代 2,835,968 B / fnv 0x0b74f39bcb2a3892（真机 /proc 直读，
+# 06_dumped/无限升级/13101/targetfuntional_official_20261202_2835968.dll）；
+# 补丁 2,848,768 B **大于**官方数组（+12,800）⇒ mode=selfarray。
+include $(CLEAR_VARS)
+LOCAL_MODULE := wxsj_dll_hf7
+LOCAL_SRC_FILES := Games/WxsjPatchedDll_hf7.a
+include $(PREBUILT_STATIC_LIBRARY)
 
 # ============================================================
 #  星光魔法 MOD 菜单 — 主模块
@@ -381,6 +388,6 @@ LOCAL_C_INCLUDES := $(LOCAL_PATH) \
                     $(LOCAL_PATH)/KittyMemory/Deps/Keystone/includes \
                     $(LOCAL_PATH)/xDL
 
-LOCAL_STATIC_LIBRARIES := Dobby Keystone wxsj_dll_hf2 wxsj_dll_hf3 wxsj_dll_hf4 wxsj_dll_hf5 wxsj_dll_hf6
+LOCAL_STATIC_LIBRARIES := Dobby Keystone wxsj_dll_hf2 wxsj_dll_hf3 wxsj_dll_hf4 wxsj_dll_hf5 wxsj_dll_hf6 wxsj_dll_hf7
 
 include $(BUILD_SHARED_LIBRARY)

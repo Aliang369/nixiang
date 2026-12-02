@@ -1,0 +1,11 @@
+game        : wxsj (无限升级)
+dex         : classes2.dex
+built_at    : 2026-12-02 17:38:11
+gradle_task : assembleRelease
+apk         : /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/build/outputs/apk/release/app-release.apk
+source      : /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/java
+source_commit: 518ec044109f2243870515ea48dd7a9bce5a7557
+source_sha256: 3d8e1aea8f732f7c6b58133ae94270760938c1c563411c341ef4ce57095ac0f0
+dex_sha256  : 93bdd7204882febcf537121a664c666f0756ab775ecfd77b5105784936f8a4dd
+stamp       : starry-menu:518ec044109f
+derived     : 由 refresh 直接从 gradle 产物 com/starry 组装（StarryApp.super→易盾壳类）

@@ -84,15 +84,18 @@ HF4_SRC="$JNI/targetfuntional_dll_hotfix4.bin"
 HF5_SRC="$JNI/targetfuntional_dll_hotfix5.bin"
 # 2026-11-19 14:23 官方再推一版 2,748,416 B / fnv 0x2ab99f0abb45f1ea 对应补丁（2,761,216 B，**超长 +12,800** ⇒ selfarray）
 HF6_SRC="$JNI/targetfuntional_dll_hotfix6.bin"
+# 2026-12-02 官方换代 2,835,968 B / fnv 0x0b74f39bcb2a3892（真机 /proc 直读）对应补丁（2,848,768 B，超长 +12,800 ⇒ selfarray）
+HF7_SRC="$JNI/targetfuntional_dll_hotfix7.bin"
 [[ -f "$HF2_SRC" ]] || { echo "ERROR: 缺内嵌 dll $HF2_SRC"; exit 1; }
 [[ -f "$HF3_SRC" ]] || { echo "ERROR: 缺内嵌 dll $HF3_SRC"; exit 1; }
 [[ -f "$HF4_SRC" ]] || { echo "ERROR: 缺内嵌 dll $HF4_SRC"; exit 1; }
 [[ -f "$HF5_SRC" ]] || { echo "ERROR: 缺内嵌 dll $HF5_SRC"; exit 1; }
 [[ -f "$HF6_SRC" ]] || { echo "ERROR: 缺内嵌 dll $HF6_SRC"; exit 1; }
-( cd "$JNI/Games" && cp ../targetfuntional_dll_hotfix2.bin wxsj_hf2 && cp ../targetfuntional_dll_hotfix3.bin wxsj_hf3 && cp ../targetfuntional_dll_hotfix4.bin wxsj_hf4 && cp ../targetfuntional_dll_hotfix5.bin wxsj_hf5 && cp ../targetfuntional_dll_hotfix6.bin wxsj_hf6 && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf2 WxsjPatchedDll_hf2.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf3 WxsjPatchedDll_hf3.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf4 WxsjPatchedDll_hf4.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf5 WxsjPatchedDll_hf5.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf6 WxsjPatchedDll_hf6.a && rm wxsj_hf2 wxsj_hf3 wxsj_hf4 wxsj_hf5 wxsj_hf6 )
+[[ -f "$HF7_SRC" ]] || { echo "ERROR: 缺内嵌 dll $HF7_SRC"; exit 1; }
+( cd "$JNI/Games" && cp ../targetfuntional_dll_hotfix2.bin wxsj_hf2 && cp ../targetfuntional_dll_hotfix3.bin wxsj_hf3 && cp ../targetfuntional_dll_hotfix4.bin wxsj_hf4 && cp ../targetfuntional_dll_hotfix5.bin wxsj_hf5 && cp ../targetfuntional_dll_hotfix6.bin wxsj_hf6 && cp ../targetfuntional_dll_hotfix7.bin wxsj_hf7 && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf2 WxsjPatchedDll_hf2.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf3 WxsjPatchedDll_hf3.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf4 WxsjPatchedDll_hf4.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf5 WxsjPatchedDll_hf5.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf6 WxsjPatchedDll_hf6.a && "$OBJCOPY" -I binary -O elf64-littleaarch64 -B aarch64 wxsj_hf7 WxsjPatchedDll_hf7.a && rm wxsj_hf2 wxsj_hf3 wxsj_hf4 wxsj_hf5 wxsj_hf6 wxsj_hf7 )
 # 精确校验：从 .a 里把 .data 段抽回来与 bin 逐字节比对（.a 总大小的偏移量随符号名长度浮动，
 # 不能写死 +552 —— 2026-09-23 双版本血案就是踩了这个）
-for v in hf2 hf3 hf4 hf5 hf6; do
+for v in hf2 hf3 hf4 hf5 hf6 hf7; do
   BIN="targetfuntional_dll_hotfix${v#hf}.bin"
   ARCH="Games/WxsjPatchedDll_${v}.a"
   TMP_CHECK="$(mktemp -t wxsj_a_check.XXXXXX)"
@@ -168,6 +171,16 @@ if (( HF6_LEN > HF6_OFFICIAL )); then
 else
   echo "[wxsj-so] hotfix6=$HF6_LEN ≤ 官方数组 ${HF6_OFFICIAL} ⇒ 运行时原地 memcpy，pad=$((HF6_OFFICIAL - HF6_LEN))"
 fi
+HF7_OFFICIAL=2835968
+HF7_LEN="$(stat -f%z "$HF7_SRC")"
+if (( HF7_LEN < 1048576 )); then
+  echo "ERROR: hotfix7 补丁 dll $HF7_LEN 异常（<1MB）"; exit 1
+fi
+if (( HF7_LEN > HF7_OFFICIAL )); then
+  echo "[wxsj-so] hotfix7=$HF7_LEN > 官方数组 ${HF7_OFFICIAL}（超 $((HF7_LEN - HF7_OFFICIAL))）⇒ 运行时 mode=selfarray"
+else
+  echo "[wxsj-so] hotfix7=$HF7_LEN ≤ 官方数组 $HF7_OFFICIAL ⇒ 运行时原地 memcpy，pad=$((HF7_OFFICIAL - HF7_LEN))"
+fi
 echo "[wxsj-so] 多版本尺寸校验: hf2=$HF2_LEN ≤ 2030080, hf3=$HF3_LEN ≤ 2028544, hf4=$HF4_LEN (selfarray if >2738688), hf5=$HF5_LEN vs 官方 $HF5_OFFICIAL, hf6=$HF6_LEN vs 官方 $HF6_OFFICIAL ✓"
 
 # 🩸 哈希门常数交叉验证（v7.14 新增）：WxsjMod.cpp 的 kOrigDllHash 必须等于官方底包的
@@ -185,7 +198,7 @@ else
 fi
 POST_MD5="$(md5 -q "$BUILT")"
 # 🩸 终局断言：编译产物里必须**逐字节**含内嵌 dll（防 .a 过期 / 链接缓存复用旧数据）
-python3 - "$BUILT" "$HF2_SRC" "$HF3_SRC" "$HF4_SRC" "$HF5_SRC" "$HF6_SRC" <<'PY' || { echo "ERROR: so 内未找到内嵌 dll 的完整字节"; exit 1; }
+python3 - "$BUILT" "$HF2_SRC" "$HF3_SRC" "$HF4_SRC" "$HF5_SRC" "$HF6_SRC" "$HF7_SRC" <<'PY' || { echo "ERROR: so 内未找到内嵌 dll 的完整字节"; exit 1; }
 import sys
 so = open(sys.argv[1], 'rb').read()
 for p in sys.argv[2:]:
