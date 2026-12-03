@@ -8,3 +8,10 @@
 2026-11-27 01:33	5	4	2.7.91 L3：hooked 10/10、hit deploy_anywhere(01:31:55.786)、ANR/崩溃全 0；包 md5=fce95375	pipeline.log	有效
 2026-11-27 01:33	6	4	2.7.91 L3：hooked 10/10、hit infinite_sp(01:32:14.498)；infinite_cnt/infinite_usedup 未触发；ANR/崩溃全 0；包 md5=fce95375	pipeline.log	有效
 2026-11-27 01:33	7	4	2.7.91 L3：hooked 10/10（get_cost×2）、hit zero_cost_card(01:31:52.759)、ANR/崩溃全 0；包 md5=fce95375	pipeline.log	有效
+2026-12-03 18:09	1	2	2.8.01 L3：用户实测七项全有效；交付包 so md5=118c98a3、包 md5=75e71da7；attack_speed 生效	pipeline.log	有效
+2026-12-03 18:09	2	2	2.8.01 L3：用户实测 invincible 生效（超级无敌）；包 md5=75e71da7	pipeline.log	有效
+2026-12-03 18:09	3	2	2.8.01 L3：用户实测 base_lock 生效（基地锁血）；包 md5=75e71da7	pipeline.log	有效
+2026-12-03 18:09	4	2	2.8.01 L3：用户实测 damage10 生效（十倍伤害）；包 md5=75e71da7	pipeline.log	有效
+2026-12-03 18:09	5	2	2.8.01 L3：用户实测 deploy_anywhere 生效（全图放置）；包 md5=75e71da7	pipeline.log	有效
+2026-12-03 18:09	6	2	2.8.01 L3：用户实测 infinite_sp 生效（无限技能）；包 md5=75e71da7	pipeline.log	有效
+2026-12-03 18:09	7	2	2.8.01 L3：用户实测 zero_cost_card 生效（零部署费用）；包 md5=75e71da7	pipeline.log	有效

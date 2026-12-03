@@ -1,6 +1,6 @@
 {
   "game": "明日方舟",
-  "version": "2.7.91",
+  "version": "2.8.01",
   "notes": "2026-11-03 轮：真机当前安装的 TapTap 官方 2.7.91 (vc210) 复刻为星光版。底包 02_apks/明日方舟/明日方舟_2.7.91_taptap_official_from_device.apk（1,934,225,109 B，md5=87d7616262f489409db57c46a6de3eb8，sha256=84e0a1c2e8318bdfd7283218a2d4a003cd8dd26625bd58d625582ae9a5ad9713，signer_sha256=0c19c23babe855598f7424c180d930a231782f87b626bb3d55ca7335e13720af，与 2.7.81 同为 HyperGryph 官方签名）。沿用 provider-only 方案与七功能源码（ArknightsMod.cpp 未改，按名解析零硬编码 RVA）；2.7.91 运行时 metadata 45,036,740 B，锚点核验 11/11 通过。本轮修订：删除已失效的 SignSpoof.java 预检项（该文件 2026-10-28 按用户指令整体删除）、verify 路径与 G1 期望版本随底包升级到 2.7.91/vc210。",
   "params": {
     "game_id": "mrfzz",
@@ -15,7 +15,7 @@
   "stages": [
     {
       "id": "device_ready",
-      "name": "真机锁定、root 检查与前台包解析（官方 2.7.91）",
+      "name": "真机锁定、root 检查与前台包解析（官方 2.8.01）",
       "requires": [],
       "command": "bash '04_scripts/明日方舟/device_ready_mrfzz.sh'",
       "preflight": [
@@ -45,7 +45,7 @@
     },
     {
       "id": "fetch_official",
-      "name": "TapTap 官方 2.7.91 真机只读拉取",
+      "name": "TapTap 官方 2.8.01 真机只读拉取",
       "requires": [
         "device_ready"
       ],
@@ -61,16 +61,16 @@
       ],
       "status": "done",
       "note": "本机 sha256 与设备 sha256sum 一致；apksigner 取证书确认为 HyperGryph 官方签名（signer_sha256=0c19c23babe855598f7424c180d930a231782f87b626bb3d55ca7335e13720af），非斌哥包。",
+      "done_at": "2026-12-03 16:37:20",
       "artifacts": {
         "E:/nixiang/04_scripts/明日方舟/official_apk.json": {
-          "md5": "4f20124c043c32708816f117be628636"
+          "md5": "d6ac5bc70d0aecd2230e1d85990e1636"
         }
       },
       "inputs": {
-        "E:/nixiang/04_scripts/明日方舟/device_info.json": "607a086459f1d8d119ee2a764ab68b3f",
+        "E:/nixiang/04_scripts/明日方舟/device_info.json": "6520240ac130d90c1964c7d2056d9a29",
         "E:/nixiang/04_scripts/明日方舟/.device_package": "885476714f02a7228bd4f2f17713d50c"
-      },
-      "done_at": "2026-11-27 01:51:43"
+      }
     },
     {
       "id": "inspect_official",
@@ -94,17 +94,17 @@
       ],
       "status": "done",
       "note": "libil2cpp.so=216,663,520 B；global-metadata.dat=44,172,880 B（静态首 8 字节 94437212184b9eec，非 af1bb1fa ⇒ 静态不可解析）；libSDKloading/libtoolChecker/libSRPatch 全空 ⇒ 确非斌哥包。脚本内的 rg 已修为 grep -E（本机无 ripgrep）。",
+      "done_at": "2026-12-03 16:37:43",
       "artifacts": {
         "E:/nixiang/06_dumped/明日方舟/official/static_inspect/zip_entries.txt": {
-          "md5": "213ce881782e9706d953670e77e40e11"
+          "md5": "6b8405109bf23f80b775379b5895991c"
         },
         "E:/nixiang/06_dumped/明日方舟/official/static_inspect/static_identity.json": {
-          "md5": "480e89397a2ef4813b7d36bb9e4c14bd"
+          "md5": "6c6ae9fad606c1e0799e7883af21d263"
         }
       },
-      "done_at": "2026-11-27 01:51:57",
       "inputs": {
-        "E:/nixiang/04_scripts/明日方舟/official_apk.json": "4f20124c043c32708816f117be628636"
+        "E:/nixiang/04_scripts/明日方舟/official_apk.json": "d6ac5bc70d0aecd2230e1d85990e1636"
       }
     },
     {
@@ -129,19 +129,23 @@
       ],
       "status": "done",
       "note": "静态修复替代运行时 dump：官方 global-metadata.dat 是弱混淆（首 8 字节固定标记 + 每 64 KiB 内 [4096,20480) 窗口 XOR 0x66），metadata_fix_mrfzz.py 三步还原 + 全表自检。本轮实测：types=50548 / methods=307867 / td=0x5c，method_count 与 declaringType 分组 50548/50548=100%，类型 token 0x02、方法 token 0x06 全一致，字节级等于抓点轮验证过的副本（sha256=9d826df0…c61a）。运行时 dump 降级为兜底，仅在静态修复自检不自洽时使用（dump_official_runtime_mrfzz.sh 仍需真机进程 + root，不可复现）。",
-      "done_at": "2026-11-27 01:40:45",
+      "done_at": "2026-12-03 16:38:09",
       "artifacts": {
         "E:/nixiang/06_dumped/明日方舟/official/static_meta/global-metadata.fixed.dat": {
-          "md5": "d34e5909567cc22be4979b3e6c651527"
+          "md5": "d2c646a876ee797c225cd6888fa5e655"
         },
         "E:/nixiang/06_dumped/明日方舟/official/static_meta/meta_fix.json": {
-          "md5": "eee918f63134855059835db8fcaad150"
+          "md5": "accdc937e7d6c77f84e3768a72668407"
         }
+      },
+      "inputs": {
+        "E:/nixiang/06_dumped/明日方舟/official/static_inspect/zip_entries.txt": "6b8405109bf23f80b775379b5895991c",
+        "E:/nixiang/06_dumped/明日方舟/official/static_inspect/static_identity.json": "6c6ae9fad606c1e0799e7883af21d263"
       }
     },
     {
       "id": "anchor_check",
-      "name": "2.7.91 锚点核验（11 条按名解析锚点，自研 metadata 解析器）",
+      "name": "2.8.01 锚点核验（11 条按名解析锚点，自研 metadata 解析器）",
       "requires": [
         "dump_official_runtime"
       ],
@@ -154,27 +158,27 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/10_docs/明日方舟/抓点_锚点_2.7.91.json"
+          "path": "E:/nixiang/10_docs/明日方舟/抓点_锚点_2.8.01.json"
         },
         {
           "type": "file_exists",
-          "path": "E:/nixiang/10_docs/明日方舟/锚点核验_2.7.91.md"
+          "path": "E:/nixiang/10_docs/明日方舟/锚点核验_2.8.01.md"
         }
       ],
       "status": "done",
+      "done_at": "2026-12-03 16:38:13",
       "artifacts": {
-        "E:/nixiang/10_docs/明日方舟/抓点_锚点_2.7.91.json": {
-          "md5": "b67dc80f632d7ffae422d1112ed891e7"
+        "E:/nixiang/10_docs/明日方舟/抓点_锚点_2.8.01.json": {
+          "md5": "98acb957475da09862cd0fb242674d15"
         },
-        "E:/nixiang/10_docs/明日方舟/锚点核验_2.7.91.md": {
-          "md5": "6b96026cc6b58c350dcf664188599409"
+        "E:/nixiang/10_docs/明日方舟/锚点核验_2.8.01.md": {
+          "md5": "64fc33687451f6e25b605aadf94bc9dd"
         }
       },
       "inputs": {
-        "E:/nixiang/06_dumped/明日方舟/official/static_meta/global-metadata.fixed.dat": "d34e5909567cc22be4979b3e6c651527",
-        "E:/nixiang/06_dumped/明日方舟/official/static_meta/meta_fix.json": "eee918f63134855059835db8fcaad150"
-      },
-      "done_at": "2026-11-27 01:52:44"
+        "E:/nixiang/06_dumped/明日方舟/official/static_meta/global-metadata.fixed.dat": "d2c646a876ee797c225cd6888fa5e655",
+        "E:/nixiang/06_dumped/明日方舟/official/static_meta/meta_fix.json": "accdc937e7d6c77f84e3768a72668407"
+      }
     },
     {
       "id": "impl_mod",
@@ -209,7 +213,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-11-27 01:47:24",
+      "done_at": "2026-12-03 16:38:22",
       "artifacts": {
         "E:/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/ArknightsMod.cpp": {
           "md5": "883613287cbd69aca1898c76de1fa812"
@@ -222,7 +226,7 @@
         }
       },
       "inputs": {
-        "E:/nixiang/10_docs/明日方舟/抓点_锚点_2.7.91.json": "b67dc80f632d7ffae422d1112ed891e7"
+        "E:/nixiang/10_docs/明日方舟/抓点_锚点_2.8.01.json": "98acb957475da09862cd0fb242674d15"
       }
     },
     {
@@ -250,10 +254,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-11-03 15:11:22",
+      "done_at": "2026-12-03 17:47:30",
       "artifacts": {
         "E:/nixiang/mod菜单/starry-mod-menu/libs_mrfzz/arm64-v8a/libstarry_magic.so": {
-          "md5": "b10f930fc23200cd2fc431c6f7ff77b8"
+          "md5": "118c98a32d6bfe864678f6dc9de0d8be"
         }
       },
       "inputs": {
@@ -275,7 +279,7 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-unsigned.apk"
+          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-unsigned.apk"
         },
         {
           "type": "file_exists",
@@ -284,19 +288,17 @@
       ],
       "status": "done",
       "note": "manifest 必须保留官方 com.u8.sdk.U8Application 与 androidx.core.app.CoreComponentFactory（provider-only）；出现 StarryApp/SignSpoofAppComponentFactory 即 ACE 启动击杀（2.7.71 实测 12s SIGSEGV / 11s SIGBUS）。",
-      "failed_at": "2026-11-27 00:34:14",
-      "error": "preflight 机器关未通过（语法/格式错误，修复后重跑）",
-      "done_at": "2026-11-27 00:54:43",
+      "done_at": "2026-12-03 18:00:10",
       "artifacts": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-unsigned.apk": {
-          "md5": "80c9d648e754565cd962c4ba49897a41"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-unsigned.apk": {
+          "md5": "be0204d376db279d8901c0c9c1417552"
         },
         "E:/nixiang/07_patched/明日方舟/surgical/classes6.dex": {
-          "md5": "e6273a60eecadf1cd29d2bd00879b4c1"
+          "md5": "6075b9e99e9394fa3f44c2d1e5d288e8"
         }
       },
       "inputs": {
-        "E:/nixiang/mod菜单/starry-mod-menu/libs_mrfzz/arm64-v8a/libstarry_magic.so": "c0d5779a3136980c154b2bb9773d2b3f"
+        "E:/nixiang/mod菜单/starry-mod-menu/libs_mrfzz/arm64-v8a/libstarry_magic.so": "118c98a32d6bfe864678f6dc9de0d8be"
       }
     },
     {
@@ -312,19 +314,19 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-11-27 00:54:47",
+      "done_at": "2026-12-03 18:00:58",
       "artifacts": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk": {
-          "md5": "fce95375eb1f9f39360682614271ca10"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk": {
+          "md5": "75e71da7e686ee44325410a71a99dde1"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-unsigned.apk": "80c9d648e754565cd962c4ba49897a41",
-        "E:/nixiang/07_patched/明日方舟/surgical/classes6.dex": "e6273a60eecadf1cd29d2bd00879b4c1"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-unsigned.apk": "be0204d376db279d8901c0c9c1417552",
+        "E:/nixiang/07_patched/明日方舟/surgical/classes6.dex": "6075b9e99e9394fa3f44c2d1e5d288e8"
       }
     },
     {
@@ -333,25 +335,25 @@
       "requires": [
         "sign"
       ],
-      "command": "bash '04_scripts/_common/check_release_apk.sh' --apk '08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk' --game '明日方舟' --expect-vn '2.7.91' --expect-vc '210' && bash '04_scripts/_common/gate_note.sh' 明日方舟 G1 通过 'check_release_apk: 非 debuggable、无诊断禁用串、versionName/versionCode 一致（2.7.91/210）'",
+      "command": "bash '04_scripts/_common/check_release_apk.sh' --apk '08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk' --game '明日方舟' --expect-vn '2.8.01' --expect-vc '220' && bash '04_scripts/_common/gate_note.sh' 明日方舟 G1 通过 'check_release_apk: 非 debuggable、无诊断禁用串、versionName/versionCode 一致（2.8.01/220）'",
       "preflight": [
         "04_scripts/_common/check_release_apk.sh"
       ],
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-11-27 00:54:55",
+      "done_at": "2026-12-03 18:01:19",
       "artifacts": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk": {
-          "md5": "fce95375eb1f9f39360682614271ca10"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk": {
+          "md5": "75e71da7e686ee44325410a71a99dde1"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk": "fce95375eb1f9f39360682614271ca10"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk": "75e71da7e686ee44325410a71a99dde1"
       }
     },
     {
@@ -364,19 +366,19 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk"
         }
       ],
       "status": "done",
       "note": "2.7.71 轮：JNI 配套检查因 RegisterNatives 名称被 OBFUSCATE(...) 包裹而 SKIP，另用 llvm-nm -D 确认 so 导出 JNI_OnLoad，并逐项确认 ModBridge.java 的 19 个 native 声明均在 classes6.dex 中；运行时 19/19 注册仍是 G2 NOT PROVEN。",
-      "done_at": "2026-11-27 01:47:32",
+      "done_at": "2026-12-03 18:01:40",
       "artifacts": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk": {
-          "md5": "fce95375eb1f9f39360682614271ca10"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk": {
+          "md5": "75e71da7e686ee44325410a71a99dde1"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk": "fce95375eb1f9f39360682614271ca10"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk": "75e71da7e686ee44325410a71a99dde1"
       }
     },
     {
@@ -397,14 +399,14 @@
       ],
       "status": "done",
       "note": "用户已授权（硬约束 ③）：官方包签名与我们的 starry 签名不一致 ⇒ 需 MRFZZ_ALLOW_UNINSTALL=1 走 pm uninstall --user 0 后重装，会清除游戏数据。装机后按 AGENTS 跑 post_install_precheck.sh + flight_recorder.sh，并请用户冷启动实测。",
-      "done_at": "2026-11-27 01:47:48",
+      "done_at": "2026-12-03 18:02:47",
       "artifacts": {
         "E:/nixiang/04_scripts/明日方舟/.install_ok": {
-          "md5": "6427083b835a79555808e2155fb1654e"
+          "md5": "812aee5c61309bdafa9baf0d916a4fb7"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/明日方舟/明日方舟_2.7.91_surgical-releaseSigned.apk": "fce95375eb1f9f39360682614271ca10"
+        "E:/nixiang/08_output/明日方舟/明日方舟_2.8.01_surgical-releaseSigned.apk": "75e71da7e686ee44325410a71a99dde1"
       }
     }
   ]

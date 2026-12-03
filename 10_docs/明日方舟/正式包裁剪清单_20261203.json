@@ -1,0 +1,15 @@
+{
+  "game_dir": "E:/nixiang/08_output/明日方舟",
+  "keep": "明日方舟_2.8.01_surgical-releaseSigned.apk",
+  "keep_size": 2002553927,
+  "keep_md5": "75e71da7e686ee44325410a71a99dde1",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "明日方舟_2.8.01_surgical-unsigned.apk",
+      "size": 2002132296,
+      "md5": "be0204d376db279d8901c0c9c1417552"
+    }
+  ],
+  "removed_count": 1
+}

@@ -97,7 +97,7 @@ SO_PREBUILT="${MRFZZ_SO:-$STARRY_SRC/libs_mrfzz/arm64-v8a/libstarry_magic.so}"
 [[ -f "$SO_PREBUILT" ]] \
   || { echo "ERROR: missing modern so ${SO_PREBUILT}（先跑 mrfzz_build_so.sh）" >&2; exit 1; }
 echo "[check] modern so = $SO_PREBUILT ($(md5 -q "$SO_PREBUILT"))"
-ACTUAL_MD5="$(md5 -q "$ORIG_APK")"
+ACTUAL_MD5="$(md5 -q "$ORIG_APK" | tr -d '\\')"   # md5sum 对含反斜杠的 Windows 路径输出行首 `\` 转义，不去掉会永不相等
 [[ "$ACTUAL_MD5" == "$ORIG_MD5" ]] \
   || { echo "ERROR: 官包指纹不符 ${ACTUAL_MD5}（期望 ${ORIG_MD5}）" >&2; exit 1; }
 
@@ -153,7 +153,7 @@ if [ "$NIXIANG_HOST" = "win" ]; then
   echo "  gradle: $GRADLE_BAT (offline)"
   # Win 上只能走 gradle.bat；且它要求 JAVA_HOME 是 Windows 形式（POSIX 路径会被判非法）
   ( cd "$WORK/starry" && JAVA_HOME="$(cygpath -w "$JAVA_HOME")" \
-      cmd.exe /c "$(cygpath -w "$GRADLE_BAT") assembleRelease --offline --console=plain" )
+      cmd.exe //c "$(cygpath -w "$GRADLE_BAT") assembleRelease --offline --console=plain" )
 else
   ( cd "$WORK/starry" && ./gradlew assembleRelease --console=plain )
 fi
@@ -240,6 +240,7 @@ print("\n".join(names))
 PY
 NATIVE_TOTAL=0
 while IFS= read -r m; do
+  m="${m%$'\r'}"      # Windows python 的 print 输出 CRLF，不剥 \r 会让 grep 永不命中
   [ -n "$m" ] || continue
   NATIVE_TOTAL=$((NATIVE_TOTAL + 1))
   LC_ALL=C grep -aqF "$m" "$WORK/classes6.dex" \

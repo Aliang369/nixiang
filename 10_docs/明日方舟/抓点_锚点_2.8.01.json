@@ -2,17 +2,17 @@
   "schema": "nixiang.starry.anchor.v1",
   "game": "明日方舟",
   "game_id": "mrfzz",
-  "version_name": "2.7.91",
-  "version_code": "210",
-  "generated_at": "2026-11-27T01:42:25",
+  "version_name": "2.8.01",
+  "version_code": "220",
+  "generated_at": "2026-12-03T16:38:12",
   "serial": "emulator-5554",
-  "metadata": "06_dumped\\明日方舟\\official\\static_meta\\global-metadata.fixed.dat",
+  "metadata": "E:\\nixiang\\06_dumped\\明日方舟\\official\\static_meta\\global-metadata.fixed.dat",
   "metadata_magic": "0xfab11baf",
   "metadata_version": 24,
   "method_def_size": 92,
   "type_table_crosscheck": {
-    "types_with_method_start": 44081,
-    "method_count_equal_grouped": 44081
+    "types_with_method_start": 44478,
+    "method_count_equal_grouped": 44478
   },
   "source_of_truth": "mod菜单/starry-mod-menu/app/src/main/jni/Games/ArknightsMod.cpp",
   "summary": {
@@ -37,8 +37,8 @@
         388
       ],
       "resolve": "Torappu.Battle.Entity",
-      "type_index": 10319,
-      "methods_total": 394,
+      "type_index": 10400,
+      "methods_total": 399,
       "verdict": "ok_inherited",
       "owner": "Torappu.Battle.BObject",
       "chain": [
@@ -66,7 +66,7 @@
         416
       ],
       "resolve": "Torappu.Battle.BattleFormula",
-      "type_index": 10189,
+      "type_index": 10265,
       "methods_total": 18,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
@@ -85,8 +85,8 @@
         432
       ],
       "resolve": "Torappu.Battle.Entity",
-      "type_index": 10319,
-      "methods_total": 394,
+      "type_index": 10400,
+      "methods_total": 399,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
       "static": false,
@@ -104,8 +104,8 @@
         446
       ],
       "resolve": "Torappu.Battle.Enemy",
-      "type_index": 11539,
-      "methods_total": 347,
+      "type_index": 11661,
+      "methods_total": 349,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
       "static": false,
@@ -123,8 +123,8 @@
         460
       ],
       "resolve": "Torappu.Battle.Entity",
-      "type_index": 10319,
-      "methods_total": 394,
+      "type_index": 10400,
+      "methods_total": 399,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
       "static": false,
@@ -142,7 +142,7 @@
         474
       ],
       "resolve": "Torappu.Battle.Tile",
-      "type_index": 10851,
+      "type_index": 10963,
       "methods_total": 159,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
@@ -161,7 +161,7 @@
         489
       ],
       "resolve": "Torappu.Battle.Deck+Card",
-      "type_index": 10265,
+      "type_index": 10341,
       "methods_total": 124,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
@@ -180,7 +180,7 @@
         492
       ],
       "resolve": "Torappu.Battle.Deck+TokenCard",
-      "type_index": 10267,
+      "type_index": 10343,
       "methods_total": 47,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
@@ -199,8 +199,8 @@
         509
       ],
       "resolve": "Torappu.Battle.Entity",
-      "type_index": 10319,
-      "methods_total": 394,
+      "type_index": 10400,
+      "methods_total": 399,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
       "static": false,
@@ -218,7 +218,7 @@
         513
       ],
       "resolve": "Torappu.Battle.BasicSkill",
-      "type_index": 11056,
+      "type_index": 11169,
       "methods_total": 145,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
@@ -237,7 +237,7 @@
         516
       ],
       "resolve": "Torappu.Battle.BasicSkill",
-      "type_index": 11056,
+      "type_index": 11169,
       "methods_total": 145,
       "verdict": "ok",
       "evidence": "metadata:类型自身方法命中，argc 一致",
