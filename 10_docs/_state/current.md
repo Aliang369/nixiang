@@ -5,13 +5,14 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 115 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 116 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
+| [战双帕弥什](games/战双帕弥什.md) | 2026-12-03 | 🟡 com.kurogame.haru.hero 4.9.1 TapTap：结算判定=服务端权威（客户端周期上行操作流 SendOperationCheck+帧哈希 DoCheck 双通道），弹窗=网络回包触发；客户端行为拦截四路线全证伪（数值/状态/定怪/怪不攻击均 (0)）；第十四轮做唯一剩余方向=开战前把 Life 的 value+max 同步抬到 999999（v19，Life 不在 XNpc.Hash 内故不破哈希），已就位待重启装载+一局裁决｜详见 10_docs/战双帕弥什/功能开发交接.md §16 |
 | [模拟三国城](games/模拟三国城.md) | 2026-11-30 | 🟡 1.09 TapTap 星光包：免广告（GDScript 接管 AD_mokuai 信号链）+ 无限铜币/元宝（autoload 反射 GameServer），真机三项实测通过 |
 | [幻想九霄](games/幻想九霄.md) | 2026-11-29 | 🟡 1.0.212 TapTap 星光版（热更后重标）：HotFix.dll 换版 ffca5ba4，A/A' 改 0x48A4D/0x19722C，so 5bc86b3d；雷电 houdini 崩、小米真机通过 |
 | [无悔华夏4399](games/无悔华夏4399.md) | 2026-11-27 | 🟡 3.8.305 无壳星光包已出并清装，RVA 按 2a1d493e… 重标 40 常量，用户实测 11 项功能全部正常 |

@@ -1,0 +1,11 @@
+{
+  "template_id": "zspms",
+  "name": "战双帕弥什",
+  "package": "com.kurogame.haru.hero",
+  "source": "Games/ZspmsEntry.cpp GameMod_Get",
+  "features": [
+    {"feat_num": 1, "name": "无敌"},
+    {"feat_num": 2, "name": "秒杀"},
+    {"feat_num": 3, "name": "无限能量"}
+  ]
+}
