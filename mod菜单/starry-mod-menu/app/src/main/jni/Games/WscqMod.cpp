@@ -70,16 +70,16 @@ static VoidSelf_t      g_origEnemyCtr2Fix  = nullptr;
 // ② 字段偏移与 file_off（实测，禁止猜；换包必须重新抓点）
 // ============================================================
 enum : uintptr_t {
-    kFoEnemyGetHurt      = 0x13240B4,
-    kFoPlayerGetHurt     = 0x13C82C8,
-    kFoPlayerFixedUpdate = 0x13CA180,
-    kFoEnemyCtr2Fixed    = 0x138A280,
+    kFoEnemyGetHurt      = 0x13323C4,
+    kFoPlayerGetHurt     = 0x13D9644,
+    kFoPlayerFixedUpdate = 0x13DB4B4,
+    kFoEnemyCtr2Fixed    = 0x139B24C,
 };
 
 // 序言首 4 字节（小端）= 原版磁盘 so 实测值，防版本漂移挂错地址
 enum : uint32_t {
     kInsEnemyGetHurt  = 0xFC170FEC,
-    kInsPlayerGetHurt = 0x6DB92BEB,
+    kInsPlayerGetHurt = 0xFC190FEC,
     kInsPlayerFixed   = 0x6DBB23E9,
     kInsEnemyCtr2Fix  = 0x6DBA33ED,
 };

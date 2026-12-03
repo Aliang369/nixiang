@@ -126,7 +126,7 @@ MB_JAVA="$STARRY_SRC/app/src/main/java/com/starry/magic/bridge/ModBridge.java"
 [[ -f "$MB_JAVA" ]] || { echo "ERROR: missing $MB_JAVA" >&2; exit 1; }
 NATIVE_TOTAL=0
 NATIVE_MISS=0
-for m in $(LC_ALL=C grep -oE '\bnative[A-Za-z0-9_]+' "$MB_JAVA" | sort -u); do
+for m in $(LC_ALL=C grep -vE '^[[:space:]]*//' "$MB_JAVA" | LC_ALL=C grep -oE '\bnative[A-Za-z0-9_]+' | sort -u); do
   NATIVE_TOTAL=$((NATIVE_TOTAL + 1))
   LC_ALL=C grep -aqF "$m" "$WORK/$DEX_NAME" || {
     echo "ERROR: $DEX_NAME 缺 native 声明 $m" >&2
