@@ -334,3 +334,16 @@ SELECT event_type, identity, COUNT(*) FROM auth_events GROUP BY event_type, iden
 
 **不需要改表结构**。验证：`tail data/dropped_stats.jsonl` 的 `delta` 归零；
 `SELECT COUNT(*) FROM online_presence` 在 10 分钟内增长；看板总在线与 nginx 360 秒内独立 `device_id` 数一致。
+
+### 2026-12-04 设备日志显示账号邮箱 / 按账号与游戏筛选
+
+**只改代码，不需要改表结构、不需要回填**：账号事件的 `wp_user_id` 自 2026-12-01 起已落库，
+渲染时按 `wp_user_id` 一次 `IN` 查询 `wp_59226015.wp_users`（只读）补邮箱与用户名。
+
+- 列表与设备详情的「卡密/账号」列：账号显示邮箱（点击复制），社区库不可用或账号已删除时回退 `账号#ID`；
+- 筛选项新增：账号（邮箱或用户名，精确）、游戏；后端参数分别为 `account` 与 `game_id`；
+- 社区库不可用只影响邮箱显示与账号筛选（筛选明确返回 503），设备日志本身不 500；
+- 前端 `events.js` 版本号已 bump（`index.html` `?v=9`），部署后强刷一次。
+
+验证：部署后打开设备日志，账号行显示社区邮箱；按邮箱筛选能收敛到该账号的事件；
+`python -m unittest discover -s tests` 全绿（顺带修正了 `test_cert_whitelist` 里 2026-11-24 热修前遗留的过期断言）。

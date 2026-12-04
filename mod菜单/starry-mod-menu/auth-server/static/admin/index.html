@@ -389,7 +389,7 @@
         <div class="panel">
           <div class="toolbar">
             <h3>设备日志</h3>
-            <span class="muted" id="ev-note">仅管理员可见；设备号列表打码、点设备号复制完整值；「身份」列区分卡密与游客（游客=没登录过卡密的设备）</span>
+            <span class="muted" id="ev-note">仅管理员可见；设备号列表打码、点设备号复制完整值；「身份」列区分卡密/账号/游客，账号在「卡密/账号」列显示社区邮箱</span>
           </div>
           <div class="filters">
             <div class="field grow">
@@ -399,6 +399,14 @@
             <div class="field">
               <label for="ev-card-id">卡内部 ID</label>
               <input id="ev-card-id" placeholder="如 12（留空=全部）" onkeydown="if(event.key==='Enter'){eventsPage=1;loadEvents()}" />
+            </div>
+            <div class="field grow">
+              <label for="ev-account">账号</label>
+              <input id="ev-account" placeholder="社区邮箱或用户名（精确，留空=全部）" onkeydown="if(event.key==='Enter'){eventsPage=1;loadEvents()}" />
+            </div>
+            <div class="field">
+              <label for="ev-game">游戏</label>
+              <div class="game-picker" data-gp="ev-game" data-empty="全部" data-allow-empty="1"></div>
             </div>
             <div class="field">
               <label for="ev-identity">身份</label>
@@ -443,7 +451,7 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>时间</th><th>事件</th><th>身份</th><th>结果</th><th>设备</th><th>游戏</th><th>卡密</th><th>原因</th><th>IP</th><th>重复</th><th></th></tr></thead>
+              <thead><tr><th>时间</th><th>事件</th><th>身份</th><th>结果</th><th>设备</th><th>游戏</th><th>卡密/账号</th><th>原因</th><th>IP</th><th>重复</th><th></th></tr></thead>
               <tbody id="events-body"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>
             </table>
           </div>
@@ -549,7 +557,7 @@
   <script src="/admin/js/time-picker.js?v=3"></script>
   <script src="/admin/js/core.js?v=7"></script>
   <script src="/admin/js/audit.js?v=2"></script>
-  <script src="/admin/js/events.js?v=8"></script>
+  <script src="/admin/js/events.js?v=9"></script>
   <script src="/admin/js/requests.js?v=3"></script>
   <script src="/admin/js/wishes.js?v=1"></script>
   <script src="/admin/js/features.js?v=3"></script>

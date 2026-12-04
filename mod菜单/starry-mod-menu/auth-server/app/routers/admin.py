@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -45,7 +46,7 @@ from ..security import create_admin_token, hash_password, utcnow, verify_passwor
 from ..models import AdminUser
 from ..deviceid import mask_card_key, mask_device_id, trusted_device_clause
 from ..config import get_settings
-from ..services import dropstats
+from ..services import dropstats, wp_auth
 from ..services.events import failure_overflow_since_start
 from ..services.presence import clear_card_presence
 from ..services.feature_sync import sync_game_features
@@ -66,6 +67,8 @@ from ..security_guard import (
     clear_login_failures,
     record_login_failure,
 )
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/v1/admin", tags=["admin"])
 
@@ -1414,14 +1417,35 @@ def _card_key_map(db: Session, card_ids) -> dict[int, str]:
     }
 
 
-def _event_dict(r: AuthEvent, card_keys: dict[int, str] | None = None) -> dict:
+def _account_map(db: Session, wp_user_ids) -> dict[int, dict]:
+    """按 wp_user_id 批量补社区账号（设备日志显示邮箱用）。
+
+    社区库不可用时返回空表：设备日志降级回「账号#ID」，列表不因跨库查询失败而 500。
+    """
+    ids = {int(u) for u in wp_user_ids if u}
+    if not ids:
+        return {}
+    try:
+        return wp_auth.find_wp_users_by_ids(ids)
+    except wp_auth.WpLookupError as exc:
+        log.warning("设备日志补账号失败（社区库不可用）：%s", exc)
+        return {}
+
+
+def _event_dict(
+    r: AuthEvent,
+    card_keys: dict[int, str] | None = None,
+    accounts: dict[int, dict] | None = None,
+) -> dict:
     """事件对外表示：设备号打码、detail 再脱敏。
 
     卡密明文单独从 card_keys 现查（require_admin 才可达），不写回事件表：
     - card_key：现存卡密明文，便于管理员搜索/核对；
     - card_deleted：card_id 有值但卡已删除（明文已不可回填，只能给内部 ID）。
+    账号事件同理，邮箱/用户名从 accounts 现查（社区库不可用时为 None）。
     """
     key = (card_keys or {}).get(r.card_id) if r.card_id else None
+    account = (accounts or {}).get(r.wp_user_id) if getattr(r, "wp_user_id", None) else None
     return {
         "id": r.id,
         "created_at": r.created_at.isoformat() if r.created_at else None,
@@ -1431,6 +1455,9 @@ def _event_dict(r: AuthEvent, card_keys: dict[int, str] | None = None) -> dict:
         "identity": getattr(r, "identity", None),
         # 2026-12-01：社区账号事件带 wp_user_id（卡密/游客为 NULL），设备日志据此显示账号主体
         "wp_user_id": getattr(r, "wp_user_id", None),
+        # 2026-12-04：账号邮箱/用户名单独从社区库现查（只读、管理员接口），供设备日志定位用户
+        "account_email": (account or {}).get("user_email"),
+        "account_username": (account or {}).get("user_login"),
         "game_id": r.game_id,
         "device_id": mask_device_id(r.device_id),
         # 完整值供管理端列表「点击复制」与详情回查（接口本身 require_admin）；列表**展示**仍用打码值
@@ -1455,6 +1482,7 @@ def list_events(
     device_id: str | None = None,
     card_id: int | None = None,
     game_id: str | None = None,
+    account: str | None = None,
     event_type: str | None = None,
     result: str | None = None,
     identity: str | None = None,
@@ -1465,9 +1493,10 @@ def list_events(
     _: dict = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """按设备/游戏/类型/结果/时间查客户端事件（仅管理员）。
+    """按设备/游戏/账号/类型/结果/时间查客户端事件（仅管理员）。
 
     - device_id 需传**完整原值**过滤（返回体里打码，避免列表页泄露完整设备号）；
+    - account 传社区邮箱或用户名（精确匹配），后端解析成 wp_user_id 后过滤；
     - detail 不返回卡密/密码/token，历史明文按掩码回显。
     """
     page, page_size = _clamp_page(page, page_size)
@@ -1479,6 +1508,17 @@ def list_events(
         q = q.filter(AuthEvent.card_id == int(card_id))
     if game_id and game_id.strip():
         q = q.filter(AuthEvent.game_id == game_id.strip())
+    # 2026-12-04：按社区账号筛选（邮箱或用户名，精确匹配）；解析不到就返回空页，
+    # 社区库不可用则明确 503，不把「查不到」伪装成「没有记录」。
+    account_q = (account or "").strip()
+    if account_q:
+        try:
+            user = wp_auth.find_wp_user(account_q)
+        except wp_auth.WpLookupError as exc:
+            raise HTTPException(503, "社区库不可用，无法按账号筛选") from exc
+        if user is None:
+            return {"ok": True, "data": [], "meta": _page_meta(0, 1, page_size)}
+        q = q.filter(AuthEvent.wp_user_id == int(user["id"]))
     if event_type and event_type.strip():
         q = q.filter(AuthEvent.event_type == event_type.strip())
     if result and result.strip():
@@ -1500,9 +1540,10 @@ def list_events(
         .all()
     )
     keys = _card_key_map(db, [r.card_id for r in rows])
+    accounts = _account_map(db, [r.wp_user_id for r in rows])
     return {
         "ok": True,
-        "data": [_event_dict(r, keys) for r in rows],
+        "data": [_event_dict(r, keys, accounts) for r in rows],
         "meta": _page_meta(total, page, page_size),
     }
 
@@ -1539,6 +1580,25 @@ def device_detail(
             ts = ts.replace(tzinfo=timezone.utc)
         return (now_utc - ts).total_seconds() <= int(get_settings().online_window_seconds or 90)
 
+    presence_rows = (
+        db.query(OnlinePresence)
+        .filter(OnlinePresence.device_id == did)
+        .order_by(OnlinePresence.last_seen_at.desc())
+        .all()
+    )
+    events = (
+        db.query(AuthEvent)
+        .filter(AuthEvent.device_id == did)
+        .order_by(AuthEvent.created_at.desc(), AuthEvent.id.desc())
+        .limit(30)
+        .all()
+    )
+    # 2026-12-04：在线行与事件里可能同时出现多个账号，合并后只查一次社区库
+    accounts = _account_map(
+        db,
+        [getattr(p, "wp_user_id", None) for p in presence_rows]
+        + [getattr(e, "wp_user_id", None) for e in events],
+    )
     presences = [
         {
             "game_id": p.game_id,
@@ -1560,16 +1620,19 @@ def device_detail(
                 else game_modes.get(p.game_id) == "card"
             ),
             "wp_user_id": getattr(p, "wp_user_id", None),
+            "account_email": (accounts.get(getattr(p, "wp_user_id", None)) or {}).get(
+                "user_email"
+            ),
+            "account_username": (accounts.get(getattr(p, "wp_user_id", None)) or {}).get(
+                "user_login"
+            ),
             "is_online": _online(p),
             "created_at": p.created_at.isoformat() if getattr(p, "created_at", None) else None,
             "card_verified_at": p.card_verified_at.isoformat()
             if getattr(p, "card_verified_at", None)
             else None,
         }
-        for p in db.query(OnlinePresence)
-        .filter(OnlinePresence.device_id == did)
-        .order_by(OnlinePresence.last_seen_at.desc())
-        .all()
+        for p in presence_rows
     ]
     bindings = []
     for b in (
@@ -1590,13 +1653,6 @@ def device_detail(
                 "bound_at": b[0].bound_at.isoformat() if b[0].bound_at else None,
             }
         )
-    events = (
-        db.query(AuthEvent)
-        .filter(AuthEvent.device_id == did)
-        .order_by(AuthEvent.created_at.desc(), AuthEvent.id.desc())
-        .limit(30)
-        .all()
-    )
     last_ok = next(
         (e for e in events if e.event_type == "login_ok" and (e.result or "ok") == "ok"), None
     )
@@ -1608,7 +1664,10 @@ def device_detail(
             "device_id_full": did,
             "presences": presences,
             "bindings": bindings,
-            "events": [_event_dict(e, _card_key_map(db, [e.card_id for e in events])) for e in events],
+            "events": [
+                _event_dict(e, _card_key_map(db, [e.card_id for e in events]), accounts)
+                for e in events
+            ],
             "last_success_at": last_ok.created_at.isoformat() if last_ok and last_ok.created_at else None,
             "last_failure_at": last_fail.created_at.isoformat() if last_fail and last_fail.created_at else None,
         },

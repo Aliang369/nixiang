@@ -25,10 +25,10 @@ import logging
 import threading
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 import bcrypt
-from sqlalchemy import create_engine, text
+from sqlalchemy import bindparam, create_engine, text
 from sqlalchemy.engine import Engine, make_url
 
 from ..config import get_settings
@@ -463,6 +463,37 @@ def find_wp_user_by_id(user_id: int) -> Optional[dict[str, Any]]:
         "user_login": row["user_login"],
         "user_email": row["user_email"],
         "display_name": row["display_name"] or row["user_login"],
+    }
+
+
+def find_wp_users_by_ids(user_ids: Iterable[int]) -> dict[int, dict[str, Any]]:
+    """按 ID 批量取用户（后台设备日志补账号邮箱；一次 IN 查询，不逐条查库）。
+
+    返回 {wp_user_id: {id, user_login, user_email, display_name}}；
+    不存在的 ID 不出现在结果里，由调用方回退显示内部 ID。
+    """
+    ids = sorted({int(uid) for uid in user_ids if uid})
+    if not ids:
+        return {}
+    sql = text(
+        "SELECT ID AS id, user_login, user_email, display_name "
+        f"FROM {WP_PREFIX}users WHERE ID IN :ids"
+    ).bindparams(bindparam("ids", expanding=True))
+    try:
+        with get_wp_engine().connect() as conn:
+            rows = conn.execute(sql, {"ids": ids}).mappings().all()
+    except WpLookupError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - 连接/权限/语法错误统一按不可用处理
+        raise WpLookupError("社区库查询失败") from exc
+    return {
+        int(row["id"]): {
+            "id": int(row["id"]),
+            "user_login": row["user_login"],
+            "user_email": row["user_email"],
+            "display_name": row["display_name"] or row["user_login"],
+        }
+        for row in rows
     }
 
 

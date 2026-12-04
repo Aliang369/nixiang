@@ -38,6 +38,7 @@ from sqlalchemy import create_engine, text  # noqa: E402
 
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.models import AuthEvent, CardKey, FeatureFlag, Game, OnlinePresence, SessionToken  # noqa: E402
+from app.routers import admin as admin_router  # noqa: E402
 from app.services import auth_service, wp_auth  # noqa: E402
 
 Base.metadata.create_all(bind=engine)
@@ -398,6 +399,58 @@ class AccountLoginTest(unittest.TestCase):
         self.assertEqual(ev.reason, "bad_credentials")
         self.assertEqual(ev.identity, "account")
         self.assertEqual(ev.result, "deny")
+
+    # ------------------------------------------------ 设备日志：账号邮箱（2026-12-04）
+
+    def _events(self, **kwargs):
+        params = dict(
+            device_id=None, card_id=None, game_id=None, account=None, event_type=None,
+            result=None, identity=None, from_at=None, to_at=None,
+            page=1, page_size=50, _={}, db=self.db,
+        )
+        params.update(kwargs)
+        return admin_router.list_events(**params)
+
+    def test_find_wp_users_by_ids_batch(self):
+        out = wp_auth.find_wp_users_by_ids([WP_USER_ID, WP_USER_ID, 999999999])
+        self.assertEqual(list(out), [WP_USER_ID])
+        self.assertEqual(out[WP_USER_ID]["user_email"], WP_EMAIL)
+        self.assertEqual(out[WP_USER_ID]["user_login"], WP_LOGIN)
+        self.assertEqual(wp_auth.find_wp_users_by_ids([]), {})
+
+    def test_device_log_shows_account_email(self):
+        self._login()
+        out = self._events(game_id=self.gid)
+        row = next(r for r in out["data"] if r["wp_user_id"] == WP_USER_ID)
+        self.assertEqual(row["identity"], "account")
+        self.assertEqual(row["account_email"], WP_EMAIL)
+        self.assertEqual(row["account_username"], WP_LOGIN)
+
+    def test_device_log_account_filter_matches_email_and_username(self):
+        self._login()
+        by_email = self._events(game_id=self.gid, account=WP_EMAIL)
+        by_login = self._events(game_id=self.gid, account=WP_LOGIN)
+        missing = self._events(game_id=self.gid, account="no-such-user@example.com")
+        self.assertGreaterEqual(by_email["meta"]["total"], 1)
+        self.assertEqual(by_email["meta"]["total"], by_login["meta"]["total"])
+        self.assertEqual(missing["meta"]["total"], 0)
+        self.assertEqual(missing["data"], [])
+
+    def test_device_log_game_filter(self):
+        self._login()
+        self.assertGreaterEqual(self._events(game_id=self.gid)["meta"]["total"], 1)
+        self.assertEqual(self._events(game_id="no_such_game")["meta"]["total"], 0)
+
+    def test_device_log_degrades_when_wp_lookup_fails(self):
+        self._login()
+        with mock.patch.object(
+            wp_auth, "find_wp_users_by_ids", side_effect=wp_auth.WpLookupError("down")
+        ):
+            out = self._events(game_id=self.gid)
+        row = next(r for r in out["data"] if r["wp_user_id"] == WP_USER_ID)
+        self.assertIsNone(row["account_email"])
+        self.assertIsNone(row["account_username"])
+        self.assertEqual(row["wp_user_id"], WP_USER_ID)  # 回退信息仍在，前端显示 账号#ID
 
     def test_derive_wp_db_url_keeps_password(self):
         """派生社区库连接串必须保留真实口令：str(URL) 会把口令渲染成 '***'，生产上直接 1045。"""

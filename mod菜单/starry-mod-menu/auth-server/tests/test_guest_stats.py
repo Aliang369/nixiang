@@ -176,7 +176,8 @@ class TrustJudgeTest(unittest.TestCase):
         old = s.client_cert_sha256
         try:
             s.client_cert_sha256 = "aa" * 32
-            self.assertEqual(trust.judge(device_id=DEV32, cert_sha256=None), "bad_cert")
+            # 2026-11-24 热修：未携带证书跳过该判据（见 docs/DEPLOY.md），携带但不在白名单才拒绝
+            self.assertIsNone(trust.judge(device_id=DEV32, cert_sha256=None))
             self.assertEqual(trust.judge(device_id=DEV32, cert_sha256="bb" * 32), "bad_cert")
             self.assertIsNone(trust.judge(device_id=DEV32, cert_sha256="AA:" * 31 + "aa"))
         finally:

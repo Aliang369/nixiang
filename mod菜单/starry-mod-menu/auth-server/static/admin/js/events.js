@@ -60,15 +60,30 @@
 
     // 与卡密管理同款视觉/文案：code.card-key + title「点击复制」；复制走 document 事件委托
     // （不拼内联 JS，避免引号注入；escapeHtml 只做 HTML 编码，值走 data-copy 属性传回）
-    function keyCellHtml(key) {
+    function keyCellHtml(key, title) {
       const v = escapeHtml(key);
-      return `<code class="card-key" title="点击复制" tabindex="0" data-copy="${v}">${v}</code>`;
+      const t = escapeHtml(title || '点击复制');
+      return `<code class="card-key" title="${t}" tabindex="0" data-copy="${v}">${v}</code>`;
+    }
+
+    // 账号主体的展示：优先邮箱（可点击复制），社区库不可用/账号已删除才回退内部 ID
+    function accountCell(r) {
+      const uid = r.wp_user_id || r.wpUserId || '';
+      const name = r.account_username || r.accountUsername || ('#' + uid);
+      const email = r.account_email || r.accountEmail || '';
+      if (email) {
+        return keyCellHtml(email, `点击复制邮箱（账号 ${name}）`);
+      }
+      if (uid) {
+        return `<span class="muted" title="社区库不可用或账号已删除">账号#${uid}</span>`;
+      }
+      return '—';
     }
 
     function cardCell(r) {
       if (r.card_key) return keyCellHtml(r.card_key);
-      // 2026-12-01：账号登录的设备没有卡密；身份为 account 时在「卡密」列显示账号 ID
-      if (!r.card_id && r.wp_user_id) return `<span class="muted">账号#${r.wp_user_id}</span>`;
+      // 2026-12-04：账号登录的设备没有卡密；「卡密/账号」列显示社区邮箱，便于定位用户
+      if (!r.card_id && r.wp_user_id) return accountCell(r);
       if (r.card_id) return `<span class="muted">已删除（card#${r.card_id}）</span>`;
       return '—';
     }
@@ -84,7 +99,12 @@
         const toIso = tpISOString('ev-to', true);          // 结束时间含当天 23:59:59
         if (device) qs.set('device_id', device);
         if (/^\d+$/.test(cardId)) qs.set('card_id', cardId);  // 只传内部 ID，不传卡密明文
+        const account = document.getElementById('ev-account')?.value.trim() || '';
+        const gameId = (typeof getGamePickerValue === 'function')
+          ? getGamePickerValue('ev-game') : '';
         const identity = document.getElementById('ev-identity')?.value || '';
+        if (account) qs.set('account', account);
+        if (gameId) qs.set('game_id', gameId);
         if (type) qs.set('event_type', type);
         if (identity) qs.set('identity', identity);
         if (result) qs.set('result', result);
@@ -174,6 +194,8 @@
           game: p.game_id, cardId: p.card_id || null, bind: b || null,
           online: p.is_online, verified: p.card_verified_at,
           seen: p.last_seen_at, created: p.created_at,
+          identity: p.identity || null, wpUserId: p.wp_user_id || null,
+          accountEmail: p.account_email || null, accountUsername: p.account_username || null,
         };
       });
       (d.bindings || []).forEach(b => {
@@ -196,9 +218,10 @@
           if (!body) return;
           const rows = mergeDetailRows(d).map(r => `
             <tr>
-              <td>${escapeHtml(r.game || '—')}</td>
-              <td>${r.cardId ? (r.bind && r.bind.key_code ? keyCellHtml(r.bind.key_code)
-                    : `<span class="muted">已删除（card#${r.cardId}）</span>`) : '—'}</td>
+          <td>${escapeHtml(r.game || '—')}</td>
+          <td>${r.cardId ? (r.bind && r.bind.key_code ? keyCellHtml(r.bind.key_code)
+                    : `<span class="muted">已删除（card#${r.cardId}）</span>`)
+                  : (r.wpUserId ? accountCell(r) : '—')}</td>
               <td>${escapeHtml(cardStatusLabel(r.bind && r.bind.status))}</td>
               <td>${onlineLabel(r.online)}</td>
               <td>${r.verified ? escapeHtml(fmtLocal(r.verified)) : '未验证'}</td>
@@ -212,7 +235,7 @@
             <td>${escapeHtml(formatEventType(e.event_type))}</td>
             <td>${escapeHtml(formatResult(e.result))}</td>
             <td>${escapeHtml(formatReason(e.event_type, e.reason))}</td>
-            <td>${e.card_key ? escapeHtml(e.card_key) : (e.card_id ? '已删除（card#' + e.card_id + '）' : '—')}</td></tr>`).join('');
+            <td>${cardCell(e)}</td></tr>`).join('');
           body.classList.remove('empty');
           body.innerHTML = `
             <h3>设备 ${d.device_id_full
@@ -222,13 +245,13 @@
             <p class="sub">最近成功：${d.last_success_at ? escapeHtml(fmtLocal(d.last_success_at)) : '—'} ·
                最近失败：${d.last_failure_at ? escapeHtml(fmtLocal(d.last_failure_at)) : '—'}</p>
             <div class="table-wrap"><table>
-              <thead><tr><th>游戏</th><th>卡密</th><th>状态</th><th>在线</th><th>最近验证</th>
+              <thead><tr><th>游戏</th><th>卡密/账号</th><th>状态</th><th>在线</th><th>最近验证</th>
                 <th>最后在线</th><th>首次观察</th><th>绑定时间</th><th>到期</th></tr></thead>
               <tbody>${rows || '<tr><td colspan="9" class="empty">无该设备记录</td></tr>'}</tbody></table></div>
             <div class="table-wrap"><table>
-              <thead><tr><th>时间</th><th>事件</th><th>结果</th><th>原因</th><th>卡密</th></tr></thead>
+              <thead><tr><th>时间</th><th>事件</th><th>结果</th><th>原因</th><th>卡密/账号</th></tr></thead>
               <tbody>${evs || '<tr><td colspan="5" class="empty">无事件</td></tr>'}</tbody></table></div>
-            <p class="sub">说明：设备数≠人数；「未验证」表示本服务没有其成功验证记录；首次观察为空的属历史行；已删除的卡只能显示内部 ID。</p>`;
+            <p class="sub">说明：设备数≠人数；「未验证」表示本服务没有其成功验证记录；首次观察为空的属历史行；已删除的卡/账号只能显示内部 ID。</p>`;
         })
         .catch(err => {
           const body = document.getElementById('dev-detail-body');

@@ -84,10 +84,11 @@ class AdminUiWiringTest(unittest.TestCase):
         self.assertIn("page === 'events'", self.html)
         self.assertIn("loadEvents()", self.html)
         for dom_id in (
-            "ev-device", "ev-type", "ev-result",
+            "ev-device", "ev-account", "ev-type", "ev-result",
             "ev-from-slot", "ev-to-slot", "events-body", "events-pager",
         ):
             self.assertIn(dom_id, self.ids, f"events.js 引用的 DOM id 缺失: {dom_id}")
+        self.assertIn('data-gp="ev-game"', self.html, "设备日志缺少游戏筛选器")
         # 详情改弹窗：不再有内嵌详情容器
         self.assertNotIn("event-detail", self.ids)
         # 表头至少包含时间/事件/设备/结果
@@ -96,6 +97,10 @@ class AdminUiWiringTest(unittest.TestCase):
         # 空态与错误态
         self.assertIn("暂无事件或无匹配项", self.events)
         self.assertIn("catch (e)", self.events)
+        # 2026-12-04：账号在「卡密/账号」列显示社区邮箱（可复制），查不到才回退内部 ID
+        self.assertIn("卡密/账号", self.html)
+        self.assertIn("account_email", self.events)
+        self.assertIn("账号#", self.events)
 
     def test_dashboard_restored_original_labels_and_no_extra_tile(self):
         self.assertIn("今日活跃", self.dash)
@@ -135,7 +140,7 @@ class AdminUiWiringTest(unittest.TestCase):
     def test_detail_merges_presence_and_binding_into_one_table(self):
         # 合并：不再有独立「绑定卡」表头，绑定信息并入主表列
         self.assertNotIn("<th>绑定卡</th>", self.events)
-        self.assertIn("<th>卡密</th><th>状态</th><th>在线</th>", self.events)
+        self.assertIn("<th>卡密/账号</th><th>状态</th><th>在线</th>", self.events)
         self.assertIn("<th>绑定时间</th><th>到期</th>", self.events)
         self.assertIn("mergeDetailRows", self.events)
 
@@ -184,7 +189,8 @@ class AdminUiWiringTest(unittest.TestCase):
         self.assertIn("escapeHtml(key)", self.events)
         # 复用卡密管理样式：code.card-key + title「点击复制」，不自造按钮/新文案
         self.assertIn('class="card-key"', self.events)
-        self.assertIn('title="点击复制"', self.events)
+        self.assertIn("'点击复制'", self.events)        # keyCellHtml 默认标题
+        self.assertIn('title="${t}"', self.events)
         self.assertNotIn(">复制</button>", self.events)
         # 键盘可用：Enter/Space 触发同一 copyText
         self.assertIn("e.key !== 'Enter' && e.key !== ' '", self.events)
