@@ -564,7 +564,8 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
                 "按 (游戏, 设备) 行记录：card=最近一次是卡密认证上报；account=最近一次是社区账号认证上报；"
                 "guest=最近一次是未认证上报。"
                 "总览里同一设备只要有一个游戏是 card/account 就计入对应认证类，"
-                "否则计入游客（三类互斥、按设备去重）"
+                "否则计入游客（三类互斥、按设备去重）。"
+                "账号模式游戏只统计 account 行：未登录/被顶掉的 guest 行不计入该游戏在线与活跃。"
             ),
             "data_note": (
                 "设备数≠人数；在线/活跃=online_presence 最后上报时间快照，不能还原任意历史日期，"

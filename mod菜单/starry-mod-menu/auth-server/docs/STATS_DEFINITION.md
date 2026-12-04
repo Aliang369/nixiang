@@ -41,6 +41,10 @@
 
 窗口值来自 `ONLINE_WINDOW_SECONDS`（默认 360，必须 > 心跳周期 300），看板接口返回 `online_window_seconds` 供前端展示。
 
+账号模式（`auth_mode='account'`）游戏只统计 `identity='account'` 的行：
+未登录、被新设备顶掉、会话撤销后的 `guest` 行不计入该游戏的总在线/活跃，
+也不计入全局总在线里（若该设备同时没有其它游戏在线的行）。
+
 ## 4. 可疑数据（一律丢弃）
 
 判定在 `app/services/trust.py`，命中即**不写在线表、不写事件明细**，只在本机累计次数：
