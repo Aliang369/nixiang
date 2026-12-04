@@ -1,24 +1,20 @@
 /* ================================================================
  *  ZzzEntry — 绝区零 注册表入口（MainModern.cpp 经 GameMod_Get 读取）
  *
- *  游戏：绝区零 com.miHoYo.Nap 3.2.0 (vc429)，arm64-v8a，Unity IL2CPP
- *  菜单四项（2026-10-07 用户「移动速度功能删除不需要改了」后定稿，禁扩张）：
- *    0 Toggle_无敌          池鸳同款站点 file 0x1151d138
- *    1 Toggle_无限技能      v1 站点未定稿（只记开关）
- *    2 Slider_伤害倍率:1:100:1
- *    3 Toggle_定怪          BehaviorManager.Tick file 0x19ce2164
+ *  游戏：绝区零 com.miHoYo.Nap 3.4.0 (vc451)，arm64-v8a，Unity IL2CPP
+ *  菜单两项（2026-12-04 用户令「删无敌/伤害倍率两项，不保留占位」，禁扩张）：
+ *    0 Toggle_无限技能      3.4.0 无限大招字节补丁 RVA 0x12b0f6e4（见 ZzzMod.cpp SyncUltGate）
+ *    1 Toggle_定怪          BehaviorManager.Tick 入口 file 0x1c0edccc
  *
  *  铁律：改菜单/调初始化节奏只改本文件；featureList 下标 = featNum（与 ZzzMod.h 对齐）；
- *        滑块 1 = 关闭，上限必须与 ZzzMod.h 的 *_MUL_MAX 一致。
+ *        本版两项均为 Toggle，无滑块项。
  * ================================================================ */
 #include "ModEntry.h"
 #include "ZzzMod.h"
 
 static const char* kZzz_Features[] = {
-    "Toggle_无敌",              // 0  ZZZ_FEAT_INV
-    "Toggle_无限技能",          // 1  ZZZ_FEAT_SKILL
-    "Slider_伤害倍率:1:100:1",  // 2  ZZZ_FEAT_DMG    上限 = ZZZ_DMG_MUL_MAX
-    "Toggle_定怪",              // 3  ZZZ_FEAT_FREEZE
+    "Toggle_无限技能",          // 0  ZZZ_FEAT_SKILL（无限大招字节补丁）
+    "Toggle_定怪",              // 1  ZZZ_FEAT_FREEZE（BehaviorManager.Tick 拦截）
 };
 
 extern "C" const StarryGameMod* const GameMod_Get() {

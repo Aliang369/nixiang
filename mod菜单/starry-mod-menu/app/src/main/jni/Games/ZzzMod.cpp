@@ -1,17 +1,22 @@
 /* ============================================================================
- *  星光菜单游戏模块 — 绝区零 3.2.0 (vc429) arm64-v8a  [ZzzMod.cpp]
+ *  星光菜单游戏模块 — 绝区零 3.4.0 (vc451) arm64-v8a  [ZzzMod.cpp]
  *
- *  站点全部来自 10_docs/绝区零/星空版站点定位_20261005.md 的实测反汇编：
- *    ① 无敌     file 0x12114318 = LFLFDPIEKIH（3.3.0 站点 RVA 0x12118318，32B 唯一）
- *              池鸳 handler 过滤条件：事件 +0x16(u16)==0x85（伤害事件） 且
- *              +0x38(u32)==玩家 actorId → 不调原函数 ⇒ 本模块同款过滤
- *    ② 伤害倍率 —— 3.3.0 未实现（no-op；属性写回链弃用，见 RealModuleReady 注释）；
- *              唯一调用者 file 0x8238550（先取 x0，再 fmov s0,s8 后 bl）⇒ (self, float)
- *    ③ 移动速度 file 0xfb2700c 函数内 3 条写指令（str s8,[x0,#0xf8] / str s8,[x0,#0x100] /
- *              strb w8,[x0,#0x104]），入口 hook 拿不到 s8 ⇒ 走 12B 原地桩 + 自带 handler
- *              【R20】功能已删（2026-10-07 用户令）：桩与看护全部停装，注释仅备查，禁止复活
- *    ④ 定怪     file 0x1aae0e1c = BehaviorManager.Tick（3.3.0 站点 RVA 0x1aae4e1c，32B 唯一）
- *    ⑤ 无限技能 v1 未定稿（候选 0x1391de04 三簇调用者，扣费点未确证）→ 只记开关，不挂 hook
+ *  交付口径（用户 2026-12-04，本轮二次收敛）：菜单**只留两项**——
+ *    0 Toggle_无限技能（无限大招）、1 Toggle_定怪。
+ *    无敌 / 伤害倍率 已按用户令**整项删除**（定义、开关处理、日志分支全删，不保留占位）：
+ *    菜单表见 ZzzEntry.cpp kZzz_Features，枚举见 ZzzMod.h ZzzFeat。
+ *    文件内仍留有 R29~R54 的受击/倍率**死代码**（Hook_Inv / DmgAttr* / Hook_EntAtk 等）：
+ *    既不注册也不被菜单驱动，链接期 --gc-sections 已丢弃，仅作静态分析备查（禁止复活）。
+ *  站点（3.4.0 实测，文件偏移空间）：
+ *    ① 无限大招 RVA 0x12b0f6e4（file 0x12b0b6e4），原字 0x1a9f87e0 → 0x52800020；
+ *       16B 上下文（cset w0,ls / ldr d8,[sp],#0x30 / ret / mov x20,xzr）全 so 唯一。
+ *    ② 定怪     BehaviorManager.Tick：函数 [RVA 0x1c0f1ccc, 0x1c0f1e18)，入口 file 0x1c0edccc；
+ *       序言 16B = fe57bea9 f44f01a9 e8e001f0 f40301aa（本 so 出现 2 次：入口 + 其后 0x14c
+ *       处的下一个函数开头 ⇒ 按【精确文件偏移】取 VA，不依赖序言唯一性定位）。
+ *    ③ 移动速度（2026-10-07 用户令删除）：桩与看护全部停装，注释仅备查，禁止复活。
+ *    ④ 无限大招之外的旧「无限技能」站点 0x1391de04 已弃用，本版不再引用。
+ *    类名读法（3.4.0 实测）：klass = *(void**)obj；name = *(char**)(klass + 0x58)
+ *      （+0x10/+0x20 是老布局，本 so 读不到 ⇒ SafeClassName 按 0x58→0x20→0x10 回退）。
  *
  *  ⚠️ 地址口径（2026-10-06 修正，MuMu 实战零命中事故）：
  *     站点用【文件偏移】空间；VA 必须取自 loader 真实模块（dl_iterate_phdr）的
@@ -59,14 +64,15 @@ using Il2Cpp::GetApi;
 //  ① 站点常量（文件偏移空间，禁改——换包必须重 dump 并回填序言校验）
 // ============================================================================
 enum : uintptr_t {
-    // 3.3.0（2026-10-22 重定位）：无敌入口 RVA 0x12118318（7v7 caller 对齐 + frida watch 23/60s）
+    // 3.3.0（2026-10-22 重定位）：无敌入口 RVA 0x12118318 —— 3.4.0 站点未定，本版**不注册、不校验**
     kFileOffInvEntry    = 0x12114318,
     // R34 实体 getter 三站（RVA-0x4000）
     kFileOffEntHp       = 0xa046370,   // RVA 0xa04a370 - 0x4000
     kFileOffEntAtk      = 0xa0463c0,   // RVA 0xa04a3c0 - 0x4000
     kFileOffEntCamp     = 0xa046410,   // RVA 0xa04a410 - 0x4000
-    // 3.3.0：定怪 = BehaviorManager.Tick，MethodInfo 堆表名字 Tick + 同类 78 方法语义确证
-    kFileOffFreezeEntry = 0x1aae0e1c,
+    // 3.4.0（vc451）：定怪 = BehaviorManager.Tick，函数 [RVA 0x1c0f1ccc, 0x1c0f1e18)
+    //   ⇒ 入口 file 0x1c0edccc（RVA - 0x4000；3.3.0 旧值 0x1aae0e1c 已作废）
+    kFileOffFreezeEntry = 0x1c0edccc,
     kFileOffMoveWrite   = 0xfb2700c,   // str s8,[x0,#0xf8]
     kFileOffMoveResume  = 0xfb27018,   // 原函数收尾（ldp x20,x19,[sp,#0x30]）
     kFileOffMoveApplyEntry = 0xfb26f14, // SetMoveSpeedRatio.apply entry (R5f hit diag)
@@ -82,11 +88,11 @@ enum : uintptr_t {
 //    2026-10-06 R3 实证：actor 链根正确 VA = 首段起点 + 0x1d749418；套 phdr 文件偏移公式得 +0xC000 → NULL。
 enum : uintptr_t {
     kRvaActorRoot       = 0x1d749418,  // 玩家 actorId 链根（RVA 空间）
-    kRvaUltGate         = 0x120faea4,  // 3.3.0：cset w0,ls → mov w0,#1（16B 上下文全 so 唯一）
+    kRvaUltGate         = 0x12b0f6e4,  // 3.4.0(vc451)：cset w0,ls → mov w0,#1（16B 上下文全 so 唯一；3.3.0 为 0x120faea4）
 };
 static const uint32_t kUltGateOrig  = 0x1a9f87e0u;   // cset  w0, ls（原字节）
 static const uint32_t kUltGatePatch = 0x52800020u;   // mov   w0, #1（池鸳写法，强制返回 true）
-// 3.3.0 站点 16B 上下文（cset w0,ls; ldr d8,[sp],#0x30; ret; mov x20,xzr）——全 so 唯一，装前校验
+// 3.4.0 站点 16B 上下文（cset w0,ls; ldr d8,[sp],#0x30; ret; mov x20,xzr）——全 so 唯一，装前校验
 static const uint32_t kUltGateCtx[4] = {0x1a9f87e0u, 0xfc4307e8u, 0xd65f03c0u, 0xaa1f03f4u};
 
 // R39（2026-10-25）：actor id 分带判据（三局实测，见 10_docs/绝区零/伤害结算定位_3.3.0_静态.md §12.2 / §14）
@@ -103,9 +109,10 @@ static const uint32_t kPrologueInv[8]    = {0xa9be57feu, 0xa9014ff4u, 0xf00621a8
                                             0xaa0103f3u, 0xaa0003f4u, 0x397dbd08u, 0x35000768u};
 static const uint32_t kPrologueMove[3]   = {0xbd00f808u, 0xbd010008u, 0x39041008u};
 static const uint32_t kPrologueMoveApply[4] = {0xd10103ffu, 0xfd0013e8u, 0xf90017feu, 0xa9034ff4u};
-// 3.3.0 定怪（BehaviorManager.Tick）32B：uniq16=2（不可用）/uniq32=1
-static const uint32_t kPrologueFreeze[8] = {0xa9be57feu, 0xa9014ff4u, 0xf001d0e8u, 0xaa0103f4u,
-                                            0xaa0003f3u, 0x396b2d08u, 0x35000548u, 0xd001d5d5u};
+// 3.4.0 定怪（BehaviorManager.Tick）入口 16B（磁盘 so 直读，装钩前按 16B 全等校验）：
+//   stp x30,x21,[sp,#-0x20]! ; stp x20,x19,[sp,#0x10] ; adrp x8, ... ; mov x20,x1
+//   注：该 16B 在本 so 出现 2 次（入口 + 0x14c 处的下一个函数），定位靠精确文件偏移，不靠唯一性。
+static const uint32_t kPrologueFreeze[4] = {0xa9be57feu, 0xa9014ff4u, 0xf001e0e8u, 0xaa0103f4u};
 
 // R34（2026-10-22）实体访问器三站（可读名 getter，MethodInfo 表定位）：
 //   get_hp RVA 0xa04a370 / get_attack 0xa04a3c0 / get_camp 0xa04a410。
@@ -160,11 +167,11 @@ static const uint32_t  kPrologueMoveReset[3]  = {0x3904101fu, 0xb900f808u, 0xb90
 // ============================================================================
 static std::atomic<bool> g_libReady{false};
 static std::atomic<bool> g_reenter{false};
-static std::atomic<bool> g_inv{false};
+static std::atomic<bool> g_inv{false};          // 无敌已删（2026-12-04）：仅遗留死代码 Hook_Inv 引用，不再由菜单写入
 static std::atomic<bool> g_skill{false};        // 无限技能 = 无限大招（池鸳 kRvaUltGate 补丁）
 static std::atomic<bool> g_freeze{false};
 static std::atomic<int>  g_moveMul{1};          // 移速功能已删（2026-10-07），此值恒为 1，仅供给保留的桩做诊断
-static std::atomic<int>  g_dmgMul{1};           // 1..ZZZ_DMG_MUL_MAX
+static std::atomic<int>  g_dmgMul{1};           // 伤害倍率已删（2026-12-04）：仅遗留死代码引用，不再由菜单写入
 static std::atomic<bool> g_ultApplied{false};   // 大招补丁是否已落下（回读看护）
 static std::atomic<unsigned> g_moveHitsLast{0}; // 移速 handler 命中计数快照（每 5s 对比）
 static std::atomic<unsigned> g_moveResetALast{0};   // R5b：resetA 命中快照
@@ -1604,30 +1611,33 @@ static void Hook_Dmg(void* self, float mult, void* mth) {
 // R19: R14 的 DmgSettle 只读诊断钩已删除（R14b 定案：它是帧时间累积器，不是伤害结算）。
 
 // 定怪：BehaviorManager 是全局单例（调用者自全局取 x0），Tick(self, entity, ...) 的 entity 才是「谁的行为」。
-// v1（2026-10-06）：entity 类名可读且像玩家 ⇒ 不冻；其余跳过原函数（怪物行为停摆）。
-// entity 类名前 12 次进日志，用于按实测类名收窄过滤。
-static const char* SafeClassName(const char* tag, void* obj) {
-    if (!obj) return nullptr;
-    // R7: 本包 xdl+dynsym 解析 il2cpp 核心符号持续失败（R6 实测刷屏 347 行，且每次都是
-    //   一次 xdl_open + 全量符号解析，落在每帧热路径上）。熔断：前 24 次允许重试
-    //   （覆盖「首次调用早于 libil2cpp 映射完成」），之后不再进 Load。
-    if (!GetApi().ready) {
-        static std::atomic<int> nTry{0};
-        if (nTry.fetch_add(1) >= 24) {
-            static std::atomic<int> nFuse{0};
-            if (nFuse.fetch_add(1) == 0)
-                LOGW(TPL_LOG " %s: il2cpp api 不可用，类名过滤熔断（后续不再重试）", tag);
-            return nullptr;
-        }
-        if (!GetApi().Load(TPL_TARGET_LIB)) return nullptr;
+// 3.4.0 类名读法（实测）：klass = *(void**)obj；name = *(char**)(klass + 0x58)。
+//   +0x20/+0x10 是老布局，作为回退；每个候选都过「可打印 ASCII + 长度<=64」校验，
+//   全都不像类名 ⇒ 返回 nullptr（调用方 fail-open：读不到就放行，绝不停掉全部行为）。
+static const char* NameAtOffset(void* klass, uint32_t off) {
+    uint64_t p = 0;
+    if (!klass) return nullptr;
+    if (!ReadPtrQuiet(reinterpret_cast<const char*>(klass) + off, &p) || !p) return nullptr;
+    const char* s = reinterpret_cast<const char*>(p);
+    if (!ValidPtrForRead(s, 1)) return nullptr;
+    for (int i = 0; i < 64; ++i) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c == 0) return i ? s : nullptr;       // 空串不算类名
+        if (c < 0x20 || c > 0x7E) return nullptr;  // 非可打印 ⇒ 这个偏移不是名字
     }
-    void* k = GetApi().object_class(obj);
-    if (!k) return nullptr;
-    const char* n = GetApi().class_name(k);
-    if (!n || !*n) return nullptr;
-    static std::atomic<int> nLog{0};
-    if (nLog.fetch_add(1) < 12) LOGI(TPL_LOG " %s 候选类名: %s", tag, n);
-    return n;
+    return nullptr;                                // 超过 64 字符 ⇒ 判为误读
+}
+
+static const char* SafeClassName(void* obj) {
+    uint64_t k = 0;
+    if (!obj || !ReadPtrQuiet(obj, &k) || !k) return nullptr;
+    void* klass = reinterpret_cast<void*>(k);
+    static const uint32_t kNameOffs[3] = {0x58u, 0x20u, 0x10u};
+    for (int i = 0; i < 3; ++i) {
+        const char* n = NameAtOffset(klass, kNameOffs[i]);
+        if (n) return n;
+    }
+    return nullptr;
 }
 
 // ---- MoveSpeed entry hit diagnostic (R5f) -----------------------------------
@@ -1650,90 +1660,22 @@ static void Hook_MoveEntry(void* self, void* a1, void* mth) {
     if (g_origMoveEntry) g_origMoveEntry(self, a1, mth);
 }
 
+// 定怪：BehaviorManager.Tick(self, entity, ...) 里 entity（a1）才是「谁的行为」。
+//   语义沿用 3.3.0（用户 2026-12-04 确认接受）：开关开 → 类名不是玩家 ⇒ 直接 return（跳过 Tick）。
+//   类名读不到 ⇒ 放行（fail-open，防一处读失败把全部行为停死）。
 static void Hook_Freeze(void* self, void* a1, void* mth) {
-    // R32（2026-10-22）只读探针：在定怪钩的 a1 上找实体字段（HP=+0xA0? 攻击=+0xA4? camp=+0xB8?）。
-    //   前 12 次调用（不限开关）打印 a1 的 +0x00..+0x40 与 +0x90..+0xC0；只读、失败打 FAIL、不影响冻结逻辑。
-    {
-        static std::atomic<int> s_fe{0};
-        const int fn = s_fe.fetch_add(1);
-        if (fn < 12) {
-            uint32_t ru = 0; bool okId = false;
-            if (a1) okId = ReadU32Quiet(reinterpret_cast<const char*>(a1) + 0x18, &ru);
-            LOGI(TPL_LOG " FREEZE-ENT #%d self=%p a1=%p id(+0x18)=%u ok=%d freeze=%d",
-                 fn, self, a1, (unsigned)ru, (int)okId, (int)g_freeze.load());
-            if (a1 && ValidPtrForRead(a1, 4)) {
-                const char* ab = reinterpret_cast<const char*>(a1);
-                for (int row = 0; row < 4; ++row) {
-                    uint32_t v[4]; int nOk = 0;
-                    for (int c = 0; c < 4; ++c) {
-                        if (ReadU32Quiet(ab + row * 0x10 + c * 4, &v[c])) ++nOk; else v[c] = 0xDEADBEEFu;
-                    }
-                    LOGI(TPL_LOG "   FE-1 #%d +%02X=%08X +%02X=%08X +%02X=%08X +%02X=%08X ok=%d/4",
-                         fn, row * 0x10, (unsigned)v[0], row * 0x10 + 4, (unsigned)v[1],
-                         row * 0x10 + 8, (unsigned)v[2], row * 0x10 + 12, (unsigned)v[3], nOk);
-                }
-                for (int row = 0; row < 3; ++row) {
-                    uint32_t v[4]; int nOk = 0;
-                    for (int c = 0; c < 4; ++c) {
-                        const uint32_t off = 0x90 + row * 0x10 + c * 4;
-                        if (ReadU32Quiet(ab + off, &v[c])) ++nOk; else v[c] = 0xDEADBEEFu;
-                    }
-                    LOGI(TPL_LOG "   FE-2 #%d +%02X=%08X +%02X=%08X +%02X=%08X +%02X=%08X ok=%d/4 row=%d",
-                         fn, 0x90 + row * 0x10, (unsigned)v[0], 0x94 + row * 0x10, (unsigned)v[1],
-                         0x98 + row * 0x10, (unsigned)v[2], 0x9C + row * 0x10, (unsigned)v[3], nOk, row);
-                }
-
-                // R33（2026-10-22）顺藤摸瓜：a1 的 +0x20 / +0x98 / +0xA8 三个 64 位指针各再 dump
-                //   前 0x40（16 word）+ 0x90..0xC0（12 word），找真正的实体对象（HP=+0xA0/攻击=+0xA4/camp=+0xB8）。
-                //   纯只读，非法指针跳过、读失败打 FAIL，不影响冻结/无敌逻辑。
-                static const uint32_t kPtrOffs[3] = { 0x20u, 0x98u, 0xA8u };
-                for (int pi = 0; pi < 3; ++pi) {
-                    const uint32_t po = kPtrOffs[pi];
-                    uint64_t p = 0;
-                    if (!ReadPtrQuiet(ab + po, &p) || !p) {
-                        LOGW(TPL_LOG "   FREEZE-PTR #%d ptr%d(a1+0x%02X) 读失败(FAIL)", fn, pi, (unsigned)po);
-                        continue;
-                    }
-                    const void* pv2 = reinterpret_cast<const void*>(p);
-                    if (!ValidPtrForRead(pv2, 4)) {
-                        LOGW(TPL_LOG "   FREEZE-PTR #%d ptr%d(a1+0x%02X)=%p 不合法（跳过）", fn, pi, (unsigned)po, (void*)p);
-                        continue;
-                    }
-                    LOGI(TPL_LOG "   FREEZE-PTR #%d ptr%d(a1+0x%02X)=%p", fn, pi, (unsigned)po, (void*)p);
-                    const char* pb = reinterpret_cast<const char*>(pv2);
-                    for (int row = 0; row < 4; ++row) {
-                        uint32_t v[4]; int nOk = 0;
-                        for (int c = 0; c < 4; ++c) {
-                            if (ReadU32Quiet(pb + row * 0x10 + c * 4, &v[c])) ++nOk; else v[c] = 0xDEADBEEFu;
-                        }
-                        LOGI(TPL_LOG "     FP-1 #%d ptr%d +%02X=%08X +%02X=%08X +%02X=%08X +%02X=%08X ok=%d/4",
-                             fn, pi, row * 0x10, (unsigned)v[0], row * 0x10 + 4, (unsigned)v[1],
-                             row * 0x10 + 8, (unsigned)v[2], row * 0x10 + 12, (unsigned)v[3], nOk);
-                    }
-                    for (int row = 0; row < 3; ++row) {
-                        uint32_t v[4]; int nOk = 0;
-                        for (int c = 0; c < 4; ++c) {
-                            const uint32_t off = 0x90 + row * 0x10 + c * 4;
-                            if (ReadU32Quiet(pb + off, &v[c])) ++nOk; else v[c] = 0xDEADBEEFu;
-                        }
-                        LOGI(TPL_LOG "     FP-2 #%d ptr%d +%02X=%08X +%02X=%08X +%02X=%08X +%02X=%08X ok=%d/4 row=%d",
-                             fn, pi, 0x90 + row * 0x10, (unsigned)v[0], 0x94 + row * 0x10, (unsigned)v[1],
-                             0x98 + row * 0x10, (unsigned)v[2], 0x9C + row * 0x10, (unsigned)v[3], nOk, row);
-                    }
-                }
-            } else {
-                LOGW(TPL_LOG "   FREEZE-ENT #%d a1=%p 不可读（FAIL）", fn, a1);
-            }
-        }
-    }
     if (g_freeze.load()) {
-        const char* n = SafeClassName("定怪 entity", a1);
-        bool isPlayer = n && (std::strstr(n, "Avatar") || std::strstr(n, "Player") ||
-                              std::strstr(n, "Hero")   || std::strstr(n, "Agent"));
-        if (!isPlayer) {
-            static std::atomic<int> n2{0};
-            if (n2.fetch_add(1) < 10) LOGI(TPL_LOG " 定怪拦截 BehaviorManager.Tick");
-            return;   // 跳过更新 ⇒ 该实体行为不再推进
+        const char* n = SafeClassName(a1);
+        if (n) {
+            const bool isPlayer = std::strstr(n, "Avatar") || std::strstr(n, "Player") ||
+                                  std::strstr(n, "Hero")   || std::strstr(n, "Agent");
+            if (!isPlayer) {
+                if (RateLimitLog("freeze-block", 5))
+                    LOGI(TPL_LOG " 定怪: 拦截 BehaviorManager.Tick（类名=%s）", n);
+                return;   // 跳过更新 ⇒ 该实体行为不再推进
+            }
+        } else if (RateLimitLog("freeze-noname", 30)) {
+            LOGW(TPL_LOG " 定怪: 类名读不到（obj=%p）— 放行", a1);
         }
     }
     if (g_origFreeze) g_origFreeze(self, a1, mth);
@@ -2041,7 +1983,7 @@ static void MaybeStartEntScan() {
 }
 
 // ============================================================================
-//  ⑦ 安装器（幂等；lib ready 即全装，开关由 handler 内门控 — MuMu 转译缓存见下文 SyncHooks）
+//  ⑦ 安装器（幂等；lib ready 即装「定怪」钩，开关由 handler 内门控 — MuMu 转译缓存见下文 SyncHooks）
 // ============================================================================
 static bool InstallEntryHook(const char* tag, uintptr_t fileOff, const uint32_t* pro, int words,
                              void* hookFn, void** origOut, std::atomic<bool>* doneFlag) {
@@ -2228,7 +2170,7 @@ static bool InstallMoveResetB() {
 
 // ============================================================================
 //  ⑦b 无限大招（借池鸳的「改哪一条指令」结论，实现走我们自己的字节补丁 + 自检 + 看护）
-//    池鸳 Nap32Extra 同款语义：把站点（3.3.0 RVA 0x120faea4，原字节 0x1a9f87e0 = cset w0,ls）改成 0x52800020
+//    池鸳 Nap32Extra 同款语义：把站点（3.4.0 RVA 0x12b0f6e4，原字节 0x1a9f87e0 = cset w0,ls）改成 0x52800020
 //    = mov w0,#1，强制该“大招可用”判定恒真；其自检逻辑（libcymod 0x50520 附近）也按这两个
 //    值区分“已补丁 / 未补丁” ⇒ 确认这就是它「大招」的唯一落点。
 //    开关关掉时还原原字节；每 5s 回读，被游戏还原/重映射则自动重打。
@@ -2314,13 +2256,12 @@ static void SyncHooks() {
 
     std::lock_guard<std::mutex> lk(g_installMutex);
 
-    if (!g_invHooked.load()) {
-        InstallEntryHook("Inv", kFileOffInvEntry, kPrologueInv, 8,
-                         (void*)Hook_Inv, (void**)&g_origInv, &g_invHooked);
-    }
-    // 3.3.0：伤害倍率不装钩（属性写回链已弃用，见 RealModuleReady 注释）；Hook_Dmg 保留但永不注册。
+    // 菜单两项（用户 2026-12-04）：只装「定怪」钩；无限大招走 SyncUltGate 字节补丁。
+    //   无敌 钩**已整项删除**（菜单项不存在，连同开关处理/日志一起删）：Hook_Inv 仅作死代码留档，
+    //   永不注册——3.3.0 旧站点在 3.4.0 不成立，挂上只会误伤。
+    //   伤害倍率不装钩（3.3.0 起即弃用，Hook_EntAtk 永不注册）；Hook_Dmg 同样保留不注册。
     if (!g_freezeHooked.load()) {
-        InstallEntryHook("Freeze", kFileOffFreezeEntry, kPrologueFreeze, 8,
+        InstallEntryHook("Freeze", kFileOffFreezeEntry, kPrologueFreeze, 4,
                          (void*)Hook_Freeze, (void**)&g_origFreeze, &g_freezeHooked);
     }
     // R34/R36 诊断探针（ENT-HP/ENT-ATK/ENT-CAMP/RSV/HPW-A/B/C）已全部停装（R54 2026-10-25）：
@@ -2341,7 +2282,7 @@ static void SyncHooks() {
 // 真就绪判据（2026-10-06）：maps 名字命中 ≠ 真加载（早期有校验/预读同名临时映射）。
 // 必须：① loader（dl_iterate_phdr）有 libil2cpp；② Dmg 站序言 RVA 交叉校验通过
 // ⇒ 真实模块最终映射就位。任一不满足继续等（2s 一次，不写内存）。
-// 3.3.0 无限技能站点 16B 上下文校验（装补丁前必过；word0 允许已是补丁值 = 已打过）
+// 3.4.0 无限大招站点 16B 上下文校验（装补丁前必过；word0 允许已是补丁值 = 已打过）
 static bool UltGateCtxOk() {
     uintptr_t org = PhdrRvaOrigin(TPL_LIB_NAME);
     if (!org) return false;
@@ -2356,11 +2297,12 @@ static bool UltGateCtxOk() {
     return true;
 }
 
-// 真就绪判据（3.3.0）：无敌 32B + 定怪 32B + 无限技能 16B 三处必须全过。
-//   伤害倍率的旧序言已作废（旧站点在新 so 0 命中），不再参与就绪门。
+// 真就绪判据（3.4.0 vc451）：lib 真模块已映射 + 无限大招站点 16B 上下文成立。
+//   定怪站点是**可选**项：序言对不上只是不装钩（SyncHooks 内自校验、WatchHooks 只看看护），
+//   绝不能进就绪门——否则一处站点漂移会把整套功能（含无限大招）锁死在未就绪。
+//   无敌 / 伤害倍率本版无实现，不参与就绪门。
 static bool RealModuleReady() {
-    if (PhdrVaForFileOff(TPL_LIB_NAME, kFileOffInvEntry, kPrologueInv, 8) == nullptr) return false;
-    if (PhdrVaForFileOff(TPL_LIB_NAME, kFileOffFreezeEntry, kPrologueFreeze, 8) == nullptr) return false;
+    if (!PhdrRvaOrigin(TPL_LIB_NAME)) return false;
     return UltGateCtxOk();
 }
 
@@ -2372,10 +2314,9 @@ bool Zzz_TryInit(JavaVM* /*vm*/) {
         // 「菜单能开、功能全哑」却无从定位。只打一次，不参与热路径。
         static std::atomic<bool> s_gateLogged{false};
         if (!s_gateLogged.exchange(true)) {
-            void* vaInv = PhdrVaForFileOff(TPL_LIB_NAME, kFileOffInvEntry);
             void* vaFrz = PhdrVaForFileOff(TPL_LIB_NAME, kFileOffFreezeEntry);
-            LOGW(TPL_LOG " 就绪门未过：origin=%p inv=%p freeze=%p ultCtx=%d（指针区间 4GiB~128TiB）",
-                 (void*)PhdrRvaOrigin(TPL_LIB_NAME), vaInv, vaFrz, (int)UltGateCtxOk());
+            LOGW(TPL_LOG " 就绪门未过：origin=%p freeze=%p ultCtx=%d（指针区间 4GiB~128TiB）",
+                 (void*)PhdrRvaOrigin(TPL_LIB_NAME), vaFrz, (int)UltGateCtxOk());
         }
         return false;
     }
@@ -2393,14 +2334,13 @@ bool Zzz_IsReady() {
     return g_libReady.load();
 }
 
+// 菜单两项（featNum 与 ZzzEntry.cpp kZzz_Features 下标一一对应）：
+//   0 = 无限技能（无限大招字节补丁）、1 = 定怪（BehaviorManager.Tick 拦截）
 void Zzz_OnFeatureChanged(int featNum, bool enabled) {
     switch (featNum) {
-        case ZZZ_FEAT_INV:
-            g_inv.store(enabled);
-            break;
         case ZZZ_FEAT_SKILL:
             g_skill.store(enabled);
-            // 无限技能 = 无限大招：3.3.0 站点 RVA 0x120faea4 的字节补丁，见 SyncUltGate
+            // 无限技能 = 无限大招：3.4.0 站点 RVA 0x12b0f6e4 的字节补丁，见 SyncUltGate
             LOGI(TPL_LOG " 无限大招开关 = %s", enabled ? "on" : "off");
             break;
         case ZZZ_FEAT_FREEZE:
@@ -2412,17 +2352,8 @@ void Zzz_OnFeatureChanged(int featNum, bool enabled) {
     SyncHooks();
 }
 
-void Zzz_OnValueChanged(int featNum, int value) {
-    if (featNum == ZZZ_FEAT_DMG) {
-        // R40（2026-10-25）：倍率改走「攻击力 getter 放大」（见 Hook_EntAtk），不写游戏内存。
-        int m = value;
-        if (m < 1) m = 1;
-        if (m > 100) m = 100;
-        g_dmgMul.store(m);
-        static std::atomic<int> nSet{0};
-        if (nSet.fetch_add(1) < 12)
-            LOGI(TPL_LOG " 伤害倍率 = x%d（ATK getter 路线）", m);
-    }
+// 菜单两项都是 Toggle ⇒ 无滑块项。签名保留（ModEntry.h 契约不可改），空实现直通。
+void Zzz_OnValueChanged(int /*featNum*/, int /*value*/) {
     SyncHooks();
 }
 
@@ -2430,7 +2361,7 @@ void Zzz_OnValueChanged(int featNum, int value) {
 // 交给 SyncHooks 重挂（覆盖 MuMu 迟到重映射场景）。
 // R20：① 30s 一轮（每轮 3 次 dl_iterate_phdr——loader 锁，禁止按 Tick 频率碰）；
 //       ② 移速桩与命中诊断整块移除（功能已删，禁止复活）；
-//       ③ 链自检只在无敌开启时跑（全关态不碰游戏堆对象）。
+//       ③ 链自检整段停用（全关态不碰游戏堆对象；原「无敌开启时跑」的入口随菜单项删除）。
 static void WatchHooks() {
     const long long nowS = static_cast<long long>(time(nullptr));
 
@@ -2438,9 +2369,9 @@ static void WatchHooks() {
     if (nowS - s_lastWatch.load() >= 30) {
         s_lastWatch.store(nowS);
         struct Watch { const char* tag; uintptr_t off; const uint32_t* pro; int words; std::atomic<bool>* done; };
+        // 只看看「定怪」——无敌菜单项已删（钩不注册），不进看护表。
         static Watch kWatch[] = {
-            {"Inv",    kFileOffInvEntry,    kPrologueInv,    8, &g_invHooked},
-            {"Freeze", kFileOffFreezeEntry, kPrologueFreeze, 8, &g_freezeHooked},
+            {"Freeze", kFileOffFreezeEntry, kPrologueFreeze, 4, &g_freezeHooked},
         };
         for (Watch& w : kWatch) {
             if (!w.done->load()) continue;
@@ -2460,16 +2391,10 @@ static void WatchHooks() {
     (void)nowS;
 }
 
-void Zzz_Tick(const bool* features, const int* values) {
-    if (features && values) {
-        g_inv.store(features[ZZZ_FEAT_INV]);
+void Zzz_Tick(const bool* features, const int* /*values*/) {
+    if (features) {
         g_skill.store(features[ZZZ_FEAT_SKILL]);
         g_freeze.store(features[ZZZ_FEAT_FREEZE]);
-        // R40：倍率读滑块值（1..100）
-        int m = values[ZZZ_FEAT_DMG];
-        if (m < 1) m = 1;
-        if (m > 100) m = 100;
-        g_dmgMul.store(m);
     }
 
     if (!g_libReady.load()) {
@@ -2490,11 +2415,9 @@ void Zzz_Tick(const bool* features, const int* values) {
 }
 
 void Zzz_ForceClear() {
-    g_inv.store(false);
     g_skill.store(false);
     g_freeze.store(false);
     g_moveMul.store(1);
-    g_dmgMul.store(1);
     g_zzzMoveOn  = 0;
     g_zzzMoveMul = 1.0f;
     g_reenter.store(false);

@@ -3,21 +3,15 @@
   "name": "绝区零",
   "package": "com.miHoYo.Nap",
   "source": "Games/ZzzEntry.cpp GameMod_Get",
+  "version": "3.4.0 (vc451)",
+  "note": "两项均为 Toggle；feat_num 即 featureList 下标（ZzzEntry.cpp:15-18 / ZzzMod.h ZzzFeat）",
   "features": [
     {
       "feat_num": 0,
-      "name": "无敌"
-    },
-    {
-      "feat_num": 1,
       "name": "无限技能"
     },
     {
-      "feat_num": 2,
-      "name": "伤害倍率"
-    },
-    {
-      "feat_num": 3,
+      "feat_num": 1,
       "name": "定怪"
     }
   ]

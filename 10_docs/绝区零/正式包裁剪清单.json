@@ -1,0 +1,34 @@
+{
+  "game_dir": "/Users/aliang/Documents/nixiang/08_output/绝区零",
+  "keep": "绝区零_3.4.0_starry-releaseSigned.apk",
+  "keep_size": 602633421,
+  "keep_md5": "14e9b90c6a0cc1397e337d646ced30f6",
+  "keep_sha256": "d48d9bec18648a84ea9c160be5045dd39af99b42354b7407019039bf2dd5309f",
+  "version": "3.4.0",
+  "version_code": 451,
+  "package": "com.miHoYo.Nap",
+  "base_apk": "02_apks/绝区零/3.4.0_base/base.apk",
+  "base_md5": "155c0bb4748d9d214de88883c23e731a",
+  "cert_cn": "StarryMagic",
+  "cert_sha256": "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d",
+  "features": [
+    {
+      "menu_index": 0,
+      "name": "无限技能",
+      "rva": "0x12b0f6e4",
+      "file_offset": "0x1a9f87e0",
+      "patch": "0x52800020"
+    },
+    {
+      "menu_index": 1,
+      "name": "定怪",
+      "rva": "0x1c0f1ccc",
+      "file_offset": "0x1c0edccc",
+      "prologue": "fe57bea9 f44f01a9 e8e001f0 f40301aa"
+    }
+  ],
+  "build_script": "04_scripts/绝区零/surgical_zzz_3.4.0.sh",
+  "mode": "--apply",
+  "removed": [],
+  "removed_count": 0
+}

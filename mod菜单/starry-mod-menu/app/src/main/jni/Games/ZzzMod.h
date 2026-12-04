@@ -21,14 +21,10 @@
 
 // 功能位号：必须与 ZzzEntry.cpp 的 kZzz_Features 数组下标一一对应
 enum ZzzFeat : int {
-    ZZZ_FEAT_INV    = 0,   // Toggle_无敌
-    ZZZ_FEAT_SKILL  = 1,   // Toggle_无限技能（v1 站点未定稿，仅记录开关）
-    ZZZ_FEAT_DMG    = 2,   // Slider_伤害倍率:1:100:1  (1 = 关闭) —— 2026-10-07 移速删除后前移
-    ZZZ_FEAT_FREEZE = 3,   // Toggle_定怪
+    ZZZ_FEAT_SKILL  = 0,   // Toggle_无限技能（无限大招：RVA 0x12b0f6e4 字节补丁）
+    ZZZ_FEAT_FREEZE = 1,   // Toggle_定怪（BehaviorManager.Tick 拦截）
 };
-
-// Slider 上限（必须与 ZzzEntry.cpp 的 Slider_ 声明一致）
-#define ZZZ_DMG_MUL_MAX  100
+// 2026-12-04 用户令：菜单收敛为两项（无敌 / 伤害倍率 删除，不保留占位）。无滑块项。
 
 // 签名与 ModEntry.h 回调一致
 bool Zzz_TryInit(JavaVM* vm);
