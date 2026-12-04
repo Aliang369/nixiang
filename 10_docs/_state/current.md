@@ -5,13 +5,14 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 116 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 117 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
+| [魔法奇录](games/魔法奇录.md) | 2026-12-04 | ⚠️ 2026-12-04 热更后广告系统重写，服务端按自收 start/end 时间差校验广告时长（协议无时间戳），免广告无法用客户端手段绕过；已回退补丁基线，结论见技术文档 §6.1 |
 | [战双帕弥什](games/战双帕弥什.md) | 2026-12-03 | 🟡 com.kurogame.haru.hero 4.9.1 TapTap：无敌最终定论=客户端侧不可行（服务端权威全仿真完整战斗，五路线实测证伪：伤害清零/状态拦截/定怪/怪不攻击/生命抬升均 (0)）｜结算弹窗=网络回包触发；全量方法索引→RVA 映射已打通（methodPointers@0xa44e450）｜详见 10_docs/战双帕弥什/弹窗触发链分析.md、结算对账分析.md、功能开发交接.md §16 |
 | [模拟三国城](games/模拟三国城.md) | 2026-11-30 | 🟡 1.09 TapTap 星光包：免广告（GDScript 接管 AD_mokuai 信号链）+ 无限铜币/元宝（autoload 反射 GameServer），真机三项实测通过 |
 | [幻想九霄](games/幻想九霄.md) | 2026-11-29 | 🟡 1.0.212 TapTap 星光版（热更后重标）：HotFix.dll 换版 ffca5ba4，A/A' 改 0x48A4D/0x19722C，so 5bc86b3d；雷电 houdini 崩、小米真机通过 |
@@ -37,7 +38,6 @@
 | [群侠传：幸存者](games/群侠传：幸存者.md) | 2026-11-30 | ✅ 0.2.4.4 星光菜单版已装机并通过用户 L3：伤害倍率/无敌/无限银钱三项实测无问题，TapTap 网页登录正常 |
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
 | [流放地牢](games/流放地牢.md) | 2026-11-29 | ✅ 1.0 星光版直装：TapTap 静态改点（checkInitialize/showErrorToast/provide 恒WEB/getSign 回灌官方证书 MD5）+ 无敌/伤害倍率1..100/战斗速度1..5/免广告四功能，五项 JS 抓点全部真机验证 |
-| [魔法奇录](games/魔法奇录.md) | 2026-11-29 | ✅ 1.0.1(vc2) 星光版已交付真机：免广告=native evalString 内存补丁（不写热更文件、无需 root），L3 终审『可以了』；正式包 md5 10e948aa… / sha256 7b2ccbf1… |
 | [公主连结](games/公主连结.md) | 2026-11-28 | ✅ bilibili 渠道 11.7.2 重做：官方底包 + 二进制 Manifest 补丁（StarryApp/MenuService）+ classes5.dex 双 ABI 外科包，game_id=gzlj；雷电 x86_64 实测 native 加载、19 挂点全装、菜单与功能正常 |
 | [迷雾大陆](games/迷雾大陆.md) | 2026-11-28 | ✅ 16.0.0/vc21 热更 98b49 已交付：七项功能（秒杀=executed 一击必杀），七段 splice 7102737→7104473，雷电 emulator-5554 装机与运行时全绿（用户 L3「功能都没有问题」） |
 | [动物餐厅](games/动物餐厅.md) | 2026-11-27 | ✅ 12.42/vc190 星光版收官：正式包 sha256 3a54d35097e7bfbb4be214e4d6a58509a68a0b6ed056dcfdf1957b921dee97bf（603,849,036 B / md5 f640ebe5…），用户 L3 实测免广告+免内购均正常、登录链 status=0 无正版提示 |
@@ -61,10 +61,9 @@
 | [霓虹深渊2](games/霓虹深渊2.md) | 2026-11-24 | ✅ r34 底包换代 vc784（2026.11.19.ad4a3246d7c）＋框架 so 同源码重编修冷启 SIGABRT，L3 通过并出唯一正式包 md5 b280950f…，install pass ok=76 dead=0/81 |
 | [仙逆](games/仙逆.md) | 2026-11-22 | ✅ ⛔ 用户判停：奖励服务端定稿，只改显示 |
 | [光阴之外](games/光阴之外.md) | 2026-11-22 | ✅ 星空版已交付上机（1.0.5/vc105，星空证书），用户实机验收「功能都没问题」，唯一正式包 + delivery_20261002/ |
-| [失落城堡](games/失落城堡.md) | 2026-11-22 | ✅ 环境验收＋六项功能实测通过 |
 
 > ⏸ 2 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：虚无之刃、命运（详见 `archive_index.md`）
-> ⏸ 7 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：幻想武将模拟器、弹力果冻4399、伊莫、冒险战争、墨守孤城、蛋壳战机…
+> ⏸ 8 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：失落城堡、幻想武将模拟器、弹力果冻4399、伊莫、冒险战争、墨守孤城…
 
 > 本表之外的游戏＝近 14 天无更新、超出 50 行上限或已挂起，全部在 [`archive_index.md`](archive_index.md)。
 
