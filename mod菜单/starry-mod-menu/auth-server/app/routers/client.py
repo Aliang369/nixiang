@@ -1,8 +1,10 @@
+from datetime import timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Game, SessionToken
+from ..models import Game, SessionToken, game_auth_mode
 from ..schemas import (
     AccountLoginRequest,
     HeartbeatRequest,
@@ -11,9 +13,10 @@ from ..schemas import (
     UnbindRequest,
 )
 from ..security_guard import client_ip
+from ..security import utcnow
 from ..services import auth_service, dropstats, trust
 from ..services.events import record_failure_event, record_guest_seen
-from ..services.presence import touch_presence
+from ..services.presence import guest_seen_due, touch_presence
 from ..security_guard import (
     assert_bootstrap_rate_allowed,
     assert_card_login_not_rate_limited,
@@ -65,6 +68,37 @@ def _session_identity(db: Session, token: str | None) -> tuple[str | None, int |
     if uid > 0:
         return "account", uid
     return None, None
+
+
+def _bearer_token(request: Request) -> str:
+    raw = (request.headers.get("authorization") or "").strip()
+    if raw.lower().startswith("bearer "):
+        return raw[7:].strip()
+    return ""
+
+
+def _valid_session(
+    db: Session, token: str | None, game_id: str, device_id: str | None
+) -> SessionToken | None:
+    """bootstrap 用：只有未撤销、未过期、且游戏/设备一致的会话才算已认证。"""
+    tok = (token or "").strip()
+    if not tok or not device_id:
+        return None
+    session = (
+        db.query(SessionToken)
+        .filter(SessionToken.token == tok, SessionToken.revoked.is_(False))
+        .first()
+    )
+    if session is None or session.game_id != game_id or session.device_id != device_id:
+        return None
+    exp = session.expires_at
+    if exp is None:
+        return None
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if exp <= utcnow():
+        return None
+    return session
 
 
 @router.post("/auth/login")
@@ -203,12 +237,16 @@ def bootstrap(
     )
     if reason:
         dropstats.note_drop(reason, game_id)
+    token = _bearer_token(request)
+    session = _valid_session(db, token, game_id, device_id)
     data = auth_service.bootstrap_with_grant(
         db,
         game_id,
         device_id=device_id,
         logged_in=logged_in,
         count_presence=(reason is None),
+        session_valid=session is not None,
+        request=request,
     )
     return {"ok": True, "message": "ok", "data": data}
 
@@ -237,6 +275,7 @@ def presence(body: PresenceRequest, request: Request, db: Session = Depends(get_
         return {"ok": True, "message": "ok", "data": {"counted": False}}
 
     card_id = None
+    wp_user_id = None
     token = (body.token or "").strip()
     if token:
         session = (
@@ -250,19 +289,42 @@ def presence(body: PresenceRequest, request: Request, db: Session = Depends(get_
             and session.device_id == body.device_id
         ):
             card_id = session.card_id
+            wp_user_id = session.wp_user_id
+
+    # 2026-12-04（A4）：账号模式只认有效账号会话。
+    # 被顶掉/未登录/会话过期的设备直接不计在线，也不再写 guest_seen；
+    # 旧设备会在在线窗口（360s）后自然消失。
+    if game_auth_mode(game) == "account":
+        if not wp_user_id:
+            return {"ok": True, "message": "ok", "data": {"counted": False}}
+        touch_presence(
+            db,
+            body.game_id,
+            body.device_id,
+            wp_user_id=int(wp_user_id),
+            verified=True,
+        )
+        db.commit()
+        return {
+            "ok": True,
+            "message": "ok",
+            "data": {"counted": True, "identity": "account"},
+        }
 
     if card_id:
         touch_presence(db, body.game_id, body.device_id, card_id=card_id, verified=True)
     else:
+        due = guest_seen_due(db, body.game_id, body.device_id)
         touch_presence(db, body.game_id, body.device_id)
-        # 设备日志要能看到游客：同设备同游戏 24 小时最多 1 条
-        record_guest_seen(
-            db,
-            game_id=body.game_id,
-            device_id=body.device_id,
-            request=request,
-            commit=False,
-        )
+        # 游客上线：首次出现，或离线 >=30 分钟后再出现（不是每次 5 分钟心跳都记）
+        if due:
+            record_guest_seen(
+                db,
+                game_id=body.game_id,
+                device_id=body.device_id,
+                request=request,
+                commit=False,
+            )
     db.commit()
     return {
         "ok": True,

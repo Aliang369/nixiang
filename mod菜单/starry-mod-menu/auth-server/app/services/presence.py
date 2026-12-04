@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from sqlalchemy import and_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -21,12 +22,37 @@ from ..security import utcnow
 
 # 同一设备 5 秒内的重复上报只更新一次，降低写放大（不影响在线判定，在线窗口是 90 秒）
 WRITE_COALESCE_SECONDS = 5
+# 游客「重新上线」判定：距上次上报 >= 30 分钟才算新的一次上线；
+# 5 分钟心跳、进程重启后的立即重连都不会重复记「游客出现」。
+GUEST_REAPPEAR_GAP_SECONDS = 1800.0
 
 
 def _aware(value: datetime | None) -> datetime | None:
     if value is not None and value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
     return value
+
+
+def guest_seen_due(
+    db: Session,
+    game_id: str,
+    device_id: str,
+    gap_seconds: float = GUEST_REAPPEAR_GAP_SECONDS,
+) -> bool:
+    """是否该记一条「游客上线」：首次出现，或离线 >= gap 秒后重新出现。
+
+    必须在 touch_presence() **之前**调用：touch_presence 会把 last_seen_at 更新为 now。
+    """
+    row = (
+        db.query(OnlinePresence.last_seen_at)
+        .filter(OnlinePresence.game_id == game_id, OnlinePresence.device_id == device_id)
+        .first()
+    )
+    if row is None or row[0] is None:
+        return True
+    last = _aware(row[0])
+    return (utcnow() - last).total_seconds() >= float(gap_seconds)
+
 
 IDENTITY_CARD = "card"
 IDENTITY_GUEST = "guest"
@@ -146,4 +172,33 @@ def clear_card_presence(db: Session, card_id: int) -> int:
             {"card_id": None, "card_verified_at": None, "identity": IDENTITY_GUEST},
             synchronize_session=False,
         )
+    )
+
+
+def clear_account_presence(
+    db: Session,
+    wp_user_id: int,
+    *,
+    keep_game_id: str | None = None,
+    keep_device_id: str | None = None,
+) -> int:
+    """账号被新设备登录顶掉时，把旧设备的在线行降级为游客。
+
+    只处理 ``identity=account`` 且 ``wp_user_id`` 匹配的行；保留 last_seen/created_at
+    作为「设备在线过」的事实。调用方负责 commit。
+    """
+    q = db.query(OnlinePresence).filter(
+        OnlinePresence.identity == IDENTITY_ACCOUNT,
+        OnlinePresence.wp_user_id == int(wp_user_id),
+    )
+    if keep_game_id and keep_device_id:
+        q = q.filter(
+            ~and_(
+                OnlinePresence.game_id == keep_game_id,
+                OnlinePresence.device_id == keep_device_id,
+            )
+        )
+    return q.update(
+        {"wp_user_id": None, "identity": IDENTITY_GUEST},
+        synchronize_session=False,
     )

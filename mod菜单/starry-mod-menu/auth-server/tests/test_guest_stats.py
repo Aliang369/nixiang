@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 import uuid
+from datetime import timedelta
 
 _TMP = tempfile.mkdtemp(prefix="auth-guest-test-")
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{_TMP}/t.db")
@@ -29,7 +30,7 @@ from app.schemas import PresenceRequest  # noqa: E402
 from app.security import utcnow  # noqa: E402
 from app.services import auth_service, dropstats, trust  # noqa: E402
 from app.services.events import record_guest_seen  # noqa: E402
-from app.services.presence import clear_card_presence, touch_presence  # noqa: E402
+from app.services.presence import clear_card_presence, guest_seen_due, touch_presence  # noqa: E402
 
 Base.metadata.create_all(bind=engine)
 
@@ -137,14 +138,13 @@ class PresenceEndpointTest(unittest.TestCase):
             .count()
         )
         self.assertEqual(ev, 1)
-        # 24 小时内重复上报不再落事件（防刷屏），但在线行照常刷新
+        # 60 秒内重复上报不再落事件（并发兜底），但在线行照常刷新
         client_router.presence(
             PresenceRequest(game_id=self.gid, device_id=DEV32), _req(), self.db
         )
         self.assertEqual(
             self.db.query(AuthEvent).filter_by(event_type="guest_seen", game_id=self.gid).count(), 1
         )
-
     def test_bad_device_is_dropped_without_rows(self):
         before = dropstats.snapshot()["total"]
         out = client_router.presence(
@@ -164,6 +164,33 @@ class PresenceEndpointTest(unittest.TestCase):
             PresenceRequest(game_id="no_such_game", device_id=DEV32), _req(), self.db
         )
         self.assertFalse(out["data"]["counted"])
+
+
+class GuestSeenGapTest(unittest.TestCase):
+    """游客「重新上线」= 首次出现，或离线 >=30 分钟后再出现（2026-12-04）。"""
+
+    def setUp(self):
+        self.db = SessionLocal()
+        self.gid = _new_game(self.db, "gap")
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_first_seen_is_due(self):
+        self.assertTrue(guest_seen_due(self.db, self.gid, DEV32))
+
+    def test_recent_report_is_not_due(self):
+        touch_presence(self.db, self.gid, DEV32)
+        self.db.commit()
+        self.assertFalse(guest_seen_due(self.db, self.gid, DEV32))
+
+    def test_offline_30_minutes_is_due(self):
+        touch_presence(self.db, self.gid, DEV32)
+        self.db.commit()
+        row = self.db.query(OnlinePresence).filter_by(game_id=self.gid, device_id=DEV32).one()
+        row.last_seen_at = utcnow() - timedelta(minutes=31)
+        self.db.commit()
+        self.assertTrue(guest_seen_due(self.db, self.gid, DEV32))
 
 
 class TrustJudgeTest(unittest.TestCase):

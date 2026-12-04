@@ -15,8 +15,13 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..deviceid import is_valid_device_id
 from . import wp_auth
-from .events import record_auth_event
-from .presence import clear_card_presence, touch_presence
+from .events import record_auth_event, record_guest_seen
+from .presence import (
+    clear_account_presence,
+    clear_card_presence,
+    guest_seen_due,
+    touch_presence,
+)
 from ..models import (
     Announcement,
     CardDevice,
@@ -623,6 +628,9 @@ def login_account(
     expires_at = utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
     # 单设备在线：先撤掉该账号的全部旧会话（含同设备重复登录）
     _revoke_account_sessions(db, uid)
+    # 旧设备的在线行同步降级为游客：否则 token 已撤销但 presence 仍是 account，
+    # 看板会继续把旧设备算成「账号在线」（2026-12-04）。
+    clear_account_presence(db, uid, keep_game_id=game_id, keep_device_id=device_id)
     db.query(SessionToken).filter(
         SessionToken.device_id == device_id,
         SessionToken.game_id == game_id,
@@ -1104,6 +1112,8 @@ def bootstrap_with_grant(
     logged_in: bool = False,
     *,
     count_presence: bool = True,
+    session_valid: bool = False,
+    request: Any = None,
 ) -> dict[str, Any]:
     """公开 bootstrap；带 device_id 时刷新在线（打开菜单即计总在线）。
 
@@ -1132,8 +1142,20 @@ def bootstrap_with_grant(
         # - 灌水防护改由「可疑上报直接丢弃」（routers/client.py + services/dropstats.py）
         #   与客户端协议证据承担，不再靠「干脆不记录」。
         # - 未注册 game_id 仍然什么都不写（否则后台没建的游戏会污染统计）。
-        if registered and did and count_presence:
+        # 账号模式：只认登录/带 token 心跳写出的认证在线；未认证 bootstrap 不计在线
+        # （2026-12-04 口径，被顶掉的旧设备不再以游客身份留在该游戏的在线里）。
+        if registered and did and count_presence and boot.get("auth_mode") != "account":
+            # 游客上线：首次出现，或离线 >=30 分钟后再出现（必须在 touch 之前判）
+            due = (not session_valid) and guest_seen_due(db, game_id, did)
             touch_presence(db, game_id, did)  # 游客/观察值：不写 card_id / 认证时间
+            if due:
+                record_guest_seen(
+                    db,
+                    game_id=game_id,
+                    device_id=did,
+                    request=request,
+                    commit=False,
+                )
         if open_mode and registered:
             # 关卡密也不该是「无票自由发挥」：只发 v2 掩码票，签不出就 503
             # 先签票、后落库：签发失败整体回滚，不刷 presence

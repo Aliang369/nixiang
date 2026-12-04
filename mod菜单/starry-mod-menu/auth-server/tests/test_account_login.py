@@ -21,6 +21,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+from starlette.requests import Request
+
 _TMP = tempfile.mkdtemp(prefix="auth-account-test-")
 os.environ.setdefault("DATABASE_URL", "sqlite:///%s/t.db" % _TMP)
 os.environ.setdefault("SECRET_KEY", "test-secret")
@@ -39,6 +41,9 @@ from sqlalchemy import create_engine, text  # noqa: E402
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.models import AuthEvent, CardKey, FeatureFlag, Game, OnlinePresence, SessionToken  # noqa: E402
 from app.routers import admin as admin_router  # noqa: E402
+from app.routers import client as client_router  # noqa: E402
+from app.schemas import PresenceRequest  # noqa: E402
+from app.security import utcnow  # noqa: E402
 from app.services import auth_service, wp_auth  # noqa: E402
 
 Base.metadata.create_all(bind=engine)
@@ -52,6 +57,11 @@ WP_USER_ID = 5920001
 WP_LOGIN = "starry_tester"
 WP_EMAIL = "Tester@Example.COM"
 WP_DISPLAY = "星光测试员"
+
+
+def _req(peer: str = "10.0.0.9", headers: dict | None = None) -> Request:
+    raw = [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
+    return Request({"type": "http", "headers": raw, "client": (peer, 1234)})
 
 
 def _php_str(value: str) -> str:
@@ -451,6 +461,70 @@ class AccountLoginTest(unittest.TestCase):
         self.assertIsNone(row["account_email"])
         self.assertIsNone(row["account_username"])
         self.assertEqual(row["wp_user_id"], WP_USER_ID)  # 回退信息仍在，前端显示 账号#ID
+
+    # ------------------------------------------------ 单设备在线 / 账号模式在线（2026-12-04）
+
+    def test_login_downgrades_other_account_presence(self):
+        now = utcnow()
+        self.db.add(
+            OnlinePresence(
+                game_id=self.gid,
+                device_id=DEV_B,
+                identity="account",
+                wp_user_id=WP_USER_ID,
+                last_seen_at=now,
+                created_at=now,
+                last_authenticated_at=now,
+            )
+        )
+        self.db.commit()
+
+        self._login(device_id=DEV_A)
+
+        old = (
+            self.db.query(OnlinePresence)
+            .filter_by(game_id=self.gid, device_id=DEV_B)
+            .one()
+        )
+        self.assertEqual(old.identity, "guest")
+        self.assertIsNone(old.wp_user_id)
+        new = (
+            self.db.query(OnlinePresence)
+            .filter_by(game_id=self.gid, device_id=DEV_A)
+            .one()
+        )
+        self.assertEqual(new.identity, "account")
+        self.assertEqual(new.wp_user_id, WP_USER_ID)
+
+    def test_presence_account_mode_requires_valid_session(self):
+        no_token = client_router.presence(
+            PresenceRequest(game_id=self.gid, device_id=DEV_A), _req(), self.db
+        )
+        self.assertFalse(no_token["data"]["counted"])
+        self.assertEqual(
+            self.db.query(OnlinePresence)
+            .filter_by(game_id=self.gid, device_id=DEV_A)
+            .count(),
+            0,
+        )
+
+        login = self._login(device_id=DEV_A)
+        with_token = client_router.presence(
+            PresenceRequest(game_id=self.gid, device_id=DEV_A, token=login["token"]),
+            _req(),
+            self.db,
+        )
+        self.assertTrue(with_token["data"]["counted"])
+        self.assertEqual(with_token["data"]["identity"], "account")
+
+    def test_bootstrap_account_mode_skips_presence(self):
+        auth_service.bootstrap_with_grant(self.db, self.gid, device_id=DEV_B, logged_in=False)
+        self.assertEqual(
+            self.db.query(OnlinePresence)
+            .filter_by(game_id=self.gid, device_id=DEV_B)
+            .count(),
+            0,
+        )
 
     def test_derive_wp_db_url_keeps_password(self):
         """派生社区库连接串必须保留真实口令：str(URL) 会把口令渲染成 '***'，生产上直接 1045。"""

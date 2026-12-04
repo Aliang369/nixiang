@@ -347,3 +347,28 @@ SELECT event_type, identity, COUNT(*) FROM auth_events GROUP BY event_type, iden
 
 验证：部署后打开设备日志，账号行显示社区邮箱；按邮箱筛选能收敛到该账号的事件；
 `python -m unittest discover -s tests` 全绿（顺带修正了 `test_cert_whitelist` 里 2026-11-24 热修前遗留的过期断言）。
+
+### 2026-12-04 单设备在线 / 游客上线口径修正
+
+**问题（实测）**：
+- 账号单设备登录只撤销了 `session_tokens`，旧设备的 `online_presence` 仍是
+  `identity=account`；旧设备继续每 5 分钟以游客身份上报，`last_seen_at` 不断刷新，
+  看板把同一账号的 50 台旧设备都算成「账号在线」。
+- `guest_seen` 的 24 小时节流存在进程内内存，服务重启后清空；重启后所有在线游客
+  被重新记一条，设备日志出现同设备短时间重复「游客出现」。
+
+**改动**：
+- 账号登录：撤销旧会话后，把该账号其它 presence 行降级为 `guest` 并清空 `wp_user_id`；
+- 账号模式：未认证 bootstrap / presence 不计在线，也不再写 `guest_seen`；
+- `/v1/presence` 识别账号 token：有效会话才写 `identity=account`；
+- `/v1/bootstrap` 解析 Bearer token，只有游戏/设备一致且未撤销未过期才算已认证；
+- 看板：`auth_mode='account'` 的游戏只统计 `identity='account'` 行，guest 行不计；
+- `guest_seen` 改为「首次出现，或离线 ≥30 分钟后再上线」；进程内只保留 60 秒并发兜底。
+
+**历史清理（一次性，不删登录记录）**：
+- `scripts/ops/cleanup_account_presence_20261204.py --dry-run` 先看清单；
+- `--apply` 把已无有效会话的 account presence 降级为 guest（保留 last_seen/created_at）；
+- `guest_seen` 历史全部保留，不按 24 小时去重（用户 2026-12-04 决定）。
+
+验证：`lk113344@163.com` 在 `ltzj` 的账号在线应从 51 降为 1；
+重启服务后同一设备的 `guest_seen` 不再新增；账号登录的 `login_ok` 记录保持每次一条。

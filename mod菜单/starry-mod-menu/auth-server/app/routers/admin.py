@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import exists, func, or_
+from sqlalchemy import and_, exists, func, or_
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -323,6 +323,16 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
 
     # 只统计游戏列表里已登记的游戏：测试期客户端乱传的 game_id 不进看板
     registered_ids = {row[0] for row in db.query(Game.game_id).all()}
+    # 2026-12-04：账号模式游戏只统计认证在线（account 行）。
+    # 被顶掉/未登录设备即使还以 guest 身份上报，也不计入该游戏的在线与活跃。
+    account_game_ids = {
+        row[0]
+        for row in db.query(Game.game_id).filter(Game.auth_mode == "account").all()
+    }
+    guest_in_account = and_(
+        OnlinePresence.game_id.in_(account_game_ids),
+        OnlinePresence.identity == "guest",
+    )
     # 2026-11-15：只统计形态合法的设备号（^dev_[0-9a-f]{32}$ 或 40 位）。
     trusted_device = trusted_device_clause(OnlinePresence.device_id)
     # 2026-11-23 活动口径（lead 定，游客统计改造）：
@@ -342,6 +352,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             # 2026-11-23：只认有身份快照的行（card/guest/account）。identity 为空 =
             # 历史行或未经可信判定的直接插库（如已清理的假数据），一律不计入。
             OnlinePresence.identity.isnot(None),
+            ~guest_in_account,
         )
         if extra is not None:
             q = q.filter(extra)
@@ -377,6 +388,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
             # 2026-11-23：与总览同口径 —— 只认有身份快照（card/guest/account）的行
             OnlinePresence.identity.isnot(None),
             activity_at.isnot(None),
+            ~guest_in_account,
         )
         if since is not None:
             q = q.filter(activity_at >= since)
@@ -438,6 +450,7 @@ def dashboard(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
                 trusted_device,
                 OnlinePresence.identity.isnot(None),
                 activity_at.isnot(None),
+                ~guest_in_account,
             )
             if since is not None:
                 q = q.filter(activity_at >= since)

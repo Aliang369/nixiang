@@ -21,9 +21,11 @@ _lock = Lock()
 _fail_keys: dict[str, dict[str, float]] = defaultdict(dict)
 # 触发 key 上限而未落库的累计次数（不静默丢弃：后台看板可见）
 _overflow: dict[str, int] = defaultdict(int)
-# guest_seen 事件节流：key(game|device) -> 上次写入时间
+# guest_seen 事件最短重复间隔：key(game|device) -> 上次写入时间。
+# 真正的「重新上线」由 presence.guest_seen_due() 按 30 分钟离线间隔判定；
+# 这里只做 60 秒并发兜底，避免同一批请求重复插入。
 _guest_seen: dict[str, float] = {}
-GUEST_SEEN_INTERVAL_SECONDS = 86400.0
+GUEST_SEEN_MIN_REPEAT_SECONDS = 60.0
 
 
 def failure_overflow_since_start() -> int:
@@ -110,10 +112,12 @@ def record_guest_seen(
     request: Request | None = None,
     commit: bool = True,
 ) -> bool:
-    """游客出现事件（2026-11-23）：同一设备同一游戏 24 小时内最多记 1 条。
+    """游客上线事件：同一设备同一游戏最短 60 秒内只写 1 条。
 
-    设备日志靠它区分「游客」身份；成功路径不做失败聚合，但也不允许刷屏。
-    返回是否真的插入（False=窗口内已记过）。
+    「首次出现 / 离线 >=30 分钟后再上线」的判定在调用方
+    （presence.guest_seen_due）；本函数只做 60 秒内的并发兜底，
+    保证同一波请求不会重复插入。
+    返回是否真的插入（False=60 秒内已记过）。
     """
     key = f"{game_id}|{device_id}"
     now = time.time()
@@ -121,7 +125,7 @@ def record_guest_seen(
         if len(_guest_seen) > 200000:
             _guest_seen.clear()
         last = _guest_seen.get(key)
-        if last is not None and (now - last) < GUEST_SEEN_INTERVAL_SECONDS:
+        if last is not None and (now - last) < GUEST_SEEN_MIN_REPEAT_SECONDS:
             return False
         _guest_seen[key] = now
     record_auth_event(

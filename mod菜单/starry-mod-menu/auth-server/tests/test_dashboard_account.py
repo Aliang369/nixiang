@@ -32,9 +32,9 @@ DEV_GUEST = "dev_" + "3" * 32
 DEV_BOTH = "dev_" + "4" * 32
 
 
-def _new_game(db, prefix: str) -> str:
+def _new_game(db, prefix: str, auth_mode: str = "off") -> str:
     gid = prefix + uuid.uuid4().hex[:6]
-    db.add(Game(game_id=gid, name=gid))
+    db.add(Game(game_id=gid, name=gid, auth_mode=auth_mode))
     db.commit()
     return gid
 
@@ -93,6 +93,25 @@ class DashboardAccountSplitTest(unittest.TestCase):
         self.assertEqual(data["online_card"], 1)
         self.assertEqual(data["online_account"], 1)
         self.assertEqual(data["online_guest"], 0, "有认证行的设备不算游客")
+
+    def test_guest_rows_in_account_game_are_not_counted(self):
+        """2026-12-04：账号模式游戏只统计认证在线；guest 行（被顶掉的旧设备）不计入。"""
+        acc = _new_game(self.db, "dashacc", auth_mode="account")
+        off = _new_game(self.db, "dashoff", auth_mode="off")
+        self._row(acc, DEV_ACCT, "account", wp_user_id=9)
+        self._row(acc, DEV_GUEST, "guest")
+        self._row(off, DEV_CARD, "guest")
+        self.db.commit()
+
+        data = admin_router.dashboard(_={}, db=self.db)["data"]
+        acc_row = [r for r in data["online_by_game"] if r["game_id"] == acc][0]
+        self.assertEqual(acc_row["online"], 1)
+        self.assertEqual(acc_row["online_account"], 1)
+        self.assertEqual(acc_row["online_guest"], 0)
+        off_row = [r for r in data["online_by_game"] if r["game_id"] == off][0]
+        self.assertEqual(off_row["online_guest"], 1)
+        self.assertEqual(data["total_online"], 2)
+        self.assertEqual(data["online_guest"], 1)
 
 
 if __name__ == "__main__":
