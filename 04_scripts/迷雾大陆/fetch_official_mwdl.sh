@@ -18,13 +18,14 @@ source "$NIXIANG_ROOT/04_scripts/_common/env.sh"
 
 PKG="${PKG:-com.hortor.mwdl}"
 GAME="迷雾大陆"
-SERIAL="${SERIAL:-f9a116a2}"
+SERIAL="${SERIAL:-emulator-5554}"
 ADB_BIN="${ADB_BIN:-adb}"
 META_FILE="$SCRIPT_DIR/official_apk.json"
 # 官方签名基线（16.0.0 实测 = 15.0.0 = 67cf2df1…；换密钥必须显式改这里并记录依据）
-OFFICIAL_SIGNER_SHA256="${OFFICIAL_SIGNER_SHA256:-67cf2df158336cc0310613041d3f12f6cd98f07e0f9822d4c4164fe08f3ecb04}"
+OFFICIAL_SIGNER_BASELINE="67cf2df158336cc0310613041d3f12f6cd98f07e0f9822d4c4164fe08f3ecb04"
+OFFICIAL_SIGNER_SHA256="${OFFICIAL_SIGNER_SHA256:-$OFFICIAL_SIGNER_BASELINE}"
 
-if [[ -n "$OFFICIAL_SIGNER_SHA256:-}" ]]; then
+if [[ "$OFFICIAL_SIGNER_SHA256" != "$OFFICIAL_SIGNER_BASELINE" ]]; then
   echo "WARN: OFFICIAL_SIGNER_SHA256 被环境变量覆盖 —— 偏离官方基线，需在文档说明依据" >&2
 fi
 
@@ -58,8 +59,14 @@ OUT_DIR="$NIXIANG_ROOT/02_apks/$GAME"
 OUT="$OUT_DIR/${GAME}_${VERSION_NAME}_taptap_official.apk"
 TMP="$OUT.part"
 mkdir -p "$OUT_DIR"
+if [[ -d "$TMP" ]]; then
+  rmdir "$TMP" 2>/dev/null || {
+    echo "错误: 临时路径是目录且非空，拒绝继续: $TMP" >&2
+    exit 1
+  }
+fi
 rm -f "$TMP"
-trap 'rm -f "$TMP"' EXIT
+trap '[[ -f "$TMP" ]] && rm -f "$TMP"' EXIT
 
 "$ADB_BIN" -s "$SERIAL" pull "$REMOTE_APK" "$TMP"
 unzip -tq "$TMP" >/dev/null || { echo "错误: 拉取的 APK 无法通过 zip 完整性检查" >&2; exit 1; }
@@ -91,10 +98,10 @@ if [[ -n "${NIXIANG_APKSIGNER:-}" ]]; then
   SIGNER_SHA1="$(printf '%s\n' "$CERTS" | sed -n 's/^Signer #1 certificate SHA-1 digest: //p' | head -1)"
 fi
 [[ -n "$SIGNER_SHA256" ]] || { echo "错误: 无法读取包签名（apksigner 缺失或验签失败）" >&2; exit 1; }
-if [[ "$SIGNER_SHA256" != "$OFFICIAL_SIGNER_SHA256" ]]; then
+if [[ "$SIGNER_SHA256" != "$OFFICIAL_SIGNER_BASELINE" ]]; then
   echo "错误: 签名 SHA-256 与官方基线不符 —— 这不是已知官方包:" >&2
   echo "  实测: $SIGNER_SHA256" >&2
-  echo "  基线: $OFFICIAL_SIGNER_SHA256" >&2
+  echo "  基线: $OFFICIAL_SIGNER_BASELINE" >&2
   exit 1
 fi
 
@@ -105,7 +112,7 @@ fi
 
 # 4) 元数据：python 现算 hash/尺寸 + 原子写
 python3 - "$META_FILE" "$OUT" "$VERSION_NAME" "$VERSION_CODE" "$INSTALLER" "$PRIMARY_ABI" \
-  "$SERIAL" "$REMOTE_APK" "$SIGNER_DN" "$SIGNER_SHA256" "$SIGNER_SHA1" "$OFFICIAL_SIGNER_SHA256" <<'PYMETA'
+  "$SERIAL" "$REMOTE_APK" "$SIGNER_DN" "$SIGNER_SHA256" "$SIGNER_SHA1" "$OFFICIAL_SIGNER_BASELINE" <<'PYMETA'
 import hashlib, json, os, sys, zipfile
 from pathlib import Path
 

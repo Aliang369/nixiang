@@ -1,14 +1,15 @@
 {
   "game_dir": "E:/nixiang/08_output/迷雾大陆",
   "keep": "迷雾大陆_16.0.0_surgical-releaseSigned.apk",
-  "keep_size": 42478642,
-  "keep_md5": "94c1c6f19d08fc1a9b313994f3853d0e",
+  "keep_size": 42490930,
+  "keep_md5": "0272a40cda1ed83164c17736b72b16d6",
   "mode": "--apply",
   "removed": [
     {
       "name": "迷雾大陆_16.0.0_surgical-releaseSigned.apk.idsig",
       "size": 341531,
-      "md5": "ed3cef7b4b74f4c12a790856530b6e42"
+      "md5": "b14890bd92578a0afface835fda97e88"
     }
-  ]
+  ],
+  "removed_count": 1
 }

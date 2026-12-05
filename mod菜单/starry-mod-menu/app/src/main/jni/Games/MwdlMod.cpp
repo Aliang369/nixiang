@@ -9,10 +9,9 @@
  *  16.0.0/c00f5（2026-11-14）：单位枚举与属性枚举各改一次名（旧名见 git 历史），
  *                 伤害尾锚 i.target.damage=E} → i.target.damage=P}；
  *                 自动挂机 getService 服务单例改名（本轮唯一改名的锚点）。
- *  16.0.0/98b49（2026-11-27）：热更换 bundle，命名空间整体重混淆、语义零变化。
- *                 符号：TI/Pw/Ix/yB —— 单位类型枚举 TI、属性枚举 Pw.MOV_SPEED、
- *                 挂机服务 Ix.getService(yB)。旧单位枚举名在 98b49 里已被 MagicSprite
- *                 占用（比较恒为 false、静默失效），故 FA→TI 硬改、不留回退。
+ *  16.0.0/e27d3（2026-12-05）：热更换 bundle，命名空间再次重混淆、语义零变化。
+ *                 main：单位枚举 OI、属性枚举 Hw.MOV_SPEED、挂机服务 Gx.getService(eE)。
+ *                 lz-code：单位枚举为独立的 W；无限技能注入必须使用 W，不能套 main 的 OI。
  * ================================================================ */
 
 #include "MwdlMod.h"
@@ -52,6 +51,7 @@ static volatile bool g_pickAll = false;
 static volatile bool g_kill = false;
 static volatile float g_speedMul = 1.f;  // 1=关，>1 倍率
 static std::atomic<int> g_spliceHits{0};
+static std::atomic_bool g_earlyWaitDone{false};
 
 static const char* kAct = "org.cocos2dx.javascript.AppActivity";
 
@@ -161,6 +161,7 @@ static std::string SpliceCombatJs(const char* src) {
     static char kKhHook[1400];
     static char kSpdRepl[1400];
     static char kTickHook[900];
+    static char kTickHookW[900];
     static char kAutoFightRepl[400];
     static char kAfGuardRepl[400];
     static char kPickAllRepl[700];
@@ -168,40 +169,50 @@ static std::string SpliceCombatJs(const char* src) {
     if (!once) {
         // 秒杀 get_ret(7)：改写游戏官方处决标记 i.target.executed=!0（并 hp=0），一击必杀。
         //   —— 不走血量/伤害倍率，故对高属性、高减伤怪同样生效。
-        //   依据 16.0.0/98b49：伤害函数 jj(t,e,i,o) 内 if(!o.target.executed){...hp=recover-floor(n)}
-        //   分支，executed 为真时跳过扣血、直接走 i.onTrigger(ej.BeDead,...)（官方斩杀/DOT 处决同用法）。
-        //   本 hook 的 i 即 jj 的 o（Hj 第三参同一上下文），故在此设 executed 后紧随的结算即判死。
-        //   另含 get_val(1) 伤害倍率 + get_ret(2) 无敌 — 16.0.0/98b49 尾锚 i.target.damage=P}；
+        //   依据 16.0.0/e27d3：伤害结算函数 oV(t,e,i,o) 内 if(!o.target.executed){...}
+        //   分支，executed 为真时跳过扣血、直接走 i.onTrigger(gj.BeDead,...)（官方斩杀/DOT 处决同用法）。
+        //   本 hook 的 i 即 oV 的 o（伤害上下文第四参），故在此设 executed 后紧随的结算即判死。
+        //   另含 get_val(1) 伤害倍率 + get_ret(2) 无敌 — 16.0.0/e27d3 尾锚 i.target.damage=P}；
         //   无敌 P=0 在秒杀之后覆盖
         snprintf(
             kKhHook, sizeof(kKhHook),
-            "/*starry_mwdl_kh*/var _su=i.sourceUnit;if(_su&&(_su.unitType===TI.Hero||"
-            "_su.unitType===TI.Summon||_su.unitType===TI.Guardian||"
-            "_su.unitType===TI.Player||_su.unitType===TI.ParasyteGuardian)){"
+            "/*starry_mwdl_kh*/var _su=i.sourceUnit;if(_su&&(_su.unitType===OI.Hero||"
+            "_su.unitType===OI.Summon||_su.unitType===OI.Guardian||"
+            "_su.unitType===OI.Player||_su.unitType===OI.ParasyteGuardian)){"
             "if(jsb.reflection.callStaticMethod(\"%s\",\"get_ret\",\"(I)Z\",7)){i.target&&(i.target.executed=!0,i.target.hp=0)}"
             "else{var _dm=jsb.reflection.callStaticMethod(\"%s\",\"get_val\",\"(I)F\",1);"
             "_dm>1&&(P*=Math.min(_dm,1000))}}"
-            "if(_su&&_su.unitType===TI.Monster&&"
+            "if(_su&&_su.unitType===OI.Monster&&"
             "jsb.reflection.callStaticMethod(\"%s\",\"get_ret\",\"(I)Z\",2)){P=0}"
             "i.target.damage=P}",
             kAct, kAct, kAct);
-        // get_val(3)：移速倍率 — MoveSpeed getter（16.0.0/98b49 为 Pw.MOV_SPEED）
+        // get_val(3)：移速倍率 — MoveSpeed getter（16.0.0/e27d3 为 Hw.MOV_SPEED）
         snprintf(
             kSpdRepl, sizeof(kSpdRepl),
             "/*starry_mwdl_spd*/function(n){try{var "
             "m=jsb.reflection.callStaticMethod(\"%s\",\"get_val\",\"(I)F\",3);"
-            "m>1&&(this.unitType===TI.Hero||this.unitType===TI.Summon||"
-            "this.unitType===TI.Guardian||this.unitType===TI.Player||"
-            "this.unitType===TI.ParasyteGuardian)&&(n*=m)}catch(_e){}return "
-            "n}.call(this,this.AttributeComponent.getAttr(Pw.MOV_SPEED)*t)}",
+            "m>1&&(this.unitType===OI.Hero||this.unitType===OI.Summon||"
+            "this.unitType===OI.Guardian||this.unitType===OI.Player||"
+            "this.unitType===OI.ParasyteGuardian)&&(n*=m)}catch(_e){}return "
+            "n}.call(this,this.AttributeComponent.getAttr(Hw.MOV_SPEED)*t)}",
             kAct);
         // get_ret(4)：无限技能 — 插在 SkillComponent.tick 前
         snprintf(
             kTickHook, sizeof(kTickHook),
             "/*starry_mwdl_uls*/ jsb.reflection.callStaticMethod("
-            "\"%s\",\"get_ret\",\"(I)Z\",4)&&(this.unitType===TI.Hero||"
-            "this.unitType===TI.Summon||this.unitType===TI.Guardian||"
-            "this.unitType===TI.Player||this.unitType===TI.ParasyteGuardian)&&"
+            "\"%s\",\"get_ret\",\"(I)Z\",4)&&(this.unitType===OI.Hero||"
+            "this.unitType===OI.Summon||this.unitType===OI.Guardian||"
+            "this.unitType===OI.Player||this.unitType===OI.ParasyteGuardian)&&"
+            "(this.SkillComponent.reduceAllSkillColdDown(1e9),"
+            "this.ActiveSkillComponent&&this.ActiveSkillComponent.reduceAllSkillColdDown(1e9)), ",
+            kAct);
+        // lz-code bundle 是独立命名空间，单位枚举当前为 W。
+        snprintf(
+            kTickHookW, sizeof(kTickHookW),
+            "/*starry_mwdl_uls*/ jsb.reflection.callStaticMethod("
+            "\"%s\",\"get_ret\",\"(I)Z\",4)&&(this.unitType===W.Hero||"
+            "this.unitType===W.Summon||this.unitType===W.Guardian||"
+            "this.unitType===W.Player||this.unitType===W.ParasyteGuardian)&&"
             "(this.SkillComponent.reduceAllSkillColdDown(1e9),"
             "this.ActiveSkillComponent&&this.ActiveSkillComponent.reduceAllSkillColdDown(1e9)), ",
             kAct);
@@ -210,7 +221,7 @@ static std::string SpliceCombatJs(const char* src) {
         // 到 undefined.mode（tryFightBonus）并每帧抛 TypeError，把「挑战成功」卡死（2026-10-31 实测）。
         snprintf(
             kAutoFightRepl, sizeof(kAutoFightRepl),
-            "/*starry_mwdl_af*/checkAutoFightSetting=function(){var t=Ix.getService(yB);if("
+            "/*starry_mwdl_af*/checkAutoFightSetting=function(){var t=Gx.getService(eE);if("
             "jsb.reflection.callStaticMethod(\"%s\",\"get_ret\",\"(I)Z\",5)||t.enabled){",
             kAct);
         snprintf(
@@ -232,18 +243,19 @@ static std::string SpliceCombatJs(const char* src) {
         return s.find(tag) != std::string::npos;
     };
 
-    // --- 伤害结算（伤害倍率 + 无敌）：16.0.0/98b49 尾锚 i.target.damage=P} ---
+    // --- 伤害结算（伤害倍率 + 无敌）：16.0.0/e27d3 尾锚 i.target.damage=P} ---
     // 注：该锚点尾部是混淆后的伤害局部变量名（a1e47=E / bffa2=P / d8f3b=E），
     //     与 hook 文本强耦合，不做旧锚回退（回退会拼出引用未声明变量的 JS）。
     if (!already("starry_mwdl_kh") && s.find("i.target.damage=P}") != std::string::npos) {
         size_t p = s.find("i.target.damage=P}");
         s.replace(p, strlen("i.target.damage=P}"), kKhHook);
-        LOGI("[Mwdl] spliced damage (16.0.0/98b49)");
+        LOGI("[Mwdl] spliced damage (16.0.0/e27d3)");
     }
 
-    // --- MoveSpeed（移动速度：16.0.0/98b49 为 Pw.MOV_SPEED；NS/RS/vS 旧枚举名仅作同代回退）---
+    // --- MoveSpeed（移动速度：16.0.0/e27d3 为 Hw.MOV_SPEED；旧枚举名仅作同代回退）---
     if (!already("starry_mwdl_spd")) {
         static const char* kSpdFroms[] = {
+            "this.AttributeComponent.getAttr(Hw.MOV_SPEED)*t}",
             "this.AttributeComponent.getAttr(Pw.MOV_SPEED)*t}",
             "this.AttributeComponent.getAttr(NS.MOV_SPEED)*t}",
             "this.AttributeComponent.getAttr(RS.MOV_SPEED)*t}",
@@ -273,7 +285,10 @@ static std::string SpliceCombatJs(const char* src) {
             // 插在 `(this.SkillComponent.tick` 的 `(` 之后，使 get_ret 与 tick 成逗号表达式前项
             size_t paren = s.find('(', p);
             if (paren == std::string::npos) continue;
-            s.insert(paren + 1, kTickHook);
+            const bool lzNamespace =
+                s.find("unitType===W.Hero") != std::string::npos &&
+                s.find("}(W||(W={}))") != std::string::npos;
+            s.insert(paren + 1, lzNamespace ? kTickHookW : kTickHook);
             LOGI("[Mwdl] spliced tick ultra skill");
             break;
         }
@@ -282,7 +297,7 @@ static std::string SpliceCombatJs(const char* src) {
     // --- 自动挂机：强开服务分支（AI 自动走位）+ 掐掉战后 tryFightNext（防 undefined.mode 卡死）---
     if (!already("starry_mwdl_af")) {
         const char* kAf =
-            "checkAutoFightSetting=function(){var t=Ix.getService(yB);if(t.enabled){";
+            "checkAutoFightSetting=function(){var t=Gx.getService(eE);if(t.enabled){";
         size_t p = s.find(kAf);
         if (p != std::string::npos) {
             s.replace(p, strlen(kAf), kAutoFightRepl);
@@ -448,6 +463,7 @@ static void* EarlyHookThread(void* arg) {
             TryHookEvalString();
             if (g_seHooked) {
                 g_ready = true;
+                g_earlyWaitDone.store(true);
                 LOGI("[Mwdl] early se hook ok iter=%d", i);
                 bool detach = false;
                 JNIEnv* env = GetEnv(&detach);
@@ -461,6 +477,7 @@ static void* EarlyHookThread(void* arg) {
         }
         usleep(20 * 1000);
     }
+    g_earlyWaitDone.store(true);
     LOGW("[Mwdl] early hook timeout");
     return nullptr;
 }
@@ -523,6 +540,13 @@ void Mwdl_Tick(const bool* features) {
     g_autoFight = features[MWDL_FEAT_AUTO_FIGHT];
     g_pickAll = features[MWDL_FEAT_PICK_ALL];
     g_kill = features[MWDL_FEAT_KILL];
+    if (!g_ready && g_earlyWaitDone.load()) {
+        TryHookEvalString();
+        if (g_seHooked) {
+            g_ready = true;
+            LOGI("[Mwdl] late se hook ok");
+        }
+    }
     if (!g_ready) return;
     if (!g_evalHooked) TryHookEvalString();
     SyncJavaRets();

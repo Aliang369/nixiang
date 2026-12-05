@@ -56,7 +56,11 @@ MF_CACHE="$NIXIANG/07_patched/迷雾大陆/surgical_16.0.0/AndroidManifest.xml"
 #   且禁止复活 ⇒ 改用 killer：换 PackageInfo.CREATOR + 清 PM/Parcel 缓存，dex 侧零改动。
 # 挂载点：Manifest <application android:appComponentFactory=StarryAppComponentFactory>，
 #   其 instantiateApplication 早于真实 Application 与一切 Provider。
-KILLER_SMALI="${MWDL_KILLER_SMALI:-$NIXIANG/07_patched/暗影格斗3/surgical/killer_smali}"
+KILLER_SMALI="${MWDL_KILLER_SMALI:-$NIXIANG/04_scripts/暗影格斗3/assets/sf3_killer_smali}"
+KILLER_ROOT="$KILLER_SMALI"
+if [[ -d "$KILLER_SMALI/bin/mt/signature" ]]; then
+  KILLER_ROOT="$KILLER_SMALI/bin"
+fi
 
 export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17 2>/dev/null || true)}"
 # [win-adapt] Windows 侧 JAVA_HOME 为 C:\... 形态，转 POSIX 供 $JAVA_HOME/bin/javac 使用
@@ -165,6 +169,12 @@ tar -C "$STARRY_SRC" -cf - \
   --exclude='./.gradle' --exclude='./app/build' --exclude='./build' \
   --exclude='./auth-server/.venv' --exclude='./auth-server/data' --exclude='./.idea' . \
   | tar -C "$WORK/starry" -xf -
+# [win-adapt] 仓库里的 local.properties 是 mac 路径；移走后用 ANDROID_HOME 定位 SDK
+if [[ -f "$WORK/starry/local.properties" ]]; then
+  mv "$WORK/starry/local.properties" "$WORK/starry/local.properties.mac"
+fi
+export ANDROID_HOME="$ANDROID_SDK"
+export ANDROID_SDK_ROOT="$ANDROID_SDK"
 (cd "$WORK/starry" && ./gradlew "$GRADLE_TASK" --console=plain)
 STARRY_APK="$WORK/starry/app/build/outputs/apk/$BUILD_TYPE/$APK_NAME"
 [[ -f "$STARRY_APK" ]] || { echo "ERROR: missing $STARRY_APK"; exit 1; }
@@ -173,7 +183,8 @@ echo "[2/6] apktool d starry → smali + so + certs"
 apktool d -f -o "$WORK/starry_dec" "$STARRY_APK" >/dev/null
 
 echo "[2b/6] 官方签名证书 DER（v2 签名块）→ 喂 killer"
-[[ -d "$KILLER_SMALI/bin/mt/signature" ]] || { echo "ERROR: missing killer smali $KILLER_SMALI"; exit 1; }
+[[ -d "$KILLER_ROOT/mt/signature" ]] \
+  || { echo "ERROR: missing killer smali $KILLER_SMALI"; exit 1; }
 python3 - "$ORIG_APK" "$WORK/official.der" <<'PYCERT'
 import struct, sys, hashlib
 apk, out = sys.argv[1], sys.argv[2]
@@ -275,7 +286,7 @@ print('  定义唯一 ✓ %s' % os.path.relpath(hits[0], root))
 PYDUP
 # 签名轨：killer 并入同一个 classes5（包名/证书按本底包现改，不写死）
 mkdir -p "$SMALI_ROOT/bin"
-cp -a "$KILLER_SMALI/bin/." "$SMALI_ROOT/bin/"
+cp -a "$KILLER_ROOT/." "$SMALI_ROOT/bin/"
 [[ -f "$SMALI_ROOT/bin/mt/signature/KillerApplication193.smali" ]] || { echo "ERROR: killer smali copy failed"; exit 1; }
 python3 - "$SMALI_ROOT" "$WORK/official.der" "$PKG" <<'PYKILLER'
 import base64, io, os, re, sys
@@ -285,13 +296,17 @@ wrapped = '\\n'.join(b64[i:i + 76] for i in range(0, len(b64), 76))
 p = os.path.join(root, 'bin/mt/signature/KillerApplication193.smali')
 t = io.open(p, encoding='utf-8').read()
 assert '.super Landroid/app/Application;' in t, 'killer 父类不是 android.app.Application'
-t, n = re.subn(r'const-string v1, "[^"]*"', 'const-string v1, "%s"' % pkg, t, count=1)
-assert n == 1, 'killer 包名锚点未命中'
-j = t.find('const-string v0, "MI')
-assert j >= 0, 'killer 证书锚点未命中'
-k = t.find('"', j + len('const-string v0, '))
-k2 = t.find('"', k + 1)
-t = t[:j] + 'const-string v0, "%s"' % wrapped + t[k2 + 1:]
+if '@@CERT_B64_WRAPPED@@' in t or '@@PKG@@' in t:
+    t = t.replace('@@CERT_B64_WRAPPED@@', wrapped).replace('@@PKG@@', pkg)
+    assert '@@CERT_B64_WRAPPED@@' not in t and '@@PKG@@' not in t, 'killer 占位符残留'
+else:
+    t, n = re.subn(r'const-string v1, "[^"]*"', 'const-string v1, "%s"' % pkg, t, count=1)
+    assert n == 1, 'killer 包名锚点未命中'
+    j = t.find('const-string v0, "MI')
+    assert j >= 0, 'killer 证书锚点未命中'
+    k = t.find('"', j + len('const-string v0, '))
+    k2 = t.find('"', k + 1)
+    t = t[:j] + 'const-string v0, "%s"' % wrapped + t[k2 + 1:]
 io.open(p, 'w', encoding='utf-8', newline='\n').write(t)
 print('  killer: pkg=%s cert_b64=%d chars' % (pkg, len(b64)))
 PYKILLER
