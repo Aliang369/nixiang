@@ -1,0 +1,10 @@
+{
+  "template_id": "zwdzjs2",
+  "name": "植物大战僵尸2",
+  "package": "com.popcap.pvz2cthdbk",
+  "source": "Games/Zwdzjs2Entry.cpp GameMod_Get",
+  "features": [
+    {"feat_num": 1, "name": "无限阳光"},
+    {"feat_num": 2, "name": "放置无CD"}
+  ]
+}

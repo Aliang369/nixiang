@@ -2,14 +2,14 @@
 
 # 爆裂防线 · 文档索引
 
-> 生成于 2026-12-01｜7 个文件、0 个子目录。
+> 生成于 2026-12-05｜7 个文件、0 个子目录。
 > 本文件是**检索用清单**，不是分析结论；结论读 `_state/games/爆裂防线.md`。
 > 同名多版本（裁剪清单/星空落地）只有提交日期最新的标【当前】，其余【历史】。
 > 重新生成：`python3 04_scripts/_common/gen_game_doc_index.py --game 爆裂防线`
 
 ## 契约
 
-- `硬约束.md` — 爆裂防线（com.muyegame.blfx）— 硬约束（7KB，2026-11-02）
+- `硬约束.md` — 爆裂防线（com.muyegame.blfx）— 硬约束（7KB，2026-12-01）
 
 ## 落地与出包
 
@@ -26,8 +26,8 @@
 
 ## 其他
 
-- `delivery_manifest.json`（5KB，2026-10-23 ⏳）
-- `blfx_menu_template.json`（297B，2026-09-26 ⏳）
+- `blfx_menu_template.json`（297B，2026-12-01）
+- `delivery_manifest.json`（5KB，2026-12-01）
 
 ---
 

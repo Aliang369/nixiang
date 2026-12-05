@@ -1,0 +1,5 @@
+pkg|com.popcap.pvz2cthdbk
+menu_load|StarryInitProvider|StarryMagic
+menu_shown|native menu shown
+hook_hit|\[Zwdzjs2\].*(install pass|hooked @rva|anti_hack armed)
+auth_ok|auth game_id synced from native: zwdzjs2
