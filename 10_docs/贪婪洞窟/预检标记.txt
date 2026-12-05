@@ -1,0 +1,5 @@
+pkg|com.avalon.cave.cn.leiting
+menu_load|\[Tltdk\] lib ready
+menu_shown|native menu shown
+auth_ok|auth game_id synced from native: tldk
+crash|FATAL EXCEPTION|Fatal signal|ANR in com\.avalon\.cave\.cn\.leiting

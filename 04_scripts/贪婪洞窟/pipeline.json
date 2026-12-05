@@ -1,0 +1,177 @@
+{
+  "game": "贪婪洞窟",
+  "version": "6.1.1 / vc3799 / TapTap starry",
+  "notes": "2026-12-05（Windows / LDPlayer emulator-5554）：贪婪洞窟 6.1.1 TapTap 星光版已交付。三项功能与手机号登录均经用户实测通过，正式包已唯一化并完成收尾清理。",
+  "params": {
+    "game_id": "tldk",
+    "package": "com.avalon.cave.cn.leiting",
+    "tag": "tltdk",
+    "serial": "emulator-5554",
+    "version": "6.1.1",
+    "version_code": "3799"
+  },
+  "env": {
+    "NIXIANG": "E:/nixiang"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "official_pull",
+      "name": "TapTap 官方原版只读拉取",
+      "requires": [],
+      "command": "bash \"$NIXIANG/04_scripts/贪婪洞窟/fetch_official_taptap.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "04_scripts/贪婪洞窟/official_apk.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "02_apks/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_taptap_official.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-05 21:01:13",
+      "artifacts": {
+        "04_scripts/贪婪洞窟/official_apk.json": {
+          "md5": "c257ccffb4888143cd060257e1a9d40e"
+        },
+        "02_apks/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_taptap_official.apk": {
+          "md5": "a4615a1c8e7d7e16c9a04d8775c8f18c"
+        }
+      }
+    },
+    {
+      "id": "official_dump",
+      "name": "TapTap 官方原版统一拆包",
+      "requires": [
+        "official_pull"
+      ],
+      "command": "source \"$NIXIANG/04_scripts/_common/env.sh\"; PATH=\"$NIXIANG_ROOT/01_tools/jadx/bin:$NIXIANG_ROOT/01_tools/apktool:$PATH\"; bash \"$NIXIANG/04_scripts/_common/decode_apk.sh\" 贪婪洞窟 \"$NIXIANG/02_apks/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_taptap_official.apk\" 6.1.1_taptap_official",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/贪婪洞窟/decode_summary_6.1.1_taptap_official.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/贪婪洞窟/apktool_6.1.1_taptap_official/AndroidManifest.xml"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-05 21:03:21",
+      "artifacts": {
+        "03_decompiled/贪婪洞窟/decode_summary_6.1.1_taptap_official.md": {
+          "md5": "8bc69aaca63ee74402f19d08ac1bf66b"
+        },
+        "03_decompiled/贪婪洞窟/apktool_6.1.1_taptap_official/AndroidManifest.xml": {
+          "md5": "5ead442eb0c231c8a73179d59fdc5d0c"
+        }
+      },
+      "inputs": {
+        "04_scripts/贪婪洞窟/official_apk.json": "c257ccffb4888143cd060257e1a9d40e",
+        "02_apks/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_taptap_official.apk": "a4615a1c8e7d7e16c9a04d8775c8f18c"
+      }
+    },
+    {
+      "id": "starry_build",
+      "name": "星光包可复现构建",
+      "requires": [
+        "official_dump"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/贪婪洞窟/tltdk_build_apk.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-05 22:04:53",
+      "artifacts": {
+        "08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk": {
+          "md5": "51c208859d2cde11ec10b2f4d3620d33"
+        }
+      },
+      "inputs": {
+        "03_decompiled/贪婪洞窟/apktool_6.1.1_taptap_official/AndroidManifest.xml": "5ead442eb0c231c8a73179d59fdc5d0c"
+      }
+    },
+    {
+      "id": "pre_install_gate",
+      "name": "装机前静态/TapTap/入口门禁",
+      "requires": [
+        "starry_build"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/_common/pre_install_gate.sh\" --apk \"$NIXIANG/08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk\" --base-apk \"$NIXIANG/02_apks/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_taptap_official.apk\" --menu-dex \"$NIXIANG/08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk\" --menu-dex-name classes11.dex --cpp \"$NIXIANG/mod菜单/starry-mod-menu/app/src/main/jni/Games/TltdkMod.cpp\" --needle starry_force_web_login --needle 33BA733E4873BC1053FDB9AB6CEB8515 --needle 526b7295424a894979a5bf5c4a9c3123 --game 贪婪洞窟",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-05 21:38:25"
+    },
+    {
+      "id": "install",
+      "name": "模拟器安装与安装包闭环",
+      "requires": [
+        "pre_install_gate"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/_common/install_starry_apk.sh\" --apk \"$NIXIANG/08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk\" --pkg com.avalon.cave.cn.leiting --so-tag '[Tltdk]' --game-id tldk --serial emulator-5554 --clean --allow-resource-loss",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-05 22:05:21",
+      "artifacts": {
+        "08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk": {
+          "md5": "51c208859d2cde11ec10b2f4d3620d33"
+        }
+      }
+    },
+    {
+      "id": "post_install",
+      "name": "L2 启动/菜单/JNI/空转预检",
+      "requires": [
+        "install"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/_common/post_install_precheck.sh\" --game 贪婪洞窟 --serial emulator-5554 --pkg com.avalon.cave.cn.leiting --idle-min 1 --launch-timeout 60 --auth-timeout 30",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-05 22:09:16",
+      "artifacts": {},
+      "inputs": {
+        "08_output/贪婪洞窟/贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk": "51c208859d2cde11ec10b2f4d3620d33"
+      }
+    },
+    {
+      "id": "backend_ready",
+      "name": "后台 tldk 三项功能与菜单开放",
+      "requires": [
+        "post_install"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/贪婪洞窟/check_backend_ready.sh\"",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-05 22:08:03",
+      "artifacts": {}
+    },
+    {
+      "id": "human_l3",
+      "name": "用户三项功能与 TapTap 网页登录终审",
+      "requires": [
+        "backend_ready"
+      ],
+      "command": "true",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-05 22:19:50",
+      "artifacts": {}
+    }
+  ]
+}

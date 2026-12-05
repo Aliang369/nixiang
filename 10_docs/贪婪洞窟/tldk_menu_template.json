@@ -1,0 +1,11 @@
+{
+  "template_id": "tldk",
+  "name": "贪婪洞窟",
+  "package": "com.avalon.cave.cn.leiting",
+  "source": "Games/TltdkEntry.cpp GameMod_Get",
+  "features": [
+    {"feat_num": 0, "name": "伤害倍率"},
+    {"feat_num": 1, "name": "无敌"},
+    {"feat_num": 2, "name": "金砖获取百倍"}
+  ]
+}

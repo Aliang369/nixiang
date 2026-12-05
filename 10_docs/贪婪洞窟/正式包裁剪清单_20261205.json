@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/贪婪洞窟",
+  "keep": "贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk",
+  "keep_size": 351247795,
+  "keep_md5": "51c208859d2cde11ec10b2f4d3620d33",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "贪婪洞窟_6.1.1_vc3799_tltdk_starry-aligned.apk",
+      "size": 350793400,
+      "md5": "0caf9782cb4338c015e13bb3d112468a"
+    },
+    {
+      "name": "贪婪洞窟_6.1.1_vc3799_tltdk_starry-unsigned.apk",
+      "size": 350787629,
+      "md5": "e985bf41c2d7b1d5ef5739a85fa69652"
+    },
+    {
+      "name": "贪婪洞窟_6.1.1_vc3799_tltdk_starry.apk.idsig",
+      "size": 2774555,
+      "md5": "5361ec83e09ee7de99e57423cbab9809"
+    }
+  ],
+  "removed_count": 3
+}

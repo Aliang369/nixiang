@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 118 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 119 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -22,6 +22,7 @@
 | [农场守护者](games/农场守护者.md) | 2026-11-10 | 🟡 2.1.21 星光包四项全通（md5 3a92930e / sha256 20124872）：百倍伤害=给怪补扣99Δ、无敌=回填curHp、无限技能=清CD、解锁加速=插Cid3月卡；四开战斗胜利+结算正常 |
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [植物大战僵尸2](games/植物大战僵尸2.md) | 2026-12-05 | ✅ 4.3.0 TapTap 星光版已交付：TapTap Web 登录、无限阳光、放置无CD、开关恢复与启动稳定性全部通过；正式包 sha256 3557a0a5… |
+| [贪婪洞窟](games/贪婪洞窟.md) | 2026-12-05 | ✅ 6.1.1 TapTap 星光版已交付；伤害倍率、无敌、金砖获取百倍与签名校验均通过 |
 | [迷雾大陆](games/迷雾大陆.md) | 2026-12-05 | ✅ 16.0.0/e27d3 已交付：main OI/Hw/Gx/eE + lz-code W，正式包 0272a40c…/sha dd175e4c…，雷电卸载重装与指纹核对通过，用户 L3「功能都测试完没有问题」 |
 | [契约与冒险英雄传说](games/契约与冒险英雄传说.md) | 2026-12-04 | ✅ TapTap 4.24 星光版交付：免广告/无敌/秒杀/无限金币/无限晶石/无限积分六项实测通过，TapSDK 与游戏自校验两处签名已回灌 |
 | [绝区零](games/绝区零.md) | 2026-12-04 | ✅ 3.4.0(vc451) 两项功能（无限技能+定怪）L3 通过；正式包 14e9b90c…（602,633,421 B）；无敌/倍率本版未做 |
@@ -61,10 +62,9 @@
 | [黑暗领域](games/黑暗领域.md) | 2026-11-25 | ✅ 1.0 复刻交付并 L3 通过（2026-11-25 用户「功能都没问题」）：四项功能 + Tap 网页登录；正式包 combo_v3 md5 c4a0b1ba…；顺带修掉两处框架缺陷（CocosJsBridge 未 keep、native FindClass 走 bootstrap classloader） |
 | [我的勇者](games/我的勇者.md) | 2026-11-24 | ✅ 7.6.5 复刻交付：A 轨签名伪装 + B 轨 SPI 打通，用户 L3 通过；2 项已知残留 |
 | [正中靶心2](games/正中靶心2.md) | 2026-11-24 | ✅ 1.10 复刻收官：与 1.9 差异只有 4 项版本升版＋1 项 R8 keep 修复（Zzbx2Hooks 被改名致菜单静默读 false）；双轨制/玩法侧/patch_main.js/killer dex 全零改动复用；官方异签名包按授权卸载重装，L3「功能没问题」… |
-| [霓虹深渊2](games/霓虹深渊2.md) | 2026-11-24 | ✅ r34 底包换代 vc784（2026.11.19.ad4a3246d7c）＋框架 so 同源码重编修冷启 SIGABRT，L3 通过并出唯一正式包 md5 b280950f…，install pass ok=76 dead=0/81 |
 
 > ⏸ 2 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：虚无之刃、命运（详见 `archive_index.md`）
-> ⏸ 10 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：仙逆、光阴之外、失落城堡、幻想武将模拟器、弹力果冻4399、伊莫…
+> ⏸ 11 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：霓虹深渊2、仙逆、光阴之外、失落城堡、幻想武将模拟器、弹力果冻4399…
 
 > 本表之外的游戏＝近 14 天无更新、超出 50 行上限或已挂起，全部在 [`archive_index.md`](archive_index.md)。
 
