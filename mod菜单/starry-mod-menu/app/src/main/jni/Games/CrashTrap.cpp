@@ -104,11 +104,19 @@ static void CtHandler(int sig, siginfo_t* si, void* uc) {
   uintptr_t fpc = 0, flr = 0, fsp = 0, ffp = 0, faddr = 0;
   if (uc) {
     ucontext_t* u = (ucontext_t*)uc;
+#if defined(__x86_64__)
+    fpc = (uintptr_t)u->uc_mcontext.gregs[REG_RIP];
+    fsp = (uintptr_t)u->uc_mcontext.gregs[REG_RSP];
+    flr = (uintptr_t)u->uc_mcontext.gregs[REG_RBP];
+    ffp = (uintptr_t)u->uc_mcontext.gregs[REG_RBP];
+    faddr = (uintptr_t)addr;
+#else
     fpc = (uintptr_t)u->uc_mcontext.pc;
     fsp = (uintptr_t)u->uc_mcontext.sp;
     flr = (uintptr_t)u->uc_mcontext.regs[30];
     ffp = (uintptr_t)u->uc_mcontext.regs[29];
     faddr = (uintptr_t)u->uc_mcontext.fault_address;
+#endif
   }
   if (fpc) {
     Dl_info dp;

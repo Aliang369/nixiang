@@ -208,7 +208,7 @@ if not W then W = {}; __jjdm_wrap = W end
 if type(CF.DoSubHp) == 'function' and W.cf == CF and W.sub == CF.DoSubHp then return end
 local pcall, type = pcall, type
 JJDM = JJDM or {}
-JJDM.v, JJDM.ok = 2, nil
+JJDM.v, JJDM.ok = 3, nil
 JJDM.re = (JJDM.re or 0) + 1
 JJDM.dmg = JJDM.dmg or 1
 JJDM.inv = JJDM.inv or false
@@ -232,7 +232,9 @@ local function isHero(w, uid)
   return et ~= nil and hero[et] == true
 end
 local o_sub = CF.DoSubHp
-function CF:DoSubHp(worldImpl, uid, damage, attackUid, skillId, damageId)
+-- 1.43 起 DoSubHp 追加了 isEndHit / isCrit（调试信息实测 9 参：self + 8）。
+-- 用 ... 原样转发，避免换版再丢参数；旧版 7 参同样兼容。
+function CF:DoSubHp(worldImpl, uid, damage, attackUid, ...)
   local J = JJDM
   if J.inv and isHero(worldImpl, uid) then J.block = J.block + 1 return end
   local m = J.dmg
@@ -240,7 +242,7 @@ function CF:DoSubHp(worldImpl, uid, damage, attackUid, skillId, damageId)
     damage = damage * m
     J.hit = J.hit + 1
   end
-  return o_sub(self, worldImpl, uid, damage, attackUid, skillId, damageId)
+  return o_sub(self, worldImpl, uid, damage, attackUid, ...)
 end
 W.cf, W.sub = CF, CF.DoSubHp
 local o_enter = CF.EnterSkillCd

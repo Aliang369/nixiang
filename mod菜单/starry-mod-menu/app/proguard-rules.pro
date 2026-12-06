@@ -109,6 +109,9 @@
 #      native 加载整条断（2026-11-11 实测）。
 -keep class com.starry.magic.core.GameHook { *; }
 -keep class com.starry.magic.core.GameHooks { *; }
+# 2026-12-06（境界刀鸣 1.43）：games/<id>/GameHookImpl 以全名调用本类；
+# R8 把本类改名后，分离编译的 hook dex 只能命中同名的空壳，强网页登录静默失效。
+-keep class com.starry.magic.core.TapTapWebLogin { *; }
 -keep class com.starry.magic.core.NativeLinker { *; }
 -keep class com.starry.magic.core.NativeLoader { *; }
 -keep,allowobfuscation class com.starry.magic.core.** { *; }
