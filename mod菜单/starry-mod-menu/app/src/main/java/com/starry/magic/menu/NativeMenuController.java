@@ -190,7 +190,12 @@ public final class NativeMenuController {
     private boolean accountLoginInFlight;
     private boolean unbindArmed;
     private final Runnable unbindArmClear = () -> unbindArmed = false;
-    private boolean bootstrapFetched;
+    private volatile boolean bootstrapFetched;
+    /** ★2026-12-06 冷启动 bootstrap 并发/重试闸：请求在途时不重复发 */
+    private volatile boolean bootstrapInFlight;
+    private int bootstrapRetryCount;
+    private static final int BOOTSTRAP_MAX_RETRIES = 4;         // 3s/6s/12s/24s 共 4 次
+    private static final long BOOTSTRAP_RETRY_BASE_MS = 3000L;
     /** 展开/功能拦截/冷启动续票 */
     private volatile boolean grantRenewInFlight;
     private long lastGrantRenewElapsed;
@@ -3058,9 +3063,10 @@ public final class NativeMenuController {
 
     /** 启动拉一次 bootstrap：门控 UI + 开屏 toast + 公告队列 */
     private void fetchBootstrapOnce() {
-        if (bootstrapFetched) return;
-        bootstrapFetched = true;
+        if (bootstrapFetched || bootstrapInFlight) return;
+        bootstrapInFlight = true;
         runAuth(() -> {
+            boolean ok = false;
             try {
                 ModBridge.syncAuthGameIdFromNative();
                 String deviceId = Preferences.getOrCreateDeviceId();
@@ -3074,6 +3080,13 @@ public final class NativeMenuController {
                 String res = AuthClient.request(
                         Preferences.getAuthBaseUrl(), "GET", path, null, token);
                 JSONObject json = new JSONObject(res);
+                // ★2026-12-06 修复：AuthClient 失败时返回 {"ok":false,"message":...} 而不抛异常，
+                //   旧代码把它当 data 解析 ⇒ 静默失败，且 bootstrapFetched 已置位、整会话永不重试
+                //   ⇒ 冷启动网络竞态时菜单卡「未授权，请先登录」。这里把失败响应显式转异常，
+                //   进入下方带重试的 catch 分支。
+                if (json.has("ok") && !json.optBoolean("ok", true)) {
+                    throw new java.io.IOException(json.optString("message", "网络请求失败"));
+                }
                 JSONObject data = json.has("data") ? json.optJSONObject("data") : json;
                 if (data == null) data = json;
 
@@ -3131,14 +3144,34 @@ public final class NativeMenuController {
                     enqueueAnnouncements(annList);
                     finishBootstrapWait(); // 有公告在播时内部保持隐藏
                 });
+                ok = true;
+                bootstrapFetched = true;   // ★2026-12-06 仅成功才置位（失败保持 false 以便重试）
+                bootstrapRetryCount = 0;
             } catch (Exception e) {
                 Log.e(TAG, "bootstrap fetch failed", e);
+                final String msg = e.getMessage() != null ? e.getMessage() : "网络错误";
                 mainHandler.post(() -> {
                     finishBootstrapWait(); // 网络失败也要放行悬浮球，不能把菜单锁死
-                    showToast("bootstrap 失败: " + (e.getMessage() != null ? e.getMessage() : "网络错误"));
+                    showToast("验证服务器连接失败（" + msg + "），自动重试中…");
                 });
+            } finally {
+                bootstrapInFlight = false;
+                if (!ok) scheduleBootstrapRetry();
             }
         });
+    }
+
+    /** ★2026-12-06 冷启动 bootstrap 失败有界重试（3s/6s/12s/24s），覆盖启动网络竞态导致的「未授权」 */
+    private void scheduleBootstrapRetry() {
+        if (bootstrapFetched) return;
+        if (bootstrapRetryCount >= BOOTSTRAP_MAX_RETRIES) {
+            Log.w(TAG, "bootstrap 重试用尽（" + BOOTSTRAP_MAX_RETRIES + " 次），放弃本次冷启动；用户重进可恢复");
+            return;
+        }
+        int n = ++bootstrapRetryCount;
+        long delay = BOOTSTRAP_RETRY_BASE_MS << (n - 1);
+        Log.i(TAG, "bootstrap 失败，安排第 " + n + " 次重试，延迟 " + delay + "ms");
+        mainHandler.postDelayed(this::fetchBootstrapOnce, delay);
     }
 
     private void playStartupToasts(List<String> texts) {

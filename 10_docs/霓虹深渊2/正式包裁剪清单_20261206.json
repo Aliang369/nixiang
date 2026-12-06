@@ -1,0 +1,20 @@
+{
+  "game_dir": "/Users/aliang/Documents/nixiang/08_output/霓虹深渊2",
+  "keep": "霓虹深渊2_2026.12.5_surgical-releaseSigned.apk",
+  "keep_size": 1245441603,
+  "keep_md5": "54d6b380a7739b9283c31572cb98d55d",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "霓虹深渊2_2026.12.5_surgical-unsigned.apk",
+      "size": 1245114183,
+      "md5": "004fc20ac966465af3e055dc75cce60c"
+    },
+    {
+      "name": "霓虹深渊2_2026.12.5_surgical-releaseSigned.apk.idsig",
+      "size": 9815579,
+      "md5": "5602be9eae81103bc7ba40e3c754a612"
+    }
+  ],
+  "removed_count": 2
+}
