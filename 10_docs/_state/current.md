@@ -5,13 +5,14 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 119 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 120 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
+| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-06 | 🟡 1.47.2 星光版已交付（签名块载荷 PPKD + so 静态链 STL）：Time.get_deltaTime RVA 0x53D6AD8 → timeScale=min(1+v*0.1,7)；ACE 已过、L3 三项实测通过 |
 | [魔法奇录](games/魔法奇录.md) | 2026-12-04 | ⚠️ 2026-12-04 热更后广告系统重写，服务端按自收 start/end 时间差校验广告时长（协议无时间戳），免广告无法用客户端手段绕过；已回退补丁基线，结论见技术文档 §6.1 |
 | [战双帕弥什](games/战双帕弥什.md) | 2026-12-03 | 🟡 com.kurogame.haru.hero 4.9.1 TapTap：无敌最终定论=客户端侧不可行（服务端权威全仿真完整战斗，五路线实测证伪：伤害清零/状态拦截/定怪/怪不攻击/生命抬升均 (0)）｜结算弹窗=网络回包触发；全量方法索引→RVA 映射已打通（methodPointers@0xa44e450）｜详见 10_docs/战双帕弥什/弹窗触发链分析.md、结算对账分析.md、功能开发交接.md §16 |
 | [模拟三国城](games/模拟三国城.md) | 2026-11-30 | 🟡 1.09 TapTap 星光包：免广告（GDScript 接管 AD_mokuai 信号链）+ 无限铜币/元宝（autoload 反射 GameServer），真机三项实测通过 |
@@ -61,10 +62,9 @@
 | [镇邪人](games/镇邪人.md) | 2026-11-26 | ✅ 48572 星光包已装机并 L3 终审『功能都没问题』（javac+R8 菜单、d5507+48572 双 pin） |
 | [山河旅探](games/山河旅探.md) | 2026-11-25 | ✅ 1.4.38 星光版交付并 L3 通过（用户原话「功能都没有问题」）：章节/服饰解锁 + 开关受控 + 菜单宿主修正；正式包 sha256 76bf0bfd… |
 | [黑暗领域](games/黑暗领域.md) | 2026-11-25 | ✅ 1.0 复刻交付并 L3 通过（2026-11-25 用户「功能都没问题」）：四项功能 + Tap 网页登录；正式包 combo_v3 md5 c4a0b1ba…；顺带修掉两处框架缺陷（CocosJsBridge 未 keep、native FindClass 走 bootstrap classloader） |
-| [我的勇者](games/我的勇者.md) | 2026-11-24 | ✅ 7.6.5 复刻交付：A 轨签名伪装 + B 轨 SPI 打通，用户 L3 通过；2 项已知残留 |
 
 > ⏸ 2 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：虚无之刃、命运（详见 `archive_index.md`）
-> ⏸ 6 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：正中靶心2、仙逆、光阴之外、失落城堡、幻想武将模拟器、弹力果冻4399
+> ⏸ 7 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：我的勇者、正中靶心2、仙逆、光阴之外、失落城堡、幻想武将模拟器…
 
 > 本表之外的游戏＝近 14 天无更新、超出 50 行上限或已挂起，全部在 [`archive_index.md`](archive_index.md)。
 
