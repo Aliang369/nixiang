@@ -95,6 +95,6 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 
 1. `unzip -l` 看 `libwbmod.so` + `bin/wb` ⇒ 判定新版
 2. baksmali 读 `WB.<clinit>` 的 `ACTIONS/GROUPS` ⇒ 功能项数与文案索引
-3. 搜 `WBTCFG01`（文件态优先，否则 dump `.bss`）⇒ 按 §3 解 131 条文案 ⇒ 得到功能名
-4. 取 `<hash>.dat` 里的 `HotFix.dll` ⇒ IL 穷举字段写点 ⇒ 定位功能实现
-5. 改 IL 时记住"首执行前才有效"
+3. 搜 `WBTCFG01`（文件态优先，否则 dump `.bss`）⇒ `decode_wbtcfg.py` 全量解文案 ⇒ 得到功能名
+4. 判有无热更：有 `<hash>.dat` 里的 `HotFix.dll` ⇒ IL 穷举字段写点；纯 IL2CPP ⇒ 直接读 `wb_hook_items` 表（§4.0）
+5. 改 IL 时记住"首执行前才有效"；走 Dobby 挂点则用运行时 12B 跳桩复核
