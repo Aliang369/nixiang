@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""契约与冒险 4.24 — project.binary 追加 autoload 条目
+"""契约与冒险 4.26 — project.binary 追加 autoload 条目
 
 Godot 4 二进制工程设置的实测格式（本作 fork，实测 15,513 B / 79 个键值对）:
 

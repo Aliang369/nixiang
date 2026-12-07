@@ -24,6 +24,9 @@ enum QyymyxcsFeat : int {
     QYYMYXCS_FEAT_GOLD   = 4,  // Toggle_无限金币
     QYYMYXCS_FEAT_GEM    = 5,  // Toggle_无限晶石
     QYYMYXCS_FEAT_POINT  = 6,  // Toggle_无限积分
+    QYYMYXCS_FEAT_BLACKMARKET = 7,  // Toggle_黑市无限刷新（StateMirror 主状态 7）
+    QYYMYXCS_FEAT_SIGNIN      = 8,  // Toggle_无限签到（StateMirror 主状态 8）
+    QYYMYXCS_FEAT_BOSSREFRESH = 9,  // Toggle_BOSS无限刷新（StateMirror 主状态 9）
 };
 
 bool Qyymyxcs_TryInit(JavaVM* vm);

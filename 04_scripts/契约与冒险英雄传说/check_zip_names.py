@@ -14,8 +14,8 @@ Godot 按原始字节查 sparse pack 条目 → 18,000/21,950 条 "Can't open"�
 例（菜单层）:
     ... --allow=classes4.dex --allow=lib/arm64-v8a/libstarry_magic.so
 例:
-    python check_zip_names.py 02_apks/qiyueandmofa_4.24_taptap_base.apk \
-        08_output/契约与冒险英雄传说/契约与冒险_4.24_starry-test2.apk \
+    python check_zip_names.py 02_apks/契约与冒险英雄传说/契约与冒险英雄传说_4.26_taptap_official_from_device.apk \
+        08_output/契约与冒险英雄传说/契约与冒险_4.26_starry.apk \
         assets/project.binary assets/assets.sparsepck
 退出码：0 全 PASS；1 有 FAIL（逐条打印）。
 """

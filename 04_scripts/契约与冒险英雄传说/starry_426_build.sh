@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 契约与冒险：英雄传说 4.24 TapTap —— 星光第一轮（引擎侧注入）出包
+# 契约与冒险：英雄传说 4.26 TapTap —— 星光出包（引擎侧 + 菜单层，菜单 dex 并入 classes3）
 #
 # 形态（外科 zip 组装，不整包重建）：
 #   底包 → 反编译取 assets → 注入 starry_engine.gd + project.binary 追加 autoload
@@ -9,22 +9,24 @@
 # 不走 apktool b（实测 2026-12-03：整包重建会丢 829/加 787 条目、重写 3 个 dex 与
 #   resources.arsc），本轮只允许「新增 1 个脚本」这一个变量。
 #
-# 本轮不含星光菜单 dex / libstarry_magic.so / Manifest 组件注入（见 10_docs 报告「下一轮」）。
+# 4.26 反安装包特征：Main._采集安卓安装包特征 会校验 APK 内 classes4.dex 的 SHA-256，
+# 因此菜单 dex 不再新增为 classes4.dex，而是由 qy426_merge_menu_dex.py 合并进 classes3.dex
+# （合并后 method_ids < 65536）。APK 内不出现 classes4.dex。
 #
-# Windows 约束：aapt2 不认含中文的路径 → 反编译资产复制到 13_scratch/qy424_build（纯 ASCII）再处理。
+# Windows 约束：aapt2 不认含中文的路径 → 反编译资产复制到 13_scratch/qy426_build（纯 ASCII）再处理。
 #
-# 用法: bash 04_scripts/契约与冒险英雄传说/starry_424_build.sh
+# 用法: bash 04_scripts/契约与冒险英雄传说/starry_426_build.sh
 set -euo pipefail
 
 GAME="契约与冒险英雄传说"
 PKG="com.xmgame.qiyueandmofa"
-VER="4.24"
+VER="4.26"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BASE="$NIXIANG/02_apks/qiyueandmofa_4.24_taptap_base.apk"
-BASE_MD5="8369454b6e189ea772a0dd918202a2a9"
-DEC="$NIXIANG/03_decompiled/$GAME/apktool_424"
-WORK="$NIXIANG/13_scratch/qy424_build"
+BASE="$NIXIANG/02_apks/契约与冒险英雄传说/契约与冒险英雄传说_4.26_taptap_official_from_device.apk"
+BASE_MD5="f4c72fe48942d25baa2ece24bbffb8df"
+DEC="$NIXIANG/03_decompiled/$GAME/apktool_426"
+WORK="$NIXIANG/13_scratch/qy426_build"
 AST="$WORK/assets"
 GD_SRC="$SCRIPT_DIR/starry_engine.gd"
 PATCH_PB="$SCRIPT_DIR/patch_project_binary_autoload.py"
@@ -34,7 +36,7 @@ CHKNAMES="$SCRIPT_DIR/check_zip_names.py"
 OUT_DIR="$NIXIANG/08_output/$GAME"
 MENU_LAYER="${MENU_LAYER:-1}"          # 1=带菜单层（dex+so+Manifest）出 test4；0=只引擎侧出 test3
 MENU_TPL="$NIXIANG/mod菜单/starry-mod-menu/templates/qyymyxcs_menu_current"
-MENU_SO="$NIXIANG/13_scratch/qy424_ndk/libs/arm64-v8a/libstarry_magic.so"
+MENU_SO="$NIXIANG/13_scratch/qy426_ndk/libs/arm64-v8a/libstarry_magic.so"
 MF_PATCH="$SCRIPT_DIR/patch_qyymyxcs_binary_manifest.py"
 ASSEMBLE="$SCRIPT_DIR/starry_424_assemble.py"
 # --- TapTap 改包法（现行口径 2026-11-11：包内 TapSDK 类静态可达 ⇒ 静态改 dex，不用运行时 SPI） ---
@@ -46,14 +48,11 @@ TAPSIG_PATCH="${TAPSIG_PATCH:-1}"      # 强制 1：菜单层必须带 TapSDK �
 # ⇒ 产物正好比漏打版大 4 B（test7 9,610,808 / test8 9,610,804，实测）。
 TAPSIG_ONLY="${TAPSIG_ONLY:-sign,web,sig2}"
 TAPSIG_TOOL="$SCRIPT_DIR/qy424_tapsdk_patch.py"
-if [[ "$MENU_LAYER" = "1" && "$TAPSIG_PATCH" = "1" && "$TAPSIG_ONLY" == *sig2* ]]; then
-  OUT_APK="$OUT_DIR/契约与冒险_${VER}_starry-test7.apk"
-elif [[ "$MENU_LAYER" = "1" && "$TAPSIG_PATCH" = "1" ]]; then
-  OUT_APK="$OUT_DIR/契约与冒险_${VER}_starry-test6.apk"
-elif [[ "$MENU_LAYER" = "1" ]]; then
-  OUT_APK="$OUT_DIR/契约与冒险_${VER}_starry-test5.apk"
+MERGE_TOOL="$SCRIPT_DIR/qy426_merge_menu_dex.py"
+if [[ "$MENU_LAYER" = "1" ]]; then
+  OUT_APK="$OUT_DIR/契约与冒险_${VER}_starry.apk"
 else
-  OUT_APK="$OUT_DIR/契约与冒险_${VER}_starry-test3.apk"
+  OUT_APK="$OUT_DIR/契约与冒险_${VER}_engine.apk"
 fi
 # 显式覆盖产物名（不改默认分支约定；QY424_OUT_NAME 只给文件名）
 [[ -n "${QY424_OUT_NAME:-}" ]] && OUT_APK="$OUT_DIR/${QY424_OUT_NAME}"
@@ -76,11 +75,11 @@ fi
 
 STEP "[0/7] 预检"
 if [[ "$TAPSIG_PATCH" = "1" ]]; then
-  for f in "$BASE" "$GD_SRC" "$PATCH_PB" "$UPSERT" "$ZIPASM" "$CHKNAMES" "$APKTOOL" "$KS" "$ASSEMBLE" "$MF_PATCH" "$TAPSIG_TOOL"; do
+  for f in "$BASE" "$GD_SRC" "$PATCH_PB" "$UPSERT" "$ZIPASM" "$CHKNAMES" "$APKTOOL" "$KS" "$ASSEMBLE" "$MF_PATCH" "$TAPSIG_TOOL" "$MERGE_TOOL" "$MENU_SO"; do
     [[ -f "$f" ]] || FAIL "缺 $f"
   done
 else
-  for f in "$BASE" "$GD_SRC" "$PATCH_PB" "$UPSERT" "$ZIPASM" "$CHKNAMES" "$APKTOOL" "$KS" "$ASSEMBLE" "$MF_PATCH"; do
+  for f in "$BASE" "$GD_SRC" "$PATCH_PB" "$UPSERT" "$ZIPASM" "$CHKNAMES" "$APKTOOL" "$KS" "$ASSEMBLE" "$MF_PATCH" "$MENU_SO"; do
     [[ -f "$f" ]] || FAIL "缺 $f"
   done
 fi
@@ -200,13 +199,11 @@ if [[ "$MENU_LAYER" != "1" ]]; then
   "$PY" "$ZIPASM" "$BASE" "$AST" "$WORK/surgical.apk" starry_engine.gd project.binary assets.sparsepck | sed 's/^/  /'
   PASS "surgical.apk $(stat -c %s "$WORK/surgical.apk") B（仅引擎侧）"
 else
-  # --- 菜单层三件：dex 下标按底包实算 / so 只 arm64-v8a / 二进制 Manifest ---
-  DEX_IDX="$("$PY" "$NIXIANG/04_scripts/_common/next_free_dex.py" "$BASE")" || FAIL "next_free_dex 失败"
-  DEX_ADD_NAME="classes${DEX_IDX}.dex"
-  MENU_DEX="$MENU_TPL/$DEX_ADD_NAME"
+  # --- 菜单层：菜单 dex 合并进 classes3.dex（4.26 反安装包特征：不新增 classes4.dex）---
+  MENU_DEX="$MENU_TPL/classes4.dex"
   [[ -f "$MENU_DEX" ]] || FAIL "缺菜单 dex: ${MENU_DEX}（先跑 qyymyxcs_build_dex.sh）"
   [[ -f "$MENU_SO" ]] || FAIL "缺 so: ${MENU_SO}（先跑 ndk-build）"
-  PASS "菜单 dex = ${DEX_ADD_NAME} ($(stat -c %s "$MENU_DEX") B)，so = $(stat -c %s "$MENU_SO") B"
+  PASS "菜单 dex 源 = classes4.dex ($(stat -c %s "$MENU_DEX") B)，so = $(stat -c %s "$MENU_SO") B"
 
   "$PY" - "$BASE" "$WORK/mf_base.xml" <<'PY'
 import zipfile, sys
@@ -223,8 +220,11 @@ PY
       --out "$WORK/classes3_patched.dex" --cert-md5 "$TAPSIG_MD5" --only "$TAPSIG_ONLY" | sed 's/^/  /'
     [[ -f "$WORK/classes3_patched.dex" ]] || FAIL "TapSDK 补丁未产出 classes3.dex"
     PASS "TapSDK 改包法（${TAPSIG_ONLY}）→ classes3.dex $(stat -c %s "$WORK/classes3_patched.dex") B"
-    TAP_ARGS=(--replace "classes3.dex=$WORK/classes3_patched.dex")
   fi
+  "$PY" "$MERGE_TOOL" --patched-dex "$WORK/classes3_patched.dex" --menu-dex "$MENU_DEX" \
+    --out "$WORK/classes3_merged.dex" --work "$WORK/merge" | sed 's/^/  /'
+  [[ -f "$WORK/classes3_merged.dex" ]] || FAIL "菜单 dex 合并未产出 classes3_merged.dex"
+  TAP_ARGS=(--replace "classes3.dex=$WORK/classes3_merged.dex")
 
   "$PY" "$ASSEMBLE" "$BASE" "$WORK/surgical.apk" \
     --add assets/starry_engine.gd="$AST/starry_engine.gd" \
@@ -232,7 +232,6 @@ PY
     --replace assets/assets.sparsepck="$AST/assets.sparsepck" \
     --replace AndroidManifest.xml="$WORK/mf_new.xml" \
     --add "lib/arm64-v8a/libstarry_magic.so=$MENU_SO" \
-    --add "$DEX_ADD_NAME=$MENU_DEX" \
     ${TAP_ARGS[@]+"${TAP_ARGS[@]}"} | sed 's/^/  /'
   PASS "surgical.apk $(stat -c %s "$WORK/surgical.apk") B（引擎侧 + 菜单层）"
 fi
@@ -242,10 +241,8 @@ CHANGED_LIST="assets/project.binary assets/assets.sparsepck"
 ALLOW_LIST=""
 if [[ "$MENU_LAYER" = "1" ]]; then
   CHANGED_LIST="$CHANGED_LIST AndroidManifest.xml"
-  ALLOW_LIST="--allow=$DEX_ADD_NAME --allow=lib/arm64-v8a/libstarry_magic.so"
-fi
-if [[ "$TAPSIG_PATCH" = "1" && "$MENU_LAYER" = "1" ]]; then
   CHANGED_LIST="$CHANGED_LIST classes3.dex"
+  ALLOW_LIST="--allow=lib/arm64-v8a/libstarry_magic.so"
 fi
 "$PY" "$CHKNAMES" "$BASE" "$WORK/surgical.apk" $CHANGED_LIST $ALLOW_LIST | sed 's/^/  /'
 PASS "surgical.apk 条目名与底包字节一致"
@@ -273,22 +270,20 @@ CERT = sys.argv[5]
 ONLY = sys.argv[6] if len(sys.argv) > 6 else ""
 CHANGED = {'assets/starry_engine.gd', 'assets/project.binary', 'assets/assets.sparsepck'}
 if menu:
-    CHANGED |= {'AndroidManifest.xml'}
-if tap:
-    CHANGED |= {'classes3.dex'}
+    CHANGED |= {'AndroidManifest.xml', 'classes3.dex'}
 z = zipfile.ZipFile(signed); zb = zipfile.ZipFile(base)
 n = z.namelist(); nb = zb.namelist()
 SIG = {'META-INF/MANIFEST.MF', 'META-INF/STARRY.SF', 'META-INF/STARRY.RSA'}
 added = set(n) - set(nb)
 assert 'assets/starry_engine.gd' in added, '缺 starry_engine.gd'
-ALLOW_ADD = {'assets/starry_engine.gd'} | (set() if not menu else {'classes4.dex', 'lib/arm64-v8a/libstarry_magic.so'})
+ALLOW_ADD = {'assets/starry_engine.gd'} | (set() if not menu else {'lib/arm64-v8a/libstarry_magic.so'})
 assert added - ALLOW_ADD <= SIG, '意外新增条目 %r' % (added - ALLOW_ADD - SIG)
 if menu:
-    assert 'classes4.dex' in added, '缺菜单 dex classes4.dex'
     assert 'lib/arm64-v8a/libstarry_magic.so' in added, '缺 libstarry_magic.so'
+    assert 'classes4.dex' not in added, '4.26 反安装包特征禁止新增 classes4.dex'
     sos = [x for x in n if x.startswith('lib/') and x.endswith('libstarry_magic.so')]
     assert sos == ['lib/arm64-v8a/libstarry_magic.so'], 'so 落位异常 %r' % sos
-    print('  PASS  菜单层：classes4.dex + lib/arm64-v8a/libstarry_magic.so（仅此 ABI）')
+    print('  PASS  菜单层：菜单 dex 已并入 classes3.dex（无 classes4.dex）+ lib/arm64-v8a/libstarry_magic.so')
 assert set(nb) - set(n) == set(), '底包条目丢失 %r' % (set(nb) - set(n))
 print('  PASS  条目 %d = 底包 %d + starry_engine.gd + 签名文件 %d' %
       (len(n), len(nb), len(added) - 1))
@@ -306,12 +301,16 @@ pck = z.read('assets/assets.sparsepck')
 assert pck.count(b'starry_engine.gd') == 1, 'sparsepck 里 starry_engine.gd 条目异常'
 print('  PASS  assets/assets.sparsepck %d B（已回写索引）' % len(pck))
 dexs = sorted(x for x in n if x.startswith('classes') and x.endswith('.dex'))
-EXPECT_DEX = ['classes.dex', 'classes2.dex', 'classes3.dex'] + (['classes4.dex'] if menu else [])
+EXPECT_DEX = ['classes.dex', 'classes2.dex', 'classes3.dex']
 assert dexs == EXPECT_DEX, dexs
 print('  PASS  dex 集合与底包一致：%s' % ','.join(dexs))
-if tap:
+if menu:
     d3, b3 = z.read('classes3.dex'), zb.read('classes3.dex')
-    assert d3 != b3, 'classes3.dex 与底包逐字节相同（TapSDK 补丁没落地）'
+    assert d3 != b3, 'classes3.dex 与底包逐字节相同（TapSDK/菜单合并没落地）'
+    assert b'com/starry/magic/StarryInitProvider' in d3, 'classes3.dex 缺菜单 Provider'
+    assert b'com/starry/magic/menu/MenuService' in d3, 'classes3.dex 缺 MenuService'
+    assert b'starry_state.txt' in d3, 'classes3.dex 缺 StateMirror 状态文件名'
+if tap:
     # dex 字符串池去重：字面量只 1 条，两处 const-string 站点由打补丁工具在 smali 侧断言
     got = d3.count(CERT.encode())
     assert got >= 1, 'classes3.dex 内无官方指纹字面量'

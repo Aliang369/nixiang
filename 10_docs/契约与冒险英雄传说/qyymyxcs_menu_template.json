@@ -9,6 +9,9 @@
     {"feat_num": 3, "name": "秒杀"},
     {"feat_num": 4, "name": "无限金币"},
     {"feat_num": 5, "name": "无限晶石"},
-    {"feat_num": 6, "name": "无限积分"}
+    {"feat_num": 6, "name": "无限积分"},
+    {"feat_num": 7, "name": "黑市无限刷新"},
+    {"feat_num": 8, "name": "无限签到"},
+    {"feat_num": 9, "name": "BOSS无限刷新"}
   ]
 }

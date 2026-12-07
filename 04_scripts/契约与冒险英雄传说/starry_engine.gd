@@ -1,8 +1,13 @@
 extends Node
-## 契约与冒险：英雄传说 (com.xmgame.qiyueandmofa 4.24 TapTap) —— 星光引擎侧适配 v2
+## 契约与冒险：英雄传说 (com.xmgame.qiyueandmofa 4.26 TapTap) —— 星光引擎侧适配 v3
 ##
-## 与 v1（04_scripts/契约与冒险英雄传说/starry_engine.gd）的唯一结构差异：货币从
-## 「每 2s 反射加钱」改为「存档一次性写入」。
+## v3 在 v2 的「货币一次性写盘」基础上增加 3 项 4.26 新功能（与旧功能同走菜单
+## StateMirror 主状态文件 starry_state.txt，0..9 共 10 位，按钮即开关）：
+##   黑市无限刷新：黑市数据.刷新次数 / 装备刷新次数（已用次数）持续归零
+##   无限签到：只把 签到数据.签到时间 维持在昨天，取消“今天已签到”限制；
+##     签到本身完全由游戏自己的 GameServe.签到() 执行（天数/奖励/31天后均由游戏算）
+##   BOSS无限刷新：每日数据.BOSS刷新次数 = 9999（每日 20 次变 9999 次）
+## 无限晶石目标从 150,000 调整为用户指定的 1,000,000。
 ##   v1：开关开着就周期性 GameServe.添加金币/添加晶石/回写广告积分 ⇒ 每 2s 一次 setter
 ##       + hash 重算 + 数值一分一分涨，落地慢、写盘噪声大。
 ##   v2：只在「首次读到 4/5/6 为 1 / 开关 0→1 / 检测到数值被消费」时执行一次
@@ -18,8 +23,9 @@ extends Node
 ##   * 绝接口径：只走 setter/官方方法，**绝不直写 金币_hash / 晶石_hash**（乘数 3.75/6.96 只是
 ##     静态推断，写错即封禁；真值由 setter 维护）。
 ##
-## 状态文件（与 v1 完全一致，菜单 StateMirror 写）：user://starry_state.txt，8 个整数空格分隔，
-## 下标 1 免广告 / 2 无敌 / 3 秒杀 / 4 金币 / 5 晶石 / 6 积分，轮询 0.5s。
+## 状态文件：user://starry_state.txt（菜单 StateMirror 写，10 个整数空格分隔，
+## 下标 1 免广告 / 2 无敌 / 3 秒杀 / 4 金币 / 5 晶石 / 6 积分 /
+##      7 黑市无限刷新 / 8 无限签到 / 9 BOSS无限刷新）。
 ## 本脚本只读该文件，**从不回写**（回写会与菜单内存态失配）。
 ##
 ## 防御纪律：每个反射入口 = 判空(resolve) + has_method + get_method_list 对齐 argcv + 失败降级
@@ -39,9 +45,9 @@ const SECKILL_RANGE: float = 700.0      # 秒杀距离闸（像素）：只杀�
 #   且离累计上限还有三个数量级，UI 与算术都不会溢出。
 #   不取 500,000,000：顶到累计档，等于把"是否已满"这个分支交给游戏判定，风险未知。
 const GOLD_TARGET: int = 999999
-# 晶石：上限 150,000，且 GameServe.添加晶石 的官方单次步长就是 150,000 ⇒ 150,000 是
-#   游戏自认的合法值，直接取它。不取 999,999：超上限 6.6 倍，可能被上限钳制或触发校验。
-const GEM_TARGET: int = 150000
+# 晶石：用户 2026-12-07 指定从 150,000 调整为 1,000,000。写的是存档字段，不是
+#   添加晶石(单次 150,000 步长) ⇒ 不受该步长限制；@晶石_setter 只维护 hash，不钳上限。
+const GEM_TARGET: int = 1000000
 # 广告积分：phase1 结论是整字典回写、无 60 日上限（那是 添加广告积分 的限流）。
 const POINT_TARGET: int = 99999
 # 今日广告积分（每日数据）：日上限 60，取上限值本身；默认关闭，理由见 DAILY_ENABLE。
@@ -57,6 +63,11 @@ const SAVE_GATE_MAX: float = 60.0
 # 每日数据 的 getter 在 names 里带 封禁("修改每日数据")（phase1 §3 陷阱），默认不碰；
 # 运行期确认 getter 无封禁后再置 true。
 const DAILY_ENABLE: bool = false
+
+# ---- 4.26 新功能参数 ---------------------------------------------------------------
+const BLACKMARKET_RESET_GAP: float = 0.5   # 黑市已用次数归零节流（跟随 0.5s 轮询）
+const BOSS_REFRESH_TARGET: int = 9999      # BOSS 每日剩余刷新次数
+const BOSS_RESET_GAP: float = 1.0
 
 var _elapsed: float = 0.0
 var _poll_acc: float = 0.0
@@ -81,8 +92,17 @@ var _save_gate_wait: float = 0.0        # 当前退避时长（0=未处于退避
 var _save_ready_how: String = ""        # 就绪判据命中的是哪一条（写盘日志用）
 var _gate_log_at: float = 0.0           # 未就绪提示的节流（>=60s 一条）
 
+var _bm_last_at: float = 0.0
+var _bm_ui: Node = null
+var _bm_redraw_at: float = 0.0
+var _boss_last_at: float = 0.0
+
 func _ready() -> void:
-	print("[StarryEngine] ready v2 (契约与冒险 4.24) delay=%.1fs poll=%.1fs gold=%d gem=%d point=%d" % [START_DELAY, POLL, GOLD_TARGET, GEM_TARGET, POINT_TARGET])
+	# 游戏打开黑市等 UI 时会把 SceneTree.paused=true（黑市界面.gd 有 暂停 成员）。
+	# 默认 INHERIT 会让本 autoload 一起停摆 ⇒ 黑市相关逻辑永远碰不到打开的界面。
+	# ALWAYS 让引擎在暂停期间继续跑（无敌/秒杀只在战斗中，暂停时无单位可处理）。
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	print("[StarryEngine] ready v3 (契约与冒险 4.26) delay=%.1fs poll=%.1fs gold=%d gem=%d point=%d" % [START_DELAY, POLL, GOLD_TARGET, GEM_TARGET, POINT_TARGET])
 
 func _process(delta: float) -> void:
 	_elapsed += delta
@@ -91,6 +111,9 @@ func _process(delta: float) -> void:
 	# 无敌：每帧拉血（战斗里一帧掉血上千，0.5s 轮询必然被死亡判定抢先）
 	if _sw.size() >= 7 and _on(2):
 		_do_invincible()
+	# 无限签到：每帧把 签到时间 拉回昨天（只取消“今天已签到”限制，签到仍走游戏自己）
+	if _gs != null and is_instance_valid(_gs) and _on(8):
+		_do_signin_unlock()
 	_poll_acc += delta
 	if _poll_acc < POLL:
 		return
@@ -119,6 +142,16 @@ func _process(delta: float) -> void:
 	if _on(3):
 		_do_seckill()
 
+	# 4.26 新功能（菜单主状态 7/8/9）
+	if _on(7):
+		_do_blackmarket()
+	elif _bm_last_at > 0.0:
+		_bm_last_at = 0.0
+		_bm_ui = null
+	if _on(9):
+		_do_boss_refresh()
+	elif _boss_last_at > 0.0:
+		_boss_last_at = 0.0
 # ---------------------------------------------------------------- 开关 / 状态文件
 
 func _on(idx: int) -> bool:
@@ -331,6 +364,145 @@ func _do_seckill() -> void:
 	if killed > 0:
 		print("[StarryEngine] 秒杀：处死 %d 只" % killed)
 
+# ---------------------------------------------------------------- 7 黑市无限刷新
+## 4.26 定案（2026-12-07 多轮界面复核，最后由“写 3 显示 0/3”反证）：
+##   刷新次数 / 装备刷新次数 是「已用免费次数」；界面显示 3-已用（3/3 为可用）；
+##   _on_刷新_pressed 判 已用>=3 即提示「你的免费刷新次数已经用完了」并 return；
+##   设 999 时界面显示 3-999 负值，也印证该公式。
+## 实现（刷新不消耗次数）：
+##   a) 引擎 process_mode=ALWAYS（黑市打开时树会被暂停，否则引擎停摆）；
+##   b) 每 0.5s 把 已用次数 写回 0、刷新日固定为今天，并把按钮 disabled=false；
+##   c) 界面已打开且标签不是 3/3 时，调游戏自己的 刷新() 就地重绘 3/3；
+##   **不改按钮的 pressed 连接**（接管/断开会导致点击失效）。
+##   ⇒ 按钮仍走游戏原逻辑，但每次按下前已用次数都已归零，达到“刷新不消耗次数”。
+func _do_blackmarket() -> void:
+	if _gs == null or not is_instance_valid(_gs):
+		return
+	if _elapsed - _bm_last_at < BLACKMARKET_RESET_GAP:
+		return
+	_bm_last_at = _elapsed
+	var cur: Variant = _gs.get("黑市数据")
+	if typeof(cur) != TYPE_DICTIONARY:
+		return
+	var d: Dictionary = cur
+	if d.is_empty():
+		return
+	var day_ref: int = int(Time.get_unix_time_from_system() / 86400.0)
+	var nd: Dictionary = d.duplicate(true)
+	var changed: bool = false
+	for k in ["刷新日", "装备刷新日"]:
+		if nd.has(k) and int(_num(nd.get(k))) != day_ref:
+			nd[k] = day_ref
+			changed = true
+	for k in ["刷新次数", "装备刷新次数"]:
+		if nd.has(k) and _num(nd.get(k)) != 0.0:
+			nd[k] = 0
+			changed = true
+	if changed:
+		_gs.set("黑市数据", nd)
+		print("[StarryEngine] 黑市免费已用次数归零（跳过消耗）")
+	# 界面已打开：重绘标签 3/3 + 确保按钮可点（只改 disabled，不动 pressed 连接）。
+	var ui: Node = _find_blackmarket_ui()
+	if ui == null:
+		return
+	var btn: BaseButton = _blackmarket_refresh_button(ui)
+	if btn != null and btn.disabled:
+		btn.disabled = false
+	var lab: Node = ui.get_node_or_null("Panel/刷新")
+	if (lab is BaseButton or lab is Label) and str(lab.get("text")).find("3/3") < 0 \
+			and ui.has_method("刷新") and _elapsed - _bm_redraw_at >= 2.0:
+		_bm_redraw_at = _elapsed
+		ui.call("刷新")
+
+## 场景树里定位可见的黑市界面（延迟实例化，只有打开后存在；缓存失效自动重扫）。
+func _find_blackmarket_ui() -> Node:
+	if _bm_ui != null and is_instance_valid(_bm_ui):
+		if _bm_ui is CanvasItem and (_bm_ui as CanvasItem).is_visible_in_tree():
+			return _bm_ui
+		return null               # 已关闭：保留缓存，下次打开可见时直接复用，不重扫
+	var tree: SceneTree = get_tree()
+	if tree == null or tree.root == null:
+		return null
+	var start: Node = tree.root.get_node_or_null("UI_serve")
+	var stack: Array[Node] = [start if start != null else tree.root]
+	var seen: int = 0
+	while not stack.is_empty() and seen < 20000:
+		var n: Node = stack.pop_back()
+		seen += 1
+		if n is CanvasItem and (n as CanvasItem).is_visible_in_tree() \
+				and n.has_method("刷新") and n.has_method("_on_刷新_pressed") \
+				and n.get_node_or_null("Panel/刷新") != null:
+			_bm_ui = n
+			print("[StarryEngine] 黑市界面已定位：%s" % str(n.get_path()))
+			return n
+		for c in n.get_children():
+			stack.append(c)
+	return null
+
+func _blackmarket_refresh_button(ui: Node) -> BaseButton:
+	var n: Node = ui.get_node_or_null("Panel/刷新")
+	if n is BaseButton:
+		return n
+	if n != null and n.get_parent() is BaseButton:
+		return n.get_parent()
+	if n != null:
+		for c in n.get_children():
+			if c is BaseButton:
+				return c
+	return null
+
+# ---------------------------------------------------------------- 9 BOSS无限刷新
+## 4.26 实测：立即刷新BOSS 读 每日数据["BOSS刷新次数"]，默认 20、<=0 时提示
+## 「每日BOSS刷新次数不足!每天上午8:00自动刷新剩余次数」⇒ 该键是「剩余次数」。
+## 本功能持续写 9999；走 duplicate + @每日数据_setter，hash 由游戏重算。
+func _do_boss_refresh() -> void:
+	if _gs == null or not is_instance_valid(_gs):
+		return
+	if _elapsed - _boss_last_at < BOSS_RESET_GAP:
+		return
+	_boss_last_at = _elapsed
+	var cur: Variant = _gs.get("每日数据")
+	if typeof(cur) != TYPE_DICTIONARY:
+		return
+	var d: Dictionary = cur
+	if not d.has("BOSS刷新次数"):
+		return
+	if _num(d.get("BOSS刷新次数")) >= float(BOSS_REFRESH_TARGET):
+		return
+	var nd: Dictionary = d.duplicate(true)
+	nd["BOSS刷新次数"] = BOSS_REFRESH_TARGET
+	_gs.set("每日数据", nd)
+	print("[StarryEngine] BOSS刷新次数=%d" % BOSS_REFRESH_TARGET)
+
+# ---------------------------------------------------------------- 8 无限签到
+## 用户 2026-12-07 确认的口径：**只取消“今天已签过到”的限制**，
+## 签到本身完全由游戏自己的 GameServe.签到() 执行（累计/连续 +1、发当天奖励、
+## 31 天后如何计算、保存存档，全部由游戏决定）。本功能不增加任何签到/领奖逻辑。
+## 静态依据（13_scratch/qy426/aot_root.pkl，函数 #2082/#2340）：
+##   GameServe.签到() 用 时间管理器.取天数差(now, 签到数据["签到时间"]) < 1
+##   判定“今天已签到”，命中即提示「你已经签过到了,请次日8点后再签到」并 return。
+## 机制：只把 签到时间 维持在“昨天”（now-86400）。游戏签完会把它写回今天，
+##   引擎下一帧再改回昨天 ⇒ 每次点“签到”按钮，游戏都认为距上次签到 1 天，
+##   按它自己的原逻辑正常签到。不改累计/连续/领取数组/奖励表，不自动签到、
+##   不保存、不动按钮信号。
+func _do_signin_unlock() -> void:
+	var cur: Variant = _gs.get("签到数据")
+	if typeof(cur) != TYPE_DICTIONARY:
+		return
+	var d: Dictionary = cur
+	if d.is_empty():
+		return
+	var now: int = int(Time.get_unix_time_from_system())
+	var want: int = now - 86400
+	var last: Variant = d.get("签到时间")
+	if typeof(last) != TYPE_INT and typeof(last) != TYPE_FLOAT:
+		return
+	if int(last) > want:              # 今天/未来 ⇒ 拉回昨天；更早则保留游戏真实间隔
+		var nd: Dictionary = d.duplicate(true)
+		nd["签到时间"] = want
+		_gs.set("签到数据", nd)
+		print("[StarryEngine] 签到时间已回拨到昨天（游戏签到不再提示“今天已签到”）")
+
 
 # ---------------------------------------------------------------- 4/5/6 货币（一次性写入）
 
@@ -338,7 +510,10 @@ func _do_seckill() -> void:
 ## 否则按 CONSUME_POLL 读一次值，判断是否被消费。全关时不动存档。
 func _currency_tick() -> void:
 	if _elapsed < _save_gate_at:
-		return                          # 存档未就绪的退避窗口内不探测、不写盘
+		if not _save_ready():           # 退避窗口内不探测；一旦存档就绪立即解除
+			return
+		_save_gate_at = 0.0
+		_save_gate_wait = 0.0
 	var mask: int = 0
 	if _on(4):
 		mask |= 4
@@ -370,6 +545,19 @@ func _currency_sync(force: bool) -> void:
 	var point_on: bool = _on(6)
 	var need: bool = force
 	var data: Dictionary = {}
+
+	# [0] 存档就绪门：未进存档（标题/选角）时**不读不写**，避免调 取游戏存档数据
+	#     触发它内部的 当前场景名称 访问错误（2026-12-07 重启实测每 27s 两条）。
+	if not _save_ready():
+		var wait0: float = SAVE_GATE_MIN if _save_gate_wait <= 0.0 else min(_save_gate_wait * 2.0, SAVE_GATE_MAX)
+		_save_gate_wait = wait0
+		_save_gate_at = _elapsed + wait0
+		if _elapsed - _gate_log_at >= 60.0:
+			_gate_log_at = _elapsed
+			print("[StarryEngine] 货币：存档未就绪 ⇒ 跳过读写（%.0fs 后重试，60s 内不再提示）" % wait0)
+		return
+	_save_gate_at = 0.0
+	_save_gate_wait = 0.0
 
 	# [1] 取当前数据 + [2] 判是否被消费（开关沿已 force）
 	if gold_on or gem_on:
@@ -500,30 +688,20 @@ func _apply_daily_points() -> void:
 	nd["今日广告积分"] = int(DAILY_POINT_TARGET)
 	_gs.set("每日数据", nd)
 
-## 存档是否可写：Main.取角色存档信息() 必须存在且返回非空。
-## 返回 null / 空字典 ⇒ 游戏还没进存档（登录/建角/读档未完成），此时写盘只会制造错误日志。
+## 存档是否就绪：只读 GameServe 自己的字典成员（无 getter/封禁面，不会触发
+## 取游戏存档数据 在标题界面对 当前场景名称 的访问错误）。
+##   游戏数据 非空 ⇒ 已进存档（货币/签到都在这个字典里）；
+##   角色存档 非空 ⇒ 兜底判据（不同版本字段位置可能不同）。
 func _save_ready() -> bool:
-	# 就绪判据按优先级 a→b→c，命中即记 _save_ready_how（写盘日志里会带上）。
-	# 旧实现探的是 Main.取角色存档信息 —— 实测 Main 上没这个方法（has_method=false），
-	# 货币因此永远过不了门 ⇒ 改成以 GameServe 的可读数据为准。
 	if _gs == null or not is_instance_valid(_gs):
 		return false
-	# a. 取游戏存档数据() 返回非空字典 = 已进存档（未进存档时它内部会报 当前场景名称 并返回 Nil）
-	var r: Dictionary = _invoke(_gs, "取游戏存档数据", [], TYPE_DICTIONARY)
-	if bool(r.get("ok", false)):
-		var v: Variant = r.get("val")
-		if typeof(v) == TYPE_DICTIONARY and not (v as Dictionary).is_empty():
-			_save_ready_how = "取游戏存档数据"
-			return true
-	# b. 成员 游戏数据 非空
 	var gd: Variant = _gs.get("游戏数据")
 	if typeof(gd) == TYPE_DICTIONARY and not (gd as Dictionary).is_empty():
 		_save_ready_how = "游戏数据"
 		return true
-	# c. 兜底：在 GameServe 上探 取角色存档信息（部分版本挂在处理类上，not found 即返回 false）
-	var r3: Dictionary = _invoke(_gs, "取角色存档信息", [], TYPE_NIL)
-	if bool(r3.get("ok", false)) and r3.get("val") != null:
-		_save_ready_how = "取角色存档信息"
+	var cs: Variant = _gs.get("角色存档")
+	if typeof(cs) == TYPE_DICTIONARY and not (cs as Dictionary).is_empty():
+		_save_ready_how = "角色存档"
 		return true
 	return false
 
@@ -575,4 +753,3 @@ func _script_key(n: Node) -> String:
 	if p.ends_with(".gda"):              # AOT 桩：角色.gda -> 角色.gd
 		p = p.substr(0, p.length() - 1)
 	return p
-

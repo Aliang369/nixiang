@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# script-policy: {"purpose":"契约与冒险 4.24 TapTap 静态改包法：classes3.dex 内 TapSDK 三处最小补丁（签名回灌 / 登录入口恒 Web / 门闩恒放行）","inputs":"底包 APK 的 classes3.dex + 官方证书 DER 的 MD5","outputs":"补丁后的 classes3.dex（供外科 zip 组装 --replace）","boundary":"只改 TapSDK 三个方法体；禁止引入 killer/SignSpoof；不碰 so、不碰 Manifest","prior_art":"04_scripts/追迹迷城/patch_zjmc_tapsdk_static.py（同框架结构化锚点改法）","difference":"本作签名校验在服务端（TapSignKit.getSign 上报指纹），故必须做第 4 步签名回灌；登录分流锚点相同","evidence":"13_scratch 日志 GODOT_Tap: 1001|TapSDK: 包名、签名错误"}
-"""契约与冒险：英雄传说 4.24（com.xmgame.qiyueandmofa）TapSDK 静态改包法。
+# script-policy: {"purpose":"契约与冒险 4.26 TapTap 静态改包法：classes3.dex 内 TapSDK 三处最小补丁（签名回灌 / 登录入口恒 Web / 门闩恒放行）","inputs":"底包 APK 的 classes3.dex + 官方证书 DER 的 MD5","outputs":"补丁后的 classes3.dex（供外科 zip 组装 --replace）","boundary":"只改 TapSDK 三个方法体；禁止引入 killer/SignSpoof；不碰 so、不碰 Manifest","prior_art":"04_scripts/追迹迷城/patch_zjmc_tapsdk_static.py（同框架结构化锚点改法）","difference":"本作签名校验在服务端（TapSignKit.getSign 上报指纹），故必须做第 4 步签名回灌；登录分流锚点相同","evidence":"产物 classes3.dex 内 TapSignKit/checkSignature 两处 const-string 站点=2，官方证书 DER MD5=db3cdc54b98052bdbe18bb43abe10d1c"}
+"""契约与冒险：英雄传说 4.26（com.xmgame.qiyueandmofa）TapSDK 静态改包法。
 
 依据 skill/re-analyze/login/taptap-web-login.md「现行口径」(2026-11-11) 改包法四步：
   4) 签名回灌（必需）：TapSignKit.getSign(Context)Ljava/lang/String; 整段替换为官方证书 DER 的 MD5

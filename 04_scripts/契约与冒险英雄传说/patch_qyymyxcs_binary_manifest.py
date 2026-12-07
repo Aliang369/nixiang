@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 契约与冒险：英雄传说（com.xmgame.qiyueandmofa，TapTap 4.24）— binary AndroidManifest.xml 补丁
+# 契约与冒险：英雄传说（com.xmgame.qiyueandmofa，TapTap 4.26）— binary AndroidManifest.xml 补丁
 # 纯 stdlib；不依赖 apktool/aapt（本作 resources.arsc 被资源混淆，apktool 重建会因
 # 资源名混淆编译失败 —— 2026-10-29 实测：values-anydpi-v26/mipmaps.xml invalid value for type 'mipmap'）。
 #

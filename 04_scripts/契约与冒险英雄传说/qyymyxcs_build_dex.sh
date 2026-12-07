@@ -21,7 +21,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAR="$NIXIANG_ROOT/mod菜单/starry-mod-menu"
 SRC="$STAR/app/src/main/java"
 TPL_DIR="$STAR/templates/qyymyxcs_menu_current"
-BASE_APK="${QYYMYXCS_BASE_APK:-$NIXIANG_ROOT/02_apks/qiyueandmofa_4.24_taptap_base.apk}"
+BASE_APK="${QYYMYXCS_BASE_APK:-$NIXIANG_ROOT/02_apks/契约与冒险英雄传说/契约与冒险英雄传说_4.26_taptap_official_from_device.apk}"
 # dex 序号按底包实际占用算（禁硬编码）：底包 classes/classes2/classes3 ⇒ classes4.dex
 DEX_IDX="$(python "$NIXIANG_ROOT/04_scripts/_common/next_free_dex.py" "$BASE_APK")" || die "next_free_dex 失败"
 DEX_NAME="${QYYMYXCS_DEX_NAME:-classes${DEX_IDX}.dex}"

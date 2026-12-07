@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
  * （宝石战争 6.0.012 实测：调用必然抛异常），所以 C# 侧不能反向调用 native。
  * 这条通道完全走文件，C# 只用 File.ReadAllText / String.Split / int.Parse。
  *
- * 文件：{filesDir}/starry_state.txt，单行，空格分隔 feature 0..7 的当前值。
+ * 文件：{filesDir}/starry_state.txt，单行，空格分隔 feature 0..9 的当前值。
  *
  * 独立助手模式（免 root）：菜单不在游戏进程里，游戏读的是它自己的外部目录。
  * Android 11+ 的 FUSE 只对 Android/data 与 Android/obb 做跨包隔离，所以
@@ -28,7 +28,7 @@ public final class StateMirror {
 
     private static final String TAG = "StateMirror";
     private static final String FILE_NAME = "starry_state.txt";
-    private static final int FEATURE_COUNT = 8;
+    private static final int FEATURE_COUNT = 10;
 
     private static final int[] VALUES = new int[FEATURE_COUNT];
     private static Context context;
@@ -54,6 +54,9 @@ public final class StateMirror {
         if (VALUES[1] <= 0) {
             VALUES[1] = 1;
         }
+        // 位数从 8 扩到 10 后，旧文件只有 8 个 token；立即按新位数重写一次，
+        // 保证引擎启动时一定能读到完整 10 位（否则新功能要等玩家拨一次开关）。
+        write();
     }
 
     /** 记录某个功能值；超出镜像范围的 featNum 直接忽略。 */

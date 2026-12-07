@@ -1,0 +1,67 @@
+{
+  "game": "契约与冒险英雄传说",
+  "version": "4.26",
+  "notes": "出包走 04_scripts/契约与冒险英雄传说/starry_426_build.sh；技术正文 10_docs/契约与冒险英雄传说/契约与冒险英雄传说_4.26_实现文档.md。",
+  "params": {
+    "game_id": "qyymyxcs",
+    "package": "com.xmgame.qiyueandmofa",
+    "serial": "emulator-5558"
+  },
+  "env": {
+    "GAME": "契约与冒险英雄传说",
+    "PKG": "com.xmgame.qiyueandmofa",
+    "SERIAL": "emulator-5558",
+    "BASE_APK": "02_apks/契约与冒险英雄传说/契约与冒险英雄传说_4.26_taptap_official_from_device.apk",
+    "OUT": "08_output/契约与冒险英雄传说/契约与冒险_4.26_starry.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "build",
+      "name": "一键出包（引擎侧 + 菜单 dex 并入 classes3 + TapSDK 两处签名回灌 + 外科签名）",
+      "requires": [],
+      "command": "bash '04_scripts/契约与冒险英雄传说/starry_426_build.sh'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/契约与冒险英雄传说/契约与冒险_4.26_starry.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-07 19:48:51",
+      "artifacts": {
+        "08_output/契约与冒险英雄传说/契约与冒险_4.26_starry.apk": {
+          "md5": "b42c4a21b4b244a03bd24c8ec0f2c5c8",
+          "sha256": "f2e5fb96ab680da847e5dbb182796af30a0dfc011bbd0583b9da8067c33b819b"
+        }
+      }
+    },
+    {
+      "id": "install",
+      "name": "同签名覆盖安装（emulator-5558）",
+      "requires": [
+        "build"
+      ],
+      "command": "adb -s emulator-5558 install -r -d '08_output/契约与冒险英雄传说/契约与冒险_4.26_starry.apk'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/契约与冒险英雄传说/契约与冒险_4.26_starry.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-07 19:49:02",
+      "artifacts": {}
+    }
+  ],
+  "menu_template": "10_docs/契约与冒险英雄传说/qyymyxcs_menu_template.json",
+  "final_artifact": {
+    "path": "08_output/契约与冒险英雄传说/契约与冒险_4.26_starry.apk",
+    "md5": "b42c4a21b4b244a03bd24c8ec0f2c5c8",
+    "sha256": "f2e5fb96ab680da847e5dbb182796af30a0dfc011bbd0583b9da8067c33b819b",
+    "size": 140942362,
+    "inner_so_md5": {
+      "arm64-v8a": "a84a91c6f042a1153015a749c85c7252"
+    }
+  }
+}
