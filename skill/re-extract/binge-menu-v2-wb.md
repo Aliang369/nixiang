@@ -40,33 +40,46 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 
 ### 3.1 定位容器
 - 优先在 `libwbmod.so` 文件态搜 ASCII `WBTCFG01`；找不到就运行期 dump `.bss`（可执行子模块所在段）再搜同一个 magic。
-- 容器头（实测字段顺序）：
+- 容器头（实测字段顺序，偏移相对容器 base）：
 
 ```
-magic "WBTCFG01" (8B)
-ver=2 (u32) | flags=0x10000 | kdf_variants=3 | active=1
-module[16]            // "libwbmod.so"
-keyblob_a[16] | keyblob_b[16] | perm[16]   // perm 是 0..15 的乱序 + 尾字节 0x2a
-tag=42 | key32=0xf470a35f
-count (u32) | total (u32)                  // 实测 131 / 9060
-+0x0080: 42 × 40B 辅助记录（指向 so 区间，与文案无关）
-+0x1480: u32 tab[count+1]                  // 变长偏移表
-+0x2480: total 字节密文
++0x00 magic "WBTCFG01" (8B)
++0x08 ver=2 | +0x0C flags=0x10000 | +0x10 kdf_variants=3 | +0x14 active=1
++0x18 module[24]            // "libwbmod.so" + 8B 保留
++0x30 reserved[16]          // 全 0
++0x40 keyblob_a[16] | +0x50 keyblob_b[16] | +0x60 perm[16]   // perm 是 0..15 的乱序
++0x70 tag | +0x74 key32 | +0x78 count | +0x7C total
+                            // 幻想九霄 v1.0.212：131 / 9060
+                            // 嘟嘟脸恶作剧 1.7.0：94 / 6377
++0x0080: 辅助记录区（指向 so 区间，与文案无关）
++0x1480: u32 tab[count+1]   // 变长偏移表
++0x2480: u32 0
++0x2484: global_iv[16]
++0x2494: 记录区（total 字节）
 ```
 
 ### 3.2 解密步骤
+一键入口：`python3 04_scripts/_common/decode_wbtcfg.py <libwbmod.so|bss_dump>`（标准库实现，已在幻想九霄 1.0.212 与嘟嘟脸恶作剧 1.7.0 实测）。
+
 1. `key16[i] = keyblob_a[i] ^ keyblob_b[perm[i]] ^ ((i*29 + 7) & 0xff)`
-2. `d_enc = H(global_iv16 ‖ key16 ‖ "WBText/enc/v2")`
-3. 每条记录：`hdr20 | iv16@+0x14 | payload(len-0x30)@+0x24 | tail32(HMAC)`
-4. 每条密钥流：`ks = H(d_enc ‖ rec_iv16 ‖ be32(recordIndex))`，按 32B 分块与 payload 异或
-5. 尾 32B 是 HMAC-SHA256，salt `"WBText/mac/v2"`，消息 `be32(i) ‖ 密文payload`（可跳过校验，不影响取明文）
+2. `d_enc = SHA256(global_iv16 ‖ key16 ‖ "WBText/enc/v2")`（标准 SHA-256，hashlib 直接可用）
+3. 每条记录：`iv16@0x00 | payload@0x10 | tail32(HMAC)`，`payload_len = record_len − 48`
+4. 密钥流：`ks(block) = SHA256(d_enc ‖ record_iv16 ‖ be32(block))`，**block 从 0 开始、每条记录重置**（不是 recordIndex）；按 32B 分块与 payload 异或
+5. 尾 32B 是 HMAC-SHA256，salt `"WBText/mac/v2"`，消息 `be32(i) ‖ iv16 ‖ 密文payload`（可跳过校验，不影响取明文）
 
-**关键坑**：这里的 `H` 是 **SHA-256 变体**（0x40 分组、0x80 填充、bit 长度），不要直接拿标准 hashlib 结果当对照；先用已知的一条（如索引 51/52）校准，再批量解。
+### 3.3 校验点（实测，便于下次自检）
+- 幻想九霄 v1.0.212：`count=131 / total=9060`；索引 `51=无敌`、`52=战斗`；容器在运行期 dump 的 `.bss` 段偏移 `0x5a0c0` 处。
+- 嘟嘟脸恶作剧 1.7.0：`count=94 / total=6377`；索引 `51=百倍伤害`、`52=战斗加速`、`53=无敌`；容器在 `libwbmod.so` 文件偏移 `0x390C0`（section `.wbtext_cfg`）。
 
-### 3.3 校验点（v1.0.212 实测，便于下次自检）
-`count=131 / total=9060`；索引 `51=无敌`、`52=战斗`；容器在运行期 dump 的 `.bss` 段偏移 `0x5a0c0` 处。
+## 4. 逻辑抓点
 
-## 4. 逻辑抓点：别跟壳，直接打热更
+### 4.0 先判有没有热更
+
+- **有 HotFix.dll（YooAsset bundle）** ⇒ 走 §4.1，改 IL。
+- **纯 IL2CPP（无 HybridCLR / 无热更程序集）** ⇒ 壳自己带 Dobby，别去扫 il2cpp：`libwbmod.so` 的 `.data.rel.ro` 有 `wb_hook_items` 表（每项 32B：描述符指针 / replacement / orig 槽 / 辅助），描述符依次是 `类.方法`、命名空间、类名、方法名、签名长度、签名串。描述符第 4 个 qword 常是 RVA 缓存，与 so 内签名唯一命中点一致，可直接当锚点。运行时 `.bss` 里 `g_god/g_dmg/g_spd` 就是三个开关值。
+  实例：嘟嘟脸恶作剧 1.7.0（`Unit.TakeDamage` + `Time.get_deltaTime`，详见 `10_docs/嘟嘟脸恶作剧/斌哥改包抓点.md`）。
+
+### 4.1 跟壳不如直接打热更
 
 新版壳 = 装载器 + 运行期解密的子模块（`JNI_OnLoad` → 子模块装载器 → 二代 JNI_OnLoad，子模块落 `.bss` 可执行段）。跟壳成本高，优先：
 
@@ -74,7 +87,7 @@ count (u32) | total (u32)                  // 实测 131 / 9060
 2. **IL 分析**：`ilspycmd -il` 出全量 IL，按"字段写点"穷举（本例 `HealthComponent.currentHealth` 共 19 处写点，唯一减玩家血的只有 `AttackSystemLogic.EnemyAttackHit`）。
 3. **改法与限制**：改 IL 字节只在方法**首次执行前**有效（HybridCLR 首执行会把 IL 变换成内码缓存到 `imi+0x58`）；战中开关无效。
 
-### 4.1 新版壳的两个反例（别重复踩）
+### 4.2 新版壳的两个反例（别重复踩）
 - 入口扫描器（"找特征串 → adrp/add → BL 回溯 → 投票"）在你以为的"解释器入口"上**命中的是栈帧簿记函数**，不是解释器。
 - 名字过滤用 **8 字节前缀 + 2 参 strcmp** 对裸名必然不等（`AttackSy` vs `AttackSystem`）；要用**全名**。
 
