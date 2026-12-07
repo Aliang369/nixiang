@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 120 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 121 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -23,6 +23,7 @@
 | [农场守护者](games/农场守护者.md) | 2026-11-10 | 🟡 2.1.21 星光包四项全通（md5 3a92930e / sha256 20124872）：百倍伤害=给怪补扣99Δ、无敌=回填curHp、无限技能=清CD、解锁加速=插Cid3月卡；四开战斗胜利+结算正常 |
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [保卫向日葵](games/保卫向日葵.md) | 2026-12-07 | ✅ 1.49 静态复刻 L3 通过；正式包 md5 74db15bd |
+| [嘟嘟脸恶作剧](games/嘟嘟脸恶作剧.md) | 2026-12-07 | ✅ 1.7.0 B站星空版已交付：无敌/伤害倍率/战斗加速 L3 通过；Bing 路线（切 ACE + 明文 so/metadata + killer + classes17） |
 | [境界刀鸣](games/境界刀鸣.md) | 2026-12-06 | ✅ 1.43.225036 直装包：三功能 + TapTap 官方签名过检 + 强制网页登录，真机验收通过 |
 | [霓虹深渊2](games/霓虹深渊2.md) | 2026-12-06 | ✅ r35 底包换代 vc901（2026.12.5.59f52ac7548）＋共享菜单框架 bootstrap 单发无重试修复，L3 通过并出唯一正式包 md5 54d6b380…，install pass ok=76 dead=0/81 |
 | [植物大战僵尸2](games/植物大战僵尸2.md) | 2026-12-05 | ✅ 4.3.0 TapTap 星光版已交付：TapTap Web 登录、无限阳光、放置无CD、开关恢复与启动稳定性全部通过；正式包 sha256 3557a0a5… |
@@ -61,10 +62,9 @@
 | [霓虹深渊无限](games/霓虹深渊.md) | 2026-11-27 | ✅ 3.2.860 正式版 8 项、game_id=nhsy，新正式包已装机待 L3 |
 | [魂坠深境](games/魂坠深境.md) | 2026-11-27 | ✅ 1.1.7/vc45 星光版收官：既有三连脚本出包（只改两处），六功能 L3 通过；货币锁 999、无敌写 maxHealth 两轮重构后结算正常；唯一正式包 md5 aeafe4bf… |
 | [终末地](games/终末地.md) | 2026-11-26 | ✅ 1.7.2 星空版交付 V11（md5 04ccb86c…），四功能 L3 通过；登录 killer+SPI 网页登录；官方 dex 零改动 |
-| [镇邪人](games/镇邪人.md) | 2026-11-26 | ✅ 48572 星光包已装机并 L3 终审『功能都没问题』（javac+R8 菜单、d5507+48572 双 pin） |
 
 > ⏸ 2 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：虚无之刃、命运（详见 `archive_index.md`）
-> ⏸ 4 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：山河旅探、黑暗领域、我的勇者、正中靶心2
+> ⏸ 5 个近 14 天有更新但超出 50 行上限，只在 `archive_index.md`：镇邪人、山河旅探、黑暗领域、我的勇者、正中靶心2
 
 > 本表之外的游戏＝近 14 天无更新、超出 50 行上限或已挂起，全部在 [`archive_index.md`](archive_index.md)。
 

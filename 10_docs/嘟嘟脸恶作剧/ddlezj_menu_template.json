@@ -1,0 +1,11 @@
+{
+  "template_id": "ddlezj",
+  "name": "嘟嘟脸恶作剧",
+  "package": "com.bilibili.trickcalcn",
+  "source": "Games/DudlEntry.cpp kDudl_Features + Games/DudlMod.h DudlFeat",
+  "features": [
+    {"feat_num": 1, "name": "无敌"},
+    {"feat_num": 2, "name": "伤害倍率"},
+    {"feat_num": 3, "name": "战斗加速"}
+  ]
+}
