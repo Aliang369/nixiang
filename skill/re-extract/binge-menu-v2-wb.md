@@ -79,6 +79,8 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 - **纯 IL2CPP（无 HybridCLR / 无热更程序集）** ⇒ 壳自己带 Dobby，别去扫 il2cpp：`libwbmod.so` 的 `.data.rel.ro` 有 `wb_hook_items` 表（每项 32B：描述符指针 / replacement / orig 槽 / 辅助），描述符依次是 `类.方法`、命名空间、类名、方法名、签名长度、签名串。描述符第 4 个 qword 常是 RVA 缓存，与 so 内签名唯一命中点一致，可直接当锚点。运行时 `.bss` 里 `g_god/g_dmg/g_spd` 就是三个开关值。
   实例：嘟嘟脸恶作剧 1.7.0（`Unit.TakeDamage` + `Time.get_deltaTime`，详见 `10_docs/嘟嘟脸恶作剧/斌哥改包抓点.md`）。
 
+**B站/TSS 加密包的额外一步**：原版磁盘 `libil2cpp`/`libunity`/`global-metadata` 可能被 TSS（`com.ace.gshell` + `libtprt.so` + `__tp*`）加密（metadata 头不是 `af 1b b1 fa`）。运行时解密后的执行段才是真实代码；可比对同版本斌哥包的明文件，通常只差 TSS 打在 `il2cpp_init` 上的 12B `adrp/add/br` 跳桩。移植时换明文 so/metadata，并删 ACE Application/服务/`libtprt`/`__tp*`（斌哥做法）。
+
 ### 4.1 跟壳不如直接打热更
 
 新版壳 = 装载器 + 运行期解密的子模块（`JNI_OnLoad` → 子模块装载器 → 二代 JNI_OnLoad，子模块落 `.bss` 可执行段）。跟壳成本高，优先：

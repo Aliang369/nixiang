@@ -98,7 +98,7 @@ https://menu-1255602259.file.myqcloud.com/game/<id>.html
 | 流放地牢 1.0 (com.lfdl.tap) | Cocos Creator 3 | 新版 WB（libwbmod+bin/wb） | — | E：热更目录注入 JS 实体文件（main/index.js 追加 16 KB） | 无敌 / 百倍伤害 / 战斗加速 | `10_docs/流放地牢/抓点_20261129.md` |
 | 遗弃之地 0.1.70 (com.hortor.yqzd) | Cocos Creator 3.x（libcocos 28.8MB，ACE） | 签名块壳（`1ZWB`/`BWP2` + `com.bw.lsxy`，lib/ 无新增 so） | — | A：`dump_binge_shell_mem.sh` 取 `shell_rw_bss` → 抓 `var PLAN=`（20 模块 33 条）；注入走 `se::ScriptEngine::evalString`（dlsym 优先 + 特征扫描兜底），劫持 `System.register` 重建模块 | 百倍伤害 / 无敌 / 免广告（+上报伤害÷_MODmul、时长÷timeScale 反校验） | `10_docs/遗弃之地/遗弃之地_0.1.70_实现.md` |
 | 蓝色星原：旅谣 1.0.1 | Unity IL2CPP + xLua | 签名块壳（LSXY/SXYL，lib/ 无新增 so） | **1220** | E：签名块 cargo 取 Lua 载荷源码；`xluaL_loadbuffer` 首 4B 改 B veneer 注入 | 无敌 / 秒杀 / 全屏秒杀 / 技能无CD（含 SP 回满）/ 移速倍率 1–10 | `10_docs/蓝色星原/实现与挂点.md` |
-| 嘟嘟脸恶作剧 1.7.0（com.bilibili.trickcalcn） | Unity IL2CPP 6000.3.13f1（metadata v39） | 新版 WB（`libwbmod.so` + `bin/wb`） | — | 新版 WB 壳自读：`libwbmod.so` `.data.rel.ro` 的 `wb_hook_items` 表直接给出 类/方法/RVA/40B 签名，replacement 即表项指针；运行时用 Dobby 12B 跳桩复核 | 无敌 / 百倍伤害（1–100）/ 战斗加速（1–3） | `10_docs/嘟嘟脸恶作剧/斌哥改包抓点.md` |
+| 嘟嘟脸恶作剧 1.7.0（com.bilibili.trickcalcn） | Unity IL2CPP 6000.3.13f1（metadata v39） | 新版 WB（`libwbmod.so` + `bin/wb`）；B站原版另带 TSS 加密 | — | 新版 WB 壳自读：`libwbmod.so` `.data.rel.ro` 的 `wb_hook_items` 表直接给出 类/方法/RVA/40B 签名；原版磁盘 libil2cpp/libunity/metadata 被 TSS 加密，运行时解密后与斌哥明文件逐字节一致（仅 il2cpp_init 12B 跳桩） | 无敌 / 百倍伤害（1–100）/ 战斗加速（1–3） | `10_docs/嘟嘟脸恶作剧/斌哥改包抓点.md` |
 
 > 新游戏抓点完成后，**回填本表一行**（这是每次接手的第一入口）。
 
