@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ================================================================
-#  保卫向日葵 (com.bwxrk.yqmy.ty4 1.46 / vc46) — build_so 阶段后端
+#  保卫向日葵 (com.bwxrk.yqmy.ty4 1.49 / vc49) — build_so 阶段后端
 #  modern 注册表版：直编 Android_bwxrk.mk（不切共享 Android.mk）
 #  产物：mod菜单/starry-mod-menu/libs_bwxrk/arm64-v8a/libstarry_magic.so
 #
@@ -45,7 +45,7 @@ resolve_ndk() {
   if [ -n "${LOCALAPPDATA:-}" ]; then
     base="$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || echo "$LOCALAPPDATA")/Android/Sdk/ndk"
   else
-    base="$HOME/Library/Android/sdk/ndk"
+    base="$HOME/Library/Android"/sdk/ndk
   fi
   for v in 27.0.12077973 26.3.11579264 29.0.14033849; do
     if ndk_ok "$base/$v"; then echo "$base/$v"; return 0; fi
@@ -78,7 +78,7 @@ ndk_build() {
 BUILD_JNI="$JNI"; BUILD_OUT="$OBJ"; BUILD_LIBS="$OUT_LIBS"; STAGED=0
 if [ "$(printf '%s' "$JNI" | LC_ALL=C tr -d '\000-\177' | wc -c | tr -d ' ')" != "0" ]; then
   if command -v cygpath >/dev/null 2>&1; then
-    STAGE_ROOT="$(cygpath -u "${LOCALAPPDATA:-/tmp}")/Temp/${TAG}_build"
+    STAGE_ROOT="$NIXIANG/13_scratch/${TAG}_build"
   else
     STAGE_ROOT="/tmp/${TAG}_build"
   fi

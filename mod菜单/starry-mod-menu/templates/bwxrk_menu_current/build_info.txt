@@ -1,8 +1,9 @@
 game      : 保卫向日葵 (bwxrk)
 dex       : classes5.dex
-built_at  : 2026-10-23 02:37:41
-javac     : /Users/aliang/Library/Java/JavaVirtualMachines/jdk-17.0.2.jdk/Contents/Home/bin/javac
-d8        : /Users/aliang/Library/Android/sdk/build-tools/36.0.0/d8
-androidjar: /Users/aliang/Library/Android/sdk/platforms/android-36/android.jar
-source    : /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/java
-sha256    : 9caf6c027525225e9cbc6710e85fc6705c80d3652c8df65f2cf4f1baddd1f045
+built_at  : 2026-12-07 16:40:59
+javac     : C:/Program Files/Microsoft/jdk-17.0.20.101-hotspot/bin/javac.exe
+d8        : C:\Users\Administrator\AppData\Local/Android/Sdk/build-tools/35.0.0/d8.bat
+androidjar: /c/Users/Administrator/AppData/Local/Android/Sdk/platforms/android-36/android.jar
+source    : /e/nixiang/mod菜单/starry-mod-menu/app/src/main/java
+sha256    : ff764ca9b893e010b0cb56722e8c3040962b46d0dfcec2a8128ed8134abd50b6
+source_commit: 5457fb44c8afe061265da224bbc0ee9b30132066

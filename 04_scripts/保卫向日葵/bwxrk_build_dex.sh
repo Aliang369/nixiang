@@ -6,7 +6,7 @@
 #   - 源码 = mod菜单/starry-mod-menu/app/src/main/java（全量通用菜单）
 #   - 补 `R.java` / `BuildConfig.java` 两个**构建期桩**（HEAD 源码新引用；本机无 aapt2/gradle）。
 #     R 里出现的 id/string/drawable 全部由命令枚举得来（见第 3 步注释），新增引用时同步补桩。
-#   - 产物业内 dex 序号 = 包内最大 classesN.dex 的下一位（官方 1.46 只到 classes4.dex ⇒ classes5.dex；
+#   - 产物业内 dex 序号 = 包内最大 classesN.dex 的下一位（官方 1.49 只到 classes4.dex ⇒ classes5.dex；
 #     BWXRK_DEX_NAME 可覆盖）。**surgical 脚本的 DEX_ADD_NAME 必须与此一致**。
 #
 # 用法：bash 04_scripts/保卫向日葵/bwxrk_build_dex.sh
@@ -58,7 +58,7 @@ case "$(uname -s)" in
   *) HOST=unix ;;
 esac
 if [ "$HOST" = "win" ]; then
-  STAGE_ROOT="$(cygpath -u "${LOCALAPPDATA:-$HOME/AppData/Local}")/Temp/bwxrk_build/dex"
+  STAGE_ROOT="$NIXIANG_ROOT/13_scratch/bwxrk_dex"
   w() { cygpath -m "$1"; }
 else
   STAGE_ROOT="${TMPDIR:-/tmp}/bwxrk_build/dex"
@@ -126,8 +126,8 @@ package com.starry.magic;
 public final class BuildConfig {
     private BuildConfig() {}
     public static final boolean DEBUG = false;
-    public static final String  VERSION_NAME = "1.46";
-    public static final int     VERSION_CODE = 46;
+    public static final String  VERSION_NAME = "1.49";
+    public static final int     VERSION_CODE = 49;
 }
 EOF
 
