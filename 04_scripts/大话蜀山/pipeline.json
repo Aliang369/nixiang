@@ -198,16 +198,12 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/大话蜀山/抓点_2.8_20261208.md"
+          "path": "10_docs/大话蜀山/星空落地_2.8_20261208.md"
         }
       ],
       "status": "done",
       "done_at": "2026-12-08 17:19:02",
-      "artifacts": {
-        "10_docs/大话蜀山/抓点_2.8_20261208.md": {
-          "md5": "35d1b4f23d6c2f3c0a0cec9cd911289c"
-        }
-      }
+      "note": "2026-12-08 收尾清理: 10_docs/大话蜀山/抓点_2.8_20261208.md; 原 md5=35d1b4f23d6c2f3c0a0cec9cd911289c"
     },
     {
       "id": "impl_mod",
@@ -322,14 +318,15 @@
       ],
       "status": "done",
       "done_at": "2026-12-08 17:21:24",
-      "artifacts": {
-        "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk": {
-          "md5": "d4f970160166fe2cb330d728be022c32"
-        }
-      },
       "inputs": {
         "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so": "7e8714bf4310b441cdceaae515b77070"
-      }
+      },
+      "cleaned": {
+        "2026-12-08": [
+          "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk"
+        ]
+      },
+      "note": "2026-12-08 收尾清理: 08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk; 原 md5=d4f970160166fe2cb330d728be022c32"
     },
     {
       "id": "sign",
@@ -353,9 +350,6 @@
         "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk": {
           "md5": "0981aa252408b52aaef257314570e45b"
         }
-      },
-      "inputs": {
-        "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk": "d4f970160166fe2cb330d728be022c32"
       }
     },
     {
