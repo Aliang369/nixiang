@@ -45,7 +45,7 @@ SO_SRC="$STARRY_SRC/app/src/main/jniLibs/arm64-v8a/libstarry_magic.so"
 
 ORIG_SHA_PREFIX="ff774c6e"
 ORIG_SIZE=301199144
-SO_SHA_PREFIX="30efac5e"   # 2026-12-08 强制走位（InBattle 限定）4 点 IL 补丁
+SO_SHA_PREFIX="d79f0bb9"   # 2026-12-08 强制走位 4 点 IL 补丁（dumpable+pvm 安全扫描；穿墙已移除）
 
 OUT="$NIXIANG/08_output/幻想九霄"
 SIGNED="$OUT/幻想九霄_1.0.212_surgical-releaseSigned.apk"

@@ -1,5 +1,5 @@
 // ============================================================================
-//  幻想九霄（hxjx）游戏模块 — 输入级自动走位（服务端帧同步可结算）
+//  幻想九霄（hxjx）游戏模块 — 输入级自动走位
 //
 //  为什么不再改血量/伤害：
 //    本作战斗是服务端权威帧同步。客户端每帧只上传 2 字节输入（LSInput.V/Button），
@@ -33,15 +33,21 @@
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #include <mutex>
 #include <setjmp.h>
 #include <signal.h>
 
+#include <fcntl.h>
+#include <errno.h>
 #include <pthread.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/prctl.h>
+#include <sys/syscall.h>
+#include <sys/uio.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -171,14 +177,21 @@ static bool ReadBytesGuarded(const void* src, void* dst, size_t n) {
 enum : int {
     kSigLen          = 32,
     kMaxRefsPerSpec  = 16,
-    kMaxPatchBytes   = 16,
+    kMaxPatchBytes   = 32,
     kMinSegBytes     = 6000000,
     kMaxSegBytes     = 512 * 1024 * 1024,
     kScanBudgetBytes = 512 * 1024 * 1024,
+    kScanChunk       = 1024 * 1024,   // /proc/self/mem 分块读，避免 memmem 直接踩活内存的守卫页
+};
+
+enum : int {
+    kGroupDodge = 0,
+    kGroupCount = 1,
 };
 
 struct PatchSpec {
     const char*   name;
+    int           group;       // kGroupDodge
     uintptr_t     anchorOff;   // 32B 签名在 HotFix.dll 内的文件偏移
     intptr_t      delta;       // 补丁点 = 签名命中地址 + delta
     int           len;         // 写入字节数（1..kMaxPatchBytes）
@@ -192,12 +205,12 @@ struct PatchSpec {
 // boss    TickBattleInputOnly         IL_03f3  brfalse.s → br.s（跳过 BossState!=0 原地待机）
 // levelai TickBattleInputOnly         IL_03dc  brfalse.s → br.s（跳过 LevelAI>0 原地待机）
 static const PatchSpec kSpecs[] = {
-    {"battle",  0x10DE7D, 0, 15,
+    {"battle",  kGroupDodge,  0x10DE7D, 0, 15,
      {0x28,0xf2,0x2f,0x00,0x06,0x2d,0x06,0x28,0xf4,0x2f,0x00,0x06,0x2a,0x17,0x2a,0x00},
      {0x7e,0xdc,0x25,0x00,0x04,0x2a,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00}},
-    {"gate2",   0x1121f2, 32,  2, {0x2d, 0x07}, {0x2b, 0x07}},
-    {"boss",    0x112730, -13, 2, {0x2c, 0x1f}, {0x2b, 0x1f}},
-    {"levelai", 0x1126e0, 44,  2, {0x2c, 0x13}, {0x2b, 0x13}},
+    {"gate2",   kGroupDodge,  0x1121f2, 32,  2, {0x2d, 0x07}, {0x2b, 0x07}},
+    {"boss",    kGroupDodge,  0x112730, -13, 2, {0x2c, 0x1f}, {0x2b, 0x1f}},
+    {"levelai", kGroupDodge,  0x1126e0, 44,  2, {0x2c, 0x13}, {0x2b, 0x13}},
 };
 static constexpr int kSpecCount = static_cast<int>(sizeof(kSpecs) / sizeof(kSpecs[0]));
 
@@ -327,72 +340,137 @@ struct ScanStat {
     bool budgetHit;
 };
 
-static void ScanSeg(const SegDesc& seg, ScanStat* st) {
-    const unsigned char* segBegin = reinterpret_cast<const unsigned char*>(seg.start);
-    const unsigned char* segEnd   = reinterpret_cast<const unsigned char*>(seg.end);
+// 读自身内存：
+//   · non-debuggable 应用默认 non-dumpable ⇒ /proc/self/mem 是 root:root 0600，
+//     连自己都打不开（雷电实测 memfd=-1）；
+//   · 先 prctl(PR_SET_DUMPABLE,1) 再 open，仍失败则用 process_vm_readv(self)，
+//     该路径不受 proc 属主限制；坏页返回 EFAULT 时清零跳过，绝不直接踩。
+static std::atomic<bool> g_memOpenLogged{false};
+static std::atomic<bool> g_readModeLogged{false};
 
+static ssize_t ReadMemChunk(int memfd, uintptr_t addr, unsigned char* buf, size_t len) {
+    if (memfd >= 0) {
+        const ssize_t r = pread(memfd, buf, len, static_cast<off_t>(addr));
+        if (r == static_cast<ssize_t>(len)) return r;
+    }
+
+    size_t done = 0;
+    while (done < len) {
+        struct iovec local;
+        struct iovec remote;
+        local.iov_base  = buf + done;
+        local.iov_len   = len - done;
+        remote.iov_base = reinterpret_cast<void*>(addr + done);
+        remote.iov_len  = len - done;
+        errno = 0;
+        const long n = syscall(__NR_process_vm_readv, getpid(),
+                               &local, 1UL, &remote, 1UL, 0UL);
+        if (n == static_cast<long>(len - done)) {
+            done = len;
+            break;
+        }
+        if (n > 0) {
+            done += static_cast<size_t>(n);
+            continue;
+        }
+        if (errno == ENOSYS || errno == EPERM) {
+            // 系统调用不可用：整体直接读（受 sigsetjmp 保护），失败就放弃本块
+            if (done == 0 &&
+                ReadBytesGuarded(reinterpret_cast<const void*>(addr), buf, len)) {
+                return static_cast<ssize_t>(len);
+            }
+            break;
+        }
+        // 当前页不可读：清零到页边界后继续，避免把脏数据当成签名
+        const uintptr_t cur = addr + done;
+        size_t step = 0x1000 - static_cast<size_t>(cur & 0xFFF);
+        if (step > len - done) step = len - done;
+        std::memset(buf + done, 0, step);
+        done += step;
+    }
+    return done > 0 ? static_cast<ssize_t>(done) : static_cast<ssize_t>(-1);
+}
+
+static void ScanSeg(const SegDesc& seg, ScanStat* st, const bool* on,
+                    int memfd, unsigned char* buf) {
     for (int i = 0; i < kSpecCount; ++i) {
-        const unsigned char* cur = segBegin;
-        while (cur + kSigLen <= segEnd) {
-            const unsigned char* p = static_cast<const unsigned char*>(
-                memmem(cur, static_cast<size_t>(segEnd - cur), g_sigs[i], kSigLen));
-            if (!p) break;
+        if (!on[kSpecs[i].group]) continue;
+        uintptr_t addr = seg.start;
+        while (addr + kSigLen <= seg.end) {
+            size_t want = static_cast<size_t>(kScanChunk);
+            if (addr + want > seg.end) want = static_cast<size_t>(seg.end - addr);
 
-            const uintptr_t anchor = reinterpret_cast<uintptr_t>(p);
-            if (anchor < kSpecs[i].anchorOff) {
-                cur = p + kSigLen;
-                continue;
-            }
-            const uintptr_t base  = anchor - kSpecs[i].anchorOff;
-            const uintptr_t patch = static_cast<uintptr_t>(
-                static_cast<intptr_t>(anchor) + kSpecs[i].delta);
-            const int nbytes = kSpecs[i].len;
+            size_t readLen = want + (kSigLen - 1);
+            if (addr + readLen > seg.end) readLen = static_cast<size_t>(seg.end - addr);
 
-            if (!PeValidate(base, seg.start, seg.end) ||
-                nbytes <= 0 || nbytes > kMaxPatchBytes ||
-                patch < seg.start ||
-                patch + static_cast<uintptr_t>(nbytes) > seg.end) {
-                ++st->rejected[i];
-                cur = p + kSigLen;
-                continue;
-            }
+            const ssize_t r = ReadMemChunk(memfd, addr, buf, readLen);
+            const size_t got = (r > 0) ? static_cast<size_t>(r) : 0;
+            if (got >= static_cast<size_t>(kSigLen)) {
+                const unsigned char* p = buf;
+                const unsigned char* end = buf + got;
+                while (p + kSigLen <= end) {
+                    const unsigned char* q = static_cast<const unsigned char*>(
+                        memmem(p, static_cast<size_t>(end - p), g_sigs[i], kSigLen));
+                    if (!q) break;
 
-            ++st->hit[i];
-            const volatile unsigned char* rp =
-                reinterpret_cast<const volatile unsigned char*>(patch);
-            bool isPatched = true, isOrig = true;
-            for (int k = 0; k < nbytes; ++k) {
-                if (rp[k] != kSpecs[i].patched[k]) isPatched = false;
-                if (rp[k] != kSpecs[i].orig[k])    isOrig    = false;
-            }
-
-            if (isPatched) {
-                AddPatchRef(i, patch);                 // 早前已打过
-            } else if (isOrig) {
-                const unsigned char b0 = rp[0], b1 = rp[1];
-                if (WritePageBytes(patch, kSpecs[i].patched, (size_t)nbytes)) {
-                    bool ok = true;
-                    for (int k = 0; k < nbytes; ++k) {
-                        if (rp[k] != kSpecs[i].patched[k]) { ok = false; break; }
+                    const uintptr_t anchor = addr + static_cast<uintptr_t>(q - buf);
+                    if (anchor < kSpecs[i].anchorOff) {
+                        p = q + kSigLen;
+                        continue;
                     }
-                    LOGI(TPL_LOG " patch %s addr=%p base=%p before=%02x%02x after=%02x%02x len=%d ok=%d",
-                         kSpecs[i].name,
-                         reinterpret_cast<void*>(patch),
-                         reinterpret_cast<void*>(base),
-                         static_cast<unsigned>(b0),
-                         static_cast<unsigned>(b1),
-                         static_cast<unsigned>(rp[0]),
-                         static_cast<unsigned>(rp[1]),
-                         nbytes,
-                         ok ? 1 : 0);
-                    AddPatchRef(i, patch);
-                    if (ok) ++st->written[i];
+                    const uintptr_t base  = anchor - kSpecs[i].anchorOff;
+                    const uintptr_t patch = static_cast<uintptr_t>(
+                        static_cast<intptr_t>(anchor) + kSpecs[i].delta);
+                    const int nbytes = kSpecs[i].len;
+
+                    if (!PeValidate(base, seg.start, seg.end) ||
+                        nbytes <= 0 || nbytes > kMaxPatchBytes ||
+                        patch < seg.start ||
+                        patch + static_cast<uintptr_t>(nbytes) > seg.end) {
+                        ++st->rejected[i];
+                        p = q + kSigLen;
+                        continue;
+                    }
+
+                    ++st->hit[i];
+                    const volatile unsigned char* rp =
+                        reinterpret_cast<const volatile unsigned char*>(patch);
+                    bool isPatched = true, isOrig = true;
+                    for (int k = 0; k < nbytes; ++k) {
+                        if (rp[k] != kSpecs[i].patched[k]) isPatched = false;
+                        if (rp[k] != kSpecs[i].orig[k])    isOrig    = false;
+                    }
+
+                    if (isPatched) {
+                        AddPatchRef(i, patch);                 // 早前已打过
+                    } else if (isOrig) {
+                        const unsigned char b0 = rp[0], b1 = rp[1];
+                        if (WritePageBytes(patch, kSpecs[i].patched, (size_t)nbytes)) {
+                            bool ok = true;
+                            for (int k = 0; k < nbytes; ++k) {
+                                if (rp[k] != kSpecs[i].patched[k]) { ok = false; break; }
+                            }
+                            LOGI(TPL_LOG " patch %s addr=%p base=%p before=%02x%02x after=%02x%02x len=%d ok=%d",
+                                 kSpecs[i].name,
+                                 reinterpret_cast<void*>(patch),
+                                 reinterpret_cast<void*>(base),
+                                 static_cast<unsigned>(b0),
+                                 static_cast<unsigned>(b1),
+                                 static_cast<unsigned>(rp[0]),
+                                 static_cast<unsigned>(rp[1]),
+                                 nbytes,
+                                 ok ? 1 : 0);
+                            AddPatchRef(i, patch);
+                            if (ok) ++st->written[i];
+                        }
+                    } else {
+                        // 字节既非原值也非目标值 ⇒ 不盲改
+                        ++st->rejected[i];
+                    }
+                    p = q + kSigLen;
                 }
-            } else {
-                // 字节既非原值也非目标值 ⇒ 不盲改
-                ++st->rejected[i];
             }
-            cur = p + kSigLen;
+            addr += want;
         }
     }
 }
@@ -409,9 +487,28 @@ static bool SegSkipped(const SegDesc& d, size_t len) {
 
 static std::atomic<uint32_t> g_scanStart{0};
 
-static void ScanMaps(ScanStat* st) {
+static void ScanMaps(ScanStat* st, const bool* on) {
     FILE* fp = std::fopen("/proc/self/maps", "r");
     if (!fp) return;
+
+    // 非 debuggable 进程默认 non-dumpable，/proc/self/mem 属主是 root:root 0600；
+    // 先把自己标成 dumpable，再重开。失败也不影响后面的 vm_readv 路径。
+    prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
+    errno = 0;
+    const int memfd = open("/proc/self/mem", O_RDONLY | O_CLOEXEC);
+    const int openErr = errno;
+    unsigned char* scanBuf = static_cast<unsigned char*>(
+        std::malloc(static_cast<size_t>(kScanChunk) + kSigLen));
+    if (!g_memOpenLogged.exchange(true)) {
+        LOGI(HXJX_DLL_LOG " mem open fd=%d errno=%d mode=%s",
+             memfd, openErr, memfd >= 0 ? "pread" : "vm_readv");
+    }
+    if (!scanBuf) {
+        LOGI(HXJX_DLL_LOG " scan disabled buf=0");
+        if (memfd >= 0) close(memfd);
+        std::fclose(fp);
+        return;
+    }
 
     char line[512];
     int lines = 0;
@@ -440,14 +537,24 @@ static void ScanMaps(ScanStat* st) {
         }
         budgetBytes += len;
 
-        ScanSeg(d, st);
+        ScanSeg(d, st, on, memfd, scanBuf);
     }
+    close(memfd);
+    std::free(scanBuf);
     std::fclose(fp);
     if (!budgetHit) g_scanStart.store(0, std::memory_order_relaxed);
     st->budgetHit = budgetHit;
 }
 
-static void ScanJobRun(void* arg) { ScanMaps(static_cast<ScanStat*>(arg)); }
+struct ScanJobArg {
+    ScanStat* st;
+    bool      on[kGroupCount];
+};
+
+static void ScanJobRun(void* arg) {
+    ScanJobArg* a = static_cast<ScanJobArg*>(arg);
+    ScanMaps(a->st, a->on);
+}
 
 // ---- 回填 ----
 static bool PatchBaseValid(int spec, uintptr_t addr) {
@@ -474,6 +581,31 @@ static int RevertAll(int* verifiedOut) {
     std::lock_guard<std::mutex> lk(g_patchMutex);
     int ok = 0, verified = 0;
     for (int i = 0; i < kSpecCount; ++i) {
+        const int n = g_refCount[i].load();
+        for (int k = 0; k < n; ++k) {
+            const uintptr_t addr = g_refs[i][k].addr;
+            if (!PatchBaseValid(i, addr)) continue;
+            if (!WritePageBytes(addr, kSpecs[i].orig, (size_t)kSpecs[i].len)) continue;
+            ++ok;
+            const volatile unsigned char* p =
+                reinterpret_cast<const volatile unsigned char*>(addr);
+            bool same = true;
+            for (int b = 0; b < kSpecs[i].len; ++b) {
+                if (p[b] != kSpecs[i].orig[b]) { same = false; break; }
+            }
+            if (same) ++verified;
+        }
+        g_refCount[i].store(0);
+    }
+    if (verifiedOut) *verifiedOut = verified;
+    return ok;
+}
+
+static int RevertGroup(int group, int* verifiedOut) {
+    std::lock_guard<std::mutex> lk(g_patchMutex);
+    int ok = 0, verified = 0;
+    for (int i = 0; i < kSpecCount; ++i) {
+        if (kSpecs[i].group != group) continue;
         const int n = g_refCount[i].load();
         for (int k = 0; k < n; ++k) {
             const uintptr_t addr = g_refs[i][k].addr;
@@ -522,26 +654,36 @@ static void* PatchThreadMain(void* /*arg*/) {
             continue;
         }
 
-        const bool inv    = g_inv.load();
+        bool on[kGroupCount];
+        on[kGroupDodge] = g_inv.load();
         const bool forced = g_rescanReq.exchange(false);
 
-        if (!inv) {
-            int total = 0;
-            for (int i = 0; i < kSpecCount; ++i) total += g_refCount[i].load();
-            if (total > 0) {
-                int verified = 0;
-                const int r = RevertAll(&verified);
-                LOGI(TPL_LOG " patch revert n=%d verified=%d", r, verified);
-                doneOnce = false;
-                retry = 0;
-                missStreak = 0;
+        bool reverted = false;
+        for (int g = 0; g < kGroupCount; ++g) {
+            if (on[g]) continue;
+            int verified = 0;
+            const int r = RevertGroup(g, &verified);
+            if (r > 0) {
+                LOGI(TPL_LOG " patch revert group=%d n=%d verified=%d", g, r, verified);
+                reverted = true;
             }
+        }
+        if (reverted) {
+            doneOnce = false;
+            retry = 0;
+            missStreak = 0;
+        }
+
+        if (!on[kGroupDodge]) {
             usleep(200 * 1000);
             continue;
         }
 
         ScanStat st = {};
-        const bool scanOk = RunGuarded(ScanJobRun, &st);
+        ScanJobArg job;
+        job.st = &st;
+        for (int g = 0; g < kGroupCount; ++g) job.on[g] = on[g];
+        const bool scanOk = RunGuarded(ScanJobRun, &job);
         if (!scanOk) {
             ++retry;
             usleep(300 * 1000);
@@ -629,10 +771,14 @@ void Hxjx_OnValueChanged(int /*featNum*/, int /*value*/) {
 void Hxjx_Tick(const bool* features, const int* /*values*/) {
     if (!features) return;
 
-    const bool inv = features[HXJX_FEAT_DODGE];
-    const bool prev = g_inv.exchange(inv);
-    LogInvIfChanged(inv);
-    if (inv && !prev) g_rescanReq.store(true);
+    const bool dodge = features[HXJX_FEAT_DODGE];
+    bool changed = false;
+
+    if (g_inv.exchange(dodge) != dodge) {
+        LogInvIfChanged(dodge);
+        changed = true;
+    }
+    if (changed) g_rescanReq.store(true);
     EnsurePatchThread();
 
     if (!g_libReady.load() && isLibraryLoaded(sec_lib_il2cpp())) {
@@ -645,4 +791,7 @@ void Hxjx_Tick(const bool* features, const int* /*values*/) {
 void Hxjx_ForceClear() {
     g_inv.store(false);
     LogInvIfChanged(false);
+    g_rescanReq.store(true);
+    int verified = 0;
+    RevertAll(&verified);
 }

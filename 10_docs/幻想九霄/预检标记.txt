@@ -1,0 +1,5 @@
+# 幻想九霄装机预检标记
+pkg|com.hundunjidian.hxjx
+# 雷电 su/pidof 会打 `avc: ... tcontext=u:r:tombstoned:s0` 审计行，
+# 不是崩溃证据；忽略含 tombstoned 的行，真实崩溃仍由 Fatal signal/SIGSEGV 命中。
+crash_ignore|tombstoned
