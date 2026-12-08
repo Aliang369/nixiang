@@ -4,9 +4,12 @@
 //
 //  · Unity IL2CPP + HybridCLR 热更：HotFix.dll 以原始字节载入 rw 匿名堆段，运行期
 //    不回读文件 ⇒ 改内存里的 IL 即生效。改 2 处（A + A' 同时写）才得无敌：
-//      A  0x48995 「11 0D」→「16 00」  AttackSystemLogic.EnemyAttackHit：hp -= dmg ⇒ 0
-//      A' 0x1971A0「31 09」→「00 00」  UnitUpdate._changeHpMax：if (hp > newMax) hp = newMax
+//      A  0x4A1F1 「11 0D」→「16 00」  AttackSystemLogic.EnemyAttackHit：hp -= dmg ⇒ 0
+//      A' 0x19852C「31 09」→「00 00」  UnitUpdate._changeHpMax：if (hp > newMax) hp = newMax
 //    真机事实链：A + A' 有效；只留 A 仍掉血 ⇒ 真正生效的是 A'，A 一并保留；A' 即无条件 hp = newMax。
+//  · x86_64 + libhoudini（雷电/MuMu）：il2cpp API 调用会 SIGSEGV（2026-12-08 实测
+//    #03 libstarry_magic.so 0xfd44 → il2cpp_domain_assembly_open+4），AOT 钩子跳过；
+//    DLL 两处 IL 补丁由后台线程独立完成，不依赖 il2cpp API。
 //  · 不用固定地址：32 字节唯一签名扫，命中后只改「签名窗口 +16」起的 2 字节；
 //    签名窗口本身含被改字节 ⇒ 已打过的拷贝不会二次命中。
 //
@@ -32,6 +35,7 @@
 #include <pthread.h>     // 补丁线程
 #include <string.h>      // memmem
 #include <sys/mman.h>    // mprotect
+#include <sys/system_properties.h>  // 转译环境判定
 #include <unistd.h>      // usleep
 #include <dlfcn.h>       // dlopen/dlsym/dladdr（il2cpp API 解析）
 #include <time.h>        // clock_gettime
@@ -160,14 +164,14 @@ static bool RunGuarded(void (*fn)(void*), void* arg) {
 // 签名原文（hex 单一事实源；运行期解码，避免手抄 32 字节出错）。字符串混淆规则同 SecStrings。
 static const char* HexSigA() {
     static const std::string s = OBFUSCATE(
-        "0e08162883470006087ccb080004254c110d6a5955110d16fe0311136039cb00");
+        "0e081628fb470006087cfd080004254c110d6a5955110d16fe0311136039cb00");
     return s.c_str();
 }
-// A' 签名：既作写入点，也作 PE 校验锚点（base+0x197190 命中 A' = 真镜像证据）。
+// A' 签名：既作写入点，也作 PE 校验锚点（base+0x19851C 命中 A' = 真镜像证据）。
 static constexpr bool kEnableSigAp = true;    // A' 写入总开关
 static const char* HexSigAp() {
     static const std::string s = OBFUSCATE(
-        "066a7dcc08000411047bcb080004066a31091104066a7dcb0800047ec9260004");
+        "066a7dfe08000411047bfd080004066a31091104066a7dfd0800047edc250004");
     return s.c_str();
 }
 
@@ -175,17 +179,17 @@ enum : int {
     kSigLen        = 32,                 // 签名长度
     kSigPatchOff   = 16,                 // 补丁点 = 签名窗口起点 + 16
     kMaxPatchRefs  = 16,                 // 回填记录上限（真镜像通常 1 份，留 16 冗余）
-    kMinSegBytes   = 6000000,            // < 6,000,000 的段不扫（HotFix.dll 6,694,400 B 按
-                                         // 4KB 取整 = 6,697,984；门槛设 6.7MB 会整段漏掉）
+    kMinSegBytes   = 6000000,            // < 6,000,000 的段不扫（HotFix.dll 6,717,440 B 按
+                                         // 4KB 取整 = 6,721,536；门槛设 6.7MB 会整段漏掉）
     kMaxSegBytes   = 512 * 1024 * 1024,  // 真机见过两个 384MB rw 段，门槛放 512MB
     kScanBudgetBytes = 512 * 1024 * 1024, // 单轮累计扫描上限：超了就停本轮（每轮 >=1.5s），
                                          // 下轮从被停下的段续扫（游标 g_scanStart）
 };
 
-// HotFix.dll 内文件偏移（PE 校验唯一基准）：A 签名窗口起点 = kPatchOffA - kSigPatchOff = 0x48A3D
-static constexpr uintptr_t kPatchOffA     = 0x48A4D;   // A 补丁点（11 0D → 16 00）
-static constexpr uintptr_t kPatchOffApSig = 0x19721C;  // A' 签名窗口起点（同 base 判定用）
-static constexpr uintptr_t kPatchOffAp    = 0x19722C;  // A' 补丁点 = 窗口起点 + kSigPatchOff
+// HotFix.dll 内文件偏移（PE 校验唯一基准）：A 签名窗口起点 = kPatchOffA - kSigPatchOff = 0x4A1E1
+static constexpr uintptr_t kPatchOffA     = 0x4A1F1;   // A 补丁点（11 0D → 16 00）
+static constexpr uintptr_t kPatchOffApSig = 0x19851C;  // A' 签名窗口起点（同 base 判定用）
+static constexpr uintptr_t kPatchOffAp    = 0x19852C;  // A' 补丁点 = 窗口起点 + kSigPatchOff
 
 static unsigned char g_sigA[kSigLen];
 static unsigned char g_sigAp[kSigLen];
@@ -812,6 +816,17 @@ static void EnsureIl2CppHooks() {
     else    g_nextHookTryMs.store(now + 1000);
 }
 
+// x86_64 + libhoudini（雷电/MuMu）：il2cpp API 在转译层下会 SIGSEGV，AOT 钩子整体跳过。
+// DLL 补丁线程不调任何 il2cpp API，无敌的核心（A'：hp = newMax）仍生效。
+static bool IsHoudiniEnv() {
+    static const bool v = [] {
+        char buf[PROP_VALUE_MAX] = {0};
+        const int n = __system_property_get("ro.dalvik.vm.native.bridge", buf);
+        return n > 0 && std::strstr(buf, "houdini") != nullptr;
+    }();
+    return v;
+}
+
 // ============================================================================
 //  ④ 后台补丁线程（懒起 / 常驻；线程内不调任何 il2cpp API ⇒ 不取引擎锁）
 //  库未映射 ⇒ 100ms 快轮询；开关 ON ⇒ 扫 rw 段 + PE 校验后写入（上升沿立即扫）；
@@ -969,7 +984,15 @@ void Hxjx_Tick(const bool* features, const int* /*values*/) {
     }
 
     // 抓点补全：热更载入后装一次解释器/AOT hook（失败 1s 重试；成功即原子置位）
-    EnsureIl2CppHooks();
+    // 转译环境跳过：houdini 下调 il2cpp API 必崩，DLL 补丁线程独立生效。
+    if (IsHoudiniEnv()) {
+        static std::atomic<bool> s_houdiniLogged{false};
+        if (!s_houdiniLogged.exchange(true)) {
+            LOGW(HXJX_DLL_LOG " houdini bridge -> skip il2cpp AOT hooks, DLL patch only");
+        }
+    } else {
+        EnsureIl2CppHooks();
+    }
 
     // 判读锚点：四点各自命中计数（5s 一行，便于真机确认「哪点在跑」）
     static int64_t s_nextStatLog = 0;

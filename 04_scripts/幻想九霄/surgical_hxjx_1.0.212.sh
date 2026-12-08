@@ -39,13 +39,13 @@ PKG="com.hundunjidian.hxjx"
 NIXIANG="${NIXIANG_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 STARRY_SRC="$NIXIANG/mod菜单/starry-mod-menu"
 
-ORIG_APK="$NIXIANG/02_apks/幻想九霄/原版/幻想九霄_1.0.212_installed_1129.apk"
+ORIG_APK="$NIXIANG/02_apks/幻想九霄/原版/幻想九霄_1.0.212_installed_1208.apk"
 DEX2_PATCHED="$NIXIANG/03_decompiled/幻想九霄/taptap/dex_out/classes2.dex"
 SO_SRC="$STARRY_SRC/app/src/main/jniLibs/arm64-v8a/libstarry_magic.so"
 
 ORIG_SHA_PREFIX="ff774c6e"
 ORIG_SIZE=301199144
-SO_SHA_PREFIX="5bc86b3d"   # 2026-11-29 抓点四点 + ③仅玩家 maxHealth（修 BOSS 血条恒 100%）
+SO_SHA_PREFIX="1a8c47e6"   # 2026-12-08 热更重标 + houdini 跳过 AOT 钩子（DLL 补丁独立生效）
 
 OUT="$NIXIANG/08_output/幻想九霄"
 SIGNED="$OUT/幻想九霄_1.0.212_surgical-releaseSigned.apk"
