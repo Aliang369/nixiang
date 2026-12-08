@@ -146,7 +146,10 @@ if [ -f "$MARKERS" ]; then
       pkg)        PKG="$v" ;;
       menu_load)  RE_MENU_LOAD="$v" ;;
       menu_shown) RE_MENU_SHOWN="$v" ;;
-      hook_hit)   RE_HOOK="$v" ;;
+      # ★2026-12-08：多条 hook_hit 是 OR 语义（与 crash_ignore 一致）。原为覆盖
+      # ⇒ 标记文件里「libil2cpp 已映射」会被后一条「已挂 @」冲掉，开关默认 OFF 时
+      # 永远判 HOOK 未命中（大话蜀山 2.8 首次装机实测）。
+      hook_hit)   RE_HOOK="${RE_HOOK:+$RE_HOOK|}$v" ;;
       auth_fail)  RE_AUTH_FAIL="$v" ;;
       auth_ok)    RE_AUTH_OK="$v" ;;
       crash)      RE_CRASH="$v" ;;

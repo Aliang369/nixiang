@@ -1,5 +1,5 @@
 /* ================================================================
- *  星光菜单游戏模块 — 大话蜀山 (com.cylj.rogue.tp479 / TapTap 2.5)
+ *  星光菜单游戏模块 — 大话蜀山 (com.cylj.rogue.tp479 / TapTap 2.8)
  *
  *  功能（复刻斌哥改包，见 10_docs/大话蜀山/斌哥包抓点_2.5_20260913.md）：
  *    featNum=1「秒杀」 ← 斌哥「百倍伤害」：怪物目标伤害 ×100
@@ -84,10 +84,12 @@ static ApplyDamage_t g_origApplyDamage = nullptr;
 // ② 字段偏移与门控常量（dump.cs 实测）
 // ============================================================
 enum : size_t {
-    kOffIsSingle = 0x10,   // BattleRoom.isSingle（2.7 热更载荷未变）
+    kOffIsSingle = 0x10,   // BattleRoom.isSingle（2.8 运行时载荷：ServerStep 读 [self,#0x10]）
     kOffCamp     = 0x6A0,  // AnimalEntity.Camp（0=Monster，1..20=玩家侧）
-                           // 2.7 热更载荷 Layout：info 0x378→0x390，Camp 0x670→0x6A0
-                           // 证据：热更 libil2cpp.so ApplyDamage 读 [self,#0x6a0]（APK 内置那份仍是 0x670）
+                           // 2.8 运行时载荷 Layout：info 0x390，Camp 0x6A0
+                           // 证据：2.8 ApplyDamage(RVA 0x37D29B8) 在 0x37D2B80/0x37D2B84
+                           //       读 [self,#0x6a0] 与 [other,#0x6a0]；APK 内置那份 RVA 0x37C3C68
+                           //       同样读 #0x6a0（两份布局一致，RVA 不同；本 Mod 按名解析，不吃 RVA）
 };
 enum : int32_t {
     kCampMonster    = 0,

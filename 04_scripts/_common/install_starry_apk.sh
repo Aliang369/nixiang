@@ -27,6 +27,7 @@
 #                            同签名三次 --clean，用户反复重登）
 #    --force-clean           真·卸载重装（绕过签名预判；只在确实要清数据/清 OTA so 时用）
 #    --allow-resource-loss   备胎失败时仍继续卸载（默认拒绝，退出码 3）—— 需显式承担重下代价
+#    --no-reserve            用户明确要求不备份：跳过 .nxreserve 备胎/归位，直接卸载（外置数据随卸载删除）
 #    ALLOW_FOREIGN_SIGNER=1  环境变量：放行非 StarryMagic 签名（**只用于装官方底包做对照实验**）
 #    --no-seed               不跑 ensure_starry_device_id_seed.sh
 #    --dry-run               只打印将执行的判定与命令，不做任何写操作（也不做备胎核对）
@@ -47,7 +48,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 APK="" PKG="" SO_TAG="" GAME_ID="" SERIAL="${DEV_SERIAL:-f9a116a2}"
-CLEAN=0 DRY=0 ALLOW_LOSS=0 SEED=1 FORCE_CLEAN=0 SKIP_INSTALL=0
+CLEAN=0 DRY=0 ALLOW_LOSS=0 SEED=1 FORCE_CLEAN=0 SKIP_INSTALL=0 NO_RESERVE=0
 
 usage() { sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 while [[ $# -gt 0 ]]; do
@@ -61,6 +62,7 @@ while [[ $# -gt 0 ]]; do
     --force-clean) CLEAN=1; FORCE_CLEAN=1; shift ;;
     --dry-run) DRY=1; shift ;;
     --allow-resource-loss) ALLOW_LOSS=1; shift ;;
+    --no-reserve) NO_RESERVE=1; shift ;;
     --no-seed) SEED=0; shift ;;
     -h|--help) usage ;;
     *) echo "错误: 未知参数 $1" >&2; usage ;;
@@ -165,9 +167,11 @@ if [[ "$CLEAN" == 1 && "$FORCE_CLEAN" == 0 && "$DRY" != 1 ]]; then
 fi
 
 if [[ "$CLEAN" == 1 ]]; then
-  echo "== 异签名卸载重装（先保护外置数据；root=$([ "$HAS_ROOT" == 1 ] && echo yes || echo no)）=="
+  echo "== 异签名卸载重装（备份=$([ "$NO_RESERVE" == 1 ] && echo off || echo on)；root=$([ "$HAS_ROOT" == 1 ] && echo yes || echo no)）=="
   adbx shell am force-stop "$PKG" >/dev/null 2>&1 || true
-  if [[ "$HAS_ROOT" == 1 ]]; then
+  if [[ "$NO_RESERVE" == 1 ]]; then
+    echo "  用户显式 --no-reserve ⇒ 不做 .nxreserve 备胎，直接卸载（${APPEXT} 随卸载删除）"
+  elif [[ "$HAS_ROOT" == 1 ]]; then
     echo "  保护 ${APPEXT} → ${RESERVE}"
     RESERVE_CMD="rm -rf \"${RESERVE}\"; if [ -d \"${APPEXT}\" ]; then mv \"${APPEXT}\" \"${RESERVE}\"; fi; ls -d \"${RESERVE}\" 2>/dev/null"
     if [[ "$DRY" == 1 ]]; then
@@ -239,13 +243,15 @@ fi
 
 fi   # SKIP_INSTALL
 
-if [[ "$CLEAN" == 1 && "$DRY" != 1 && "$HAS_ROOT" == 1 ]]; then
+if [[ "$CLEAN" == 1 && "$DRY" != 1 && "$HAS_ROOT" == 1 && "$NO_RESERVE" == 0 ]]; then
   echo "== 外置数据归位 =="
   NEW_UID="$(adb "${AEXP[@]+"${AEXP[@]}"}" shell "su -c 'stat -c %u /data/user/0/${PKG} 2>/dev/null || stat -c %u /data/data/${PKG} 2>/dev/null'" 2>/dev/null | tr -d '\r' | head -1)"
   case "$NEW_UID" in ''|*[!0-9]*) echo "ERROR: 取不到新 app uid（'${NEW_UID}'）⇒ 需人工归位，禁止声称收尾完成" >&2; exit 1;; esac
   echo "  新 uid = ${NEW_UID}（重装会重新分配；不 chown 则 app 读不到自己的外置目录）"
   RESTORE_CMD="R=\"${RESERVE}\"; T=\"${APPEXT}\"; if [ ! -d \"\$R\" ]; then echo NO_RESERVE; elif [ -d \"\$T/files/VFS\" ]; then echo TARGET_ALREADY_POPULATED; else rm -rf \"\$T\"; mv \"\$R\" \"\$T\"; chown -R ${NEW_UID}:${NEW_UID} \"\$T\"; restorecon -R \"\$T\" 2>/dev/null; du -sm \"\$T\" 2>/dev/null; echo RESTORED; fi"
   adbsu "$RESTORE_CMD"
+elif [[ "$CLEAN" == 1 && "$DRY" != 1 && "$NO_RESERVE" == 1 ]]; then
+  echo "== 外置数据归位：跳过（--no-reserve；资源由游戏重新下载）=="
 elif [[ "$CLEAN" == 1 && "$DRY" != 1 ]]; then
   echo "== 外置数据归位：跳过（无 root 无法 chown/restorecon；资源由游戏重新下载）=="
 fi

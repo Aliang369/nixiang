@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""大话蜀山 2.7 (com.cylj.rogue.tp479) —— TapTap A 轨（改包法）重打 classes2.dex
+"""大话蜀山 2.8 (com.cylj.rogue.tp479) —— TapTap A 轨（改包法）重打 classes2.dex
 
 口径：skill/re-analyze/login/taptap-web-login.md 顶部「2026-10-29 双轨制」
   A 改包法 = 登录方式/渠道分支（本脚本）
   B 运行时 = 签名/完整性（本作不做 B；禁止 SignSpoof / TapLoginForceWeb 复活）
 
-底包现取锚点（2.7 / vc13，TapSDK 4.10.7，均落在 classes2.dex）：
+底包现取锚点（2.8 / vc14，TapSDK 4.10.7，均落在 classes2.dex）：
   1 com/taptap/sdk/initializer/repository/GatekeeperRepository
       isGatekeeperLoadedSuccessfully()Z -> 恒 true（门闩放行）
   2 同文件 showErrorToast(TapNetworkException)V -> return-void（保留 .registers 5，掐验签弹窗）
@@ -52,9 +52,9 @@ def replace_method(text, sig, new_body, label):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--apk", default=str(REPO / "02_apks/大话蜀山/大话蜀山_2.7_taptap_official.apk"))
+    ap.add_argument("--apk", default=str(REPO / "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.apk"))
     ap.add_argument("--out", default=str(REPO / "07_patched/大话蜀山/surgical" / DEX_NAME))
-    ap.add_argument("--work", default=str(REPO / "13_scratch/dhss27/tapdex"))
+    ap.add_argument("--work", default=str(REPO / "13_scratch/dhss28/tapdex"))
     ap.add_argument("--keep-work", action="store_true")
     a = ap.parse_args()
 

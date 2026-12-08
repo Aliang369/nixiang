@@ -26,7 +26,7 @@ NIXIANG="${NIXIANG:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
 source "$NIXIANG/04_scripts/_common/env.sh"
 
 GAME="大话蜀山"
-VERSION="${DHSS_VERSION:-2.7}"
+VERSION="${DHSS_VERSION:-2.8}"
 PKG="com.cylj.rogue.tp479"
 ORIG_APK="${DHSS_ORIG_APK:-$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_taptap_official.apk}"
 ORIG_MD5_FILE="$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_taptap_official.md5"

@@ -8,7 +8,7 @@ NIXIANG="${NIXIANG:-$(cd "$SELF_DIR/../.." && pwd)}"
 source "$NIXIANG/04_scripts/_common/env.sh"
 
 GAME="大话蜀山"
-VERSION="${DHSS_VERSION:-2.7}"
+VERSION="${DHSS_VERSION:-2.8}"
 OUT="$NIXIANG/08_output/$GAME"
 UNSIGNED="$OUT/${GAME}_${VERSION}_surgical-unsigned.apk"
 SIGNED="$OUT/${GAME}_${VERSION}_surgical-releaseSigned.apk"

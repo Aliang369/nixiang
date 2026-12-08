@@ -1,393 +1,435 @@
 {
- "game": "大话蜀山",
- "version": "2.7",
- "notes": "2026-12-01 重出 2.7 星光包：底包仍是 TapTap 官方 2.7/vc13（classes2.dex md5 与上一版逐字节相同），但游戏首次启动从服务端下发新的 il2cpp 载荷 —— 运行时 libil2cpp.so(122,052,048B, sha256 1cc36e2b…) + global-metadata.dat(21,381,476B, sha256 c26adf3e…)。按该载荷重 dump：AnimalEntity.Camp 0x670→0x6A0（info 0x378→0x390），其余抓点全未变（ServerStep/1、isSingle@0x10、ApplyDamage/5、OnGameAdNotify/1、requestADAvoid@0x18、HasVipCardPrivilege/1、GetAvailableVipCardPrivilege/0、BattleSpeedX2=4）。反汇编反证：热更载荷 ApplyDamage 读 [self,#0x6a0]，APK 内置那份仍是 #0x670。另修挂点判据：雷电 x86_64+houdini 下 arm64 so 无 x 段，AddrInModuleMap 改为「区间覆盖即可、x 段仅排序偏好、无 x 段打 fallback」（hook-rules §30.2）。四项功能模拟器单机档实测通过。",
- "params": {
-  "game_id": "dhss",
-  "serial": "f9a116a2",
-  "package": "com.cylj.rogue.tp479",
-  "channel": "taptap",
-  "tag": "dhss"
- },
- "env": {
-  "SERIAL": "f9a116a2",
-  "PKG": "com.cylj.rogue.tp479",
-  "APK_OFFICIAL": "/Users/aliang/Documents/nixiang/02_apks/大话蜀山/大话蜀山_2.7_taptap_official.apk",
-  "AAPT2": "/Users/aliang/Library/Android/sdk/build-tools/36.0.0/aapt2",
-  "APKSIGNER": "/Users/aliang/Library/Android/sdk/build-tools/36.0.0/apksigner",
-  "NIXIANG": "/Users/aliang/Documents/nixiang"
- },
- "workdir": "/Users/aliang/Documents/nixiang",
- "stages": [
-  {
-   "id": "device_ready",
-   "name": "设备准备（核验真机 serial 与系统信息）",
-   "requires": [],
-   "command": "adb devices -l && adb -s \"$SERIAL\" get-state && printf 'model=' && adb -s \"$SERIAL\" shell getprop ro.product.model && printf 'android=' && adb -s \"$SERIAL\" shell getprop ro.build.version.release && printf 'abi=' && adb -s \"$SERIAL\" shell getprop ro.product.cpu.abi",
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "04_scripts/大话蜀山/pipeline.json"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00",
-   "artifacts": {}
+  "game": "大话蜀山",
+  "version": "2.8",
+  "notes": "2026-12-08 接手 2.8/vc14（真机 OPD2404 原版）。运行时热更载荷已变：libil2cpp.so 122,345,224 B、global-metadata.dat 21,427,732 B；所有挂点偏移必须以本轮 runtime dump + 反汇编反证为准，禁止沿用 2.7 的 Camp=0x6A0。底包从真机只读拉取到 02_apks。",
+  "params": {
+    "game_id": "dhss",
+    "serial": "f9a116a2",
+    "package": "com.cylj.rogue.tp479",
+    "channel": "taptap",
+    "tag": "dhss"
   },
-  {
-   "id": "pull_device",
-   "name": "真机只读提取斌哥改包单一 base APK",
-   "requires": [
-    "device_ready"
-   ],
-   "command": "bash 04_scripts/大话蜀山/fetch_installed_apk.sh \"$SERIAL\" \"$PKG\" \"$APK_OUT\"",
-   "preflight": [
-    "04_scripts/大话蜀山/fetch_installed_apk.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "02_apks/大话蜀山/大话蜀山_2.5_binge_from_device.apk"
-    }
-   ],
-   "status": "skipped",
-   "done_at": "2026-09-13 22:30:51",
-   "artifacts": {
-    "02_apks/大话蜀山/大话蜀山_2.5_binge_from_device.apk": {
-     "md5": "b3a7663c2d8a740db8d6ae3a8e26328e"
-    }
-   },
-   "note": "2.7 起设备上直接是 TapTap 官包，无需斌哥改包提取/对照阶段（2026-11-09）"
+  "env": {
+    "SERIAL": "f9a116a2",
+    "PKG": "com.cylj.rogue.tp479",
+    "APK_OFFICIAL": "/Users/aliang/Documents/nixiang/02_apks/大话蜀山/大话蜀山_2.8_taptap_official.apk",
+    "AAPT2": "/Users/aliang/Library/Android/sdk/build-tools/36.0.0/aapt2",
+    "APKSIGNER": "/Users/aliang/Library/Android/sdk/build-tools/36.0.0/apksigner",
+    "NIXIANG": "/Users/aliang/Documents/nixiang"
   },
-  {
-   "id": "check_apk",
-   "name": "核对斌哥包身份、版本、签名与安装来源",
-   "requires": [
-    "pull_device"
-   ],
-   "command": "\"$AAPT2\" dump badging \"$APK_OUT\" | sed -n '1,30p'; \"$APKSIGNER\" verify --print-certs \"$APK_OUT\" | sed -n '1,40p'; unzip -l \"$APK_OUT\" | grep -E 'libSDKloading|libtoolChecker|libcodec2_server|libunityluac|assets/base.apk|shell_config|global-metadata' | sed -n '1,80p'; adb -s \"$SERIAL\" shell dumpsys package \"$PKG\" | tr -d '\r' | grep -E 'versionName=|versionCode=|installerPackageName=|primaryCpuAbi=|firstInstallTime=|lastUpdateTime=' | head -20; \"$AAPT2\" dump badging \"$APK_OUT\" | grep -Fq \"package: name='com.cylj.rogue.tp479' versionCode='11' versionName='2.5'\"",
-   "verify": [
+  "workdir": "/Users/aliang/Documents/nixiang",
+  "stages": [
     {
-     "type": "file_exists",
-     "path": "02_apks/大话蜀山/大话蜀山_2.5_binge_from_device.apk"
-    }
-   ],
-   "status": "skipped",
-   "note": "2.7 起设备上直接是 TapTap 官包，无需斌哥改包提取/对照阶段（2026-11-09）"
-  },
-  {
-   "id": "dump",
-   "name": "拆包 dump（jadx + apktool + 壳特征摘要）",
-   "requires": [
-    "check_apk"
-   ],
-   "command": "bash 04_scripts/_common/decode_apk.sh 大话蜀山 \"$APK_OUT\" 2.5",
-   "preflight": [
-    "04_scripts/_common/decode_apk.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "03_decompiled/大话蜀山/decode_summary_2.5.md"
+      "id": "device_ready",
+      "name": "设备准备（真机 serial / Android / ABI / root）",
+      "requires": [],
+      "command": "adb devices -l && adb -s \"$SERIAL\" get-state && printf 'model=' && adb -s \"$SERIAL\" shell getprop ro.product.model && printf 'android=' && adb -s \"$SERIAL\" shell getprop ro.build.version.release && printf 'abi=' && adb -s \"$SERIAL\" shell getprop ro.product.cpu.abi && adb -s \"$SERIAL\" shell 'su -c id'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "04_scripts/大话蜀山/pipeline.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:20:00"
     },
     {
-     "type": "file_exists",
-     "path": "03_decompiled/大话蜀山/apktool_2.5/AndroidManifest.xml"
-    }
-   ],
-   "status": "skipped",
-   "note": "2.7 起设备上直接是 TapTap 官包，无需斌哥改包提取/对照阶段（2026-11-09）"
-  },
-  {
-   "id": "il2cpp_dump",
-   "name": "Il2CppDumper 静态符号 RVA 映射",
-   "requires": [
-    "pull_official"
-   ],
-   "command": "bash 04_scripts/大话蜀山/dump_il2cpp.sh \"$APK_OFFICIAL\"",
-   "preflight": [
-    "04_scripts/大话蜀山/dump_il2cpp.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "06_dumped/大话蜀山/il2cpp_dump_2.7/dump.cs"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00"
-  },
-  {
-   "id": "pull_runtime_so",
-   "name": "提取斌哥壳落盘的已 Hook libil2cpp.so",
-   "requires": [
-    "il2cpp_dump"
-   ],
-   "command": "bash 04_scripts/大话蜀山/fetch_runtime_so.sh \"$SERIAL\" \"$PKG\" \"$NIXIANG/06_dumped/大话蜀山/runtime_2.5/libil2cpp.patched.so\"",
-   "preflight": [
-    "04_scripts/大话蜀山/fetch_runtime_so.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "06_dumped/大话蜀山/runtime_2.5/libil2cpp.patched.so"
-    }
-   ],
-   "status": "skipped",
-   "note": "2.7 起设备上直接是 TapTap 官包，无需斌哥改包提取/对照阶段（2026-11-09）"
-  },
-  {
-   "id": "pull_official",
-   "name": "真机只读提取 TapTap 官方 2.7/vc13 单 APK",
-   "requires": [
-    "device_ready"
-   ],
-   "command": "bash 04_scripts/大话蜀山/fetch_installed_apk.sh \"$SERIAL\" \"$PKG\" \"$APK_OFFICIAL\"",
-   "preflight": [
-    "04_scripts/大话蜀山/fetch_installed_apk.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "02_apks/大话蜀山/大话蜀山_2.7_taptap_official.apk"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00"
-  },
-  {
-   "id": "check_official",
-   "name": "核对 TapTap 官包版本/签名并与斌哥包对照核心 so",
-   "requires": [
-    "pull_official"
-   ],
-   "command": "\"$AAPT2\" dump badging \"$APK_OFFICIAL\" | sed -n '1,30p'; \"$APKSIGNER\" verify --print-certs \"$APK_OFFICIAL\" | sed -n '1,20p'; bash 04_scripts/大话蜀山/compare_official_binge.sh \"$APK_OUT\" \"$APK_OFFICIAL\"",
-   "preflight": [
-    "04_scripts/大话蜀山/compare_official_binge.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "06_dumped/大话蜀山/official_compare_2.7.txt"
-    }
-   ],
-   "status": "skipped"
-  },
-  {
-   "id": "dump_official",
-   "name": "TapTap 官包拆包（jadx + apktool）",
-   "requires": [
-    "check_official"
-   ],
-   "command": "bash 04_scripts/_common/decode_apk.sh 大话蜀山 \"$APK_OFFICIAL\" 2.5_official",
-   "preflight": [
-    "04_scripts/_common/decode_apk.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "03_decompiled/大话蜀山/decode_summary_2.5_official.md"
+      "id": "pull_official",
+      "name": "真机只读提取 TapTap 官方 2.8/vc14 单 APK",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/大话蜀山/fetch_installed_apk.sh \"$SERIAL\" \"$PKG\" \"$APK_OFFICIAL\"",
+      "preflight": [
+        "04_scripts/大话蜀山/fetch_installed_apk.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:14:00",
+      "artifacts": {
+        "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.apk": {
+          "md5": "8d1435fd2bacbae76d33d483c775bf07"
+        }
+      }
     },
     {
-     "type": "file_exists",
-     "path": "03_decompiled/大话蜀山/apktool_2.5_official/AndroidManifest.xml"
-    }
-   ],
-   "status": "skipped",
-   "done_at": "2026-09-13 23:12:58",
-   "artifacts": {
-    "03_decompiled/大话蜀山/decode_summary_2.5_official.md": {
-     "md5": "d01dbdc1518e134cfd8b9aca4af704c3"
-    },
-    "03_decompiled/大话蜀山/apktool_2.5_official/AndroidManifest.xml": {
-     "md5": "f4ff31b7c2030cf625f299c8e79c9398"
-    }
-   },
-   "inputs": {
-    "06_dumped/大话蜀山/official_compare_2.5.txt": "8c7aed17025bf207ec092cc7dbabf79b"
-   },
-   "note": "本轮只按需提取 libil2cpp.so + global-metadata.dat 做静态 dump（03_decompiled/大话蜀山/apktool_2.7），未全量拆包"
-  },
-  {
-   "id": "anchor",
-   "name": "斌哥包功能抓点：秒杀 / 无敌",
-   "requires": [
-    "il2cpp_dump"
-   ],
-   "command": "true",
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "10_docs/大话蜀山/斌哥包抓点_2.5_20260913.md"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00"
-  },
-  {
-   "id": "impl_mod",
-   "name": "星光 modern 模块实现（DhssMod / DhssEntry / Android_dhss.mk）",
-   "requires": [
-    "anchor"
-   ],
-   "command": "true",
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp"
+      "id": "check_official",
+      "name": "核对官包身份 / 版本 / 签名并落 md5",
+      "requires": [
+        "pull_official"
+      ],
+      "command": "\"$AAPT2\" dump badging \"$APK_OFFICIAL\" | sed -n '1,25p'; \"$APKSIGNER\" verify --print-certs \"$APK_OFFICIAL\" | sed -n '1,25p'; \"$AAPT2\" dump badging \"$APK_OFFICIAL\" | grep -Fq \"package: name='com.cylj.rogue.tp479' versionCode='14' versionName='2.8'\"; md5 -q \"$APK_OFFICIAL\" > \"$NIXIANG/02_apks/大话蜀山/大话蜀山_2.8_taptap_official.md5\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.md5"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:14:25",
+      "artifacts": {
+        "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.md5": {
+          "md5": "f442aa91558c3cbf5e8e622101aa1d7f"
+        }
+      },
+      "inputs": {
+        "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.apk": "8d1435fd2bacbae76d33d483c775bf07"
+      }
     },
     {
-     "type": "file_exists",
-     "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp"
+      "id": "pull_runtime_payload",
+      "name": "只读提取运行时热更载荷（files/libil2cpp.so + metadata）",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/大话蜀山/fetch_runtime_payload.sh \"$SERIAL\" \"$PKG\" \"$NIXIANG/06_dumped/大话蜀山/runtime_2.8\"",
+      "preflight": [
+        "04_scripts/大话蜀山/fetch_runtime_payload.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "06_dumped/大话蜀山/runtime_2.8/libil2cpp.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "06_dumped/大话蜀山/runtime_2.8/global-metadata.dat"
+        },
+        {
+          "type": "file_exists",
+          "path": "06_dumped/大话蜀山/runtime_2.8/payload.sha256"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:14:35",
+      "cleaned": {
+        "2026-12-08": [
+          "06_dumped/大话蜀山"
+        ]
+      },
+      "note": "2026-12-08 收尾清理: 06_dumped/大话蜀山/runtime_2.8/libil2cpp.so; 原 md5=1cc88ed35e74d277157f40880e25b129\n2026-12-08 收尾清理: 06_dumped/大话蜀山/runtime_2.8/global-metadata.dat; 原 md5=805b5689a69df041b8acebc0f709de0f\n2026-12-08 收尾清理: 06_dumped/大话蜀山/runtime_2.8/payload.sha256; 原 md5=bf930e482b91aade577a05a3daf44221"
     },
     {
-     "type": "file_exists",
-     "path": "mod菜单/starry-mod-menu/app/src/main/jni/Android_dhss.mk"
+      "id": "extract_apk_payload",
+      "name": "APK 内静态载荷提取（libil2cpp / metadata / classes2 / Manifest）",
+      "requires": [
+        "check_official"
+      ],
+      "command": "bash 04_scripts/大话蜀山/extract_apk_payload.sh \"$APK_OFFICIAL\" \"$NIXIANG/03_decompiled/大话蜀山/apk_payload_2.8\"",
+      "preflight": [
+        "04_scripts/大话蜀山/extract_apk_payload.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/大话蜀山/apk_payload_2.8/libil2cpp.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/大话蜀山/apk_payload_2.8/global-metadata.dat"
+        },
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/大话蜀山/apk_payload_2.8/classes2.dex"
+        },
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/大话蜀山/apk_payload_2.8/AndroidManifest.xml"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:14:42",
+      "inputs": {
+        "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.md5": "f442aa91558c3cbf5e8e622101aa1d7f"
+      },
+      "cleaned": {
+        "2026-12-08": [
+          "03_decompiled/大话蜀山"
+        ]
+      },
+      "note": "2026-12-08 收尾清理: 03_decompiled/大话蜀山/apk_payload_2.8/libil2cpp.so; 原 md5=68746baeb317bf834ba7c8c3ffa4bc1e\n2026-12-08 收尾清理: 03_decompiled/大话蜀山/apk_payload_2.8/global-metadata.dat; 原 md5=5408256cbd0afcbecf81c8ad86e139e9\n2026-12-08 收尾清理: 03_decompiled/大话蜀山/apk_payload_2.8/classes2.dex; 原 md5=7c3787d3711773ab927ed5b93f0a5c73\n2026-12-08 收尾清理: 03_decompiled/大话蜀山/apk_payload_2.8/AndroidManifest.xml; 原 md5=14e20b04d923c436b6724c589d070c4e"
     },
     {
-     "type": "file_contains",
-     "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp",
-     "pattern": "dhss"
+      "id": "il2cpp_dump",
+      "name": "运行时载荷 Il2CppDumper 静态符号 RVA 映射",
+      "requires": [
+        "pull_runtime_payload"
+      ],
+      "command": "bash 04_scripts/大话蜀山/dump_il2cpp_runtime.sh 2.8 \"$NIXIANG/06_dumped/大话蜀山/runtime_2.8\" runtime",
+      "preflight": [
+        "04_scripts/大话蜀山/dump_il2cpp_runtime.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "06_dumped/大话蜀山/il2cpp_dump_2.8_runtime/dump.cs"
+        },
+        {
+          "type": "file_exists",
+          "path": "06_dumped/大话蜀山/il2cpp_dump_2.8_runtime/script.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "06_dumped/大话蜀山/il2cpp_dump_2.8_runtime/inputs.sha256"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:15:17",
+      "cleaned": {
+        "2026-12-08": [
+          "06_dumped/大话蜀山"
+        ]
+      },
+      "note": "2026-12-08 收尾清理: 06_dumped/大话蜀山/il2cpp_dump_2.8_runtime/dump.cs; 原 md5=ea08293c59cc228dad54864862b47679\n2026-12-08 收尾清理: 06_dumped/大话蜀山/il2cpp_dump_2.8_runtime/script.json; 原 md5=e3c9ea6678773abb321af9c761ad22fa\n2026-12-08 收尾清理: 06_dumped/大话蜀山/il2cpp_dump_2.8_runtime/inputs.sha256; 原 md5=6af020f7723426571cff10d460293eb2"
     },
     {
-     "type": "file_contains",
-     "path": "mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic/sign/TapLoginForceWeb.java",
-     "pattern": "com.cylj.rogue.tp479"
-    }
-   ],
-   "status": "done",
-   "artifacts": {
-    "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp": {
-     "md5": "9d3e627cdcb8723f18bf2bb49aa411b3"
-    },
-    "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp": {
-     "md5": "667ab4a300446cf2c91fd7b0d953513b"
-    },
-    "mod菜单/starry-mod-menu/app/src/main/jni/Android_dhss.mk": {
-     "md5": "f429da44933706d9c330afc4e63bdbfd"
-    }
-   },
-   "done_at": "2026-12-01 19:40:00"
-  },
-  {
-   "id": "build_so",
-   "name": "构建 libstarry_magic.so（私有 Android_dhss.mk，含标签/菜单串校验）",
-   "requires": [
-    "impl_mod"
-   ],
-   "command": "bash 04_scripts/大话蜀山/dhss_build_so.sh",
-   "preflight": [
-    "04_scripts/大话蜀山/dhss_build_so.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so"
+      "id": "anchor",
+      "name": "2.8 功能抓点与反汇编反证（秒杀/无敌/免广告/加速解锁）",
+      "requires": [
+        "il2cpp_dump",
+        "extract_apk_payload"
+      ],
+      "command": "true",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "10_docs/大话蜀山/抓点_2.8_20261208.md"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:19:02",
+      "artifacts": {
+        "10_docs/大话蜀山/抓点_2.8_20261208.md": {
+          "md5": "35d1b4f23d6c2f3c0a0cec9cd911289c"
+        }
+      }
     },
     {
-     "type": "file_exists",
-     "path": "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so",
-     "pattern": "dhss"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00",
-   "inputs": {
-    "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp": "9d3e627cdcb8723f18bf2bb49aa411b3",
-    "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp": "667ab4a300446cf2c91fd7b0d953513b",
-    "mod菜单/starry-mod-menu/app/src/main/jni/Android_dhss.mk": "f429da44933706d9c330afc4e63bdbfd"
-   },
-   "note": "2026-09-30 收尾清理: /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_*\n2026-09-30 收尾清理: mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so; 原 md5=1f5edc634c85aeec0c4801503f42e657\n2026-11-05 修正: verify 由 not_exists 还原为 file_exists（真产物语义，2 条）",
-   "artifacts": {
-    "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so": {
-     "md5": "b109b432c578abcebdbdd3e16f898fb1"
-    }
-   }
-  },
-  {
-   "id": "surgical",
-   "name": "外科组装（官包 dex/arsc/so 零改动 + classes5.dex + 星光 so + Manifest）",
-   "requires": [
-    "build_so"
-   ],
-   "command": "bash mod菜单/starry-mod-menu/scripts/surgical_dhss_2.5.sh",
-   "preflight": [
-    "mod菜单/starry-mod-menu/scripts/surgical_dhss_2.5.sh"
-   ],
-   "verify": [
-    {
-     "type": "file_exists",
-     "path": "08_output/大话蜀山/大话蜀山_2.7_surgical-unsigned.apk"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00",
-   "artifacts": {
-    "08_output/大话蜀山/大话蜀山_2.5_surgical-unsigned.apk": {
-     "md5": "1f89bbfbf29e107c665dd2a01e5470a3"
+      "id": "impl_mod",
+      "name": "星光模块实现按 2.8 抓点更新（DhssMod / DhssEntry / Android_dhss.mk）",
+      "requires": [
+        "anchor"
+      ],
+      "command": "true",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp"
+        },
+        {
+          "type": "file_exists",
+          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp"
+        },
+        {
+          "type": "file_exists",
+          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Android_dhss.mk"
+        },
+        {
+          "type": "file_contains",
+          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp",
+          "pattern": "2.8"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:19:05",
+      "artifacts": {
+        "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp": {
+          "md5": "2ef3fb394badf544ddc9487f3385657f"
+        },
+        "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp": {
+          "md5": "667ab4a300446cf2c91fd7b0d953513b"
+        },
+        "mod菜单/starry-mod-menu/app/src/main/jni/Android_dhss.mk": {
+          "md5": "f429da44933706d9c330afc4e63bdbfd"
+        }
+      }
     },
-    "08_output/大话蜀山/大话蜀山_2.7_surgical-unsigned.apk": {
-     "md5": "b91792cb0676cb5d00544bd3a04a1230"
-    }
-   },
-   "note": "2.7：另带 A 轨 classes2.dex（07_patched/大话蜀山/surgical/classes2.dex）替换"
-  },
-  {
-   "id": "sign",
-   "name": "签名（zipalign + apksigner，starry_release.jks）",
-   "requires": [
-    "surgical"
-   ],
-   "command": "bash 04_scripts/大话蜀山/dhss_sign.sh",
-   "preflight": [
-    "04_scripts/大话蜀山/dhss_sign.sh"
-   ],
-   "verify": [
     {
-     "type": "file_exists",
-     "path": "08_output/大话蜀山/大话蜀山_2.7_surgical-releaseSigned.apk"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00",
-   "artifacts": {
-    "08_output/大话蜀山/大话蜀山_2.7_surgical-releaseSigned.apk": {
-     "md5": "45fb0484f4933a6e3328e3f10b8af6e8"
-    }
-   }
-  },
-  {
-   "id": "install",
-   "name": "装机验证（异签名需用户确认卸载，本阶段不自动卸载）",
-   "requires": [
-    "sign",
-    "device_ready"
-   ],
-   "command": "APK=\"$NIXIANG/08_output/大话蜀山/大话蜀山_2.7_surgical-releaseSigned.apk\"; adb -s $SERIAL shell am force-stop $PKG || true; adb -s $SERIAL push \"$APK\" /data/local/tmp/dhss_surgical.apk && { adb -s $SERIAL shell pm install -r -d --user 0 /data/local/tmp/dhss_surgical.apk || { echo \"覆盖安装失败（异签名）→ 按用户 2026-09-14 明确授权卸载官包后重装\"; adb -s $SERIAL shell pm uninstall --user 0 $PKG || true; adb -s $SERIAL shell pm install -r -d --user 0 /data/local/tmp/dhss_surgical.apk || { echo \"安装失败\"; exit 1; }; }; }; adb -s $SERIAL shell rm -f /data/local/tmp/dhss_surgical.apk; bash \"$NIXIANG/04_scripts/_common/verify_installed_apk.sh\" $SERIAL $PKG \"$APK\" --su",
-   "verify": [
+      "id": "build_so",
+      "name": "构建 libstarry_magic.so（Android_dhss.mk + 标签/菜单串校验）",
+      "requires": [
+        "impl_mod"
+      ],
+      "command": "bash 04_scripts/大话蜀山/dhss_build_so.sh",
+      "preflight": [
+        "04_scripts/大话蜀山/dhss_build_so.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:19:33",
+      "artifacts": {
+        "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so": {
+          "md5": "7e8714bf4310b441cdceaae515b77070"
+        }
+      },
+      "inputs": {
+        "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp": "2ef3fb394badf544ddc9487f3385657f",
+        "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp": "667ab4a300446cf2c91fd7b0d953513b",
+        "mod菜单/starry-mod-menu/app/src/main/jni/Android_dhss.mk": "f429da44933706d9c330afc4e63bdbfd"
+      }
+    },
     {
-     "type": "file_exists",
-     "path": "08_output/大话蜀山/大话蜀山_2.7_surgical-releaseSigned.apk"
-    }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00"
-  },
-  {
-   "id": "archive",
-   "name": "收官归档（星空落地文档 + current.md 索引 + git 固化）",
-   "requires": [
-    "install"
-   ],
-   "command": "true",
-   "verify": [
+      "id": "patch_tapsdk",
+      "name": "TapTap A 轨 classes2.dex 四处 smali 补丁",
+      "requires": [
+        "extract_apk_payload"
+      ],
+      "command": "python3 04_scripts/大话蜀山/dhss_patch_tapsdk_dex.py --apk \"$APK_OFFICIAL\" --out \"$NIXIANG/07_patched/大话蜀山/surgical/classes2.dex\" --work \"$NIXIANG/13_scratch/dhss28/tapdex\"",
+      "preflight": [
+        "04_scripts/大话蜀山/dhss_patch_tapsdk_dex.py"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "07_patched/大话蜀山/surgical/classes2.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:19:53",
+      "cleaned": {
+        "2026-12-08": [
+          "07_patched/大话蜀山"
+        ]
+      },
+      "note": "2026-12-08 收尾清理: 07_patched/大话蜀山/surgical/classes2.dex; 原 md5=195a3391b65700109c58e58b51c1dce5"
+    },
     {
-     "type": "file_exists",
-     "path": "10_docs/大话蜀山/星空落地_2.7_20261109.md"
+      "id": "surgical",
+      "name": "外科组装（官包 dex/arsc/so 零改动 + classes5 + 星光 so + Manifest）",
+      "requires": [
+        "build_so",
+        "patch_tapsdk"
+      ],
+      "command": "DHSS_VERSION=2.8 bash mod菜单/starry-mod-menu/scripts/surgical_dhss_2.5.sh",
+      "preflight": [
+        "mod菜单/starry-mod-menu/scripts/surgical_dhss_2.5.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:21:24",
+      "artifacts": {
+        "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk": {
+          "md5": "d4f970160166fe2cb330d728be022c32"
+        }
+      },
+      "inputs": {
+        "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so": "7e8714bf4310b441cdceaae515b77070"
+      }
+    },
+    {
+      "id": "sign",
+      "name": "签名（zipalign + apksigner，starry_release.jks）",
+      "requires": [
+        "surgical"
+      ],
+      "command": "DHSS_VERSION=2.8 bash 04_scripts/大话蜀山/dhss_sign.sh",
+      "preflight": [
+        "04_scripts/大话蜀山/dhss_sign.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:22:24",
+      "artifacts": {
+        "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk": {
+          "md5": "0981aa252408b52aaef257314570e45b"
+        }
+      },
+      "inputs": {
+        "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk": "d4f970160166fe2cb330d728be022c32"
+      }
+    },
+    {
+      "id": "install",
+      "name": "装机（异签名需用户确认后卸载重装，外置数据走 .nxreserve）",
+      "requires": [
+        "sign",
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/_common/install_starry_apk.sh --apk \"$NIXIANG/08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk\" --pkg \"$PKG\" --so-tag '[Dhss]' --game-id dhss --serial \"$SERIAL\" --clean --no-reserve",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:25:31",
+      "artifacts": {
+        "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk": {
+          "md5": "0981aa252408b52aaef257314570e45b"
+        }
+      },
+      "inputs": {
+        "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk": "0981aa252408b52aaef257314570e45b"
+      }
+    },
+    {
+      "id": "precheck",
+      "name": "装机后运行时预检（启动 / 菜单 / hook / 崩溃）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 大话蜀山 --serial \"$SERIAL\" --pkg \"$PKG\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "10_docs/大话蜀山/预检标记.txt"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:32:54",
+      "artifacts": {
+        "10_docs/大话蜀山/预检标记.txt": {
+          "md5": "cbd2b909da3d9df88f91837aa95ee744"
+        }
+      },
+      "inputs": {
+        "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk": "0981aa252408b52aaef257314570e45b"
+      }
+    },
+    {
+      "id": "archive",
+      "name": "收官归档（2.8 落地文档 + 状态索引 + git）",
+      "requires": [
+        "precheck"
+      ],
+      "command": "true",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "10_docs/大话蜀山/星空落地_2.8_20261208.md"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-08 17:43:40",
+      "artifacts": {
+        "10_docs/大话蜀山/星空落地_2.8_20261208.md": {
+          "md5": "f6330414ef50e5b5df286a4aa303513e"
+        }
+      },
+      "inputs": {
+        "10_docs/大话蜀山/预检标记.txt": "cbd2b909da3d9df88f91837aa95ee744"
+      }
     }
-   ],
-   "status": "done",
-   "done_at": "2026-12-01 19:40:00"
-  }
- ]
+  ]
 }
