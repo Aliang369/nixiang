@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-08T09:44:54+00:00",
+  "game": "大话蜀山",
+  "version": "2.8",
+  "package": "com.cylj.rogue.tp479",
+  "pipeline_state": "04_scripts/大话蜀山/pipeline.json",
+  "pipeline_status": {
+    "device_ready": "done",
+    "pull_official": "done",
+    "check_official": "done",
+    "pull_runtime_payload": "done",
+    "extract_apk_payload": "done",
+    "il2cpp_dump": "done",
+    "anchor": "done",
+    "impl_mod": "done",
+    "build_so": "done",
+    "patch_tapsdk": "done",
+    "surgical": "done",
+    "sign": "done",
+    "install": "done",
+    "precheck": "done",
+    "archive": "done"
+  },
+  "source_commit": "a9b5f0d912aafefabdadf343007339e301da517a",
+  "source_tree": "3c0a382366b988487b294ac353c3b2205a867e49",
+  "apk": {
+    "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk",
+    "available": true,
+    "size": 870497619,
+    "md5": "0981aa252408b52aaef257314570e45b",
+    "sha256": "b7faf3ab058063a3be7cad2f61166dc01f019a0d388848e053da5cf9c78104c2"
+  },
+  "artifacts": [
+    {
+      "stage": "pull_official",
+      "path": "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.apk",
+      "recorded_md5": "8d1435fd2bacbae76d33d483c775bf07",
+      "available": true,
+      "current_md5": "8d1435fd2bacbae76d33d483c775bf07",
+      "current_sha256": "58a56d1219413edcfb45d87368126e78818f584fe14fbf1e47e2f84ca5fc8f60",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "check_official",
+      "path": "02_apks/大话蜀山/大话蜀山_2.8_taptap_official.md5",
+      "recorded_md5": "f442aa91558c3cbf5e8e622101aa1d7f",
+      "available": true,
+      "current_md5": "f442aa91558c3cbf5e8e622101aa1d7f",
+      "current_sha256": "862b1aff5e67b7bc85e891076b0ec067e025cdba376a6aa7dc2a1a44a5f37379",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "anchor",
+      "path": "10_docs/大话蜀山/抓点_2.8_20261208.md",
+      "recorded_md5": "35d1b4f23d6c2f3c0a0cec9cd911289c",
+      "available": false
+    },
+    {
+      "stage": "impl_mod",
+      "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssMod.cpp",
+      "recorded_md5": "2ef3fb394badf544ddc9487f3385657f",
+      "available": true,
+      "current_md5": "2ef3fb394badf544ddc9487f3385657f",
+      "current_sha256": "d9a0b386017752d7c8e1bbca5822fa4d027cff943a5fae4222283f828589b6e9",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "impl_mod",
+      "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/DhssEntry.cpp",
+      "recorded_md5": "667ab4a300446cf2c91fd7b0d953513b",
+      "available": true,
+      "current_md5": "667ab4a300446cf2c91fd7b0d953513b",
+      "current_sha256": "a530e7aadc534fbd016103ce2ecafcd2cfd8ccb02c508332d0bd88f2e095b562",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "impl_mod",
+      "path": "mod菜单/starry-mod-menu/app/src/main/jni/Android_dhss.mk",
+      "recorded_md5": "f429da44933706d9c330afc4e63bdbfd",
+      "available": true,
+      "current_md5": "f429da44933706d9c330afc4e63bdbfd",
+      "current_sha256": "2a8b8577fe0c051456f6997a36e21acd2931dea7226ee2ed1af04f3af8e32fbe",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_so",
+      "path": "mod菜单/starry-mod-menu/libs_dhss/arm64-v8a/libstarry_magic.so",
+      "recorded_md5": "7e8714bf4310b441cdceaae515b77070",
+      "available": true,
+      "current_md5": "7e8714bf4310b441cdceaae515b77070",
+      "current_sha256": "8fb7ced0c3d2563422c5bcb0f74646bac3e20f3190185f1b42b4c38f2663cf4e",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "surgical",
+      "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk",
+      "recorded_md5": "d4f970160166fe2cb330d728be022c32",
+      "available": true,
+      "current_md5": "d4f970160166fe2cb330d728be022c32",
+      "current_sha256": "85c749797148550ddce7cbb8cd02bd9506f6d4b7325493cca88d86ef5b2a0bed",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "sign",
+      "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk",
+      "recorded_md5": "0981aa252408b52aaef257314570e45b",
+      "available": true,
+      "current_md5": "0981aa252408b52aaef257314570e45b",
+      "current_sha256": "b7faf3ab058063a3be7cad2f61166dc01f019a0d388848e053da5cf9c78104c2",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk",
+      "recorded_md5": "0981aa252408b52aaef257314570e45b",
+      "available": true,
+      "current_md5": "0981aa252408b52aaef257314570e45b",
+      "current_sha256": "b7faf3ab058063a3be7cad2f61166dc01f019a0d388848e053da5cf9c78104c2",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "precheck",
+      "path": "10_docs/大话蜀山/预检标记.txt",
+      "recorded_md5": "cbd2b909da3d9df88f91837aa95ee744",
+      "available": true,
+      "current_md5": "cbd2b909da3d9df88f91837aa95ee744",
+      "current_sha256": "a36405975d48d8b9cd38ee300e72514afc7b2c9d278177dddac9537abf551850",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "archive",
+      "path": "10_docs/大话蜀山/星空落地_2.8_20261208.md",
+      "recorded_md5": "f6330414ef50e5b5df286a4aa303513e",
+      "available": true,
+      "current_md5": "f6330414ef50e5b5df286a4aa303513e",
+      "current_sha256": "8d9caae96b66413f270981e3a8cc3909a716e5d91882f94c1cdc796be0293188",
+      "matches_recorded_md5": true
+    }
+  ],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
