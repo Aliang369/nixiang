@@ -45,7 +45,7 @@ SO_SRC="$STARRY_SRC/app/src/main/jniLibs/arm64-v8a/libstarry_magic.so"
 
 ORIG_SHA_PREFIX="ff774c6e"
 ORIG_SIZE=301199144
-SO_SHA_PREFIX="1a8c47e6"   # 2026-12-08 热更重标 + houdini 跳过 AOT 钩子（DLL 补丁独立生效）
+SO_SHA_PREFIX="30efac5e"   # 2026-12-08 强制走位（InBattle 限定）4 点 IL 补丁
 
 OUT="$NIXIANG/08_output/幻想九霄"
 SIGNED="$OUT/幻想九霄_1.0.212_surgical-releaseSigned.apk"

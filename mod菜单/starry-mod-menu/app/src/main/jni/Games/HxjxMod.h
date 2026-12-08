@@ -5,7 +5,7 @@
  *  产出四件套：{Game}Mod.h/.cpp + {Game}Entry.cpp + Android_{tag}.mk
  *  入口：MainModern.cpp（注册表模式；Main.cpp/GameConfig.h/公共 Android.mk 均零修改）
  *
- *  ⚠️ 本作 0 个 hook：无敌 = 热更程序集 HotFix.dll 的内存 IL 字节补丁（见 .cpp §③）。
+ *  ⚠️ 本作 0 个 hook：强制走位 = 热更程序集 HotFix.dll 的内存 IL 字节补丁（见 .cpp §③）。
  *    内置防闪退设施（删任一条都可能复现历史闪退）：只扫 rw 段 / 逐命中 PE 校验 /
  *    sigsetjmp 保护区 + sigaltstack / 幂等写入 / 读回校验 / Tick 轻量。
  *  铁律全文：docs/GAME_MOD_GUIDE.md + skill/re-implement/hook-rules.md
@@ -17,12 +17,13 @@
 
 // 功能位号：必须与 HxjxEntry.cpp 的 featureList 数组下标一一对应
 //   0 = Category_战斗（占位，无回调）
-//   1 = Toggle_无敌  → HXJX_FEAT_INV（HotFix.dll 内存 IL 补丁，见 Mod.cpp §③）
-//       补丁点：**A + A' 两处同时写**（真机验证：只留 A 仍掉血）
-//         A  EnemyAttackHit 的 hp -= dmg ⇒ 0
-//         A' UnitUpdate._changeHpMax 的 if (hp > newMax) hp = newMax ⇒ 无条件 hp = newMax
+//   1 = Toggle_强制走位 → HXJX_FEAT_DODGE（HotFix.dll 内存 IL 补丁，见 Mod.cpp §③）
+//       把 IsBattleAutoInputActive 改写为 GameApp.InBattle（关卡地图 Type>0），
+//       关卡外主城不生效；再跳过临时自动闸门与 TickBattleInputOnly 的
+//       BOSS 战/关卡 AI 原地待机分支，打开游戏自带的走位求解器。
+//       只改输入，不改 HP/伤害/坐标 ⇒ 服务端帧哈希一致，结算可过。
 enum HxjxFeat : int {
-    HXJX_FEAT_INV = 1,
+    HXJX_FEAT_DODGE = 1,
 };
 
 // 签名与 ModEntry.h 回调一致（Cocos 系需要 vm 挂 evalString；Unity 系忽略）
