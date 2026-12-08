@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-12-08T09:44:54+00:00",
+  "generated_at": "2026-12-08T09:50:19+00:00",
   "game": "大话蜀山",
   "version": "2.8",
   "package": "com.cylj.rogue.tp479",
@@ -23,8 +23,8 @@
     "precheck": "done",
     "archive": "done"
   },
-  "source_commit": "a9b5f0d912aafefabdadf343007339e301da517a",
-  "source_tree": "3c0a382366b988487b294ac353c3b2205a867e49",
+  "source_commit": "944bbfeabf8a51572cc7343ec4885187ff2e7182",
+  "source_tree": "7a47d1294a1d27248b12280b03f43e5244e95517",
   "apk": {
     "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-releaseSigned.apk",
     "available": true,
@@ -50,12 +50,6 @@
       "current_md5": "f442aa91558c3cbf5e8e622101aa1d7f",
       "current_sha256": "862b1aff5e67b7bc85e891076b0ec067e025cdba376a6aa7dc2a1a44a5f37379",
       "matches_recorded_md5": true
-    },
-    {
-      "stage": "anchor",
-      "path": "10_docs/大话蜀山/抓点_2.8_20261208.md",
-      "recorded_md5": "35d1b4f23d6c2f3c0a0cec9cd911289c",
-      "available": false
     },
     {
       "stage": "impl_mod",
@@ -91,15 +85,6 @@
       "available": true,
       "current_md5": "7e8714bf4310b441cdceaae515b77070",
       "current_sha256": "8fb7ced0c3d2563422c5bcb0f74646bac3e20f3190185f1b42b4c38f2663cf4e",
-      "matches_recorded_md5": true
-    },
-    {
-      "stage": "surgical",
-      "path": "08_output/大话蜀山/大话蜀山_2.8_surgical-unsigned.apk",
-      "recorded_md5": "d4f970160166fe2cb330d728be022c32",
-      "available": true,
-      "current_md5": "d4f970160166fe2cb330d728be022c32",
-      "current_sha256": "85c749797148550ddce7cbb8cd02bd9506f6d4b7325493cca88d86ef5b2a0bed",
       "matches_recorded_md5": true
     },
     {
