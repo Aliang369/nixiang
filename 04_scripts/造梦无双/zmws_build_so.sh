@@ -8,16 +8,39 @@
 #   4. 菜单串校验：LC_ALL=C grep -a 按字节搜（strings 不认 UTF-8 中文）
 set -euo pipefail
 
-NIXIANG="/Users/aliang/Documents/nixiang"
+NIXIANG="$(cd "$(dirname "$0")/../.." && pwd -P)"
 STARRY_SRC="$NIXIANG/mod菜单/starry-mod-menu"
 JNI="$STARRY_SRC/app/src/main/jni"
+
+# NDK 定位：mac 老路径 → 环境变量 → Windows SDK 默认路径 → 仓内 r27c（双机共用）
+if [ -z "${ANDROID_NDK_HOME:-}" ]; then
+  for _c in "${NIXIANG_NDK_HOME:-}" \
+            "$HOME/Library/Android/sdk/ndk/27.0.12077973" \
+            "${LOCALAPPDATA:-}/Android/Sdk/ndk/27.0.12077973" \
+            "/c/Users/Administrator/AppData/Local/Android/Sdk/ndk/27.0.12077973" \
+            "$NIXIANG/01_tools/android-sdk/ndk/android-ndk-r27c"; do
+    if [ -d "$_c" ]; then ANDROID_NDK_HOME="$_c"; break; fi
+  done
+fi
 NDK="${ANDROID_NDK_HOME:-$HOME/Library/Android/sdk/ndk/27.0.12077973}"
+# NDK r27 起 ndk-build 在 build/ 下（mac 老布局在根目录也有一份）
+NDK_BUILD="$NDK/build/ndk-build"
+[ -x "$NDK_BUILD" ] || NDK_BUILD="$NDK/ndk-build"
 OUT_LIBS="$STARRY_SRC/libs_zmws"
 OBJ="$STARRY_SRC/obj_zmws"
 SO="$OUT_LIBS/arm64-v8a/libstarry_magic.so"
 
-[[ -x "$NDK/ndk-build" ]] || { echo "ERROR: ndk-build missing at $NDK" >&2; exit 1; }
+[[ -x "$NDK_BUILD" ]] || { echo "ERROR: ndk-build missing at $NDK (tried build/ndk-build, ndk-build)" >&2; exit 1; }
 [[ -f "$JNI/Android_zmws.mk" ]] || { echo "ERROR: missing $JNI/Android_zmws.mk" >&2; exit 1; }
+
+# Windows：PATH 里没有 make，ndk-build 用 NDK 自带 make.exe
+case "$(uname -s 2>/dev/null || echo unknown)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if [ -z "${GNUMAKE:-}" ] && [ -x "$NDK/prebuilt/windows-x86_64/bin/make.exe" ]; then
+      GNUMAKE="$NDK/prebuilt/windows-x86_64/bin/make.exe"; export GNUMAKE
+    fi
+    ;;
+esac
 
 # ---- obj stamp：mk 内容 / 探针 / trace 开关变化 → 清 obj 强制全量重编 ----
 # 背景（2026-09-10 造梦无双教训）：make 只看文件 mtime，不追踪 cflags——
@@ -34,7 +57,7 @@ fi
 SO_MD5_BEFORE="$(md5 -q "$SO" 2>/dev/null || echo none)"
 T0="$(mktemp)"; touch "$T0"
 BUILD_RC=0
-"$NDK/ndk-build" -C "$JNI" \
+"$NDK_BUILD" -C "$JNI" \
   NDK_PROJECT_PATH="../.." \
   APP_BUILD_SCRIPT="./Android_zmws.mk" \
   NDK_APPLICATION_MK="./Application.mk" \

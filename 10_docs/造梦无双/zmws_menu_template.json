@@ -1,8 +1,8 @@
 {
-  "id": "zmws",
+  "template_id": "zmws",
   "name": "造梦无双",
   "package": "com.xm4399.zmws.m4399",
-  "source": "Games/ZmwsMod.h AppActivity.get_ret 1..4 evalString",
+  "source": "Games/ZmwsMod.h ZmwsFeat + Games/ZmwsEntry.cpp kZmwsFeatures",
   "features": [
     {"feat_num": 1, "name": "无限技能"},
     {"feat_num": 2, "name": "法宝技能"},

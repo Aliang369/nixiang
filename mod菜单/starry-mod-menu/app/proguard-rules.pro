@@ -75,6 +75,12 @@
 # 免广告与开关读取静默读 false。必须全名 keep（不带 allowobfuscation）。
 -keep class com.starry.magic.cocos.ZxrHooks { *; }
 
+# 2026-12-09（造梦无双 1.34 vc79 出包实测）：native `ZmwsMod.cpp` 的
+# `LoadAppClass("com.starry.magic.cocos.ZmwsHooks")` + GetStaticMethodID("setRet"/"clearAll")，
+# JS 侧经 AppActivity.get_ret 全名调用；缺本规则时 R8 把它改名（实测 ZmwsHooks -> com.starry.magic.o.O0）
+# ⇒ 四功能开关静默读 false。必须全名 keep（不带 allowobfuscation）。
+-keep class com.starry.magic.cocos.ZmwsHooks { *; }
+
 # 2026-12-02（山海幻境 4.5 出包实测）：AppActivity 注入的 smali 按全名调
 # Lcom/starry/magic/cocos/ShhjHooks;->getRet(I)Z / setRet(IZ)V，native 侧 LoadAppClass / FindClass
 # 也按全名 "com.starry.magic.cocos.ShhjHooks" 取类；JS 侧 GXR 经 AppActivity.get_ret 读开关。
