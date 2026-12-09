@@ -34,7 +34,35 @@ static const char* kZmxyDmgHookFmt = R"ZMXYJS(
  * 无限技能（无 CD + 不耗蓝）
  *   插入位置：释放技能前置校验 `... !isCanReleaseSkill()) return "1";` 之前
  *   语义：逐帧缓存一次反射查询（mGameTimeFrame 变更才重读）；
- *         trueSkill 时清消耗计数并回灌满蓝，随后 return null 放行
+ *         trueSkill 时把 mPlayer.mProp 回灌满蓝（2026-12-09 静态核实：
+ *         蓝条在 mProp.setMp/getMaxMp，旧写法打在实体上不生效）并清
+ *         mCtrlMgr.mRetCountSkillComsumeMp，随后 return null 放行（跳过 CD）
  * ---------------------------------------------------------------- */
 static const char* kZmxySkillHookFmt = R"ZMXYJS(
-/*starry_zmxy_uls*/ if (this.mPlayer && this.mPlayer.isPlayer && this.mGameLogic) { var _f = this.mGameLogic.mGameTimeFrame; if (this.__ulsF !== _f) { this.__ulsF = _f; this.__uls = false; try { if ("undefined" != typeof jsb && jsb.reflection) this.__uls = !!jsb.reflection.callStaticMethod("%s","get_ret","(I)Z",3); } catch (_e) {} } if (this.__uls) { try { var _pl=this.mPlayer; _pl.mConsumeMpRet=0; _pl.mRetCountSkillComsumeMp=0; if (_pl.setMp) { var _v=999999; try{ if(_pl.getMaxMp)_v=_pl.getMaxMp(); else if(_pl.getMp)_v=Math.max(_pl.getMp()||0,999999);}catch(_m){} _pl.setMp(_v); } } catch (_m2) {} return null; } } )ZMXYJS";
+/*starry_zmxy_uls*/ if (this.mPlayer && this.mPlayer.isPlayer && this.mGameLogic) { var _f = this.mGameLogic.mGameTimeFrame; if (this.__ulsF !== _f) { this.__ulsF = _f; this.__uls = false; try { if ("undefined" != typeof jsb && jsb.reflection) this.__uls = !!jsb.reflection.callStaticMethod("%s","get_ret","(I)Z",3); } catch (_e) {} } if (this.__uls) { try { var _mp = this.mPlayer.mProp; if (_mp && _mp.setMp) { var _v = 999999; try { if (_mp.getMaxMp) _v = _mp.getMaxMp(); } catch (_m) {} if (!(_v > 0)) _v = 999999; _mp.setMp(_v); } if (this.mRetCountSkillComsumeMp) { this.mRetCountSkillComsumeMp.per = 0; this.mRetCountSkillComsumeMp.val = 0; } } catch (_m2) {} return null; } } )ZMXYJS";
+
+/* ----------------------------------------------------------------
+ *  数据正常化（对齐造梦无双 1.34 的 nocap/timepad/killtime/nocheat）
+ *  目的：倍率/无敌/无限技能生效时，结算上报的伤害与耗时仍像正常局。
+ * ---------------------------------------------------------------- */
+
+/* ① 伤害不溢出：mUidDamageRecord（结算 uidDamages）累加前，
+ *    单次伤害最多夹到受击方「当前血量」。只在倍率 >1 时生效；
+ *    只改上报/实际扣血，不改飘字（_ 仍在夹取前赋值）。 */
+static const char* kZmxyNoCapHookFmt = R"ZMXYJS(
+/*starry_zmxy_nocap*/ try { if (-e > 0) { var _g = this.mGameLogic, _f = _g.mGameTimeFrame; if (_g.__zmxyMulF !== _f) { _g.__zmxyMulF = _f; _g.__zmxyMul = 1; try { if ("undefined" != typeof jsb && jsb.reflection) _g.__zmxyMul = jsb.reflection.callStaticMethod("%s","get_val","(I)I",1) | 0; } catch (_me) {} } if (_g.__zmxyMul > 1) { var _hp = this.mProp.getHp(); if (_hp >= 0 && -e > _hp) e = -_hp; } } } catch (_ncp) {} )ZMXYJS";
+
+/* ② 结算时长补齐：doValGameSettle 入口把 mGameTimeSumFrame/mGameTimeFrame/
+ *    mGameDealFrameCount 同步补到最短时长（默认 90s，window.__starryZmxyMinSettle
+ *    可覆盖），并补齐 mSingleOperaReconrd，避免 time/settleTime/useFrame/
+ *    dealFrameCount/frames 互相矛盾。默认 30 帧 = 1 秒（与 settleTime 同口径）。 */
+static const char* kZmxyTimePadHookFmt = R"ZMXYJS(
+/*starry_zmxy_timepad*/ try { if ("undefined" != typeof jsb && jsb.reflection && this.mGameLogic) { var _A = "%s"; var _m = jsb.reflection.callStaticMethod(_A,"get_val","(I)I",1) | 0; var _on = _m > 1 || jsb.reflection.callStaticMethod(_A,"get_ret","(I)Z",2) || jsb.reflection.callStaticMethod(_A,"get_ret","(I)Z",3); if (_on) { var _g = this.mGameLogic, _min = window.__starryZmxyMinSettle || 90; var _cur = Math.floor((_g.mGameTimeSumFrame || 0) / 30); if (_cur < _min) { var _nd = _min * 30 - (_g.mGameTimeSumFrame || 0); _g.mGameTimeSumFrame = (_g.mGameTimeSumFrame || 0) + _nd; _g.mGameTimeFrame = (_g.mGameTimeFrame || 0) + _nd; _g.mGameDealFrameCount = (_g.mGameDealFrameCount || 0) + _nd; var _fr = this.mFightScene && this.mFightScene.mSingleOperaReconrd; if (_fr && _fr.length < _min * 30) { var _fp = _min * 30 - _fr.length; for (var _fi = 0; _fi < _fp; _fi++) { _fr.push([]); } } console.log("[Zmxy] timepad " + _cur + "s -> " + _min + "s frames=" + (_fr ? _fr.length : -1)); } } } } catch (_tp) {} )ZMXYJS";
+
+/* ③ Boss 击杀时间对齐：killTime 不得远早于总时长（默认取 settleTime 的 70%），
+ *    否则「10 秒杀 Boss + 90 秒通关」自相矛盾。 */
+static const char* kZmxyKillTimeHookFmt = R"ZMXYJS(
+/*starry_zmxy_killtime*/ try { if ("undefined" != typeof jsb && jsb.reflection) { var _A = "%s"; var _m = jsb.reflection.callStaticMethod(_A,"get_val","(I)I",1) | 0; var _on = _m > 1 || jsb.reflection.callStaticMethod(_A,"get_ret","(I)Z",2) || jsb.reflection.callStaticMethod(_A,"get_ret","(I)Z",3); if (_on && e.settleTime > 0) { var _kt = Math.floor(e.settleTime * 0.7); if ((e.killTime || 0) < _kt) e.killTime = _kt; } } } catch (_ktx) {} )ZMXYJS";
+
+/* ④ 反举报：copyHandler.addCheat 直接置空（对齐造梦无双 nocheat）。 */
+static const char* kZmxyNoCheatHook = "/*starry_zmxy_nocheat*/ return; ";

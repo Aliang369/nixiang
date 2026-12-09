@@ -84,6 +84,8 @@
 # 缺本规则时 R8 repackage+改名（实测 4.5 首轮 classes4.dex 内 cocos/ShhjHooks 命中 0，类被搬到 com/starry/magic/o/）
 # ⇒ 运行时 ClassNotFound，三项战斗开关静默读 false。必须全名 keep（不带 allowobfuscation）。
 -keep class com.starry.magic.cocos.ShhjHooks { *; }
+# 2026-12-09（造梦西游 zmxy 1.1.0）：native LoadAppClass + JS get_ret/get_val 全名读取开关。
+-keep class com.starry.magic.cocos.ZmxyHooks { *; }
 # 魔法奇录：JS 侧 jsb.reflection.callStaticMethod("com.starry.magic.cocos.MfqlHooks", ...) 全名调用
 -keep class com.starry.magic.cocos.MfqlHooks { *; }
 # 2026-11-27（生存33天 1.0.24 v214 出包实测）：注入进 games/classes8.dex 的 smali 按全名调

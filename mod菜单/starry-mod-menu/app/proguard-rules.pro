@@ -81,6 +81,10 @@
 # ⇒ 四功能开关静默读 false。必须全名 keep（不带 allowobfuscation）。
 -keep class com.starry.magic.cocos.ZmwsHooks { *; }
 
+# 2026-12-09（造梦西游 zmxy 1.1.0）：native `LoadAppClass("com.starry.magic.cocos.ZmxyHooks")`
+# + JS 拼接体经 AppActivity.get_ret/get_val 全名转发；缺本规则时 R8 改名 ⇒ 三功能静默读 false。
+-keep class com.starry.magic.cocos.ZmxyHooks { *; }
+
 # 2026-12-02（山海幻境 4.5 出包实测）：AppActivity 注入的 smali 按全名调
 # Lcom/starry/magic/cocos/ShhjHooks;->getRet(I)Z / setRet(IZ)V，native 侧 LoadAppClass / FindClass
 # 也按全名 "com.starry.magic.cocos.ShhjHooks" 取类；JS 侧 GXR 经 AppActivity.get_ret 读开关。

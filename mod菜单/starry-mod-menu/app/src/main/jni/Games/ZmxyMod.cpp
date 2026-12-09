@@ -147,7 +147,7 @@ static void SyncJavaState() {
 }
 
 // ----------------------------------------------------------------
-//  JS 拼接（锚点来自 2026-08-09 抓点 + 2026-08-10 实证，未变）
+//  JS 拼接（2026-08-09 抓点 + 2026-08-10 实证；2026-12-09 补结算面）
 // ----------------------------------------------------------------
 static const char* kDmgAnchor1 = "if (0 == e || this.isDead()) return 0;";
 static const char* kDmgAnchor2 = "if(0==e||this.isDead())return 0;";
@@ -159,8 +159,19 @@ static const char* kSkillAnchor2 =
     "if(this.mPlayer.isDead()||this.mPlayer.mBuffMgr&&!this.mPlayer.mBuffMgr."
     "isCanReleaseSkill())return\"1\";";
 
+// 结算面锚点（最新热更明文各 1 次；语义见 ZmxyPatchJs.h）
+static const char* kNoCapAnchor =
+    "this.mGameLogic.mUidDamageRecord[f] = this.mGameLogic.mUidDamageRecord[f] || 0;";
+static const char* kTimePadAnchor = "d.doValGameSettle = function(e, t, n) {";
+static const char* kKillTimeAnchor =
+    "e.killTime = this.mFightScene.mRecordKillTime || 0;";
+static const char* kNoCheatAnchor = "copyHandler.addCheat = function(e) {";
+
 static char kDmgHook[1100];
 static char kSkillHook[1100];
+static char kNoCapHook[900];
+static char kTimePadHook[1800];
+static char kKillTimeHook[900];
 static std::once_flag g_hooksOnce;  // 拼接体只格式化一次（多线程 eval 也不撕裂）
 
 // 首次调用时格式化拼接体（%s = ZMXY_JS_ACT，正文见 ZmxyPatchJs.h）
@@ -168,27 +179,32 @@ static void FormatHooksOnce() {
     std::call_once(g_hooksOnce, [] {
         snprintf(kDmgHook, sizeof(kDmgHook), kZmxyDmgHookFmt, ZMXY_JS_ACT, ZMXY_JS_ACT);
         snprintf(kSkillHook, sizeof(kSkillHook), kZmxySkillHookFmt, ZMXY_JS_ACT);
+        snprintf(kNoCapHook, sizeof(kNoCapHook), kZmxyNoCapHookFmt, ZMXY_JS_ACT);
+        snprintf(kTimePadHook, sizeof(kTimePadHook), kZmxyTimePadHookFmt, ZMXY_JS_ACT);
+        snprintf(kKillTimeHook, sizeof(kKillTimeHook), kZmxyKillTimeHookFmt, ZMXY_JS_ACT);
     });
 }
 
 // 幂等：锚点前插入（已插过则按 tag 距离去重）
-static bool SpliceBefore(std::string& s, const char* anchor, const char* tag) {
+static bool SpliceBefore(std::string& s, const char* anchor, const char* tag,
+                         const char* hook) {
     const size_t p = s.find(anchor);
     if (p == std::string::npos) return false;
     const size_t prev = s.rfind(tag, p);
     if (prev != std::string::npos && p - prev < 1400) return true;
-    s.insert(p, kSkillHook);
+    s.insert(p, hook);
     return true;
 }
 
 // 幂等：锚点后插入
-static bool SpliceAfter(std::string& s, const char* anchor, const char* tag) {
+static bool SpliceAfter(std::string& s, const char* anchor, const char* tag,
+                        const char* hook) {
     const size_t p = s.find(anchor);
     if (p == std::string::npos) return false;
     const size_t end = p + strlen(anchor);
     const size_t next = s.find(tag, end);
     if (next != std::string::npos && next < end + 200) return true;
-    s.insert(end, kDmgHook);
+    s.insert(end, hook);
     return true;
 }
 
@@ -196,12 +212,26 @@ static std::string SpliceCombatJs(const char* src, size_t len, int* hitMask) {
     FormatHooksOnce();
     std::string s(src, len);
 
-    const bool dmg = SpliceAfter(s, kDmgAnchor1, "starry_zmxy_dmg") ||
-                     SpliceAfter(s, kDmgAnchor2, "starry_zmxy_dmg");
-    const bool uls = SpliceBefore(s, kSkillAnchor1, "starry_zmxy_uls") ||
-                     SpliceBefore(s, kSkillAnchor2, "starry_zmxy_uls");
+    const bool dmg = SpliceAfter(s, kDmgAnchor1, "starry_zmxy_dmg", kDmgHook) ||
+                     SpliceAfter(s, kDmgAnchor2, "starry_zmxy_dmg", kDmgHook);
+    const bool uls = SpliceBefore(s, kSkillAnchor1, "starry_zmxy_uls", kSkillHook) ||
+                     SpliceBefore(s, kSkillAnchor2, "starry_zmxy_uls", kSkillHook);
 
-    if (hitMask) *hitMask = (dmg ? 1 : 0) | (uls ? 2 : 0);
+    // 结算面：伤害夹取 / 时长补齐 / killTime 对齐 / 反举报
+    const bool nocap = SpliceAfter(s, kNoCapAnchor, "starry_zmxy_nocap", kNoCapHook);
+    const bool timepad = SpliceAfter(s, kTimePadAnchor, "starry_zmxy_timepad", kTimePadHook);
+    const bool killtime = SpliceAfter(s, kKillTimeAnchor, "starry_zmxy_killtime", kKillTimeHook);
+    const bool nocheat = SpliceAfter(s, kNoCheatAnchor, "starry_zmxy_nocheat", kZmxyNoCheatHook);
+    if (!nocap || !timepad || !killtime || !nocheat) {
+        LOGW(ZMXY_LOG " antidetect splice nocap=%d timepad=%d killtime=%d nocheat=%d",
+             nocap ? 1 : 0, timepad ? 1 : 0, killtime ? 1 : 0, nocheat ? 1 : 0);
+    } else {
+        LOGI(ZMXY_LOG " antidetect spliced nocap/timepad/killtime/nocheat");
+    }
+
+    if (hitMask)
+        *hitMask = (dmg ? 1 : 0) | (uls ? 2 : 0) | (nocap ? 4 : 0) |
+                   (timepad ? 8 : 0) | (killtime ? 16 : 0) | (nocheat ? 32 : 0);
     return s;
 }
 
@@ -257,8 +287,11 @@ static bool hooked_seEval(void* thiz, const char* script, long length, void* ret
     }
 
     const int hits = ++g_spliceHits;
-    LOGI(ZMXY_LOG " combat splice #%d len %ld->%zu dmg=%d uls=%d file=%s", hits, n,
-         patched.size(), (hitMask & 1) ? 1 : 0, (hitMask & 2) ? 1 : 0,
+    LOGI(ZMXY_LOG
+         " combat splice #%d len %ld->%zu dmg=%d uls=%d nc=%d tp=%d kt=%d chat=%d file=%s",
+         hits, n, patched.size(),
+         (hitMask & 1) ? 1 : 0, (hitMask & 2) ? 1 : 0, (hitMask & 4) ? 1 : 0,
+         (hitMask & 8) ? 1 : 0, (hitMask & 16) ? 1 : 0, (hitMask & 32) ? 1 : 0,
          fileName ? fileName : "(null)");
 
     g_inEvalSplice = true;
