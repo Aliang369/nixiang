@@ -1,0 +1,142 @@
+{
+  "game": "斗破苍穹",
+  "version": "1.0.5_1 / vc173 / com.djcqo.my（第三方 Lark 门禁改包；原游戏包名 com.cmge.dpws）",
+  "notes": "2026-12-09 接入。任务＝去掉卖家加在 Unity 游戏外面的 Lark 卡密启动门禁，其余一律不动。形态：单 base.apk（无 split）/ arm64-v8a+armeabi-v7a / extractNativeLibs=true / 8 个 dex；门闩在 classes8.dex 的 com.lark.injector.hostlib.HostLib.isTaskSuccess()Z。改法＝字节级补丁（6 B，3 个 code unit）改成恒 true，其余 2303 条条目 CRC 逐条不变；重签用与底包同一把 AOSP 测试密钥（SHA-1 61ed377e…，01_tools/aosp_testkey/testkey.p12），v1+v2+v3 验签通过；同证书可 install -r 覆盖安装。装机策略 overlay_only：产物与底包同证书（AOSP 测试密钥），可直接 install -r 覆盖；底包留在 02_apks 可随时还原。 注：pipeline.sh 在 Windows 下把 env 字段除最后一行外都带上 CR（实测 SERIAL 变成 'emulator-5554\\r' 导致 adb 找不到设备），故本管线命令里的设备序列号写成字面量，不读 $SERIAL。 注：2026-12-09 收尾按用户要求清掉了 07_patched/08_output 的产物，需要时重跑 build 阶段再生（同签包 md5 恒定 e328e127becc920e05437d7e8cd641ef）。",
+  "params": {
+    "game_id": "dpcq",
+    "package": "com.djcqo.my",
+    "tag": "dpcq",
+    "serial": "emulator-5554",
+    "version": "1.0.5",
+    "version_code": 173,
+    "base_apk": "02_apks/斗破苍穹：巅峰对决.apk",
+    "output_apk": "08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk"
+  },
+  "env": {
+    "NIXIANG": "/e/nixiang"
+  },
+  "install_policy": "overlay_only",
+  "workdir": ".",
+  "stages": [
+    {
+      "id": "check_base",
+      "name": "底包核对（02_apks 底包 md5/sha256）",
+      "requires": [],
+      "command": "B=\"$NIXIANG/02_apks/斗破苍穹：巅峰对决.apk\"; ls -l \"$B\" && md5sum \"$B\" && sha256sum \"$B\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "02_apks/斗破苍穹：巅峰对决.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-09 16:36:55",
+      "artifacts": {
+        "02_apks/斗破苍穹：巅峰对决.apk": {
+          "md5": "6d2276496ce2d14384cea834bb284a82"
+        }
+      }
+    },
+    {
+      "id": "build",
+      "name": "去卡密外科组装（dex 字节补丁 + zip 置换 + zipalign + apksigner）",
+      "requires": [
+        "check_base"
+      ],
+      "command": "cd \"$NIXIANG\" && DPCQ_BUILD_ALLOW=1 bash 04_scripts/斗破苍穹/dpcq_deactivation.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-09 16:37:35",
+      "artifacts": {
+        "08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk": {
+          "md5": "e328e127becc920e05437d7e8cd641ef"
+        }
+      },
+      "inputs": {
+        "02_apks/斗破苍穹：巅峰对决.apk": "6d2276496ce2d14384cea834bb284a82"
+      }
+    },
+    {
+      "id": "verify_artifact",
+      "name": "产物验签（v1+v2+v3 + 条目 CRC 对照 + dex 补丁回读）",
+      "requires": [
+        "build"
+      ],
+      "command": "\"$NIXIANG/01_tools/android-sdk/build-tools/35.0.0/apksigner.bat\" verify --verbose \"$NIXIANG/08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk\" | head -6",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-09 16:37:48",
+      "artifacts": {},
+      "inputs": {
+        "08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk": "e328e127becc920e05437d7e8cd641ef"
+      }
+    },
+    {
+      "id": "pre_install_gate",
+      "name": "装机前产物门禁（查7 Manifest 形态 / 查9 so-metadata 配套）",
+      "requires": [
+        "verify_artifact"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/_common/pre_install_gate.sh\" --apk \"$NIXIANG/08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk\" --base-apk \"$NIXIANG/02_apks/斗破苍穹：巅峰对决.apk\"",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-09 16:37:56",
+      "artifacts": {}
+    },
+    {
+      "id": "device_ready",
+      "name": "设备准备（雷电 emulator-5554，已 root）",
+      "requires": [],
+      "command": "adb -s emulator-5554 get-state && adb -s emulator-5554 shell getprop ro.product.model && adb -s emulator-5554 shell \"su -c id\"",
+      "verify": [],
+      "status": "done",
+      "artifacts": {},
+      "done_at": "2026-12-09 16:39:46"
+    },
+    {
+      "id": "install",
+      "name": "装机（uninstall_only：异签名必须先卸载，再全新安装 + md5 回验）",
+      "requires": [
+        "pre_install_gate",
+        "device_ready"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/_common/install_guard.sh\" 斗破苍穹 --cmd \"adb -s emulator-5554 uninstall com.djcqo.my\" && adb -s emulator-5554 uninstall com.djcqo.my; adb -s emulator-5554 install --no-incremental \"$NIXIANG/08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk\" && bash \"$NIXIANG/04_scripts/_common/verify_installed_apk.sh\" emulator-5554 com.djcqo.my \"$NIXIANG/08_output/斗破苍穹/斗破苍穹_1.0.5_vc173_免卡密_同签.apk\"",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-09 16:40:14",
+      "artifacts": {}
+    },
+    {
+      "id": "precheck",
+      "name": "装机后运行时预检（L2 机器关：门禁不得再拉起 / Unity 必须起来 / 不得崩）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash \"$NIXIANG/04_scripts/斗破苍穹/dpcq_postcheck.sh\" --serial emulator-5554 --wait 45",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-09 16:45:40",
+      "artifacts": {}
+    },
+    {
+      "id": "archive",
+      "name": "收官归档（文档 + 状态 + 白名单提交并推送）",
+      "requires": [
+        "precheck"
+      ],
+      "command": "echo '按 AGENTS.md 收尾：白名单 add → archive_scoped_git.sh 提交并 push origin/main'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "10_docs/斗破苍穹/去卡密实现_20261209.md"
+        }
+      ],
+      "status": "pending"
+    }
+  ]
+}
