@@ -4,8 +4,8 @@
 
 用法：
   python3 04_scripts/跑跑卡丁车/ppkdc_dex_pad.py \
-      --tree 13_scratch/ppkdc_sig/d3nd --target-size 1166056 \
-      --pad-class com/starry/ppkdcpad/Pad --out 13_scratch/ppkdc_sig/p3.dex
+      --tree 13_scratch/ppkdc_1482/sig/d3nd --target-size 602064 \
+      --pad-class com/starry/ppkdcpad/Pad --out 13_scratch/ppkdc_1482/sig/p3.dex
 """
 import argparse
 import os

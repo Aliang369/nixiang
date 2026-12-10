@@ -23,6 +23,9 @@ public final class Cargo {
     private static final String TAG = "PpkdcCargo";
     private static final byte[] MAGIC = {'S', 'X', 'Y', 'L'};
     private static final int PAIR_ID = 0x444B5050; // 'P','P','K','D' little-endian
+    // 1.48.2 起 ACE 会静态扫描签名块载荷内容（真实 cargo 触发 libtersafe 崩溃；
+    // 空载荷/同长度随机载荷均正常）⇒ 载荷整体 XOR，运行时在本类内解密。
+    private static final int XOR_KEY = 0xA5;
     private static final String BOOT_CLASS = "com.starry.magic.boot.CargoBoot";
     private static final String DIR_NAME = "ppkdc";
     private static volatile boolean sDone;
@@ -88,41 +91,44 @@ public final class Cargo {
             }
             long valueOff = pair[0];
             long valueLen = pair[1];
-            byte[] head = new byte[(int) Math.min(valueLen, 8)];
+            if (valueLen <= 0 || valueLen > 16L * 1024 * 1024) {
+                Log.e(TAG, "payload length invalid: " + valueLen);
+                return false;
+            }
+            byte[] blob = new byte[(int) valueLen];
             raf.seek(valueOff);
-            raf.readFully(head);
-            if (head.length < 8 || head[0] != MAGIC[0] || head[1] != MAGIC[1]
-                    || head[2] != MAGIC[2] || head[3] != MAGIC[3]) {
+            raf.readFully(blob);
+            for (int i = 0; i < blob.length; i++) blob[i] ^= XOR_KEY;
+            if (blob.length < 8 || blob[0] != MAGIC[0] || blob[1] != MAGIC[1]
+                    || blob[2] != MAGIC[2] || blob[3] != MAGIC[3]) {
                 Log.e(TAG, "payload magic mismatch");
                 return false;
             }
-            int count = (int) readU32(head, 4);
+            int count = (int) readU32(blob, 4);
             if (!outDir.isDirectory() && !outDir.mkdirs()) {
                 Log.e(TAG, "mkdirs failed: " + outDir);
                 return false;
             }
-            long pos = valueOff + 8;
-            long end = valueOff + valueLen;
-            for (int i = 0; i < count && pos + 18 <= end; i++) {
-                raf.seek(pos);
-                byte[] nb = new byte[2];
-                raf.readFully(nb);
-                int nameLen = u16(nb, 0);
-                byte[] nameBuf = new byte[nameLen];
-                raf.readFully(nameBuf);
-                String name = new String(nameBuf, "UTF-8");
-                byte[] lb = new byte[16];
-                raf.readFully(lb);
-                long rawLen = readU64(lb, 0);
-                long defLen = readU64(lb, 8);
-                pos = pos + 2 + nameLen + 16;
-                if (defLen < 0 || pos + defLen > end || name.indexOf('/') >= 0) {
+            int pos = 8;
+            for (int i = 0; i < count && pos + 18 <= blob.length; i++) {
+                int nameLen = u16(blob, pos);
+                pos += 2;
+                if (pos + nameLen + 16 > blob.length) {
+                    Log.e(TAG, "bad entry header");
+                    return false;
+                }
+                String name = new String(blob, pos, nameLen, "UTF-8");
+                pos += nameLen;
+                long rawLen = readU64(blob, pos);
+                long defLen = readU64(blob, pos + 8);
+                pos += 16;
+                if (defLen < 0 || defLen > blob.length - pos || name.indexOf('/') >= 0) {
                     Log.e(TAG, "bad entry: " + name);
                     return false;
                 }
                 byte[] comp = new byte[(int) defLen];
-                raf.readFully(comp);
-                pos += defLen;
+                System.arraycopy(blob, pos, comp, 0, (int) defLen);
+                pos += (int) defLen;
                 byte[] raw = defLen == rawLen ? comp : inflate(comp, (int) rawLen);
                 if (raw == null) {
                     Log.e(TAG, "inflate failed: " + name);

@@ -8,10 +8,10 @@
 
 用法：
   python3 04_scripts/跑跑卡丁车/ppkdc_overlay_dex.py \
-    --base 02_apks/跑跑卡丁车/跑跑卡丁车_taptap_original.apk \
-    --entry classes2.dex=13_scratch/ppkdc_sig/p2.dex \
-    --entry classes3.dex=13_scratch/ppkdc_sig/p3.dex \
-    --out 13_scratch/ppkdc_sig/base_overlay.apk
+    --base 02_apks/跑跑卡丁车/跑跑卡丁车_1.48.2_vc1608_原版.apk \
+    --entry classes2.dex=13_scratch/ppkdc_1482/sig/p2.dex \
+    --entry classes3.dex=13_scratch/ppkdc_1482/sig/p3.dex \
+    --out 13_scratch/ppkdc_1482/sig/base_overlay.apk
 """
 import argparse
 import struct

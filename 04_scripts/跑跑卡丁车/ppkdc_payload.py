@@ -7,19 +7,23 @@
 
 用法：
   python3 04_scripts/跑跑卡丁车/ppkdc_payload.py build \
-    --dex 13_scratch/ppkdc_sig/fw/framework.dex \
-    --so mod菜单/starry-mod-menu/libs_ppkdc/arm64-v8a/libstarry_magic.so \
-    --out 13_scratch/ppkdc_sig/cargo.bin
+    --dex 13_scratch/ppkdc_1482/sig/runtime_framework.dex \
+    --so 13_scratch/ppkdc_1482/libs/arm64-v8a/libstarry_magic.so \
+    --out 13_scratch/ppkdc_1482/sig/cargo_enc.bin
 
-注：so 自 2026-12-06 起静态链 STL（Application_ppkdc.mk，APP_STL=c++_static），
+注：so 静态链 STL（Application_ppkdc.mk，APP_STL=c++_static），
     NEEDED 里不再有 libc++_shared.so，正常构建**不要**再带 --cxx；
     进程 data 目录里的 libc++_shared 只会在「找不到依赖」时帮倒忙定位问题，不是必需件。
+    输出容器整体 XOR 0xA5（1.48.2 ACE 静态扫描签名块载荷）。
 """
 import argparse
 import struct
 import zlib
 
 MAGIC = b"SXYL"
+# 1.48.2 起 ACE 静态扫描签名块载荷（真实 cargo 触发 libtersafe 崩溃；空/随机载荷正常）
+# ⇒ 容器整体 XOR 0xA5，运行时由 Cargo.java 解密后再解析。
+XOR_KEY = 0xA5
 
 
 def deflate(data):
@@ -56,8 +60,9 @@ def main():
         body += comp
         print("  %-24s raw=%d comp=%d" % (name, len(raw), len(comp)))
     blob = MAGIC + struct.pack("<I", len(items)) + bytes(body)
+    blob = bytes(b ^ XOR_KEY for b in blob)
     open(a.out, "wb").write(blob)
-    print("cargo -> %s (%d bytes)" % (a.out, len(blob)))
+    print("cargo -> %s (%d bytes, xor=0x%02X)" % (a.out, len(blob), XOR_KEY))
 
 
 if __name__ == "__main__":

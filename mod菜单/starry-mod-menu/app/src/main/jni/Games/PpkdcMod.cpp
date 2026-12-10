@@ -87,8 +87,10 @@ static uint64_t PpkdcNowMs() {
 //     TODO：全部来自 dump.cs / IDA / Trace 实测，禁止猜；换包必须重 dump。
 // ============================================================================
 enum : uintptr_t {
-    // 1.47.2（vc1598）Il2CppDumper v27.1 实测；原版与斌哥包 libil2cpp/metadata 完全一致
-    kRvaGetDeltaTime = 0x53D6AD8u,
+    // 1.48.2（vc1608）静态定位：metadata v27 + CodeRegistration 0x891EFE8
+    // codeGenModule=UnityEngine.CoreModule.dll，token 0x06000A40 → methodPointers[0xA3F]
+    // 输入：libil2cpp.so sha256 f58deb29…6bf9（151,561,808 B）
+    kRvaGetDeltaTime = 0x54484D0u,
 };
 enum : uint32_t {
     // 磁盘原序言：f3 0f 1e f8 fd 7b 01 a9 fd 43 00 91
