@@ -1,0 +1,58 @@
+{
+  "game": "二重陀螺",
+  "version": "1.8.223.1",
+  "notes": "二重螺旋星空版：UE4 + houdini；LateInitProvider 等 libUE4 映射后 +30s 再加载 so；7 hook；PlayerTick→Pawn→EID 玩家过滤；TapTap 改包法。",
+  "params": {
+    "game_id": "ezlx",
+    "package": "com.hero.dna.gf",
+    "serial": "emulator-5554",
+    "version_code": 20,
+    "channels": "TapTap",
+    "script_dir": "04_scripts/Ezlx"
+  },
+  "workdir": "../..",
+  "stages": [
+    {
+      "id": "build_so",
+      "name": "编译 Ezlx so",
+      "requires": [],
+      "command": "bash 04_scripts/Ezlx/ezlx_build_so.sh",
+      "preflight": ["04_scripts/Ezlx/ezlx_build_so.sh"],
+      "verify": [
+        {"type": "file_exists", "path": "mod菜单/starry-mod-menu/libs_ezlx/arm64-v8a/libstarry_magic.so"}
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 00:30:00"
+    },
+    {
+      "id": "surgical",
+      "name": "外科组装 + 签名",
+      "requires": ["build_so"],
+      "command": "EZLX_LATE=1 bash 04_scripts/Ezlx/surgical_ezlx.sh",
+      "preflight": ["04_scripts/Ezlx/surgical_ezlx.sh"],
+      "verify": [
+        {"type": "file_exists", "path": "08_output/二重陀螺/二重螺旋_1.8.223.1_starry-late-releaseSigned.apk"}
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 00:34:00"
+    },
+    {
+      "id": "gate",
+      "name": "装机前门禁",
+      "requires": ["surgical"],
+      "command": "bash 04_scripts/_common/pre_install_gate.sh --apk 08_output/二重陀螺/二重螺旋_1.8.223.1_starry-late-releaseSigned.apk --base-apk 09_test/二重陀螺/orig_taptap/base.apk",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-12 00:35:00"
+    },
+    {
+      "id": "install",
+      "name": "安装正式包",
+      "requires": ["gate"],
+      "command": "adb -s emulator-5554 install -r 08_output/二重陀螺/二重螺旋_1.8.223.1_starry-late-releaseSigned.apk",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-12 00:35:37"
+    }
+  ]
+}

@@ -40,6 +40,8 @@
 -keep class com.starry.magic.menu.net.CdnVpnService { *; }
 -keep class com.starry.magic.StarryInitProvider { *; }
 -keep class com.starry.magic.boot.StarryInitProvider { *; }
+# 二重螺旋（x86/houdini）：Manifest 按全名实例化，延迟加载 so 后再起 MenuService
+-keep class com.starry.magic.boot.LateInitProvider { *; }
 # 2026-11-29（蓝色星原）：Bootstrap 形态由主 dex 引导 smali 按全名反射
 -keep class com.starry.magic.boot.Boot { *; }
 -keep class com.starry.magic.StarryApp { *; }

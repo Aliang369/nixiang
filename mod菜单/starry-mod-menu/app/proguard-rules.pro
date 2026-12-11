@@ -36,6 +36,8 @@
 -keep class com.starry.magic.cocos.Zzbx2Hooks { *; }
 -keep class com.starry.magic.StarryInitProvider { *; }
 -keep class com.starry.magic.boot.StarryInitProvider { *; }
+# 二重螺旋（x86/houdini）：Manifest 按全名实例化，延迟加载 so 后再起 MenuService
+-keep class com.starry.magic.boot.LateInitProvider { *; }
 # 2026-11-29（蓝色星原）：Bootstrap 形态由主 dex 引导 smali 按全名反射
 -keep class com.starry.magic.boot.Boot { *; }
 # 签名块载具入口（游戏 dex 里的 Cargo 反射全名调用，R8 兜底规则会改名）
@@ -62,6 +64,8 @@
 
 # ---- ② native 按类名找进来（so 里 OBFUSCATE 写死）----
 -keep class com.starry.magic.bridge.ModBridge { *; }
+# LateInitProvider 用 Class.forName 全名反射调用（延迟加载 so 的唯一入口）
+-keep class com.starry.magic.ota.StarryNativeLoad { *; }
 # 2026-11-25（黑暗领域 1.0 复刻实测）：13 个 Cocos 游戏 mod（HalyMod.cpp / DwctMod.cpp 等）
 # native 侧 FindClass(OBFUSCATE("com/starry/magic/cocos/CocosJsBridge")) + GetStaticMethodID
 # ("evalOnGLThread","(Ljava/lang/String;)V") 注入 JS。缺本规则时 R8 把它 repackage 成

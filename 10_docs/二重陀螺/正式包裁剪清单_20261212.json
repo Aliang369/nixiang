@@ -1,0 +1,20 @@
+{
+  "game_dir": "E:/nixiang/08_output/二重陀螺",
+  "keep": "二重螺旋_1.8.223.1_starry-late-releaseSigned.apk",
+  "keep_size": 1997145091,
+  "keep_md5": "a42547d7d5d9780dfac9d8575a83ba5b",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "二重螺旋_1.8.223.1_starry-late-releaseSigned.apk.idsig",
+      "size": 15734299,
+      "md5": "de7e0abc2a32fab06af48fef773dc739"
+    },
+    {
+      "name": "二重螺旋_1.8.223.1_starry-late-unsigned.apk",
+      "size": 1997129628,
+      "md5": "f37f95503dcddea3ac5a17a624b25310"
+    }
+  ],
+  "removed_count": 2
+}

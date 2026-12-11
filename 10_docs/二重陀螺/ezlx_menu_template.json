@@ -1,0 +1,11 @@
+{
+  "template_id": "ezlx",
+  "name": "二重螺旋",
+  "package": "com.hero.dna.gf",
+  "source": "Games/EzlxEntry.cpp kEzlx_Features",
+  "features": [
+    {"feat_num": 1, "name": "伤害倍率"},
+    {"feat_num": 2, "name": "移速倍率"},
+    {"feat_num": 3, "name": "无敌"}
+  ]
+}
