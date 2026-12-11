@@ -2,7 +2,7 @@
   "template_id": "byswz",
   "name": "冰原守卫者",
   "package": "com.yunshi.leitingwinter",
-  "source": "Games/ByswzEntry.cpp kByswz_Features",
+  "source": "Games/ByswzEntry.cpp GameMod_Get",
   "features": [
     {
       "feat_num": 1,
