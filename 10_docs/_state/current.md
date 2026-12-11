@@ -5,13 +5,14 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 123 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 124 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
+| [冰原守卫者](games/冰原守卫者.md) | 2026-12-12 | 🟡 1.5.2 TapTap 原版静态分析完成（isGod/HP 锁、Monster.onHit + S2CEffect、MovSpd 51），星光 arm64 so + classes2.dex 已注入并装机；菜单已显示，待用户进游戏世界验证 libtolua hook 与三项功能 |
 | [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-10 | 🟡 1.48.2 星光版已交付：签名块 PPKD 载荷 XOR 0xA5 过 ACE；get_deltaTime RVA 0x54484D0 → timeScale=min(1+v*0.1,7)；L3 三项实测通过 |
 | [幻想九霄](games/幻想九霄.md) | 2026-12-09 | 🟡 1.0.212 TapTap 星光版：HotFix.dll 40fc3162，强制走位 4 点 IL 补丁，so d79f0bb9；雷电与小米真机验证通过 |
 | [斗破苍穹](games/斗破苍穹.md) | 2026-12-09 | ⚠️ 去卡密已交付并装机（同签包 md5 e328e127…，门禁不再拉起、登录/助手正常）；进服被卖家服务端拒绝（TCP 通、97ms 结束会话），卖家后端 WS 9999 全挂，待卖家确认 |

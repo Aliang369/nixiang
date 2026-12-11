@@ -1,0 +1,230 @@
+{
+  "game": "冰原守卫者",
+  "version": "1.5.2",
+  "notes": "2026-12-12 接手 TapTap 原版 1.5.2/vc105020000（雷电 emulator-5554 arm64-v8a）。底包只读拉取到 02_apks；功能（无敌/秒杀/移动速度）先静态分析再用代码反推验证；星光 so + classes2.dex 已外科注入并装机，运行期待用户进游戏世界验证。",
+  "params": {
+    "game_id": "byswz",
+    "serial": "emulator-5554",
+    "package": "com.yunshi.leitingwinter",
+    "channel": "taptap",
+    "tag": "byswz"
+  },
+  "env": {
+    "SERIAL": "emulator-5554",
+    "PKG": "com.yunshi.leitingwinter",
+    "APK_OFFICIAL": "E:/nixiang/02_apks/冰原守卫者/冰原守卫者_1.5.2_taptap_official.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "设备准备（雷电 serial / Android / ABI / root）",
+      "requires": [],
+      "command": "SERIAL=\"$(printf '%s' \"$SERIAL\" | tr -d '\\r')\"; adb -s \"$SERIAL\" get-state; printf 'model='; adb -s \"$SERIAL\" shell getprop ro.product.model; printf 'android='; adb -s \"$SERIAL\" shell getprop ro.build.version.release; printf 'abi='; adb -s \"$SERIAL\" shell getprop ro.product.cpu.abilist; adb -s \"$SERIAL\" shell 'su -c id'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "04_scripts/冰原守卫者/pipeline.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 01:09:42",
+      "artifacts": {}
+    },
+    {
+      "id": "pull_official",
+      "name": "只读提取 TapTap 官方 1.5.2 单 base APK",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "SERIAL=\"$(printf '%s' \"$SERIAL\" | tr -d '\\r')\"; PKG=\"$(printf '%s' \"$PKG\" | tr -d '\\r')\"; APK_OFFICIAL=\"$(printf '%s' \"$APK_OFFICIAL\" | tr -d '\\r')\"; bash 04_scripts/冰原守卫者/fetch_installed_apk.sh \"$SERIAL\" \"$PKG\" \"$APK_OFFICIAL\"",
+      "preflight": [
+        "04_scripts/冰原守卫者/fetch_installed_apk.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "02_apks/冰原守卫者/冰原守卫者_1.5.2_taptap_official.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 01:10:07",
+      "artifacts": {
+        "02_apks/冰原守卫者/冰原守卫者_1.5.2_taptap_official.apk": {
+          "md5": "906491f2c72ad56b19d0d0d45063355d"
+        }
+      }
+    },
+    {
+      "id": "check_official",
+      "name": "核对官包身份 / 版本 / 签名 / 架构并落 md5",
+      "requires": [
+        "pull_official"
+      ],
+      "command": "PKG=\"$(printf '%s' \"$PKG\" | tr -d '\\r')\"; APK_OFFICIAL=\"$(printf '%s' \"$APK_OFFICIAL\" | tr -d '\\r')\"; bash 04_scripts/冰原守卫者/check_official.sh \"$APK_OFFICIAL\" \"$PKG\" \"1.5.2\"",
+      "preflight": [
+        "04_scripts/冰原守卫者/check_official.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "02_apks/冰原守卫者/冰原守卫者_1.5.2_taptap_official.md5"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 01:10:29",
+      "artifacts": {
+        "02_apks/冰原守卫者/冰原守卫者_1.5.2_taptap_official.md5": {
+          "md5": "58a7706fb64ab89a22444f896f3b89ad"
+        }
+      },
+      "inputs": {
+        "02_apks/冰原守卫者/冰原守卫者_1.5.2_taptap_official.apk": "906491f2c72ad56b19d0d0d45063355d"
+      }
+    },
+    {
+      "id": "extract_apk_payload",
+      "name": "APK 内静态载荷提取（libil2cpp / metadata / classes.dex / Manifest）",
+      "requires": [
+        "check_official"
+      ],
+      "command": "APK_OFFICIAL=\"$(printf '%s' \"$APK_OFFICIAL\" | tr -d '\\r')\"; bash 04_scripts/冰原守卫者/extract_apk_payload.sh \"$APK_OFFICIAL\" \"E:/nixiang/03_decompiled/冰原守卫者/apk_payload_1.5.2\"",
+      "preflight": [
+        "04_scripts/冰原守卫者/extract_apk_payload.sh"
+      ],
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/冰原守卫者/apk_payload_1.5.2/libil2cpp.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/冰原守卫者/apk_payload_1.5.2/global-metadata.dat"
+        },
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/冰原守卫者/apk_payload_1.5.2/classes.dex"
+        },
+        {
+          "type": "file_exists",
+          "path": "03_decompiled/冰原守卫者/apk_payload_1.5.2/AndroidManifest.xml"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 01:11:04",
+      "artifacts": {
+        "03_decompiled/冰原守卫者/apk_payload_1.5.2/libil2cpp.so": {
+          "md5": "ed9d8f4daf995aa712e2d08b1705bf1d"
+        },
+        "03_decompiled/冰原守卫者/apk_payload_1.5.2/global-metadata.dat": {
+          "md5": "45fc8adde64b8f53ac22b1fb88913b3d"
+        },
+        "03_decompiled/冰原守卫者/apk_payload_1.5.2/classes.dex": {
+          "md5": "884ab1d6d140c657e7128bd37633f347"
+        },
+        "03_decompiled/冰原守卫者/apk_payload_1.5.2/AndroidManifest.xml": {
+          "md5": "bf422faa159241500dc21d35e229ee55"
+        }
+      },
+      "inputs": {
+        "02_apks/冰原守卫者/冰原守卫者_1.5.2_taptap_official.md5": "58a7706fb64ab89a22444f896f3b89ad"
+      }
+    },
+    {
+      "id": "analysis",
+      "name": "静态分析（LuaJIT 字节码 + 协议 + 代码反推）",
+      "requires": [
+        "extract_apk_payload"
+      ],
+      "command": "python3 04_scripts/冰原守卫者/tools/lua_bc/ljparse.py list 13_scratch/byswz_lua/src/Logic_Game.lua",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "10_docs/冰原守卫者/分析_1.5.2.md"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 02:28:00",
+      "artifacts": {}
+    },
+    {
+      "id": "build_so",
+      "name": "构建 arm64 星光 so（Byswz）",
+      "requires": [
+        "analysis"
+      ],
+      "command": "bash 04_scripts/冰原守卫者/byswz_build_so.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "13_scratch/byswz_ndk/libs/arm64-v8a/libstarry_magic.so"
+        },
+        {
+          "type": "file_contains",
+          "path": "13_scratch/byswz_ndk/libs/arm64-v8a/libstarry_magic.so",
+          "pattern": "Byswz"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 02:26:00",
+      "artifacts": {
+        "13_scratch/byswz_ndk/libs/arm64-v8a/libstarry_magic.so": {
+          "md5": "c1a5f3aa2a8c1219cb74f10c93509dcc"
+        }
+      }
+    },
+    {
+      "id": "surgical",
+      "name": "星光外科注入 + 重签（classes2.dex/so/Manifest）",
+      "requires": [
+        "build_so"
+      ],
+      "command": "bash 04_scripts/冰原守卫者/surgical_byswz_1.5.2.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "13_scratch/byswz_stage/byswz_1.5.2_signed.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 02:26:30",
+      "artifacts": {
+        "13_scratch/byswz_stage/byswz_1.5.2_signed.apk": {
+          "md5": "232bf33e4d3539cae0b69e10e599259c"
+        }
+      }
+    },
+    {
+      "id": "install",
+      "name": "覆盖安装 + 设备 md5/运行 so 双查",
+      "requires": [
+        "surgical"
+      ],
+      "command": "adb -s emulator-5554 install -r -d 13_scratch/byswz_stage/byswz_1.5.2_signed.apk && bash 04_scripts/_common/verify_installed_apk.sh emulator-5554 com.yunshi.leitingwinter 13_scratch/byswz_stage/byswz_1.5.2_signed.apk --su",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "13_scratch/byswz_stage/byswz_1.5.2_signed.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-12 02:27:00",
+      "artifacts": {
+        "13_scratch/byswz_stage/byswz_1.5.2_signed.apk": {
+          "md5": "232bf33e4d3539cae0b69e10e599259c"
+        }
+      }
+    },
+    {
+      "id": "runtime",
+      "name": "运行期：菜单 + libtolua hook + 三功能",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 冰原守卫者 --serial emulator-5554 --pkg com.yunshi.leitingwinter",
+      "verify": [],
+      "status": "pending",
+      "artifacts": {}
+    }
+  ]
+}

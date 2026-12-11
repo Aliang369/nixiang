@@ -1,0 +1,6 @@
+pkg|com.yunshi.leitingwinter
+menu_load|StarryMagic
+menu_shown|native menu shown
+hook_hit|\[Byswz\]
+auth_ok|auth game_id synced from native: byswz
+auth_fail|renew auth fail
