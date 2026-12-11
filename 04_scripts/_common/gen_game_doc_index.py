@@ -188,13 +188,16 @@ def build(game_dir: Path, stale_days: int) -> str:
 
     # 同名多版本 → 最新者为当前
     newest = {}
+    versioned_count = {}
     for p in files:
         m = VERSIONED.match(p.stem)
         key = re.sub(r"[_\d.]+$", "", p.stem) if m else None
         if key:
+            versioned_count[key] = versioned_count.get(key, 0) + 1
             seen = (dates[p].toordinal(), p.name)   # 同日期时按名字定序，避免跨机不定
             if key not in newest or seen > newest[key]:
                 newest[key] = seen
+    has_versions = any(n > 1 for n in versioned_count.values())
 
     groups = {}
     for p in files:
@@ -208,10 +211,11 @@ def build(game_dir: Path, stale_days: int) -> str:
         "",
         f"> 生成于 {now.isoformat()}｜{len(files)} 个文件、{len(dirs)} 个子目录。",
         "> 本文件是**检索用清单**，不是分析结论；结论读 `_state/games/" + game_dir.name + ".md`。",
-        "> 同名多版本（裁剪清单/星空落地）只有提交日期最新的标【当前】，其余【历史】。",
         "> 重新生成：`python3 04_scripts/_common/gen_game_doc_index.py --game " + game_dir.name + "`",
         "",
     ]
+    if has_versions:
+        out.insert(7, "> 同名多版本（裁剪清单/星空落地）只有提交日期最新的标【当前】，其余【历史】。")
 
     for label in order:
         items = groups.get(label)
@@ -247,7 +251,10 @@ def build(game_dir: Path, stale_days: int) -> str:
 
     out.append("---")
     out.append("")
-    out.append("**阅读建议**：先读「契约」→ 再看「落地与出包」里的【当前】→ 需要追因才翻「历史」与子目录。")
+    if has_versions:
+        out.append("**阅读建议**：先读「契约」→ 再看「落地与出包」里的【当前】→ 需要追因才翻「历史」与子目录。")
+    else:
+        out.append("**阅读建议**：先读「契约」，再按分类查看现行文档。")
     return "\n".join(out) + "\n"
 
 
