@@ -25,6 +25,7 @@
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,10 @@ import zipfile
 
 EXIT_USAGE = 2
 EXIT_FAIL = 1
+
+# 旧签名文件必须摘掉；META-INF 下的其余条目（services / *.version /
+# channel_zhuzi_info.properties 等）是运行时资源，必须原样保留。
+SIG_META_RE = re.compile(r"^META-INF/[^/]+\.(RSA|SF|MF|DSA|EC)$", re.IGNORECASE)
 
 
 def die(msg):
@@ -95,17 +100,18 @@ def file_sha(path):
     return h.hexdigest()
 
 
-def rebuild(src, out, repl):
+def rebuild(src, out, repl, restore_meta=None):
     zin = zipfile.ZipFile(src)
     names = zin.namelist()
     missing = [n for n in repl if n not in names]
     if missing:
         die("底包里没有这些条目：%s" % missing)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as zout:
+        written = set()
         for info in zin.infolist():
             n = info.filename
-            if n.startswith("META-INF/"):
-                continue  # 旧签名整体摘掉
+            if SIG_META_RE.match(n):
+                continue  # 只摘旧签名，其余 META-INF 运行时资源保留
             zi = zipfile.ZipInfo(n, date_time=info.date_time)
             zi.compress_type = info.compress_type
             zi.external_attr = info.external_attr
@@ -119,10 +125,27 @@ def rebuild(src, out, repl):
                 zi.file_size = info.file_size  # STORED 条目必须显式给长度
                 with zin.open(n) as fin, zout.open(zi, "w") as fout:
                     shutil.copyfileobj(fin, fout, 1 << 20)
+            written.add(n)
+        if restore_meta:
+            # 底包被旧流程摘掉过 META-INF，非签名条目从官方参考包补回
+            with zipfile.ZipFile(restore_meta) as zr:
+                for info in zr.infolist():
+                    n = info.filename
+                    if not n.startswith("META-INF/") or SIG_META_RE.match(n):
+                        continue
+                    if n in written:
+                        continue
+                    zi = zipfile.ZipInfo(n, date_time=info.date_time)
+                    zi.compress_type = info.compress_type
+                    zi.external_attr = info.external_attr
+                    zi.create_system = info.create_system
+                    zout.writestr(zi, zr.read(n))
+                    written.add(n)
+                    sys.stdout.write("  [restore] %-40s %8d B\n" % (n, info.file_size))
     zin.close()
 
 
-def verify(src, out, repl):
+def verify(src, out, repl, restore_meta=None):
     za, zb = zipfile.ZipFile(src), zipfile.ZipFile(out)
     na = {n for n in za.namelist() if not n.startswith("META-INF/")}
     nb = {n for n in zb.namelist() if not n.startswith("META-INF/")}
@@ -143,6 +166,21 @@ def verify(src, out, repl):
     unchanged = [n for n in na if n not in repl]
     if sorted(changed) != sorted(repl.keys()):
         die("点名要换的条目没全换掉：changed=%s" % sorted(changed))
+    # META-INF 非签名条目：源包 + 参考包里的都应在新包中
+    want_meta = set()
+    for z, label in ((za, "src"), (zipfile.ZipFile(restore_meta) if restore_meta else None, "restore")):
+        if z is None:
+            continue
+        for n in z.namelist():
+            if n.startswith("META-INF/") and not SIG_META_RE.match(n):
+                want_meta.add(n)
+        if label == "restore":
+            z.close()
+    have_meta = {n for n in zb.namelist() if n.startswith("META-INF/") and not SIG_META_RE.match(n)}
+    lost_meta = sorted(want_meta - have_meta)
+    if lost_meta:
+        die("新包丢了 META-INF 运行时资源：%s" % lost_meta[:8])
+    sys.stdout.write("  META-INF 运行时资源 %d 条齐全\n" % len(want_meta))
     sys.stdout.write("  entries=%d，除 %s 外全部字节一致（校验 %d 条）\n"
                      % (len(na), sorted(repl), len(unchanged)))
     for n in ("lib/arm64-v8a/libstarry_magic.so", "AndroidManifest.xml",
@@ -176,6 +214,8 @@ def main():
     ap.add_argument("--alias", default=os.environ.get("STARRY_KS_ALIAS", "starry"))
     ap.add_argument("--ks-pass", default=os.environ.get("STARRY_KS_PASS", "starry2026"))
     ap.add_argument("--sdk-root", default="")
+    ap.add_argument("--restore-meta-from", default="",
+                    help="参考 APK：把其中缺失的非签名 META-INF 运行时资源补回新包")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -197,6 +237,9 @@ def main():
         die("--out 不得等于 --src（底包要留作逐条比对基线）")
     if not os.path.isfile(src):
         die("底包不存在：%s" % src)
+    restore_meta = os.path.abspath(a.restore_meta_from) if a.restore_meta_from else None
+    if restore_meta and not os.path.isfile(restore_meta):
+        die("参考包不存在：%s" % restore_meta)
 
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     ks = a.ks or os.path.join(root, "01_tools", "starry_release.jks")
@@ -219,7 +262,7 @@ def main():
         unsigned = os.path.join(tmpd, "unsigned.apk")
         aligned = os.path.join(tmpd, "aligned.apk")
         sys.stdout.write("== 1/4 换条目 ==\n")
-        rebuild(src, unsigned, repl)
+        rebuild(src, unsigned, repl, restore_meta)
         sys.stdout.write("== 2/4 zipalign ==\n")
         rc, o = run([zl, "-f", "-p", "4", unsigned, aligned])
         if rc != 0:
@@ -241,7 +284,7 @@ def main():
             sys.stdout.write("  " + line + "\n")
         if rc != 0:
             die("apksigner verify 失败")
-        verify(src, out, repl)
+        verify(src, out, repl, restore_meta)
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
 

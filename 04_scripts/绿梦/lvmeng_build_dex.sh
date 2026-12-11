@@ -130,8 +130,8 @@ package com.starry.magic;
 public final class BuildConfig {
     private BuildConfig() {}
     public static final boolean DEBUG = false;
-    public static final String  VERSION_NAME = "1.0.5";
-    public static final int     VERSION_CODE = 12035;
+    public static final String  VERSION_NAME = "1.1.4";
+    public static final int     VERSION_CODE = 12667;
 }
 EOF
 

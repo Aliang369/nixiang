@@ -34,6 +34,7 @@
  * 实测：102–157 s 由别的线程 tgkill(UnityMain, SIGILL) 打死；handler 直接返回即吞掉。 */
 #include <signal.h>
 #include <sys/syscall.h>
+#include <ucontext.h>
 /* 2026-10-20 05:5x（兜底轮）：CrashSight 在 ~12 s 装自己的 SIGILL 处理器，把我们的顶掉；
  * 于是 FairGuard 的 tgkill(UnityMain,SIGILL) 变成「上报 → uploadFinished → Java finish 回桌面」。
  * 本版：① **全吞**（含 ILL_ILLOPC —— 05:5x 实测把真故障交回原处理器会让进程在 ~38 s 被打死，
@@ -47,6 +48,69 @@ static volatile int g_sigillSwallowed = 0;
 static volatile int g_sigillReal = 0;
 static volatile int g_sigillReArmed = 0;
 
+/* 2026-12-11 r28/r31：FairGuard 会向 UnityMain 伪造 SIGSEGV（r28 实测 SI_TKILL）。
+ * r31 又出现一次「code 不是 SI_TKILL 却被当成真故障转交 CrashSight、主线程随后停住」，
+ * 说明只判 si_code==SI_TKILL 不够（rt_tgsigqueueinfo 可以伪造任意 code）。
+ *
+ * ★不要在 SIGSEGV/SIGBUS 上用 si_pid 判来源：Linux 的 siginfo_t 里
+ *   _kill.si_pid / _kill.si_uid 与 _sigfault.si_addr 共用 union，读 si_pid
+ *   实际读到的是 si_addr 的低 32 位（r36 实测 addr=0x8 → “spid=8”）。
+ * 可靠判据只看 si_code：
+ *   内核硬件故障：SIGSEGV code=1/2（SEGV_MAPERR/ACCERR）、SIGBUS code=1/2/3
+ *   用户态投递（tgkill/pthread_kill/rt_tgsigqueueinfo）：code<=0
+ *   （内核要求 rt_sigqueueinfo/rt_tgsigqueueinfo 的 si_code <= 0，伪造不了 1/2）
+ *   fake = code 不是对应信号的硬件故障码；real = code 是硬件故障码。
+ * 另外记录每条信号的 code/addr/pc/lr，供后台线程打印定位。 */
+struct LvSigRec {
+    int      sig, code;
+    void*    addr;
+    uintptr_t pc, lr;
+};
+static LvSigRec          g_sigrec[8];
+static volatile uint32_t g_sign = 0;
+
+static void LvRecordSig(int sig, siginfo_t* si, void* uc_) {
+    uint32_t i = __atomic_fetch_add(&g_sign, 1, __ATOMIC_RELAXED);
+    if (i >= 8) return;
+    LvSigRec* r = &g_sigrec[i];
+    r->sig  = sig;
+    r->code = si ? si->si_code : 0;
+    r->addr = si ? (void*)si->si_addr : nullptr;
+    r->pc = 0;
+    r->lr = 0;
+    if (uc_) {
+        ucontext_t* uc = (ucontext_t*)uc_;
+        r->pc = (uintptr_t)uc->uc_mcontext.pc;
+        r->lr = (uintptr_t)uc->uc_mcontext.regs[30];
+    }
+}
+
+static bool LvKernelFaultCode(int sig, int code) {
+    if (sig == SIGSEGV) return code == SEGV_MAPERR || code == SEGV_ACCERR;
+    if (sig == SIGBUS)  return code == BUS_ADRALN || code == BUS_ADRERR || code == BUS_OBJERR;
+    return code > 0;    /* 其它硬件故障码一律当真实 */
+}
+
+static void LvForwardReal(int sig, const struct sigaction* oldSa, int haveOld) {
+    if (haveOld) sigaction(sig, oldSa, nullptr);
+    else signal(sig, SIG_DFL);
+    syscall(SYS_tgkill, getpid(), (pid_t)syscall(SYS_gettid), sig);
+}
+
+static struct sigaction g_saSigsegvOur;
+static struct sigaction g_saSigsegvOld;
+static volatile int g_haveSigsegvOld = 0;
+static volatile int g_sigsegvFake = 0;
+static volatile int g_sigsegvReal = 0;
+static volatile int g_sigsegvReArmed = 0;
+
+static struct sigaction g_saBusOur;
+static struct sigaction g_saBusOld;
+static volatile int g_haveBusOld = 0;
+static volatile int g_busFake = 0;
+static volatile int g_busReal = 0;
+static volatile int g_busReArmed = 0;
+
 static void Starry_SigillSwallow(int sig, siginfo_t* si, void* uc) {
     (void)sig; (void)uc;
     if (si && si->si_code == SI_TKILL)
@@ -56,16 +120,53 @@ static void Starry_SigillSwallow(int sig, siginfo_t* si, void* uc) {
     return;   /* 全吞：返回后内核重执行该指令，瞬态恢复即继续 */
 }
 
+static void Starry_SigsegvFilter(int sig, siginfo_t* si, void* uc) {
+    LvRecordSig(sig, si, uc);
+    const int code = si ? si->si_code : 0;
+    const bool fake = !LvKernelFaultCode(sig, code);
+    if (fake) {
+        __atomic_fetch_add(&g_sigsegvFake, 1, __ATOMIC_RELAXED);
+        return;                       /* 用户态伪造：吞掉，返回后重执行 */
+    }
+    __atomic_fetch_add(&g_sigsegvReal, 1, __ATOMIC_RELAXED);
+    LvForwardReal(sig, &g_saSigsegvOld, g_haveSigsegvOld);
+}
+
+static void Starry_SigbusFilter(int sig, siginfo_t* si, void* uc) {
+    LvRecordSig(sig, si, uc);
+    const int code = si ? si->si_code : 0;
+    const bool fake = !LvKernelFaultCode(sig, code);
+    if (fake) {
+        __atomic_fetch_add(&g_busFake, 1, __ATOMIC_RELAXED);
+        return;
+    }
+    __atomic_fetch_add(&g_busReal, 1, __ATOMIC_RELAXED);
+    LvForwardReal(sig, &g_saBusOld, g_haveBusOld);
+}
+
 /* L1 门禁要求：不出现裸 __android_log_print（用宏包装，与 Seccomp 的 SE_LOG* 同款） */
 #define LM_LOGI(...) __android_log_print(ANDROID_LOG_INFO, "StarryLvmeng", __VA_ARGS__)
 #define LM_LOGW(...) __android_log_print(ANDROID_LOG_WARN, "StarryLvmeng", __VA_ARGS__)
+
+static void LvFlushSigRecs(void) {
+    static uint32_t printed = 0;
+    uint32_t n = __atomic_load_n(&g_sign, __ATOMIC_ACQUIRE);
+    if (n > 8) n = 8;
+    while (printed < n) {
+        LvSigRec r = g_sigrec[printed];
+        LM_LOGW("SIGREC #%u sig=%d code=%d addr=%p pc=%p lr=%p",
+                printed + 1, r.sig, r.code, r.addr,
+                (void*)r.pc, (void*)r.lr);
+        printed++;
+    }
+}
 
 static void* Starry_SigillRearmWorker(void*) {
     for (int i = 0; i < 3600; i++) {               /* 30 min 上限 */
         usleep(500 * 1000);
         struct sigaction cur;
-        if (sigaction(SIGILL, nullptr, &cur) != 0) continue;
-        if (cur.sa_sigaction != Starry_SigillSwallow) {
+        if (sigaction(SIGILL, nullptr, &cur) == 0 &&
+            cur.sa_sigaction != Starry_SigillSwallow) {
             __atomic_fetch_add(&g_sigillReArmed, 1, __ATOMIC_RELAXED);
             sigaction(SIGILL, &g_saSigillOur, nullptr);
             LM_LOGW("SIGILL 处理器被覆盖(现=%p) -> 已抢回(第 %d 次)",
@@ -74,6 +175,32 @@ static void* Starry_SigillRearmWorker(void*) {
         if ((i % 20) == 0 && (g_sigillSwallowed || g_sigillReal))
             LM_LOGI("SIGILL 统计：吞伪造=%d 转交真故障=%d 抢回=%d",
                     g_sigillSwallowed, g_sigillReal, g_sigillReArmed);
+
+        struct sigaction curSegv;
+        if (sigaction(SIGSEGV, nullptr, &curSegv) == 0 &&
+            curSegv.sa_sigaction != Starry_SigsegvFilter) {
+            __atomic_fetch_add(&g_sigsegvReArmed, 1, __ATOMIC_RELAXED);
+            sigaction(SIGSEGV, &g_saSigsegvOur, nullptr);
+            LM_LOGW("SIGSEGV 处理器被覆盖(现=%p) -> 已抢回(第 %d 次)",
+                    (void*)curSegv.sa_sigaction, g_sigsegvReArmed);
+        }
+        if ((i % 20) == 0 && (g_sigsegvFake || g_sigsegvReal))
+            LM_LOGI("SIGSEGV 统计：吞伪造=%d 转交真故障=%d 抢回=%d",
+                    g_sigsegvFake, g_sigsegvReal, g_sigsegvReArmed);
+
+        struct sigaction curBus;
+        if (sigaction(SIGBUS, nullptr, &curBus) == 0 &&
+            curBus.sa_sigaction != Starry_SigbusFilter) {
+            __atomic_fetch_add(&g_busReArmed, 1, __ATOMIC_RELAXED);
+            sigaction(SIGBUS, &g_saBusOur, nullptr);
+            LM_LOGW("SIGBUS 处理器被覆盖(现=%p) -> 已抢回(第 %d 次)",
+                    (void*)curBus.sa_sigaction, g_busReArmed);
+        }
+        if ((i % 20) == 0 && (g_busFake || g_busReal))
+            LM_LOGI("SIGBUS 统计：吞伪造=%d 转交真故障=%d 抢回=%d",
+                    g_busFake, g_busReal, g_busReArmed);
+
+        LvFlushSigRecs();
     }
     return nullptr;
 }
@@ -85,6 +212,21 @@ __attribute__((constructor)) static void Starry_InstallSigillHandler() {
     sigemptyset(&g_saSigillOur.sa_mask);
     if (sigaction(SIGILL, &g_saSigillOur, &g_saSigillOld) == 0 && g_saSigillOld.sa_sigaction)
         g_haveSigillOld = 1;
+
+    memset(&g_saSigsegvOur, 0, sizeof(g_saSigsegvOur));
+    g_saSigsegvOur.sa_sigaction = Starry_SigsegvFilter;
+    g_saSigsegvOur.sa_flags = SA_SIGINFO | SA_RESTART | SA_NODEFER;
+    sigemptyset(&g_saSigsegvOur.sa_mask);
+    if (sigaction(SIGSEGV, &g_saSigsegvOur, &g_saSigsegvOld) == 0 && g_saSigsegvOld.sa_sigaction)
+        g_haveSigsegvOld = 1;
+
+    memset(&g_saBusOur, 0, sizeof(g_saBusOur));
+    g_saBusOur.sa_sigaction = Starry_SigbusFilter;
+    g_saBusOur.sa_flags = SA_SIGINFO | SA_RESTART | SA_NODEFER;
+    sigemptyset(&g_saBusOur.sa_mask);
+    if (sigaction(SIGBUS, &g_saBusOur, &g_saBusOld) == 0 && g_saBusOld.sa_sigaction)
+        g_haveBusOld = 1;
+
     pthread_t th;
     if (pthread_create(&th, nullptr, Starry_SigillRearmWorker, nullptr) == 0) pthread_detach(th);
 }
@@ -594,4 +736,13 @@ void Lvmeng_ForceClear() {
     std::lock_guard<std::mutex> lk(g_lock);
     for (int i = 0; i < LVMENG_FEAT_COUNT; i++) g_feat[i] = false;
     writeStateLocked();
+}
+
+void Lvmeng_GetState(bool* features, int* values) {
+    if (!features || !values) return;
+    std::lock_guard<std::mutex> lk(g_lock);
+    for (int i = 0; i < LVMENG_FEAT_COUNT; i++) {
+        features[i] = g_feat[i];
+        values[i] = g_val[i];
+    }
 }

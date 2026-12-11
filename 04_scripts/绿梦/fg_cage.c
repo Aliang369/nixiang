@@ -313,6 +313,18 @@ int main(int argc, char **argv) {
             ptrace(PTRACE_SYSCALL, tid, 0, 0);
         } else {
             /* 把信号原样放回去（不能吞，否则改变行为） */
+            if (sig == SIGSEGV || sig == SIGILL || sig == SIGBUS || sig == SIGABRT) {
+                struct user_regs_struct r;
+                struct iovec iov = { &r, sizeof(r) };
+                if (ptrace(PTRACE_GETREGSET, tid, (void *)1, &iov) == 0) {
+                    char mod[128];
+                    mod_of(pid, (unsigned long)r.rip, mod, sizeof(mod));
+                    logline("[SIGSTOP] tid=%d sig=%d rip=%#llx mod=%s rax=%#llx rdi=%#llx rsi=%#llx\n",
+                            tid, sig, (unsigned long long)r.rip, mod,
+                            (unsigned long long)r.rax, (unsigned long long)r.rdi,
+                            (unsigned long long)r.rsi);
+                }
+            }
             ptrace(PTRACE_SYSCALL, tid, 0, (void *)(long)sig);
         }
     }

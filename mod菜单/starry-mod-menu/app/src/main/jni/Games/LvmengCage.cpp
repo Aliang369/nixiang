@@ -28,6 +28,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -37,6 +38,7 @@
 #include <pthread.h>
 #include <sys/syscall.h>
 #include <sys/system_properties.h>
+#include <sys/uio.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -452,6 +454,157 @@ static void cage_install_libc_hooks(void) {
     CAGE_LOGI("cage: libc exit hooks done (eg=%p _exit=%p exit=%p abort=%p syscall=%p)", p1, p2, p3, p5, p6);
 }
 
+/* ==================================================================
+ *  houdini 宿主 syscall 包装器补丁（2026-12-10，雷电 14 / x86_64 + houdini 实测）
+ *
+ *  事实链：
+ *    · 本包在雷电上 t≈12–47s 被 FairGuard 判死后"自杀"，外部 ptrace 抓到
+ *      杀手线程的宿主 exit_group(231)，rip 落在 libhoudini.so 的 1 参 syscall 包装器
+ *      （mov rax,rdi; mov rdi,rsi; syscall; ret）的 ret 上；
+ *    · guest(arm64) 的 seccomp / libc exit 钩子都看不到这条宿主 syscall（已在雷电证伪）；
+ *    · 隔离实验（arm64 测试程序跑在 houdini 里，同一进程内改写该包装器）：
+ *        基线 exit_group -> 进程退出；补丁后 exit_group -> 线程挂起、进程存活、0% CPU。
+ *
+ *  做法：原地改写 1 参包装器（9B + 其后 7B 对齐填充，共 16B）：
+ *      mov rax,rdi / cmp al,0xe7(231) / je park / mov rdi,rsi / syscall / ret
+ *    park 块放在包装器前 10B 的对齐填充里：mov eax,34; syscall(pause); jmp park
+ *    （阻塞在内核，唤醒后继续睡；绝不返回调用点 —— 返回会落到 svc 后面的垃圾指令）
+ *
+ *  只改本进程私有 COW 映射，不动磁盘文件；真机无 libhoudini.so ⇒ 自然跳过。
+ * ================================================================== */
+static const unsigned char kHgWrapOld[16] = {
+    0x48, 0x89, 0xf8, 0x48, 0x89, 0xf7, 0x0f, 0x05, 0xc3,  /* mov rax,rdi; mov rdi,rsi; syscall; ret */
+    0x0f, 0x1f, 0x80, 0x00, 0x00, 0x00, 0x00               /* nopl 0x0(%rax) 对齐填充 */
+};
+static const unsigned char kHgSlotOld[10] = {
+    0x0f, 0x1f, 0x00, 0x0f, 0x1f, 0x80, 0x00, 0x00, 0x00, 0x00  /* nopl (%rax); nopl 0x0(%rax) */
+};
+static const unsigned char kHgWrapNew[13] = {
+    0x48, 0x89, 0xf8,   /* mov rax,rdi      */
+    0x3c, 0xe7,         /* cmp al, 0xe7(231)*/
+    0x74, 0xef,         /* je  -17 -> park  */
+    0x48, 0x89, 0xf7,   /* mov rdi,rsi      */
+    0x0f, 0x05,         /* syscall          */
+    0xc3                /* ret              */
+};
+static const unsigned char kHgPark[9] = {
+    0xb8, 0x22, 0x00, 0x00, 0x00,  /* mov eax, 34 = pause */
+    0x0f, 0x05,                    /* syscall             */
+    0xeb, 0xf9                     /* jmp park            */
+};
+
+/* 写代码页：优先 /proc/self/mem（COW，不改页权限）；不行再退 mprotect+memcpy。
+ * 实测：真机/雷电 shell 域可直接写；部分 app 进程 dumpable=0 时 self-mem 打不开。 */
+static int hg_write_bytes(unsigned long addr, const void *buf, size_t n) {
+    /* Android 对非 debuggable app 默认 dumpable=0 ⇒ /proc/self/mem 打不开（EACCES）。
+     * 自己改回 1：同 uid 其它 app 不存在（每 app 独立 uid），不扩大攻击面。 */
+    if (prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) != 1) {
+        int r = prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
+        CAGE_LOGI("hg: dumpable -> 1 rc=%d (now=%d)", r, prctl(PR_GET_DUMPABLE, 0, 0, 0, 0));
+    }
+    int fd = open("/proc/self/mem", O_RDWR | O_CLOEXEC);
+    if (fd >= 0) {
+        errno = 0;
+        ssize_t w = pwrite(fd, buf, n, (off_t)addr);
+        int e = errno;
+        close(fd);
+        if (w == (ssize_t)n) return 0;
+        CAGE_LOGW("hg: /proc/self/mem write short w=%zd errno=%d -> mprotect fallback", w, e);
+    } else {
+        CAGE_LOGW("hg: /proc/self/mem open errno=%d -> mprotect fallback", errno);
+    }
+    /* 第三条退路：process_vm_writev(自己) —— 不依赖 /proc 也不改页权限 */
+    {
+        struct iovec local = { (void *)buf, n };
+        struct iovec remote = { (void *)addr, n };
+        ssize_t v = syscall(__NR_process_vm_writev, getpid(), &local, 1, &remote, 1, 0);
+        if (v == (ssize_t)n) return 0;
+        CAGE_LOGW("hg: process_vm_writev ret=%zd errno=%d", v, errno);
+    }
+
+    long ps = sysconf(_SC_PAGESIZE);
+    if (ps <= 0) ps = 4096;
+    unsigned long pg = addr & ~((unsigned long)ps - 1);
+    size_t pages = (size_t)(((addr + n) - pg) + (unsigned long)ps - 1) / (size_t)ps;
+    if (mprotect((void *)pg, pages * (size_t)ps, PROT_READ | PROT_WRITE) != 0) {
+        CAGE_LOGW("hg: mprotect RW failed errno=%d", errno);
+        return -1;
+    }
+    memcpy((void *)addr, buf, n);
+    __builtin___clear_cache((char *)addr, (char *)addr + n);
+    if (mprotect((void *)pg, pages * (size_t)ps, PROT_READ | PROT_EXEC) != 0) {
+        CAGE_LOGW("hg: mprotect RX failed errno=%d", errno);
+        return -1;
+    }
+    return 0;
+}
+
+/* 返回 0=已打上；-4=没找到 libhoudini（可能还没加载）；其它=找到但补不了 */
+static int houdini_guard_patch_once(void) {
+    FILE *f = fopen("/proc/self/maps", "r");
+    if (!f) return -1;
+    char line[512];
+    unsigned long hit = 0;
+    int hits = 0;
+    while (fgets(line, sizeof line, f)) {
+        unsigned long lo = 0, hi = 0, off = 0;
+        char perms[8] = {0};
+        if (sscanf(line, "%lx-%lx %7s %lx", &lo, &hi, perms, &off) != 4) continue;
+        if (!strstr(line, "libhoudini.so")) continue;
+        if (perms[0] != 'r' || perms[2] != 'x' || hi <= lo) continue;
+        const unsigned char *p = (const unsigned char *)lo;
+        size_t len = (size_t)(hi - lo);
+        for (size_t i = 0; i + sizeof(kHgWrapOld) <= len; i++) {
+            if (p[i] != 0x48) continue;
+            if (memcmp(p + i, kHgWrapOld, sizeof(kHgWrapOld)) != 0) continue;
+            unsigned long slot = lo + i - 10;
+            if (slot < lo + 8) continue;
+            if (memcmp((const void *)slot, kHgSlotOld, sizeof(kHgSlotOld)) != 0) continue;
+            hits++;
+            hit = lo + i;
+        }
+    }
+    fclose(f);
+    if (hits == 0) return -4;
+    if (hits > 1) { CAGE_LOGW("hg: houdini wrap pattern not unique (%d)", hits); return -3; }
+
+    unsigned long slot = hit - 10;
+    unsigned char old[16];
+    memcpy(old, (const void *)hit, sizeof(old));
+    if (memcmp(old, kHgWrapOld, 16) != 0) {
+        CAGE_LOGW("hg: read-back mismatch at %#lx", hit);
+        return -5;
+    }
+    if (hg_write_bytes(slot, kHgPark, sizeof(kHgPark)) != 0) return -6;
+    if (hg_write_bytes(hit, kHgWrapNew, sizeof(kHgWrapNew)) != 0) return -7;
+    unsigned char chk[13];
+    memcpy(chk, (const void *)hit, sizeof(chk));
+    if (memcmp(chk, kHgWrapNew, 13) != 0) return -8;
+    CAGE_LOGI("hg: houdini exit_group guard installed wrap=%#lx slot=%#lx", hit, slot);
+    cage_write_str("[cage] houdini exit_group guard installed\n");
+    return 0;
+}
+
+static void *hg_retry_thread(void *) {
+    for (int i = 0; i < 300; i++) {          /* 最多等 60s：houdini 随首个 arm64 so 一起加载 */
+        int r = houdini_guard_patch_once();
+        if (r == 0) return nullptr;
+        if (r != -4) { CAGE_LOGW("hg: patch aborted r=%d", r); return nullptr; }
+        usleep(200 * 1000);
+    }
+    CAGE_LOGI("hg: no libhoudini in this process (native arm64 device) - skip");
+    return nullptr;
+}
+
+static void cage_start_houdini_guard(void) {
+    int r = houdini_guard_patch_once();
+    if (r == 0) return;
+    if (r != -4) { CAGE_LOGW("hg: patch failed r=%d", r); return; }
+    pthread_t th;
+    if (pthread_create(&th, nullptr, hg_retry_thread, nullptr) == 0) pthread_detach(th);
+    else CAGE_LOGW("hg: retry thread create failed");
+}
+
 static void cage_start_once(void) {
     char v[PROP_VALUE_MAX] = {0};
     if (__system_property_get("debug.starry.lvmeng_cage", v) > 0 && v[0] == '0') {
@@ -482,6 +635,7 @@ static void cage_start_once(void) {
     /* seccomp 过滤器由 fork/clone 继承，主线程装一次即可覆盖后续所有线程；
      * 钩 pthread_create 反而在 Android 14 上把 ART 线程创建搞坏（2026-10-28 真机 crash loop）。 */
     cage_install_libc_hooks();
+    cage_start_houdini_guard();
 }
 
 /* so 被 dlopen 的那一刻就装：必须早于 FairGuard 的常驻判定线程（实测 12–47s 才发作） */

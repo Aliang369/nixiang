@@ -77,11 +77,9 @@ ndk_build() {
 # ---- 构建工作区：路径含非 ASCII（中文）时必须用 ASCII 暂存目录 ----
 BUILD_JNI="$JNI"; BUILD_OUT="$OBJ"; BUILD_LIBS="$OUT_LIBS"; STAGED=0
 if [ "$(printf '%s' "$JNI" | LC_ALL=C tr -d '\000-\177' | wc -c | tr -d ' ')" != "0" ]; then
-  if command -v cygpath >/dev/null 2>&1; then
-    STAGE_ROOT="$(cygpath -u "${LOCALAPPDATA:-/tmp}")/Temp/${TAG}_build"
-  else
-    STAGE_ROOT="/tmp/${TAG}_build"
-  fi
+  # Windows 构建四禁：输出目录必须纯 ASCII 且在工作区内（13_scratch/<tag>_ndk）
+  STAGE_ROOT="$NIXIANG/13_scratch/${TAG}_ndk"
+  mkdir -p "$STAGE_ROOT"
   BUILD_JNI="$STAGE_ROOT/jni"; BUILD_OUT="$STAGE_ROOT/obj"; BUILD_LIBS="$STAGE_ROOT/libs"
   STAGED=1
 fi

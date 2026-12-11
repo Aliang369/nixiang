@@ -4,6 +4,22 @@ using Mono.Cecil.Cil;
 
 internal static class Dumper
 {
+    public static void Type(AssemblyDefinition asm, string typeName)
+    {
+        foreach (var t in asm.MainModule.GetTypes())
+        {
+            if (!string.Equals(t.FullName, typeName, StringComparison.OrdinalIgnoreCase) &&
+                !t.FullName.EndsWith("." + typeName, StringComparison.OrdinalIgnoreCase)) continue;
+            Console.WriteLine($"==== {t.FullName}  base={t.BaseType?.FullName}");
+            foreach (var f in t.Fields)
+                Console.WriteLine($"  field {f.FieldType.FullName} {f.Name}{(f.IsStatic ? "  [static]" : "")}");
+            foreach (var p in t.Properties)
+                Console.WriteLine($"  prop  {p.PropertyType.FullName} {p.Name}");
+            foreach (var m in t.Methods)
+                Console.WriteLine($"  meth  {m.ReturnType.FullName} {m.Name}({string.Join(", ", m.Parameters.Select(x => x.ParameterType.FullName + " " + x.Name))})");
+        }
+    }
+
     public static void Find(AssemblyDefinition asm, string mRe, string tRe)
     {
         var mr = new Regex(mRe, RegexOptions.IgnoreCase);

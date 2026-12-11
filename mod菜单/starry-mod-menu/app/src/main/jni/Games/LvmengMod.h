@@ -1,12 +1,13 @@
 /* ================================================================
  *  绿梦：时空之声 — 星光 per-game 壳（无 il2cpp hook）
  *
- *  功能执行在热更 C#（Assembly-ACT.dll 的 IL 补丁）里；本壳只负责：
+ *  1.1.4 起功能执行在 native 执行层 Games/LvmengBattle.cpp（Assembly-ACT 走
+ *  HybridCLR DHE，不能改 DLL 元数据/方法表）；本壳负责：
  *    1) 向菜单注册 5 个功能项（featNum 与数组下标一一对应）
  *    2) 把开关/数值按契约写进
  *       /data/data/com.zhuziplay.lvmengnew.op/files/starry_lvmeng_state.txt
  *       （独立文件名，避开框架 StateMirror 的 starry_state.txt 通道）
- *  热更 C# 每 30 固定帧读该文件 → 执行。so 与 C# 之间没有反向调用。
+ *  native 执行层通过 Lvmeng_GetState() 读内存态，不读文件；文件只作落盘记录。
  */
 #ifndef STARRY_LVMENG_MOD_H
 #define STARRY_LVMENG_MOD_H
@@ -30,5 +31,8 @@ void Lvmeng_OnFeatureChanged(int featNum, bool enabled);
 void Lvmeng_OnValueChanged(int featNum, int value);
 void Lvmeng_OnInputChanged(int featNum, const char* text);
 void Lvmeng_ForceClear();
+/* 给 native 战斗执行层读取当前菜单状态（feat/value 各 LVMENG_FEAT_COUNT 项；
+ * value 为菜单 UI 原始值：HP=输入值，SPD=1..10，DMG=1..1000）。 */
+void Lvmeng_GetState(bool* features, int* values);
 
 #endif  // STARRY_LVMENG_MOD_H

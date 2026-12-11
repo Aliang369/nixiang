@@ -253,7 +253,15 @@ def cmd_locate_pe(a):
                     name = str(md.Assembly.rows[0].Name)
             except Exception:
                 name = "ERR"
-            os.unlink(tf.name)
+            # Windows：dnfile 可能仍持有文件句柄，删除失败不影响结果（下次清临时目录即可）
+            try:
+                pe.close()
+            except Exception:
+                pass
+            try:
+                os.unlink(tf.name)
+            except OSError:
+                pass
         print("off=%9d size=%9d %s" % (mz, total, name))
         n += 1
     print("-- %d 个 PE" % n)

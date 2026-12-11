@@ -7,9 +7,12 @@ using Mono.Cecil;
 //   dotnet run -- refs <dll>                          → 打印 AssemblyRef 集合（核对 mod dll 引用）
 //   dotnet run -- build <src> <dst> [--phase N] [--padsize N] [--keep-size 0|1]
 //                                                     → 注入补丁 + 零填充回原长度
+//   dotnet run -- inline <src> <mod-dll> <dst> [pad]  → 把 mod 类型并入 ACT 并直调（不产生外部程序集引用）
 //   dotnet run -- pad <file> <size>                    → 只做零填充（自查用）
-const string ROOT = "/Users/aliang/Documents/nixiang";
-string DLLDIR = ROOT + "/06_dumped/绿梦_20261016/hotfix_dll";
+string ROOT = Environment.GetEnvironmentVariable("NIXIANG_ROOT")
+              ?? Directory.GetCurrentDirectory();
+string DLLDIR = Environment.GetEnvironmentVariable("LVMENG_REFDIR")
+                ?? ROOT + "/06_dumped/绿梦_20261016/hotfix_dll";
 string SRC = DLLDIR + "/Assembly-ACT.dll";
 
 var a = new List<string>(args);
@@ -34,6 +37,13 @@ var mode = a[0];
 
 switch (mode)
 {
+    case "type":
+    {
+        var src = a[1];
+        var asm = AssemblyDefinition.ReadAssembly(src, new ReaderParameters { ReadSymbols = false });
+        Dumper.Type(asm, a[2]);
+        return 0;
+    }
     case "find":
     {
         var src = a.Count > 1 ? a[1] : SRC;
@@ -106,6 +116,16 @@ switch (mode)
         var refDirs = new List<string> { DLLDIR }.Where(Directory.Exists).ToList();
         var (asm, _) = Open(src, refDirs);
         return Patcher.Build(asm, src, dst, phase, pad, keepSize);
+    }
+    case "inline":
+    {
+        var src = a[1];
+        var modDll = a[2];
+        var dst = a[3];
+        long pad = a.Count > 4 ? long.Parse(a[4]) : new FileInfo(src).Length;
+        var refDirs = new List<string> { DLLDIR }.Where(Directory.Exists).ToList();
+        var (asm, _) = Open(src, refDirs);
+        return Patcher.BuildInline(asm, src, modDll, dst, pad);
     }
 }
 Console.WriteLine("unknown mode");

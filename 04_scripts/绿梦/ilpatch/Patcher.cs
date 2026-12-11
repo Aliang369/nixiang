@@ -202,6 +202,14 @@ internal static class Patcher
         var miT2 = TypeRef(mod, "System.Reflection", "MethodInfo");
         var fTick = new FieldDefinition("s_starryTick", FieldAttributes.Public | FieldAttributes.Static, miT2);
         hello.Fields.Add(fTick);
+        var fHp = new FieldDefinition("s_onSetHp", FieldAttributes.Public | FieldAttributes.Static, miT2);
+        var fDmg = new FieldDefinition("s_onResolveDamage", FieldAttributes.Public | FieldAttributes.Static, miT2);
+        var fJump = new FieldDefinition("s_onSetJump", FieldAttributes.Public | FieldAttributes.Static, miT2);
+        var fRecover = new FieldDefinition("s_onRecoverMotion", FieldAttributes.Public | FieldAttributes.Static, miT2);
+        hello.Fields.Add(fHp); hello.Fields.Add(fDmg); hello.Fields.Add(fJump); hello.Fields.Add(fRecover);
+        // 一次性引导标记：业务 hook 可能早于 Hello::Run 执行，先调用 StarryBootstrap 再碰 Starry.Mod。
+        var fBooted = new FieldDefinition("s_booted", FieldAttributes.Private | FieldAttributes.Static, mod.TypeSystem.Boolean);
+        hello.Fields.Add(fBooted);
 
         var fileLog = new MethodDefinition("StarryFileLog",
             MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, mod.TypeSystem.Void);
@@ -213,15 +221,15 @@ internal static class Patcher
             MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, mod.TypeSystem.Boolean);
         tryLoad.Parameters.Add(new ParameterDefinition("path", ParameterAttributes.None, mod.TypeSystem.String));
         hello.Methods.Add(tryLoad);
-        EmitTryLoad(mod, tryLoad, fTick, fileLog);
+        EmitTryLoad(mod, tryLoad, fTick, fHp, fDmg, fJump, fRecover, fileLog);
 
         var boot = new MethodDefinition("StarryBootstrap",
             MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, mod.TypeSystem.Void);
         hello.Methods.Add(boot);
-        EmitBootstrap(mod, boot, tryLoad, fileLog);
+        EmitBootstrap(mod, boot, tryLoad, fileLog, fBooted);
     }
 
-    static void EmitBootstrap(ModuleDefinition mod, MethodDefinition boot, MethodDefinition tryLoad, MethodDefinition fileLog)
+    static void EmitBootstrap(ModuleDefinition mod, MethodDefinition boot, MethodDefinition tryLoad, MethodDefinition fileLog, FieldDefinition fBooted)
     {
         var p = boot.Body.GetILProcessor();
         boot.Body.InitLocals = true;
@@ -239,6 +247,10 @@ internal static class Patcher
         var L_end = p.Create(OpCodes.Nop);           // try/catch 之外
         var L_tryEnd = p.Create(OpCodes.Nop);
         var L_catch = p.Create(OpCodes.Stloc, exV);
+
+        // 已引导过 ⇒ 直接返回（业务 hook 每次命中都会调用本方法，必须 O(1) 短路）。
+        p.Append(p.Create(OpCodes.Ldsfld, fBooted));
+        p.Append(p.Create(OpCodes.Brtrue, L_end));
 
         var tryStart = p.Create(OpCodes.Nop);
         p.Append(tryStart);
@@ -259,6 +271,8 @@ internal static class Patcher
         p.Append(p.Create(OpCodes.Call, fileLog));
         p.Append(p.Create(OpCodes.Leave, L_end));
         p.Append(L_ok);
+        p.Append(p.Create(OpCodes.Ldc_I4_1));
+        p.Append(p.Create(OpCodes.Stsfld, fBooted));
         p.Append(p.Create(OpCodes.Leave, L_end));
         p.Append(L_tryEnd);
 
@@ -354,7 +368,9 @@ internal static class Patcher
         });
     }
 
-    static void EmitTryLoad(ModuleDefinition mod, MethodDefinition m, FieldDefinition fTick, MethodDefinition fileLog)
+    static void EmitTryLoad(ModuleDefinition mod, MethodDefinition m, FieldDefinition fTick,
+        FieldDefinition fHp, FieldDefinition fDmg, FieldDefinition fJump, FieldDefinition fRecover,
+        MethodDefinition fileLog)
     {
         var p = m.Body.GetILProcessor();
         m.Body.InitLocals = true;
@@ -439,6 +455,25 @@ internal static class Patcher
         p.Append(p.Create(OpCodes.Ldloc, Vtk));
         p.Append(p.Create(OpCodes.Stsfld, fTick));
         p.Append(L_skipTick);
+
+        // 业务方法同样只存 MethodInfo：ACT 里不出现 Starry.Mod 的 TypeRef，
+        // 避免新版 HybridCLR 在 mod 程序集尚未加载时提前解析而拒绝整个 ACT。
+        var extras = new (string Name, FieldDefinition Field)[] {
+            ("OnSetHP", fHp), ("OnResolveDamage", fDmg),
+            ("OnSetJumpCount", fJump), ("OnRecoverMotion", fRecover) };
+        foreach (var (name, field) in extras)
+        {
+            var lSkip = p.Create(OpCodes.Nop);
+            p.Append(p.Create(OpCodes.Ldloc, Vt));
+            p.Append(p.Create(OpCodes.Ldstr, name));
+            p.Append(p.Create(OpCodes.Callvirt, getMethod));
+            p.Append(p.Create(OpCodes.Stloc, Vtk));
+            p.Append(p.Create(OpCodes.Ldloc, Vtk));
+            p.Append(p.Create(OpCodes.Brfalse, lSkip));
+            p.Append(p.Create(OpCodes.Ldloc, Vtk));
+            p.Append(p.Create(OpCodes.Stsfld, field));
+            p.Append(lSkip);
+        }
 
         p.Append(p.Create(OpCodes.Ldstr, "[StarryLvmeng] loaded mod dll: "));
         p.Append(p.Create(OpCodes.Ldarg_0));
@@ -544,24 +579,45 @@ internal static class Patcher
         return new TypeReference("Starry", "Mod", mod, scope);
     }
 
-    static void InjectOnSetHP(ModuleDefinition mod, TypeReference modT)
+    static FieldDefinition ModField(ModuleDefinition mod, string name) =>
+        Need(mod, "Hello").Fields.First(x => x.Name == name);
+
+    /// <summary>反射调用 mod 的静态方法：ACT 里只保留 MethodInfo 字段，不出现 Starry.Mod 的 TypeRef。</summary>
+    static void EmitInvokeMod(ModuleDefinition mod, Seq s, FieldDefinition field, Instruction skip,
+        Instruction arg, bool returnsInt, VariableDefinition v)
+    {
+        var objT = mod.TypeSystem.Object;
+        var mbT = TypeRef(mod, "System.Reflection", "MethodBase");
+        var invoke = MRef(mbT, "Invoke", objT, true, objT, new ArrayType(objT));
+        s.Add(OpCodes.Ldsfld, field);
+        s.Add(OpCodes.Brfalse, skip);
+        s.Add(OpCodes.Ldsfld, field);
+        s.Add(OpCodes.Ldnull);
+        s.Add(OpCodes.Ldc_I4_1);
+        s.Add(OpCodes.Newarr, objT);
+        s.Add(OpCodes.Dup);
+        s.Add(OpCodes.Ldc_I4_0);
+        s.Add(arg);
+        s.Add(OpCodes.Stelem_Ref);
+        s.Add(OpCodes.Callvirt, invoke);
+        if (returnsInt) { s.Add(OpCodes.Unbox_Any, mod.TypeSystem.Int32); s.Add(OpCodes.Stloc, v); }
+        else s.Add(OpCodes.Pop);
+    }
+
+    static void InjectOnSetHP(ModuleDefinition mod)
     {
         var ca = Need(mod, "ACT.Battle.CompAbility");
         var sshp = NeedMethod(ca, "ServerSetHP", 1);
-        var onSet = MRef(modT, "OnSetHP", mod.TypeSystem.Int32, false, ca);
-
-        // prefix 改写参数：原方法体的 Clamp(value,0,maxHP) + onHPChange 事件全部保留，
-        // 只把入口值换成 OnSetHP 的返回值（<0 ⇒ 不改）。比 postfix 直写 m_HP 少一个「血条不刷新」的坑。
         var p = sshp.Body.GetILProcessor();
         var v = new VariableDefinition(mod.TypeSystem.Int32);
         sshp.Body.Variables.Add(v);
         sshp.Body.InitLocals = true;
 
+        // prefix 改写参数：原方法体的 Clamp(value,0,maxHP) + onHPChange 事件全部保留，
+        // 只把入口值换成 OnSetHP 的返回值（<0 ⇒ 不改）。比 postfix 直写 m_HP 少一个「血条不刷新」的坑。
         var lSkip = p.Create(OpCodes.Nop);
         var s = new Seq(p);
-        s.Add(OpCodes.Ldarg_0);
-        s.Add(OpCodes.Call, onSet);
-        s.Add(OpCodes.Stloc, v);
+        EmitInvokeMod(mod, s, ModField(mod, "s_onSetHp"), lSkip, p.Create(OpCodes.Ldarg_0), true, v);
         s.Add(OpCodes.Ldloc, v);
         s.Add(OpCodes.Ldc_I4_0);
         s.Add(OpCodes.Blt, lSkip);              // v < 0 ⇒ 不动参数
@@ -570,53 +626,47 @@ internal static class Patcher
         s.Add(lSkip);
         s.InsertBefore(sshp, sshp.Body.Instructions[0], retarget: false);
 
-        Console.WriteLine($"[inj] CompAbility::ServerSetHP prefix → OnSetHP + 条件 starg value  (IL {sshp.Body.Instructions.Count})");
+        Console.WriteLine($"[inj] CompAbility::ServerSetHP prefix → reflected OnSetHP  (IL {sshp.Body.Instructions.Count})");
     }
 
-    static void InjectOnResolveDamage(ModuleDefinition mod, TypeReference modT)
+    static void InjectOnResolveDamage(ModuleDefinition mod)
     {
         var m = NeedMethod(Need(mod, "ACT.Battle.SystemAbility"), "ServerResolveDamage", 2);
-        var ad = Need(mod, "ACT.Battle.AttackData");
         var p = m.Body.GetILProcessor();
+        var lAfter = p.Create(OpCodes.Nop);
         var s = new Seq(p);
-        s.Add(OpCodes.Ldarg_1);
-        s.Add(OpCodes.Call, MRef(modT, "OnResolveDamage", mod.TypeSystem.Void, false, ad));
+        EmitInvokeMod(mod, s, ModField(mod, "s_onResolveDamage"), lAfter, p.Create(OpCodes.Ldarg_1), false, null);
+        s.Add(lAfter);
         s.InsertBefore(m, m.Body.Instructions[0], retarget: false);
-        Console.WriteLine($"[inj] SystemAbility::ServerResolveDamage prefix → OnResolveDamage  (IL {m.Body.Instructions.Count})");
+        Console.WriteLine($"[inj] SystemAbility::ServerResolveDamage prefix → reflected OnResolveDamage  (IL {m.Body.Instructions.Count})");
     }
 
-    static void InjectOnSetJumpCount(ModuleDefinition mod, TypeReference modT)
+    static void InjectOnSetJumpCount(ModuleDefinition mod)
     {
         var m = NeedMethod(Need(mod, "ACT.Battle.Configs.ActionSetJumpCount"), "Do", 1);
-        var am = Need(mod, "ACT.Battle.Configs.ActionMemory");
-        var call = MRef(modT, "OnSetJumpCount", mod.TypeSystem.Void, false, am);
         var rets = m.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList();
         foreach (var ret in rets)
         {
             var p = m.Body.GetILProcessor();
             var s = new Seq(p);
-            s.Add(OpCodes.Ldarg_1);
-            s.Add(OpCodes.Call, call);
+            EmitInvokeMod(mod, s, ModField(mod, "s_onSetJump"), ret, p.Create(OpCodes.Ldarg_1), false, null);
             s.InsertBefore(m, ret);
         }
-        Console.WriteLine($"[inj] ActionSetJumpCount::Do postfix → OnSetJumpCount  (IL {m.Body.Instructions.Count}, ret×{rets.Count})");
+        Console.WriteLine($"[inj] ActionSetJumpCount::Do postfix → reflected OnSetJumpCount  (IL {m.Body.Instructions.Count}, ret×{rets.Count})");
     }
 
-    static void InjectOnRecoverMotion(ModuleDefinition mod, TypeReference modT)
+    static void InjectOnRecoverMotion(ModuleDefinition mod)
     {
-        var cm = Need(mod, "ACT.Battle.CompMotion");
-        var m = NeedMethod(cm, "RecoverMotionCount", 0);
-        var call = MRef(modT, "OnRecoverMotion", mod.TypeSystem.Void, false, cm);
+        var m = NeedMethod(Need(mod, "ACT.Battle.CompMotion"), "RecoverMotionCount", 0);
         var rets = m.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList();
         foreach (var ret in rets)
         {
             var p = m.Body.GetILProcessor();
             var s = new Seq(p);
-            s.Add(OpCodes.Ldarg_0);
-            s.Add(OpCodes.Call, call);
+            EmitInvokeMod(mod, s, ModField(mod, "s_onRecoverMotion"), ret, p.Create(OpCodes.Ldarg_0), false, null);
             s.InsertBefore(m, ret);
         }
-        Console.WriteLine($"[inj] CompMotion::RecoverMotionCount postfix → OnRecoverMotion  (IL {m.Body.Instructions.Count})");
+        Console.WriteLine($"[inj] CompMotion::RecoverMotionCount postfix → reflected OnRecoverMotion  (IL {m.Body.Instructions.Count})");
     }
 
     // ------------------------------------------------------------------ 主流程
@@ -634,11 +684,10 @@ internal static class Patcher
 
         if (phase >= 2)
         {
-            var modT = ModType(mod);
-            InjectOnSetHP(mod, modT);
-            InjectOnResolveDamage(mod, modT);
-            InjectOnSetJumpCount(mod, modT);
-            InjectOnRecoverMotion(mod, modT);
+            InjectOnSetHP(mod);
+            InjectOnResolveDamage(mod);
+            InjectOnSetJumpCount(mod);
+            InjectOnRecoverMotion(mod);
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(dst))!);
@@ -656,5 +705,375 @@ internal static class Patcher
             if (lost.Count > 0) { Console.WriteLine("✗ FAIL：常量丢失"); return 3; }
         }
         return 0;
+    }
+
+    // ------------------------------------------------------------------ inline：mod 类型并入 ACT
+    //
+    // p5/r9 的失败点是「ACT 里出现了外部程序集 StarryLvmeng 的引用」：
+    // 新版 HybridCLR 在 ACT 装载阶段解析全部 AssemblyRef/TypeRef，此时 mod dll
+    // 还没被 Hello::Run 加载，于是直接报 script missing。这里不修外部加载链，
+    // 而是把 StarryLvmeng.dll 的 Starry.Mod 类型整体并入 ACT：
+    //   · 6 个挂点改为直接 call Starry.Mod::xxx（同一程序集，无外部 ref）
+    //   · 不再需要 Hello::StarryBootstrap / StarryTryLoad / s_starryTick 字段
+    //   · 不再需要 assets/lvmeng/starry_lvmeng.dll（APK 里保留也无害，但执行层不再依赖）
+    //
+    // 这是对 1.0.5 已验证补丁形态的等价改写：业务逻辑一字不动，只把「运行时
+    // Assembly.Load + MethodBase.Invoke」换成「编译期类型合并 + 直接 call」。
+    public static int BuildInline(AssemblyDefinition asm, string src, string modDll, string dst, long pad)
+    {
+        var act = asm.MainModule;
+        Console.WriteLine($"[in ] {src}  {new FileInfo(src).Length} B  types={act.Types.Count}  mod={modDll}");
+        var before = ConstantAudit.Snapshot(act);
+
+        using var modAsm = AssemblyDefinition.ReadAssembly(modDll,
+            new ReaderParameters { ReadSymbols = false });
+        var srcType = modAsm.MainModule.GetType("Starry.Mod")
+            ?? throw new InvalidOperationException("mod dll 里找不到 Starry.Mod");
+
+        var target = new TypeDefinition("Starry", "Mod", srcType.Attributes, act.TypeSystem.Object);
+        act.Types.Add(target);
+
+        var fieldMap = new Dictionary<string, FieldDefinition>(StringComparer.Ordinal);
+        foreach (var f in srcType.Fields)
+        {
+            var nf = new FieldDefinition(f.Name, f.Attributes, ImportType(act, srcType, target, f.FieldType));
+            if (f.HasConstant) nf.Constant = f.Constant;
+            target.Fields.Add(nf);
+            fieldMap[f.Name] = nf;
+        }
+
+        var methodMap = new Dictionary<string, MethodDefinition>(StringComparer.Ordinal);
+        foreach (var m in srcType.Methods)
+        {
+            var nm = new MethodDefinition(m.Name, m.Attributes,
+                ImportType(act, srcType, target, m.ReturnType));
+            nm.ImplAttributes = m.ImplAttributes;
+            nm.CallingConvention = m.CallingConvention;
+            nm.HasThis = m.HasThis;
+            nm.ExplicitThis = m.ExplicitThis;
+            foreach (var p in m.Parameters)
+                nm.Parameters.Add(new ParameterDefinition(p.Name, p.Attributes,
+                    ImportType(act, srcType, target, p.ParameterType)));
+            target.Methods.Add(nm);
+            methodMap[m.FullName] = nm;
+        }
+
+        foreach (var m in srcType.Methods)
+            CopyBody(act, srcType, target, m, methodMap[m.FullName], fieldMap, methodMap);
+
+        Console.WriteLine($"[merge] Starry.Mod: fields={target.Fields.Count} methods={target.Methods.Count}");
+        Console.WriteLine($"[merge] AssemblyRefs after merge = {act.AssemblyReferences.Count}");
+
+        InjectInlineCalls(act, target);
+
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(dst))!);
+        asm.Write(dst, new WriterParameters { WriteSymbols = false });
+        long raw = new FileInfo(dst).Length;
+        Console.WriteLine($"[out] {dst}  {raw} B  (原始 {new FileInfo(src).Length} B, 余量 {new FileInfo(src).Length - raw} B)");
+        RestorePeLayout(src, dst, pad);
+        PadTo(dst, pad);
+        Console.WriteLine($"[pad] 最终 {new FileInfo(dst).Length} B (目标 {pad})");
+
+        using (var back = AssemblyDefinition.ReadAssembly(dst, new ReaderParameters
+        { AssemblyResolver = new TolerantAssemblyResolver(), ReadSymbols = false }))
+        {
+            var lost = ConstantAudit.Diff(before, back.MainModule);
+            Console.WriteLine($"[audit] 常量丢失 = {lost.Count}");
+            foreach (var l in lost.Take(20)) Console.WriteLine("   " + l);
+            if (lost.Count > 0) { Console.WriteLine("✗ FAIL：常量丢失"); return 3; }
+        }
+        return 0;
+    }
+
+    static TypeReference ImportType(ModuleDefinition act, TypeDefinition srcType,
+        TypeDefinition target, TypeReference tr)
+    {
+        if (tr == null) return null;
+        if (tr.FullName == srcType.FullName) return target;
+        if (tr is TypeDefinition td && td.Module == act) return td;
+        if (tr.Scope is ModuleDefinition md && md == act)
+            return act.GetType(tr.FullName) ?? tr;
+        // 源 mod dll 对 Assembly-ACT 的引用必须映射到当前模块自身的类型，
+        // 否则 Cecil 会写出一条指向自己的 AssemblyRef（新版 HybridCLR 会解析失败）。
+        if (tr.Scope is AssemblyNameReference anr &&
+            string.Equals(anr.Name, act.Assembly.Name.Name, StringComparison.Ordinal))
+        {
+            var own = act.GetType(tr.FullName);
+            if (own != null) return own;
+        }
+        if (tr is ByReferenceType br)
+            return new ByReferenceType(ImportType(act, srcType, target, br.ElementType));
+        if (tr is ArrayType at)
+            return new ArrayType(ImportType(act, srcType, target, at.ElementType), at.Rank);
+        if (tr is GenericInstanceType gi)
+        {
+            var ngi = new GenericInstanceType(ImportType(act, srcType, target, gi.ElementType));
+            foreach (var ga in gi.GenericArguments)
+                ngi.GenericArguments.Add(ImportType(act, srcType, target, ga));
+            return ngi;
+        }
+        return act.ImportReference(tr);
+    }
+
+    static MethodReference ImportMethod(ModuleDefinition act, TypeDefinition srcType,
+        TypeDefinition target, Dictionary<string, MethodDefinition> methodMap, MethodReference mr)
+    {
+        if (mr is GenericInstanceMethod gim)
+        {
+            var git = gim.ElementMethod.DeclaringType as GenericInstanceType;
+            var elemDecl = git == null
+                ? ImportType(act, srcType, target, gim.ElementMethod.DeclaringType)
+                : ImportType(act, srcType, target, git);
+            var elem = new MethodReference(gim.ElementMethod.Name,
+                ImportTypeCtx(act, srcType, target, gim.ElementMethod.ReturnType, git), elemDecl)
+            {
+                HasThis = gim.ElementMethod.HasThis,
+                ExplicitThis = gim.ElementMethod.ExplicitThis,
+                CallingConvention = gim.ElementMethod.CallingConvention,
+            };
+            foreach (var p in gim.ElementMethod.Parameters)
+                elem.Parameters.Add(new ParameterDefinition(
+                    ImportTypeCtx(act, srcType, target, p.ParameterType, git)));
+            var ngim = new GenericInstanceMethod(elem);
+            foreach (var ga in gim.GenericArguments)
+                ngim.GenericArguments.Add(ImportType(act, srcType, target, ga));
+            return ngim;
+        }
+        if (mr.DeclaringType is GenericInstanceType git2)
+        {
+            var decl = ImportType(act, srcType, target, git2);
+            var nmr = new MethodReference(mr.Name,
+                ImportTypeCtx(act, srcType, target, mr.ReturnType, git2), decl)
+            { HasThis = mr.HasThis, ExplicitThis = mr.ExplicitThis, CallingConvention = mr.CallingConvention };
+            foreach (var p in mr.Parameters)
+                nmr.Parameters.Add(new ParameterDefinition(
+                    ImportTypeCtx(act, srcType, target, p.ParameterType, git2)));
+            return nmr;
+        }
+        if (mr.DeclaringType.FullName == srcType.FullName)
+        {
+            if (!methodMap.TryGetValue(mr.FullName, out var tm))
+                throw new InvalidOperationException($"未映射的 mod 方法 {mr.FullName}");
+            var nmr = new MethodReference(tm.Name, ImportType(act, srcType, target, tm.ReturnType), target)
+            { HasThis = tm.HasThis, ExplicitThis = tm.ExplicitThis, CallingConvention = tm.CallingConvention };
+            foreach (var p in tm.Parameters)
+                nmr.Parameters.Add(new ParameterDefinition(ImportType(act, srcType, target, p.ParameterType)));
+            return nmr;
+        }
+        if (mr.DeclaringType.Scope is AssemblyNameReference anr &&
+            string.Equals(anr.Name, act.Assembly.Name.Name, StringComparison.Ordinal))
+        {
+            var dt = act.GetType(mr.DeclaringType.FullName)
+                ?? throw new InvalidOperationException($"ACT 内找不到类型 {mr.DeclaringType.FullName}");
+            var dm = dt.Methods.FirstOrDefault(x => x.Name == mr.Name &&
+                x.Parameters.Count == mr.Parameters.Count &&
+                x.Parameters.Select(p => p.ParameterType.FullName)
+                    .SequenceEqual(mr.Parameters.Select(p => p.ParameterType.FullName)))
+                ?? throw new InvalidOperationException($"ACT 内找不到方法 {mr.FullName}");
+            var nmr = new MethodReference(dm.Name, ImportType(act, srcType, target, dm.ReturnType), dt)
+            { HasThis = dm.HasThis, ExplicitThis = dm.ExplicitThis, CallingConvention = dm.CallingConvention };
+            foreach (var p in dm.Parameters)
+                nmr.Parameters.Add(new ParameterDefinition(ImportType(act, srcType, target, p.ParameterType)));
+            return nmr;
+        }
+        return act.ImportReference(mr);
+    }
+
+    static TypeReference ImportTypeCtx(ModuleDefinition act, TypeDefinition srcType,
+        TypeDefinition target, TypeReference tr, GenericInstanceType git)
+    {
+        if (tr is GenericParameter gp && gp.Type == GenericParameterType.Type &&
+            git != null && gp.Position >= 0 && gp.Position < git.GenericArguments.Count)
+            return ImportType(act, srcType, target, git.GenericArguments[gp.Position]);
+        return ImportType(act, srcType, target, tr);
+    }
+
+    static FieldReference ImportField(ModuleDefinition act, TypeDefinition srcType,
+        TypeDefinition target, Dictionary<string, FieldDefinition> fieldMap, FieldReference fr)
+    {
+        if (fr.DeclaringType.FullName == srcType.FullName)
+        {
+            if (!fieldMap.TryGetValue(fr.Name, out var tf))
+                throw new InvalidOperationException($"未映射的 mod 字段 {fr.FullName}");
+            return new FieldReference(tf.Name, ImportType(act, srcType, target, tf.FieldType), target);
+        }
+        if (fr.DeclaringType.Scope is AssemblyNameReference anr &&
+            string.Equals(anr.Name, act.Assembly.Name.Name, StringComparison.Ordinal))
+        {
+            var dt = act.GetType(fr.DeclaringType.FullName)
+                ?? throw new InvalidOperationException($"ACT 内找不到类型 {fr.DeclaringType.FullName}");
+            var df = dt.Fields.FirstOrDefault(x => x.Name == fr.Name)
+                ?? throw new InvalidOperationException($"ACT 内找不到字段 {fr.FullName}");
+            return new FieldReference(df.Name, ImportType(act, srcType, target, df.FieldType), dt);
+        }
+        return act.ImportReference(fr);
+    }
+
+    static void CopyBody(ModuleDefinition act, TypeDefinition srcType, TypeDefinition target,
+        MethodDefinition srcM, MethodDefinition dstM,
+        Dictionary<string, FieldDefinition> fieldMap,
+        Dictionary<string, MethodDefinition> methodMap)
+    {
+        if (srcM.Body == null) return;
+        var sb = srcM.Body;
+        dstM.Body = new MethodBody(dstM) { InitLocals = sb.InitLocals, MaxStackSize = sb.MaxStackSize };
+
+        var vmap = new Dictionary<VariableDefinition, VariableDefinition>();
+        foreach (var v in sb.Variables)
+        {
+            var nv = new VariableDefinition(ImportType(act, srcType, target, v.VariableType));
+            dstM.Body.Variables.Add(nv);
+            vmap[v] = nv;
+        }
+
+        var imap = new Dictionary<Instruction, Instruction>();
+        foreach (var i in sb.Instructions)
+        {
+            var ni = NewInstruction(act, i);
+            dstM.Body.Instructions.Add(ni);
+            imap[i] = ni;
+        }
+
+        foreach (var i in sb.Instructions)
+        {
+            var ni = imap[i];
+            var op = i.Operand;
+            if (op == null) continue;
+            if (op is Instruction ins) ni.Operand = imap[ins];
+            else if (op is Instruction[] arr) ni.Operand = arr.Select(x => imap[x]).ToArray();
+            else if (op is VariableDefinition v) ni.Operand = vmap[v];
+            else if (op is ParameterDefinition p) ni.Operand = dstM.Parameters[p.Index];
+            else if (op is TypeReference tr) ni.Operand = ImportType(act, srcType, target, tr);
+            else if (op is MethodReference mr) ni.Operand = ImportMethod(act, srcType, target, methodMap, mr);
+            else if (op is FieldReference fr) ni.Operand = ImportField(act, srcType, target, fieldMap, fr);
+            else ni.Operand = op;
+        }
+
+        foreach (var eh in sb.ExceptionHandlers)
+        {
+            dstM.Body.ExceptionHandlers.Add(new ExceptionHandler(eh.HandlerType)
+            {
+                TryStart = imap[eh.TryStart],
+                TryEnd = eh.TryEnd == null ? null : imap[eh.TryEnd],
+                HandlerStart = imap[eh.HandlerStart],
+                HandlerEnd = eh.HandlerEnd == null ? null : imap[eh.HandlerEnd],
+                FilterStart = eh.FilterStart == null ? null : imap[eh.FilterStart],
+                CatchType = eh.CatchType == null
+                    ? null : ImportType(act, srcType, target, eh.CatchType),
+            });
+        }
+    }
+
+    static Instruction NewInstruction(ModuleDefinition act, Instruction src)
+    {
+        var op = src.OpCode;
+        var o = src.Operand;
+        if (o == null) return Instruction.Create(op);
+        if (o is Instruction) return Instruction.Create(op, Instruction.Create(OpCodes.Nop));
+        if (o is Instruction[]) return Instruction.Create(op, new[] { Instruction.Create(OpCodes.Nop) });
+        if (o is VariableDefinition) return Instruction.Create(op, new VariableDefinition(act.TypeSystem.Object));
+        if (o is ParameterDefinition) return Instruction.Create(op,
+            new ParameterDefinition("_", ParameterAttributes.None, act.TypeSystem.Object));
+        if (o is MethodReference) return Instruction.Create(op,
+            new MethodReference("_", act.TypeSystem.Void, act.TypeSystem.Object) { HasThis = false });
+        if (o is FieldReference) return Instruction.Create(op,
+            new FieldReference("_", act.TypeSystem.Object, act.TypeSystem.Object));
+        if (o is TypeReference) return Instruction.Create(op, act.TypeSystem.Object);
+        if (o is CallSite) return Instruction.Create(op, new CallSite(act.TypeSystem.Void));
+        if (o is string) return Instruction.Create(op, "");
+        if (o is sbyte) return Instruction.Create(op, (sbyte)0);
+        if (o is byte) return Instruction.Create(op, (byte)0);
+        if (o is int) return Instruction.Create(op, 0);
+        if (o is long) return Instruction.Create(op, 0L);
+        if (o is float) return Instruction.Create(op, 0f);
+        if (o is double) return Instruction.Create(op, 0d);
+        throw new InvalidOperationException($"未知 IL 操作数类型 {o.GetType()}");
+    }
+
+    static void InjectInlineCalls(ModuleDefinition act, TypeDefinition mod)
+    {
+        var hello = Need(act, "Hello");
+        var run = NeedMethod(hello, "Run", 0);
+        {
+            var p = run.Body.GetILProcessor();
+            var s = new Seq(p);
+            s.Add(OpCodes.Call, MRef(mod, "Init", act.TypeSystem.Void, false));
+            s.InsertBefore(run, run.Body.Instructions[0], retarget: false);
+            Console.WriteLine($"[inj] Hello::Run prefix → Starry.Mod::Init  (IL {run.Body.Instructions.Count})");
+        }
+
+        {
+            var st = NeedMethod(Need(act, "ACT.Battle.SystemTime"), "FixedUpdate", 0);
+            foreach (var ret in st.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList())
+            {
+                var p = st.Body.GetILProcessor();
+                var s = new Seq(p);
+                s.Add(OpCodes.Call, MRef(mod, "Tick", act.TypeSystem.Void, false));
+                s.InsertBefore(st, ret);
+            }
+            Console.WriteLine($"[inj] SystemTime::FixedUpdate postfix → Starry.Mod::Tick  (IL {st.Body.Instructions.Count})");
+        }
+
+        {
+            var ca = Need(act, "ACT.Battle.CompAbility");
+            var m = NeedMethod(ca, "ServerSetHP", 1);
+            var p = m.Body.GetILProcessor();
+            var v = new VariableDefinition(act.TypeSystem.Int32);
+            m.Body.Variables.Add(v);
+            m.Body.InitLocals = true;
+            var lSkip = p.Create(OpCodes.Nop);
+            var s = new Seq(p);
+            s.Add(OpCodes.Ldarg_0);
+            s.Add(OpCodes.Call, MRef(mod, "OnSetHP", act.TypeSystem.Int32, false, ca));
+            s.Add(OpCodes.Stloc, v);
+            s.Add(OpCodes.Ldloc, v);
+            s.Add(OpCodes.Ldc_I4_0);
+            s.Add(OpCodes.Blt, lSkip);
+            s.Add(OpCodes.Ldloc, v);
+            s.Add(OpCodes.Starg, m.Parameters[0]);
+            s.Add(lSkip);
+            s.InsertBefore(m, m.Body.Instructions[0], retarget: false);
+            Console.WriteLine($"[inj] CompAbility::ServerSetHP prefix → Starry.Mod::OnSetHP  (IL {m.Body.Instructions.Count})");
+        }
+
+        {
+            var m = NeedMethod(Need(act, "ACT.Battle.SystemAbility"), "ServerResolveDamage", 2);
+            var p = m.Body.GetILProcessor();
+            var s = new Seq(p);
+            s.Add(OpCodes.Ldarg_1);
+            s.Add(OpCodes.Call, MRef(mod, "OnResolveDamage", act.TypeSystem.Void, false,
+                Need(act, "ACT.Battle.AttackData")));
+            s.InsertBefore(m, m.Body.Instructions[0], retarget: false);
+            Console.WriteLine($"[inj] SystemAbility::ServerResolveDamage prefix → Starry.Mod::OnResolveDamage  (IL {m.Body.Instructions.Count})");
+        }
+
+        {
+            var m = NeedMethod(Need(act, "ACT.Battle.Configs.ActionSetJumpCount"), "Do", 1);
+            var rets = m.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList();
+            foreach (var ret in rets)
+            {
+                var p = m.Body.GetILProcessor();
+                var s = new Seq(p);
+                s.Add(OpCodes.Ldarg_1);
+                s.Add(OpCodes.Call, MRef(mod, "OnSetJumpCount", act.TypeSystem.Void, false,
+                    Need(act, "ACT.Battle.Configs.ActionMemory")));
+                s.InsertBefore(m, ret);
+            }
+            Console.WriteLine($"[inj] ActionSetJumpCount::Do postfix → Starry.Mod::OnSetJumpCount  (IL {m.Body.Instructions.Count}, ret×{rets.Count})");
+        }
+
+        {
+            var m = NeedMethod(Need(act, "ACT.Battle.CompMotion"), "RecoverMotionCount", 0);
+            var rets = m.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList();
+            foreach (var ret in rets)
+            {
+                var p = m.Body.GetILProcessor();
+                var s = new Seq(p);
+                s.Add(OpCodes.Ldarg_0);
+                s.Add(OpCodes.Call, MRef(mod, "OnRecoverMotion", act.TypeSystem.Void, false, m.DeclaringType));
+                s.InsertBefore(m, ret);
+            }
+            Console.WriteLine($"[inj] CompMotion::RecoverMotionCount postfix → Starry.Mod::OnRecoverMotion  (IL {m.Body.Instructions.Count}, ret×{rets.Count})");
+        }
     }
 }

@@ -59,11 +59,10 @@ public final class LvmengPayloadProvider extends ContentProvider {
     private static final String TAG = "LvmengPayloadProvider";
 
     /** **兜底** GUID：仅当 snapshot 不存在/解析失败/无 Dll 记录时使用（首装首启、热更首启）。 */
-    /* 2026-10-31（r8）：热更换代已由 snapshot 动态定位吸收，本常量不再需要每轮跟着改；
-       保留最近一次已知值（清单 Dll_prod_1.0.0_prod.a_57，游戏构建时间 2026/10/30 19:35）作兜底。
-       见 10_docs/绿梦/热更20261030_修复.md §8.6 / §9。 */
-    private static final String BUNDLE_GUID = "c9e46c6e213e2d705366b41cddf59809";
-    private static final String GUID_DIR = "c9/" + BUNDLE_GUID;
+    /* 2026-12-10（1.1.4）：热更换代已由 snapshot 动态定位吸收，本常量只作首装/热更首启兜底；
+       当前已知值 = 清单 Dll_prod_1.1.0_prod.a_82（2026-12-10 实测）。 */
+    private static final String BUNDLE_GUID = "14d8c37207bbca16afa57ec9076d5ccb";
+    private static final String GUID_DIR = "14/" + BUNDLE_GUID;
     private static final String MOD_DLL = "starry_lvmeng.dll";
     /** YooAsset CacheRecords.snapshot 的 RecordSnapshotMagic。 */
     private static final int SNAPSHOT_MAGIC = 1380270916;
@@ -195,6 +194,11 @@ public final class LvmengPayloadProvider extends ContentProvider {
                 return;
             }
 
+            // 1.1.4（YooAsset 3.x）新增：AOT 侧 VerifyCacheFile 硬编码 CRC32 校验，
+            // 只改 snapshot 不够 —— 必须把 Dll 清单里的 bundle CRC/size 也改成我方值，
+            // 并按游戏口径（CRC32 小端 hex）重算 .hash，否则清单会被判坏删掉。
+            patchDllManifest(ext, dirs.get(0).getName(), crc, size);
+
             List<Record> out;
             if (dynamic) {
                 out = records;
@@ -222,6 +226,92 @@ public final class LvmengPayloadProvider extends ContentProvider {
     }
 
     // ------------------------------------------------------------------ snapshot 记录
+
+    /**
+     * 把 {@code yoo/Dll/ManifestFiles/*.bytes} 里本 bundle 的 CRC/size 改成我方值，
+     * 并重算同名 {@code .hash}（CRC32 的小端字节序 hex，例：CRC32=39d7079d ⇒ "9d07d739"）。
+     * 清单格式：GUID ASCII 串后紧跟 4B LE CRC + 8B LE size（1.1.4 实测）。
+     */
+    private static void patchDllManifest(File ext, String guidStr, String crc, long size) {
+        try {
+            File mfDir = new File(ext, "yoo/Dll/ManifestFiles");
+            File[] files = mfDir.listFiles();
+            if (files == null) {
+                Log.w(TAG, "manifest dir missing: " + mfDir);
+                return;
+            }
+            byte[] guid = guidStr.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            int crcVal = (int) Long.parseLong(crc, 16);
+            byte[] crcBytes = new byte[]{
+                    (byte) (crcVal & 0xFF), (byte) ((crcVal >>> 8) & 0xFF),
+                    (byte) ((crcVal >>> 16) & 0xFF), (byte) ((crcVal >>> 24) & 0xFF)};
+            for (File f : files) {
+                if (!f.isFile() || !f.getName().endsWith(".bytes")) {
+                    continue;
+                }
+                byte[] b = readAll(f);
+                int idx = indexOf(b, guid, 0);
+                if (idx < 0) {
+                    continue;
+                }
+                int patched = 0;
+                while (idx >= 0) {
+                    int off = idx + guid.length;
+                    if (off + 12 <= b.length) {
+                        System.arraycopy(crcBytes, 0, b, off, 4);
+                        for (int i = 0; i < 8; i++) {
+                            b[off + 4 + i] = (byte) ((size >>> (8 * i)) & 0xFF);
+                        }
+                        patched++;
+                    }
+                    idx = indexOf(b, guid, idx + guid.length);
+                }
+                if (patched == 0) {
+                    continue;
+                }
+                writeAllBytes(f, b);
+
+                java.util.zip.CRC32 c = new java.util.zip.CRC32();
+                c.update(b);
+                long v = c.getValue();
+                String h = String.format(java.util.Locale.US, "%02x%02x%02x%02x",
+                        v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF);
+                String base = f.getName().substring(0, f.getName().length() - 6);
+                File hf = new File(mfDir, base + ".hash");
+                writeAllBytes(hf, h.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                Log.i(TAG, "manifest patched " + f.getName() + " entries=" + patched
+                        + " crc=" + crc + " size=" + size + " hash=" + h);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "manifest patch failed", t);
+        }
+    }
+
+    private static int indexOf(byte[] hay, byte[] needle, int from) {
+        if (from < 0) {
+            from = 0;
+        }
+        outer:
+        for (int i = from; i + needle.length <= hay.length; i++) {
+            for (int j = 0; j < needle.length; j++) {
+                if (hay[i + j] != needle[j]) {
+                    continue outer;
+                }
+            }
+            return i;
+        }
+        return -1;
+    }
+
+    private static void writeAllBytes(File f, byte[] data) throws IOException {
+        FileOutputStream out = new FileOutputStream(f);
+        try {
+            out.write(data);
+            out.flush();
+        } finally {
+            out.close();
+        }
+    }
     /** 一条缓存记录（字段顺序与 YooAsset 写盘顺序一致）。包级可见 = 供离线自测。 */
     static final class Record {
         String key;
