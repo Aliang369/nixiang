@@ -60,6 +60,17 @@
       "evidence": "patch_lfdl_binary_manifest.py 输出 selfcheck：Application 未改；appComponentFactory/Provider(首位)/Service/权限齐备；aapt2 dump xmltree 命中 com.starry.magic.menu.MenuService；pre_install_gate 查7 AXML 形态 PASS、查12 TapTap 改包法 PASS",
       "date": "2026-12-12",
       "review_by": "2027-03-12"
+    },
+    {
+      "id": "entry_class_probe_without_mk",
+      "match": [
+        "magic/ 下未找到任何 Application/ContentProvider/AppComponentFactory 入口类"
+      ],
+      "conclusion": "接受偏离",
+      "reason": "本行是审计在未传 --mk（legacy 路线）时对入口类目录的探测结果。本作走 modern 注册表 + Activity 注入，入口类在 mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic/ 下有 12 个（StarryInitProvider.java 等），实际启动入口是 assets/starry/starry.dex 里的 com.starry.boot.Strap，故该探测为空不影响包体。",
+      "evidence": "mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic/StarryInitProvider.java 等 12 个入口类存在；同一次审计带 --mk mod菜单/.../Android_lfdl.mk 运行时 [E] 段列出这 12 个类并判 ✓；实际入口证据见豁免 strap_instead_of_provider_class（classes2.dex 命中 Lcom/starry/boot/Strap;）。",
+      "date": "2026-12-12",
+      "review_by": "2027-03-12"
     }
   ]
 }
