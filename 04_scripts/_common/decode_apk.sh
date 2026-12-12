@@ -33,9 +33,16 @@ if [[ -z "$VERSION" ]]; then
   [[ -n "$VERSION" && "$VERSION" != "$base" ]] || VERSION="unknown"
 fi
 
-need() { command -v "$1" >/dev/null || { echo "缺少工具: $1"; exit 1; }; }
-need jadx
-need apktool
+# 工具解析：PATH 优先，仓内 01_tools 兜底（Windows/Git Bash 的机器 PATH 上常常没有）
+JADX_BIN="${NIXIANG_JADX_BIN:-}"
+[ -n "$JADX_BIN" ] || JADX_BIN="$(command -v jadx 2>/dev/null || true)"
+[ -n "$JADX_BIN" ] || JADX_BIN="$NIXIANG_ROOT/01_tools/jadx/bin/jadx"
+[ -x "$JADX_BIN" ] || { echo "缺少工具: jadx（PATH 与 01_tools/jadx/bin 均不可用）"; exit 1; }
+
+APKTOOL_BIN="${NIXIANG_APKTOOL_BIN:-}"
+[ -n "$APKTOOL_BIN" ] || APKTOOL_BIN="$(command -v apktool 2>/dev/null || true)"
+[ -n "$APKTOOL_BIN" ] || APKTOOL_BIN="$NIXIANG_ROOT/01_tools/apktool/apktool"
+[ -x "$APKTOOL_BIN" ] || { echo "缺少工具: apktool（PATH 与 01_tools/apktool 均不可用）"; exit 1; }
 
 OUT_ROOT="$NIXIANG_ROOT/03_decompiled/$GAME"
 JADX_OUT="$OUT_ROOT/jadx_$VERSION"
@@ -48,7 +55,7 @@ mkdir -p "$JADX_OUT" "$APKTOOL_OUT"
 
 echo "==> jadx → $JADX_OUT"
 set +e
-jadx -d "$JADX_OUT" "$APK"
+"$JADX_BIN" -d "$JADX_OUT" "$APK"
 JADX_RC=$?
 set -e
 if [[ $JADX_RC -ne 0 ]]; then
@@ -56,7 +63,7 @@ if [[ $JADX_RC -ne 0 ]]; then
 fi
 
 echo "==> apktool → $APKTOOL_OUT"
-apktool d -f "$APK" -o "$APKTOOL_OUT"
+"$APKTOOL_BIN" d -f "$APK" -o "$APKTOOL_OUT"
 
 # 摘要
 PKG=""

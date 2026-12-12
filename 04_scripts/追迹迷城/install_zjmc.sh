@@ -2,6 +2,10 @@
 # 追迹迷城：安装已签名的星空外科包并校验设备 base.apk 指纹。
 set -euo pipefail
 
+# Windows: adb.exe 是原生程序，Git Bash 会把 /data/local/tmp/... 改写成 C:/Program Files/Git/...
+# 只对 adb 调用关闭路径改写，避免影响传给 python 的 POSIX 路径。
+adb_run() { MSYS_NO_PATHCONV=1 "$ADB_BIN" "$@"; }
+
 # ── 本轮装机确认门（2026-11-11 修复 F4）────────────────────────────────────────
 # 原实现只判断 uninstall_done.json「存在」，任何历史标记都能放行（含 2026-11-02 旧标记）。
 # 现在要求三件事同时成立才允许任何设备写动作：
@@ -13,9 +17,11 @@ set -euo pipefail
 # 默认（未传令牌）在任何设备动作前 exit 3；--dry-run 只打印计划、零设备调用。
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# shellcheck source=../_common/env.sh
+source "$NIXIANG_ROOT/04_scripts/_common/env.sh"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
 UNINSTALL_MARK="$SCRIPT_DIR/uninstall_done.json"
-VERSION="1.0.20261127"
+VERSION="1.0.20261201"
 SERIAL_EXPECT="${ZJMC_SERIAL:-f9a116a2}"
 DRY_RUN=0
 CONFIRM="${ZJMC_INSTALL_CONFIRM:-}"
@@ -91,27 +97,36 @@ PY
 }
 command -v "$ADB_BIN" >/dev/null || { echo "错误: adb 不可用" >&2; exit 1; }
 
-"$ADB_BIN" -s "$SERIAL" get-state >/dev/null
+adb_run -s "$SERIAL" get-state >/dev/null
 
 echo "==> 设备余量"
-"$ADB_BIN" -s "$SERIAL" shell df -h /data | sed -n '1,4p'
+adb_run -s "$SERIAL" shell df -h /data | sed -n '1,4p'
 
 echo "==> push $APK"
-"$ADB_BIN" -s "$SERIAL" push "$APK" "$REMOTE"
+adb_run -s "$SERIAL" push "$(nixiang_win_path "$APK")" "$REMOTE"
+
+# 雷电/LDPlayer 两个实测坑（2026-12-12）：
+#   ① /data/local/tmp 下 apk 标签不是 apk_data_file ⇒ INSTALL_FAILED_MEDIA_UNAVAILABLE: Failed to restorecon；
+#   ② adb push 落成 0666 shell:shell，pm install 会原样带进 /data/app ⇒
+#      SecurityException: Writable dex file ... is not allowed（启动即 FATAL）。
+# root 下先规范属主/权限/标签（只动临时文件），再安装。
+if adb_run -s "$SERIAL" shell "su -c id" 2>/dev/null | grep -q 'uid=0'; then
+  adb_run -s "$SERIAL" shell "su -c 'chown root:root $REMOTE && chmod 0644 $REMOTE && chcon u:object_r:apk_data_file:s0 $REMOTE'" 2>/dev/null || true
+fi
 
 echo "==> pm install"
-if ! "$ADB_BIN" -s "$SERIAL" shell "pm install -r -d --user 0 '$REMOTE'"; then
-  "$ADB_BIN" -s "$SERIAL" shell rm -f "$REMOTE" || true
+if ! adb_run -s "$SERIAL" shell "pm install -r -d --user 0 '$REMOTE'"; then
+  adb_run -s "$SERIAL" shell rm -f "$REMOTE" || true
   echo "错误: 安装失败；未执行额外清数据或卸载其他内容" >&2
   exit 1
 fi
-"$ADB_BIN" -s "$SERIAL" shell rm -f "$REMOTE" || true
+adb_run -s "$SERIAL" shell rm -f "$REMOTE" || true
 
 echo "==> 验证设备包指纹"
 bash "$NIXIANG_ROOT/04_scripts/_common/verify_installed_apk.sh" "$SERIAL" "$PKG" "$APK" --su
 
 echo "==> 安装身份"
-"$ADB_BIN" -s "$SERIAL" shell dumpsys package "$PKG" | tr -d '\r' | \
+adb_run -s "$SERIAL" shell dumpsys package "$PKG" | tr -d '\r' | \
   grep -E 'versionName=|versionCode=|primaryCpuAbi=|lastUpdateTime=' | head -10
 
 cat <<EOF

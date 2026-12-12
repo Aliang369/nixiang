@@ -3,8 +3,8 @@
   "before_kb": 0,
   "after_kb": 0,
   "released_kb": 0,
-  "before_at": "2026-12-01 21:17:35",
-  "after_at": "2026-12-01 21:17:36",
+  "before_at": "2026-12-12 23:17:40",
+  "after_at": "2026-12-12 23:17:41",
   "kept": [
     "02_apks/追迹迷城（官方底包，设备已换包后不可再取得）",
     "08_output/追迹迷城（唯一正式包）",
@@ -17,7 +17,6 @@
     "06_dumped/追迹迷城",
     "07_patched/追迹迷城",
     "09_test/追迹迷城",
-    "13_scratch/zjmc_1127",
-    "mod菜单/starry-mod-menu/{app/build,build,.gradle,obj_zjmc}"
+    "13_scratch/zjmc_ndk"
   ]
 }

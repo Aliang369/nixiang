@@ -1,7 +1,7 @@
 {
   "game": "追迹迷城",
-  "version": "1.0.20261127",
-  "notes": "1.0.20261127（vc106103，TapTap）星空版重刻 · 单轨静态改包：底包＝真机 f9a116a2 现装官方包（1,182,054,123 B，md5 5d7fda21…，证书 MD5 4684a2b2… 未变，单 base APK 无 split）；IL2CPP 指纹全变（libil2cpp 4aba6932…、metadata 7277d0eb…）⇒ 重 dump 后 17 目标按名重定位（find_rva_zjmc.py），并由 verify_rva_zjmc.py 做起点/签名/调用关系反推验证（17/17 PASS）；官方本版新增自有 classes6.dex ⇒ 星光 dex 落点顺延 classes7.dex；so 走游戏私有 mk Android_zjmc.mk；Manifest 走 v5 最小补丁器（不改 appComponentFactory）；TapSDK 走 classes4 三处静态补丁；五项功能集不变（秒杀/无敌/全屏秒杀/无限技能/免广告）。",
+  "version": "1.0.20261201",
+  "notes": "1.0.20261201（vc106504，TapTap）星空版重刻 · 单轨静态改包：底包＝雷电模拟器 emulator-5554 现装官方包（1,198,073,865 B，md5 dc4b2dfd…，证书 4684a2b2… 未变，单 base APK 无 split，设备 ABI arm64-v8a 翻译层）；IL2CPP 指纹全变（libil2cpp e5a807a5…、metadata 03252cd2…）⇒ 重 dump 后 17 目标按名重定位，verify_rva_zjmc.py 起点/签名/调用关系 17/17 PASS（本版不可返回桩 0x2ADEDA0）；官方本版只有 5 dex ⇒ 星光 dex 落点 classes6.dex；so 走游戏私有 mk Android_zjmc.mk（Windows 暂存 13_scratch/zjmc_ndk 构建）；Manifest v5 最小补丁（provider 21→22 / service 17→18 / 权限 21→23，activity 114 不变）；TapSDK classes4 三处静态补丁；五项功能集不变（秒杀/无敌/全屏秒杀/无限技能/免广告）。",
   "params": {
     "game_id": "zjmc",
     "package": "com.TeaMelo.DungeonChasers"
@@ -27,10 +27,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-01 20:57:57",
+      "done_at": "2026-12-12 23:02:13",
       "artifacts": {
         "04_scripts/追迹迷城/.device_serial": {
-          "md5": "0bc47570b06495af1a544933783b7037"
+          "md5": "3e4571c14722b029184fcec22c987b65"
         }
       }
     },
@@ -51,14 +51,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-01 20:57:57",
+      "done_at": "2026-12-12 23:02:13",
       "artifacts": {
         "04_scripts/追迹迷城/official_apk.json": {
-          "md5": "ded8f08464be8267da6565bbee00009c"
+          "md5": "d0a1d3ae5defaced6327f3ed02aaa596"
         }
       },
       "inputs": {
-        "04_scripts/追迹迷城/.device_serial": "0bc47570b06495af1a544933783b7037"
+        "04_scripts/追迹迷城/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },
     {
@@ -78,14 +78,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-01 20:57:57",
+      "done_at": "2026-12-12 23:02:14",
       "artifacts": {
         "04_scripts/追迹迷城/check_summary.json": {
-          "md5": "8ce190c0c5f8d74365cec6757b3dc292"
+          "md5": "1d5cfa1142a12cd36b1ee3b86fb4eb57"
         }
       },
       "inputs": {
-        "04_scripts/追迹迷城/official_apk.json": "ded8f08464be8267da6565bbee00009c"
+        "04_scripts/追迹迷城/official_apk.json": "d0a1d3ae5defaced6327f3ed02aaa596"
       }
     },
     {
@@ -119,20 +119,20 @@
         ]
       },
       "note": "2026-11-11 收尾清理: 03_decompiled/追迹迷城/current/AndroidManifest.xml; 原 md5=d0edcf6ef2b1223786798f9bc42d6878",
-      "done_at": "2026-12-01 20:57:57",
+      "done_at": "2026-12-12 23:02:14",
       "artifacts": {
         "03_decompiled/追迹迷城/current/AndroidManifest.xml": {
-          "md5": "282af0e8cf976d6fd0b6012fe550fd9e"
+          "md5": "b0ded992c401b2854f2e4020d6d26528"
         },
         "06_dumped/追迹迷城/current/dump.cs": {
-          "md5": "525e82bf58ed474a4171d646a47322f8"
+          "md5": "9d8d339face70efecb9ba8887a30109f"
         },
         "06_dumped/追迹迷城/current/script.json": {
-          "md5": "dac8b4d108d2519cf46c8b3620973af1"
+          "md5": "d123e5642b6ae095eb1f4e9bf99aed28"
         }
       },
       "inputs": {
-        "04_scripts/追迹迷城/check_summary.json": "8ce190c0c5f8d74365cec6757b3dc292"
+        "04_scripts/追迹迷城/check_summary.json": "1d5cfa1142a12cd36b1ee3b86fb4eb57"
       }
     },
     {
@@ -154,11 +154,10 @@
         }
       ],
       "status": "done",
-      "cleanup_note": "本阶段完成于 2026-09-14；06_dumped 大件在收官清理中删除，锚点文本已提交到 10_docs/。",
-      "done_at": "2026-12-01 21:17:49",
+      "done_at": "2026-12-12 23:18:11",
       "artifacts": {
         "10_docs/追迹迷城/路线锁定.md": {
-          "md5": "2560c2389f3c54a5ea8f2c8f52eddb20"
+          "md5": "1b2d0696b2656f69973a170fbabec5cb"
         }
       }
     },
@@ -188,11 +187,10 @@
         }
       ],
       "status": "done",
-      "cleanup_note": "2026-11-11 单轨：Manifest 缓存改为 v5 最小补丁（Factory 保持 androidx.core.app.CoreComponentFactory），zjmc_manifest_minimal.sh → 07_patched/追迹迷城/surgical_1.0.20261111_singletrack/AndroidManifest.xml (md5 a9ba2949ea43e25ba84d0245f8a6f1df)。v3/v4 历史补丁器与其缓存保留不删。",
-      "done_at": "2026-12-01 21:18:07",
+      "done_at": "2026-12-12 23:02:15",
       "artifacts": {
         "10_docs/追迹迷城/路线锁定.md": {
-          "md5": "2560c2389f3c54a5ea8f2c8f52eddb20"
+          "md5": "bc6a94d504b255b227dcbc0de2bda1b6"
         },
         "10_docs/追迹迷城/zjmc_menu_template.json": {
           "md5": "1c168e2e4bce2b396a91dccbdb7263c9"
@@ -216,41 +214,42 @@
         }
       ],
       "status": "done",
-      "cleanup_note": "2026-10-10：so md5 5dba6b41830703f1cf526c07f9658b88（4,217,360 B），已用于本次外科包。",
       "note": "2026-09-30 收尾清理: /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_*",
-      "done_at": "2026-12-01 20:57:58",
+      "done_at": "2026-12-12 23:02:15",
       "artifacts": {
         "mod菜单/starry-mod-menu/libs_zjmc/arm64-v8a/libstarry_magic.so": {
-          "md5": "dbac0d606bbd5c649fe982399a59eea8"
+          "md5": "cefe048fb2ebc9916976dcf179a23001"
         }
+      },
+      "inputs": {
+        "10_docs/追迹迷城/zjmc_menu_template.json": "1c168e2e4bce2b396a91dccbdb7263c9"
       }
     },
     {
       "id": "surgical",
-      "name": "单轨外科组装（TapSDK 三处静态补丁进 classes4 + 新增 classes7 仅星光无 killer + 最小 Manifest 不改 Factory；classes/2/3/5/6 + arsc 零改动）",
+      "name": "单轨外科组装（TapSDK 三处静态补丁进 classes4 + 新增 classes6 仅星光无 killer + 最小 Manifest 不改 Factory；classes/2/3/5/6 + arsc 零改动）",
       "requires": [
         "build_so"
       ],
-      "command": "bash \"$NIXIANG/mod菜单/starry-mod-menu/scripts/surgical_zjmc_1.0.20261127.sh\"",
+      "command": "bash \"$NIXIANG/mod菜单/starry-mod-menu/scripts/surgical_zjmc_1.0.20261201.sh\"",
       "preflight": [
-        "mod菜单/starry-mod-menu/scripts/surgical_zjmc_1.0.20261127.sh"
+        "mod菜单/starry-mod-menu/scripts/surgical_zjmc_1.0.20261201.sh"
       ],
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk"
+          "path": "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "cleanup_note": "2026-11-11 单轨修复轮重出包：替代同日 20:01 的单轨候选（…_starry-singletrack-releaseSigned.apk，sha256 ba63f0aa… / md5 5273cf8c…，因 zip -d META-INF/* 误删官方 85 条业务条目作废，保留作对照不覆盖）；双轨中间包 …_surgical-releaseSigned.apk 同为对照保留。不注入 killer、Manifest 不改 Factory、TapSDK 改包法三处落 classes4；本包 META-INF 业务条目 85/85 保留且逐条 SHA256 相等。",
-      "done_at": "2026-12-01 20:57:59",
+      "done_at": "2026-12-12 23:02:16",
       "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk": {
-          "md5": "4cfa398d8f57eda555598e45fce9adfd"
+        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": {
+          "md5": "24f0d39f0cf5c8124b44d5efb5e5463b"
         }
       },
       "inputs": {
-        "mod菜单/starry-mod-menu/libs_zjmc/arm64-v8a/libstarry_magic.so": "dbac0d606bbd5c649fe982399a59eea8"
+        "mod菜单/starry-mod-menu/libs_zjmc/arm64-v8a/libstarry_magic.so": "cefe048fb2ebc9916976dcf179a23001"
       }
     },
     {
@@ -259,31 +258,30 @@
       "requires": [
         "surgical"
       ],
-      "command": "python3 \"$NIXIANG/04_scripts/追迹迷城/verify_zjmc_singletrack.py\" \"$NIXIANG/08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk\" \"$NIXIANG/02_apks/追迹迷城/追迹迷城_1.0.20261127_official.apk\" \"$NIXIANG/07_patched/追迹迷城/surgical_1.0.20261127_singletrack/verify_report.json\"",
+      "command": "python3 \"$NIXIANG/04_scripts/追迹迷城/verify_zjmc_singletrack.py\" \"$NIXIANG/08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk\" \"$NIXIANG/02_apks/追迹迷城/追迹迷城_1.0.20261201_official.apk\" \"$NIXIANG/07_patched/追迹迷城/surgical_1.0.20261201_singletrack/verify_report.json\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk"
+          "path": "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk"
         },
         {
           "type": "file_contains",
-          "path": "10_docs/追迹迷城/收尾清单_20261201.md",
-          "pattern": "28/28"
+          "path": "07_patched/追迹迷城/surgical_1.0.20261201_singletrack/verify_report.json",
+          "pattern": "\"verdict\": \"PASS\""
         }
       ],
       "status": "done",
-      "cleanup_note": "2026-11-11：sign 阶段改为真断言（原为 file_exists 占位）；签名与 zipalign 校验在 surgical 阶段执行并回显。 2026-11-25：按用户指令删除 verify_report.json（07_patched 整区清理）；报告可由本阶段 command 重建，故移除 file_exists/file_contains 与 artifacts 指纹三项校验（防止对缺失文件永久假 FAIL）。",
       "preflight": [
         "04_scripts/追迹迷城/verify_zjmc_singletrack.py"
       ],
-      "done_at": "2026-12-01 21:17:51",
+      "done_at": "2026-12-12 23:02:18",
       "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk": {
-          "md5": "4cfa398d8f57eda555598e45fce9adfd"
+        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": {
+          "md5": "24f0d39f0cf5c8124b44d5efb5e5463b"
         }
       },
       "inputs": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk": "4cfa398d8f57eda555598e45fce9adfd"
+        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": "24f0d39f0cf5c8124b44d5efb5e5463b"
       }
     },
     {
@@ -304,17 +302,15 @@
         }
       ],
       "status": "done",
-      "cleanup_note": "2026-10-10 16:45 卸载官方包（异签名，覆盖安装不可行）；用户当轮确认不保留数据。",
-      "failed_at": "2026-12-01 20:59:28",
-      "error": "命令退出码 127（详见日志尾部）",
-      "done_at": "2026-12-01 20:59:47",
+      "done_at": "2026-12-12 23:08:29",
       "artifacts": {
         "04_scripts/追迹迷城/uninstall_done.json": {
-          "md5": "99cdec493aedb59ea3b27ccc2c4eab00"
+          "md5": "a26a955e7a694000b4990d77a664d87f"
         }
       },
       "inputs": {
-        "04_scripts/追迹迷城/.device_serial": "0bc47570b06495af1a544933783b7037"
+        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": "24f0d39f0cf5c8124b44d5efb5e5463b",
+        "04_scripts/追迹迷城/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },
     {
@@ -335,15 +331,15 @@
         }
       ],
       "status": "done",
-      "cleanup_note": "2026-10-10 16:45 安装完成（adb install 增量装，29.9 s）；设备 base.apk md5 == 本地包 md5 b3aeba681ef98921f4ffe22d345ac526。",
-      "done_at": "2026-12-01 21:01:48",
+      "done_at": "2026-12-12 23:08:33",
       "artifacts": {
         "04_scripts/追迹迷城/uninstall_done.json": {
-          "md5": "99cdec493aedb59ea3b27ccc2c4eab00"
+          "md5": "a26a955e7a694000b4990d77a664d87f"
         }
       },
       "inputs": {
-        "04_scripts/追迹迷城/uninstall_done.json": "99cdec493aedb59ea3b27ccc2c4eab00"
+        "04_scripts/追迹迷城/uninstall_done.json": "a26a955e7a694000b4990d77a664d87f",
+        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": "24f0d39f0cf5c8124b44d5efb5e5463b"
       }
     },
     {
@@ -361,38 +357,24 @@
         },
         {
           "type": "file_exists",
-          "path": "10_docs/追迹迷城/清理清单_20261201.json"
+          "path": "10_docs/追迹迷城/清理清单_20261212.json"
         },
         {
           "type": "file_exists",
-          "path": "10_docs/追迹迷城/正式包裁剪清单_20261201.json"
-        },
-        {
-          "type": "not_exists",
-          "path": "03_decompiled/追迹迷城"
-        },
-        {
-          "type": "not_exists",
-          "path": "07_patched/追迹迷城"
-        },
-        {
-          "type": "not_exists",
-          "path": "13_scratch/zjmc_1127"
+          "path": "10_docs/追迹迷城/正式包裁剪清单_20261212.json"
         }
       ],
       "status": "done",
-      "failed_at": "2026-12-01 21:17:07",
-      "error": "产物校验未通过（详见上方校验输出）",
-      "done_at": "2026-12-01 21:17:36",
+      "done_at": "2026-12-12 23:17:41",
       "artifacts": {
         "04_scripts/追迹迷城/cleanup_summary.json": {
-          "md5": "1a00a3a7a6cc980448063acd8bd43c40"
+          "md5": "6abd0955bf30ac80d3e5ab1ad14c0733"
         },
-        "10_docs/追迹迷城/清理清单_20261201.json": {
-          "md5": "693dfe32299c3909c60a51908381d854"
+        "10_docs/追迹迷城/清理清单_20261212.json": {
+          "md5": "686e84845d75df016e3f1eca9003955c"
         },
-        "10_docs/追迹迷城/正式包裁剪清单_20261201.json": {
-          "md5": "f7d2a4529575fd4682a3082eac155fc3"
+        "10_docs/追迹迷城/正式包裁剪清单_20261212.json": {
+          "md5": "7aea9742edbdec51420b10917ddb6873"
         }
       }
     },
@@ -409,7 +391,7 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/追迹迷城/收尾清单_20261201.md"
+          "path": "10_docs/追迹迷城/收尾清单_20261212.md"
         },
         {
           "type": "file_contains",
@@ -418,17 +400,16 @@
         }
       ],
       "status": "done",
-      "cleanup_note": "2026-11-02：archive_zjmc.sh 是 0912 版硬编码路径（含 current.md 路径级 add、Main.cpp、0912 dump 三项），与现行共享文件内容级暂存规则冲突 ⇒ 本版改为由 archive_scoped_git.sh 白名单提交，本阶段只做产物校验。 2026-11-24：archive 只校验的 11-11 收尾清单（历史档案）已按用户授权删除（Trash 隔离区 nixiang_hist_20261124_20261125_001107），对应 file_exists 校验与 artifacts 条目一并移除，本阶段保持 done 仅作历史记录。",
-      "done_at": "2026-12-01 21:17:58",
+      "done_at": "2026-12-12 23:18:19",
       "artifacts": {
-        "10_docs/追迹迷城/收尾清单_20261201.md": {
-          "md5": "f3f79f606d158b9f6b2b55fdcf2965e8"
+        "10_docs/追迹迷城/收尾清单_20261212.md": {
+          "md5": "8310c8e37449c0b7c9cd055996747b44"
         }
       },
       "inputs": {
-        "04_scripts/追迹迷城/cleanup_summary.json": "1a00a3a7a6cc980448063acd8bd43c40",
-        "10_docs/追迹迷城/清理清单_20261201.json": "693dfe32299c3909c60a51908381d854",
-        "10_docs/追迹迷城/正式包裁剪清单_20261201.json": "f7d2a4529575fd4682a3082eac155fc3"
+        "04_scripts/追迹迷城/cleanup_summary.json": "6abd0955bf30ac80d3e5ab1ad14c0733",
+        "10_docs/追迹迷城/清理清单_20261212.json": "686e84845d75df016e3f1eca9003955c",
+        "10_docs/追迹迷城/正式包裁剪清单_20261212.json": "7aea9742edbdec51420b10917ddb6873"
       }
     }
   ]

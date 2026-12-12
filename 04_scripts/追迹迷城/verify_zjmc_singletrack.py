@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # script-policy: {"purpose":"追迹迷城 1.0.20261127 成品包验收器：身份/外科铁证/TapSDK 三补丁/无 killer/Manifest/so 菜单逐项断言并落 JSON","inputs":"成品 APK、官方底包 APK、patch_zjmc_tapsdk_static.py、axml_inspect.py、zjmc_menu_template.json","outputs":"07_patched/追迹迷城/surgical_1.0.20261127_singletrack/verify_report.json","boundary":"只读成品包与底包；不改任何文件；退出码 1 即验收失败","prior_art":"04_scripts/_common/verify_installed_apk.sh（装机后校验）、04_scripts/_common/check_release_apk.sh（发布包静态检查）","difference":"对成品 APK 做 20 项 CLAIM 断言，替代 file_exists 占位","evidence":"10_docs/追迹迷城/路线锁定.md#单轨"}
-# 追迹迷城 1.0.20261127 — 单轨成品包验收器（补齐 pipeline verify 的实际断言）
+# 追迹迷城 1.0.20261201 — 单轨成品包验收器（补齐 pipeline verify 的实际断言）
 #
 # 为什么要它：原 verify 只有 18 条 file_exists（文件在 ≠ 内容对）。本脚本对**成品 APK 本身**
 # 做契约断言，逐条给 CLAIM/VERDICT/EVIDENCE，并落 JSON 报告供管线 verify 的 file_contains 判定。
 #
-# 断言面（与 10_docs/追迹迷城/路线锁定.md「1.0.20261127 单轨」逐项对应）：
-#   A 身份：包内 dex 布局、classes6 存在、so/metadata 条目
+# 断言面（与 10_docs/追迹迷城/路线锁定.md「1.0.20261201 单轨」逐项对应）：
+#   A 身份：包内 dex 布局、classes6 存在（本版官方只有 5 dex）、so/metadata 条目
 #   B 外科铁证：显式 allowlist 的增/删/改集合 + 关键 7 项流式 SHA256 + 官方 85 条 META-INF
 #     非签名条目逐条流式 SHA256 相等（2026-11-11 修复：不再用「META-INF/ 前缀整体放过」，
 #     该宽泛跳过一次就掩盖了外科脚本误删 85 条 services/kotlinx/Unity Ads 条目的缺陷）；
@@ -45,15 +45,16 @@ SO_MD5_EXPECT = hashlib.md5(SO_BUILT.read_bytes()).hexdigest() if SO_BUILT.is_fi
 ALLOW_DIFF = {"AndroidManifest.xml", "classes4.dex"}
 # 允许「新增」的固定条目（星光容器 + 模板证书）。签名条目由 SIG_RE 判（签名者名可变）。
 ALLOW_ADD = {
-    "classes7.dex",
+    "classes6.dex",
     "lib/arm64-v8a/libstarry_magic.so",
     "lib/arm64-v8a/libc++_shared.so",
+    "assets/certs/starlight.crt",
     }
 # 顶层旧/新签名元数据形态（不含子目录 ⇒ services/kotlinx/androidx/Unity Ads 永不被放过）
 SIG_RE = re.compile(r"^META-INF/(?:MANIFEST[.]MF|[^/]+[.](?:SF|RSA|DSA|EC)|SIG-[^/]+)$")
 # 必须流式 SHA256 硬证的 7 项：官方 4 dex + resources.arsc + libil2cpp.so + global-metadata.dat
 KEY_SHA = [
-    "classes.dex", "classes2.dex", "classes3.dex", "classes5.dex", "classes6.dex",
+    "classes.dex", "classes2.dex", "classes3.dex", "classes5.dex",
     "resources.arsc",
     "lib/arm64-v8a/libil2cpp.so",
     "assets/bin/Data/Managed/Metadata/global-metadata.dat",
@@ -167,7 +168,7 @@ def app_attrs(lines):
 def main():
     apk = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if apk is None:
-        apk = ROOT / "08_output/追迹迷城/追迹迷城_1.0.20261127_starry-singletrack-final-releaseSigned.apk"
+        apk = ROOT / "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk"
     base = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     if base is None:
         meta = json.load(open(ROOT / "04_scripts/追迹迷城/official_apk.json", encoding="utf-8"))
@@ -194,9 +195,9 @@ def main():
 
     # ---- A 身份 -------------------------------------------------------------
     dexes = sorted(n for n in names if n.startswith("classes") and n.endswith(".dex"))
-    rep.check("A1", "dex 布局 = classes.dex..classes7.dex（无跳号）",
+    rep.check("A1", "dex 布局 = classes.dex..classes6.dex（无跳号）",
               dexes == ["classes.dex", "classes2.dex", "classes3.dex", "classes4.dex",
-                        "classes5.dex", "classes6.dex", "classes7.dex"], str(dexes))
+                        "classes5.dex", "classes6.dex"], str(dexes))
     rep.check("A2", "包内存在 libil2cpp.so 与 global-metadata.dat",
               "lib/arm64-v8a/libil2cpp.so" in names and
               "assets/bin/Data/Managed/Metadata/global-metadata.dat" in names, "entries ok")
@@ -219,7 +220,7 @@ def main():
 
     new_sig = {n for n in added if SIG_RE.match(n)}
     unexpected_add = sorted(added - ALLOW_ADD - new_sig)
-    rep.check("B1b", "新增集合 ⊆ {classes7.dex, 两个 so, 签名文件}",
+    rep.check("B1b", "新增集合 ⊆ {classes6.dex, 两个 so, 模板证书, 签名文件}",
               not unexpected_add, "added=%s" % sorted(added))
     rep.check("B1c", "成品带新签名（META-INF/MANIFEST.MF + 至少一个 .SF/.RSA）",
               "META-INF/MANIFEST.MF" in names and
@@ -267,6 +268,10 @@ def main():
               not meta_bad, "changed=%s" % meta_bad[:10])
     crit_ev, crit_fail = [], []
     for n in META_CRITICAL:
+        if n not in meta_base:
+            # 本版官方包没有该条目（Unity Ads 中介校验在本版被移出），无「保留」可断言
+            crit_ev.append("%s=not-in-base" % n.split("META-INF/")[-1])
+            continue
         if n not in meta_new:
             crit_fail.append(n)
             continue
@@ -274,7 +279,7 @@ def main():
         crit_ev.append("%s=%s" % (n.split("META-INF/")[-1], b[0][:16]))
         if a[0] != b[0]:
             crit_fail.append(n)
-    rep.check("B3c", "ServiceLoader×3 + Unity Ads verification.properties×2 存在且 SHA256 相等",
+    rep.check("B3c", "ServiceLoader×3 + Unity Ads verification.properties（官方存在者）存在且 SHA256 相等",
               not crit_fail, "fail=%s | %s" % (crit_fail, " ; ".join(crit_ev)))
 
     rep.check("B2b", "classes4.dex 确已改动（改包法落点）",
@@ -284,7 +289,7 @@ def main():
 
     tmp = Path(tempfile.mkdtemp(prefix="zjmc_verify_"))
     (tmp / "c4.dex").write_bytes(z.read("classes4.dex"))
-    subprocess.run([str(BAKSMALI), "d", "-o", str(tmp / "c4"), str(tmp / "c4.dex")],
+    subprocess.run(["bash", str(BAKSMALI), "d", "-o", str(tmp / "c4"), str(tmp / "c4.dex")],
                    check=True, stdout=subprocess.DEVNULL)
     # ---- C TapSDK 三处补丁 --------------------------------------------------
     r = subprocess.run([sys.executable, str(TAPSDK), "--verify", str(tmp / "c4")],
@@ -293,17 +298,17 @@ def main():
               r.returncode == 0,
               (r.stdout + r.stderr).strip().replace("\n", " | ")[:300])
 
-    # ---- D classes7 只放星光 ------------------------------------------------
-    d6 = z.read("classes7.dex")
+    # ---- D classes6 只放星光 ------------------------------------------------
+    d6 = z.read("classes6.dex")
     h6 = dex_header(d6)
-    rep.check("D1", "classes7.dex 含星光入口类（StarryApp/MenuService/StarryInitProvider）",
+    rep.check("D1", "classes6.dex 含星光入口类（StarryApp/MenuService/StarryInitProvider）",
               all(s in d6 for s in (b"com/starry/magic/StarryApp",
                                     b"com/starry/magic/menu/MenuService",
                                     b"com/starry/magic/StarryInitProvider")),
               "class_defs=%d method_ids=%d" % (h6["class_defs"], h6["method_ids"]))
     cls6 = dex_class_descriptors(d6)
     killer6 = [c for c in cls6 if c.startswith("Lbin/mt/")]
-    rep.check("D2", "classes7.dex class_defs 无 killer 类（Lbin/mt/**，解析而非字符串搜索）",
+    rep.check("D2", "classes6.dex class_defs 无 killer 类（Lbin/mt/**，解析而非字符串搜索）",
               not killer6, "class_defs=%d killer=%s" % (len(cls6), killer6[:5]))
     killer_all, spoof_all, cls_total = [], [], 0
     for n in dexes:

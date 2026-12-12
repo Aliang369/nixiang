@@ -54,8 +54,25 @@ TARGETS = [
 
 # 函数间的分界：ret / 无条件跳转 / 断点，或 IL2CPP 的「不可达陷阱」桩
 # （相邻函数之间常见一条 `bl <trap>`，那条 bl 属于上一函数的尾部填充，不是可返回调用）
+#
+# TRAP_STUBS 是**按版本**观测值（换版本必须重新确认，不得盲抄）：
+#   2026-11-27 版 = 0x2AD75EC；2026-12-01 版 = 0x2ADEDA0（实测：该地址 121,515 个 BL 调用点，
+#   桩体恰 2 条指令 `str x30,[sp,#-0x10]!; bl 0x2B5C34C`，其后紧跟下一个函数序言；
+#   0x2B5C34C→0x2B5C360→0x2B5C2B4→bl __cxa_throw(0x62F6830)，确为不可返回异常桩。
+#   旧地址 0x2AD75EC 在本版已无任何调用点且落在函数中段 ⇒ 旧常量作废）。
 TERMINATORS = ("ret", "br", "brk", "b", "udf")
-TRAP_STUBS = {0x2AD75EC}
+TRAP_STUBS = {0x2ADEDA0}
+
+
+def is_noreturn_stub(md, data: bytes, target: int) -> bool:
+    """结构判定：恰好 2 条指令（push lr + 尾调用），中间无返回路径。"""
+    off = target - ELF_BIAS
+    ins = list(md.disasm(data[off:off + 8], target))
+    if len(ins) != 2:
+        return False
+    a, b = ins
+    return (a.mnemonic == "str" and "x30" in a.op_str and "[sp, #-0x10]!" in a.op_str
+            and b.mnemonic == "bl")
 
 # 期望签名片段：(返回类型, 参数类型片段)
 SIG_EXPECT = {
@@ -167,7 +184,8 @@ def main() -> int:
         first_insns = list(md.disasm(data[foff:foff + 16], rva))[:3]
         first_mn = first_insns[0].mnemonic if first_insns else ""
         start_ok = (prev_mn in TERMINATORS or prev_mn == "ret"
-                    or (prev_mn == "bl" and prev_tgt in TRAP_STUBS)
+                    or (prev_mn == "bl" and prev_tgt in TRAP_STUBS
+                        and is_noreturn_stub(md, data, prev_tgt))
                     or prev_word in (0x00000000, 0xD65F03C0))
 
         # ③ 函数体 + callees
@@ -203,6 +221,7 @@ def main() -> int:
             "const": const, "name": full, "rva": hex(rva), "file_off": hex(foff),
             "signature": sig, "sig_ok": sig_ok,
             "first_insn": first_mn, "prev_insn": prev_mn, "start_ok": start_ok,
+            "prev_tgt": hex(prev_tgt) if prev_tgt else None,
             "size_bytes": size, "insn_count": n_insn,
             "callees": callees[:40], "callee_count": len(callees),
             "consts": consts[:24], "caller_count": int(callers.size),

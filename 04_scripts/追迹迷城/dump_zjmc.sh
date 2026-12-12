@@ -11,6 +11,7 @@ DUMPER="$NIXIANG_ROOT/01_tools/Il2CppDumper/Il2CppDumper.dll"
 [[ -f "$META_FILE" ]] || { echo "错误: 缺少 $META_FILE" >&2; exit 1; }
 
 while IFS=$'\t' read -r key value; do
+  value="${value%$'\r'}"
   case "$key" in
     apk_path) APK="$value" ;;
     version_name) VERSION="$value" ;;
@@ -24,8 +25,11 @@ PY
 )
 
 [[ -f "$APK" ]] || { echo "错误: APK 不存在: $APK" >&2; exit 1; }
-command -v jadx >/dev/null || { echo "错误: jadx 不可用" >&2; exit 1; }
-command -v apktool >/dev/null || { echo "错误: apktool 不可用" >&2; exit 1; }
+# jadx/apktool 由 decode_apk.sh 统一解析（PATH 优先，01_tools 兜底）
+[[ -x "$NIXIANG_ROOT/01_tools/jadx/bin/jadx" || -n "$(command -v jadx 2>/dev/null || true)" ]] \
+  || { echo "错误: jadx 不可用" >&2; exit 1; }
+[[ -x "$NIXIANG_ROOT/01_tools/apktool/apktool" || -n "$(command -v apktool 2>/dev/null || true)" ]] \
+  || { echo "错误: apktool 不可用" >&2; exit 1; }
 command -v dotnet >/dev/null || { echo "错误: dotnet 不可用" >&2; exit 1; }
 [[ -f "$DUMPER" ]] || { echo "错误: Il2CppDumper.dll 不存在" >&2; exit 1; }
 
@@ -34,7 +38,13 @@ bash "$NIXIANG_ROOT/04_scripts/_common/decode_apk.sh" "$GAME" "$APK" "$VERSION"
 
 DEC_ROOT="$NIXIANG_ROOT/03_decompiled/$GAME"
 APKTOOL_DIR="$DEC_ROOT/apktool_$VERSION"
-SO="$APKTOOL_DIR/lib/arm64-v8a/libil2cpp.so"
+SO=""
+for abi in arm64-v8a x86_64; do
+  if [[ -f "$APKTOOL_DIR/lib/$abi/libil2cpp.so" ]]; then
+    SO="$APKTOOL_DIR/lib/$abi/libil2cpp.so"
+    break
+  fi
+done
 META="$APKTOOL_DIR/assets/bin/Data/Managed/Metadata/global-metadata.dat"
 [[ -f "$SO" ]] || { echo "错误: 缺少 $SO" >&2; exit 1; }
 [[ -f "$META" ]] || { echo "错误: 缺少 $META" >&2; exit 1; }

@@ -8,6 +8,8 @@ GAME="追迹迷城"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
 SUMMARY="$SCRIPT_DIR/cleanup_summary.json"
 ADB_BIN="${ADB_BIN:-adb}"
+# Windows: 保持 adb 远端 POSIX 路径不被 Git Bash 改写
+adb_run() { MSYS_NO_PATHCONV=1 "$ADB_BIN" "$@"; }
 
 cd "$NIXIANG_ROOT"
 
@@ -33,11 +35,11 @@ SERIAL=""
 if [[ -f "$STATE_FILE" ]]; then
   SERIAL="$(tr -d '[:space:]' < "$STATE_FILE")"
 fi
-if [[ -n "$SERIAL" ]] && "$ADB_BIN" -s "$SERIAL" get-state >/dev/null 2>&1; then
+if [[ -n "$SERIAL" ]] && adb_run -s "$SERIAL" get-state >/dev/null 2>&1; then
   echo "==> 设备本次临时文件（只清理本次两个明确路径）"
-  "$ADB_BIN" -s "$SERIAL" shell ls -1 /data/local/tmp 2>/dev/null | tr -d '\r' | grep -E '^zjmc_' || true
-  "$ADB_BIN" -s "$SERIAL" shell rm -f /data/local/tmp/zjmc_surgical.apk /data/local/tmp/zjmc_official_base.apk || true
-  "$ADB_BIN" -s "$SERIAL" shell ls -1 /data/local/tmp 2>/dev/null | tr -d '\r' | grep -E '^zjmc_' || true
+  adb_run -s "$SERIAL" shell ls -1 /data/local/tmp 2>/dev/null | tr -d '\r' | grep -E '^zjmc_' || true
+  adb_run -s "$SERIAL" shell rm -f /data/local/tmp/zjmc_surgical.apk /data/local/tmp/zjmc_official_base.apk || true
+  adb_run -s "$SERIAL" shell ls -1 /data/local/tmp 2>/dev/null | tr -d '\r' | grep -E '^zjmc_' || true
 else
   echo "设备不在线或无 serial；跳过设备临时件清理"
 fi
@@ -69,8 +71,7 @@ data = {
         "06_dumped/追迹迷城",
         "07_patched/追迹迷城",
         "09_test/追迹迷城",
-        "13_scratch/zjmc_1127",
-        "mod菜单/starry-mod-menu/{app/build,build,.gradle,obj_zjmc}",
+        "13_scratch/zjmc_ndk",
     ],
 }
 Path(out).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

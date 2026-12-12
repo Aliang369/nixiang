@@ -10,14 +10,23 @@ ADB_BIN="${ADB_BIN:-adb}"
 command -v "$ADB_BIN" >/dev/null || { echo "错误: adb 不可用" >&2; exit 1; }
 
 DEVICES="$("$ADB_BIN" devices | tr -d '\r' | awk 'NR > 1 && $2 == "device" {print $1}')"
-COUNT="$(printf '%s\n' "$DEVICES" | sed '/^$/d' | wc -l | tr -d ' ')"
-if [[ "$COUNT" -ne 1 ]]; then
-  echo "错误: 需要恰好一台 device 状态设备，当前为 $COUNT" >&2
-  "$ADB_BIN" devices -l >&2
-  exit 1
+if [[ -n "${ZJMC_SERIAL:-}" ]]; then
+  # 双机/多设备环境：显式指定本轮授权设备（2026-12-12，雷电 emulator-5554）
+  if ! printf '%s\n' "$DEVICES" | grep -qx "$ZJMC_SERIAL"; then
+    echo "错误: ZJMC_SERIAL=$ZJMC_SERIAL 不在 device 状态设备列表中" >&2
+    "$ADB_BIN" devices -l >&2
+    exit 1
+  fi
+  SERIAL="$ZJMC_SERIAL"
+else
+  COUNT="$(printf '%s\n' "$DEVICES" | sed '/^$/d' | wc -l | tr -d ' ')"
+  if [[ "$COUNT" -ne 1 ]]; then
+    echo "错误: 需要恰好一台 device 状态设备，当前为 ${COUNT}（可设 ZJMC_SERIAL 显式指定）" >&2
+    "$ADB_BIN" devices -l >&2
+    exit 1
+  fi
+  SERIAL="$(printf '%s\n' "$DEVICES" | sed -n '1p')"
 fi
-
-SERIAL="$(printf '%s\n' "$DEVICES" | sed -n '1p')"
 MODEL="$("$ADB_BIN" -s "$SERIAL" shell getprop ro.product.model | tr -d '\r')"
 ANDROID="$("$ADB_BIN" -s "$SERIAL" shell getprop ro.build.version.release | tr -d '\r')"
 ABI="$("$ADB_BIN" -s "$SERIAL" shell getprop ro.product.cpu.abi | tr -d '\r')"

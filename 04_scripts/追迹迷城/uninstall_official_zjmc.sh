@@ -2,6 +2,9 @@
 # 追迹迷城：按用户明确授权卸载官方包（不保留数据）。
 set -euo pipefail
 
+# Windows: 保持 adb 远端 POSIX 路径不被 Git Bash 改写
+export MSYS_NO_PATHCONV=1
+
 # ── 本轮卸载确认门（2026-11-11 修复 F4）────────────────────────────────────────
 # 卸载属破坏性操作（连带清 app 私有数据 + /sdcard/Android/data），依据 AGENTS §4 必须用户当轮授权。
 # 本脚本默认**在任何设备写动作之前非零退出**；只有显式传入本轮唯一令牌才允许继续：
@@ -13,7 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
 PKG="com.TeaMelo.DungeonChasers"
 ADB_BIN="${ADB_BIN:-adb}"
-VERSION="1.0.20261127"
+VERSION="1.0.20261201"
 SERIAL_EXPECT="${ZJMC_SERIAL:-f9a116a2}"
 DRY_RUN=0
 CONFIRM="${ZJMC_UNINSTALL_CONFIRM:-}"

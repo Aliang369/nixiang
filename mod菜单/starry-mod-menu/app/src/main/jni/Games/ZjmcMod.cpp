@@ -1,13 +1,13 @@
 /* ================================================================
- *  追迹迷城 1.0.20261127 / vc106103（TapTap）
- *  RVA 来自官方包 Il2CppDumper（2026-12-01 重 dump：
- *  libil2cpp md5 4aba6932714c90b5543b8cc790431320，metadata md5 7277d0ebc8438fdc3aef737bdf035790）。
+ *  追迹迷城 1.0.20261201 / vc106504（TapTap）
+ *  RVA 来自官方包 Il2CppDumper（2026-12-12 重 dump：
+ *  libil2cpp md5 e5a807a584175524a30671e83f063880，metadata md5 03252cd2d3a54a7af297f1d6743483b8）。
  *  17 个目标按「命名空间.类.方法」全名重新命中（04_scripts/追迹迷城/find_rva_zjmc.py），
  *  并由 verify_rva_zjmc.py 做起点/签名/调用关系的代码反推验证（17/17 PASS）。
  *  跨版本恒定间距逐条相等（LP Dodge-Check2 +0x2C、Attack +0x1C、Partner +0x34、
  *  ATGameManager +0x17C/+0x24）⇒ 同源代码线性位移，Hook 语义原样复用。
- *  本版函数体长度：LP Check1→Check2 0xA8、Monster PDH→HP 0xB68、LP PDH→HP 0x1FC（与 11-11 相同）、
- *  BM Update→GetAlive 0x40F8（11-11 为 0x3B0C，BattleManager 有改动）。
+ *  本版函数体长度：LP Check1→Check2 0xA8、Monster PDH→HP 0xB74、LP PDH→HP 0x200、
+ *  BM Update→GetAlive 0x4344。
  *  免广告：ShowRewardADS 会内联计算 3 - GetFreeSkipAdsUsedCount()，因此同时 hook
  *  UsedCount / UseFreeSkipAds / RemainingCount 三个底层入口，持续复用官方免费跳过分发。
  *  ELF bias +0x4000（RX LOAD vaddr-file = 0x4000，本版实测不变），运行时用 maps file_off。
@@ -27,24 +27,24 @@
 
 enum : uintptr_t {
     ELF_BIAS = 0x4000,
-    // —— 1.0.20261127 / vc106103 重定位（2026-12-01 dump，旧值全部作废）——
-    RVA_BM_UPDATE              = 0x312FD70,  // BattleManager$$FixedUpdate（AOE 用）
-    RVA_BM_GET_ALIVE           = 0x3133E68,  // BattleManager$$GetCurWaveAliveEnemyList
-    RVA_ATK_CAN_USE            = 0x3187050,  // AttackBattleData$$CheckCurrentIsCanUse
-    RVA_ATK_CUR_SP             = 0x318706C,  // AttackBattleData$$CheckCurSp
-    RVA_PARTNER_CAN_USE        = 0x31874A4,  // MonsterPartnerSkillBattleData$$CheckCurrentIsCanUse
-    RVA_PARTNER_CUR_SP         = 0x31874D8,  // MonsterPartnerSkillBattleData$$CheckCurSp
-    RVA_LP_CHECK_1             = 0x3201F70,  // LocalPlayer$$CheckSkillUse_1
-    RVA_LP_CHECK_2             = 0x3202018,  // LocalPlayer$$CheckSkillUse_2
-    RVA_LP_CHECK_DODGE         = 0x3202044,  // LocalPlayer$$CheckSkillUse_Dodge（4B 跳板 → ActionState）
-    RVA_LP_PROCESS_DMG         = 0x320245C,  // LocalPlayer$$ProcessDamageOrHeal
-    RVA_LP_CHANGE_HP           = 0x3202658,  // LocalPlayer$$ChangeHP（非 DisplayClass 闭包）
-    RVA_LP_CHECK_ACTION        = 0x3203754,  // LocalPlayer$$CheckSkillUse_ActionState
-    RVA_MONSTER_PROCESS_DMG    = 0x32068F0,  // Monster$$ProcessDamageOrHeal
-    RVA_MONSTER_CHANGE_HP      = 0x3207458,  // Monster$$ChangeHP
-    RVA_GET_FREE_SKIP_ADS      = 0x2E798FC,  // ATGameManager$$GetFreeSkipAdsRemainingCount
-    RVA_GET_FREE_SKIP_ADS_USED = 0x2E79A78,  // ATGameManager$$GetFreeSkipAdsUsedCount
-    RVA_USE_FREE_SKIP_ADS      = 0x2E79A9C,  // ATGameManager$$UseFreeSkipAds
+    // —— 1.0.20261201 / vc106504 重定位（2026-12-12 dump，旧值全部作废）——
+    RVA_BM_UPDATE              = 0x3138A80,  // BattleManager$$FixedUpdate（AOE 用）
+    RVA_BM_GET_ALIVE           = 0x313CDC4,  // BattleManager$$GetCurWaveAliveEnemyList
+    RVA_ATK_CAN_USE            = 0x31921B8,  // AttackBattleData$$CheckCurrentIsCanUse
+    RVA_ATK_CUR_SP             = 0x31921D4,  // AttackBattleData$$CheckCurSp
+    RVA_PARTNER_CAN_USE        = 0x319260C,  // MonsterPartnerSkillBattleData$$CheckCurrentIsCanUse
+    RVA_PARTNER_CUR_SP         = 0x3192640,  // MonsterPartnerSkillBattleData$$CheckCurSp
+    RVA_LP_CHECK_1             = 0x320D854,  // LocalPlayer$$CheckSkillUse_1
+    RVA_LP_CHECK_2             = 0x320D8FC,  // LocalPlayer$$CheckSkillUse_2
+    RVA_LP_CHECK_DODGE         = 0x320D928,  // LocalPlayer$$CheckSkillUse_Dodge（4B 跳板 → ActionState）
+    RVA_LP_PROCESS_DMG         = 0x320DD40,  // LocalPlayer$$ProcessDamageOrHeal
+    RVA_LP_CHANGE_HP           = 0x320DF40,  // LocalPlayer$$ChangeHP（非 DisplayClass 闭包）
+    RVA_LP_CHECK_ACTION        = 0x320F058,  // LocalPlayer$$CheckSkillUse_ActionState
+    RVA_MONSTER_PROCESS_DMG    = 0x3212400,  // Monster$$ProcessDamageOrHeal
+    RVA_MONSTER_CHANGE_HP      = 0x3212F74,  // Monster$$ChangeHP
+    RVA_GET_FREE_SKIP_ADS      = 0x2E7FB60,  // ATGameManager$$GetFreeSkipAdsRemainingCount
+    RVA_GET_FREE_SKIP_ADS_USED = 0x2E7FCDC,  // ATGameManager$$GetFreeSkipAdsUsedCount
+    RVA_USE_FREE_SKIP_ADS      = 0x2E7FD00,  // ATGameManager$$UseFreeSkipAds
 };
 
 

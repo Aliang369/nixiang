@@ -4,6 +4,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# shellcheck source=../_common/env.sh
+source "$NIXIANG_ROOT/04_scripts/_common/env.sh"
 META_FILE="$SCRIPT_DIR/official_apk.json"
 SUMMARY_FILE="$SCRIPT_DIR/check_summary.json"
 PKG="com.TeaMelo.DungeonChasers"
@@ -12,6 +14,7 @@ OLD_CERT_MD5="4684a2b2249e978c74230f8895635894"
 [[ -f "$META_FILE" ]] || { echo "错误: 缺少 $META_FILE" >&2; exit 1; }
 
 while IFS=$'\t' read -r key value; do
+  value="${value%$'\r'}"
   case "$key" in
     apk_path) APK="$value" ;;
     version_name) VERSION_NAME="$value" ;;
@@ -30,16 +33,14 @@ PY
 
 [[ -f "$APK" ]] || { echo "错误: APK 不存在: $APK" >&2; exit 1; }
 
-BT=""
-for v in 36.0.0 35.0.0 34.0.0; do
-  if [[ -x "$HOME/Library/Android/sdk/build-tools/$v/aapt2" ]]; then
-    BT="$HOME/Library/Android/sdk/build-tools/$v"
-    break
-  fi
-done
-[[ -n "$BT" ]] || { echo "错误: 找不到 Android build-tools" >&2; exit 1; }
+BT="${NIXIANG_BUILD_TOOLS:-}"
+[[ -n "$BT" ]] || { echo "错误: 找不到 Android build-tools（env.sh 未解析）" >&2; exit 1; }
+AAPT2="$BT/aapt2"
+[[ -f "$AAPT2" ]] || AAPT2="$BT/aapt2.exe"
+[[ -f "$AAPT2" ]] || { echo "错误: 缺少 aapt2: $BT" >&2; exit 1; }
+APKSIGNER="${NIXIANG_APKSIGNER:-$BT/apksigner}"
 
-BADGING="$("$BT/aapt2" dump badging "$APK")"
+BADGING="$("$AAPT2" dump badging "$APK")"
 PACKAGE_LINE="$(printf '%s\n' "$BADGING" | sed -n '1p')"
 if ! printf '%s\n' "$PACKAGE_LINE" | grep -Fq "name='$PKG'"; then
   echo "错误: 包名不匹配: $PACKAGE_LINE" >&2
@@ -51,17 +52,19 @@ APK_VERSION_CODE="$(printf '%s\n' "$PACKAGE_LINE" | sed -n "s/.*versionCode='\([
 [[ "$APK_VERSION_NAME" == "$VERSION_NAME" ]] || { echo "错误: aapt2 versionName 与设备记录不一致" >&2; exit 1; }
 [[ "$APK_VERSION_CODE" == "$VERSION_CODE" ]] || { echo "错误: aapt2 versionCode 与设备记录不一致" >&2; exit 1; }
 
-CERT_OUT="$("$BT/apksigner" verify --print-certs "$APK" 2>&1)"
+CERT_OUT="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)"
 CERT_MD5="$(printf '%s\n' "$CERT_OUT" | sed -n 's/.*certificate MD5 digest: //p' | head -1 | tr 'A-F' 'a-f')"
 [[ -n "$CERT_MD5" ]] || { echo "错误: 无法读取 APK 签名证书 MD5" >&2; printf '%s\n' "$CERT_OUT" >&2; exit 1; }
 
-SO_MD5="$(unzip -p "$APK" lib/arm64-v8a/libil2cpp.so | md5 -q)"
+SO_ENTRY="$(unzip -Z1 "$APK" | grep -E '^lib/(arm64-v8a|x86_64)/libil2cpp\.so$' | head -1)"
+[[ -n "$SO_ENTRY" ]] || { echo "错误: APK 内没有 libil2cpp.so（arm64-v8a/x86_64）" >&2; exit 1; }
+SO_MD5="$(unzip -p "$APK" "$SO_ENTRY" | md5 -q)"
 META_MD5="$(unzip -p "$APK" assets/bin/Data/Managed/Metadata/global-metadata.dat | md5 -q)"
 if [[ -z "$SO_MD5" || -z "$META_MD5" ]]; then
   echo "错误: APK 缺少 libil2cpp.so 或 global-metadata.dat" >&2
   exit 1
 fi
-if unzip -Z1 "$APK" | grep -qx 'lib/arm64-v8a/libstarry_magic.so'; then
+if unzip -Z1 "$APK" | grep -qE '^lib/(arm64-v8a|x86_64)/libstarry_magic\.so$'; then
   echo "错误: 官方包已含 libstarry_magic.so，样本身份不干净" >&2
   exit 1
 fi
@@ -113,6 +116,7 @@ cat > "$DOC" <<EOF
 - 包内 libil2cpp.so MD5: \`$SO_MD5\`
 - 包内 global-metadata.dat MD5: \`$META_MD5\`
 - 包内 lib/arm64-v8a/libstarry_magic.so: 不存在
+- 包内 libil2cpp.so 条目: \`$SO_ENTRY\`
 
 ## 结论
 

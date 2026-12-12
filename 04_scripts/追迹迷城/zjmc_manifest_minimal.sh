@@ -20,6 +20,7 @@ d = json.load(open(sys.argv[1], encoding="utf-8"))
 print(d["apk_path"], d["version_name"])
 PY
 )
+VERSION="${VERSION%$'\r'}"
 
 CACHE_DIR="$NIXIANG_ROOT/07_patched/追迹迷城/surgical_${VERSION}_${SUFFIX}"
 OUT_XML="$CACHE_DIR/AndroidManifest.xml"
