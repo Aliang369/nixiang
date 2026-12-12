@@ -17,7 +17,7 @@ hook_hit|\[Ywt\]
 auth_fail|renew auth fail
 auth_ok|auth game_id synced from native
 
-# 崩溃排除追加项（2026-11-25 实测）：框架 CrashReport-Native 解析 maps 时会打
+# 崩溃排除追加项：框架 CrashReport-Native 解析 maps 时会打
 #   `Parsing line: … /system/lib64/libtombstoned_client.so`，含裸 tombstone 关键字 ⇒ 误判运行中崩溃。
 # 默认 RE_CRASH 其余排除项保持脚本内置（本行是追加语义，不覆盖默认）。
 crash_ignore|libtombstoned_client\.so
