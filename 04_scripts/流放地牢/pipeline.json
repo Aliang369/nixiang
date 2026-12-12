@@ -197,8 +197,17 @@
           "path": "10_docs/流放地牢/流放地牢_1.0_星空版实现.md"
         }
       ],
-      "status": "pending",
-      "note": "清理七处 + 文档收敛 + 提交推送 origin/main"
+      "status": "done",
+      "note": "清理七处 + 文档收敛 + 提交推送 origin/main",
+      "done_at": "2026-12-12 22:35:01",
+      "artifacts": {
+        "10_docs/流放地牢/流放地牢_1.0_星空版实现.md": {
+          "md5": "635ef63043f8685aad486aaa440aa863"
+        }
+      },
+      "inputs": {
+        "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk": "663c1ab30953c3b0fd4cc0e453938475"
+      }
     }
   ]
 }
