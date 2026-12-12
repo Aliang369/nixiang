@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 124 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 125 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -23,6 +23,7 @@
 | [阿比斯少年冒险团](games/阿比斯少年冒险团.md) | 2026-11-21 | 🟡 v2.1 三问题修复已交付并用户实测通过（倍率只对玩家来源生效 / 无敌改为伤害同帧拦截+属性兜底 / 无限技能两桩补开关透传）⇒ 唯一正式包 abssnmxt_2.36_v1.1.apk md5 33551ecb…(1,133,647,158 B) |
 | [农场守护者](games/农场守护者.md) | 2026-11-10 | 🟡 2.1.21 星光包四项全通（md5 3a92930e / sha256 20124872）：百倍伤害=给怪补扣99Δ、无敌=回填curHp、无限技能=清CD、解锁加速=插Cid3月卡；四开战斗胜利+结算正常 |
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
+| [鹦鹉团](games/鹦鹉团.md) | 2026-12-13 | ✅ 1.0.9/vc13 TapTap 星光版已交付：雷电拉底包 aa06c6b4…；Lua 8 模块/登录 7 锚点静态全命中；成品 md5 60e3da7b… sha256 2c859453…；L2 PASS，L3 用户「功能都测试完没有问题」 |
 | [二重陀螺](games/二重陀螺.md) | 2026-12-12 | ✅ 二重螺旋 1.8.223.1 星空版已交付：7 hook、PlayerTick→Pawn→EID 玩家过滤、libUE4 映射后 +30s 加载、TapTap 改包法；正式包 sha256 3ca01d24… |
 | [冰原守卫者](games/冰原守卫者.md) | 2026-12-12 | ✅ ⛔ 用户判停（2026-12-12 不做了）：产物已全部隔离清理，仅保留 10_docs 静态分析；曾装机到「速度 3 倍稳定 / 无敌 UI 仍扣血 / 秒杀未回包」 |
 | [流放地牢](games/流放地牢.md) | 2026-12-12 | ✅ 1.0 TapTap 直装：4 处静态改点（checkInitialize/showErrorToast/provide 恒WEB/getSign 回灌证书 MD5）+ 无敌/伤害倍率1..100/战斗速度1..5/免广告，JS 注入零 native hook，官方热更后锚点复验通过、四项 L3 实测通过 |
@@ -55,7 +56,6 @@
 | [盗墓长生印](games/盗墓长生印.md) | 2026-11-30 | ✅ 3.3.8 TapTap 渠道星空版出包并装机：TapTap 四处改点过验签+网页登录；菜单三项（金钱/钻石/道具添加）、GM 道具面板（452 条可搜索）真机实测通过 |
 | [群侠传：幸存者](games/群侠传：幸存者.md) | 2026-11-30 | ✅ 0.2.4.4 星光菜单版已装机并通过用户 L3：伤害倍率/无敌/无限银钱三项实测无问题，TapTap 网页登录正常 |
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
-| [公主连结](games/公主连结.md) | 2026-11-28 | ✅ bilibili 渠道 11.7.2 重做：官方底包 + 二进制 Manifest 补丁（StarryApp/MenuService）+ classes5.dex 双 ABI 外科包，game_id=gzlj；雷电 x86_64 实测 native 加载、19 挂点全装、菜单与功能正常 |
 
 > ⏸ 2 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：虚无之刃、命运（详见 `archive_index.md`）
 
