@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-12T14:36:00+00:00",
+  "game": "流放地牢",
+  "version": "1.0 / vc3 / com.lfdl.tap（TapTap 渠道，直装改包法）",
+  "package": "com.lfdl.tap",
+  "pipeline_state": "04_scripts/流放地牢/pipeline.json",
+  "pipeline_status": {
+    "check_apk": "done",
+    "impl_mod": "done",
+    "anchor": "done",
+    "package": "done",
+    "gate": "done",
+    "install": "done",
+    "archive": "done"
+  },
+  "source_commit": "b57492b10e5c36504a8f27baaf9d522b05b18d1a",
+  "source_tree": "66f8de6cb1ce2f0bfe407b9d393399f1806ee5ae",
+  "apk": {
+    "path": "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk",
+    "available": true,
+    "size": 203450347,
+    "md5": "663c1ab30953c3b0fd4cc0e453938475",
+    "sha256": "f56e181cb3e5169a9bb9d95f21b22fbe4f9d7438ed9fce39e12a2c186791f0a5"
+  },
+  "artifacts": [
+    {
+      "stage": "check_apk",
+      "path": "02_apks/流放地牢/流放地牢_1.0_tap.apk",
+      "recorded_md5": "d883f6080c6bf660e744476b7092c70b",
+      "available": true,
+      "current_md5": "d883f6080c6bf660e744476b7092c70b",
+      "current_sha256": "6c533de915e095f75427d33ae3dc844ef53d9637c53b1b60ca65cf79d9d77173",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "impl_mod",
+      "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlMod.cpp",
+      "recorded_md5": "abca37fdda96cd4702ffedebacfec7f2",
+      "available": true,
+      "current_md5": "abca37fdda96cd4702ffedebacfec7f2",
+      "current_sha256": "f394c14bd439580a054cc296cf45abb6e00414a76fa2ad3b3c6dbcb8b30cc076",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "impl_mod",
+      "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlEntry.cpp",
+      "recorded_md5": "05b1732191f0b1fc820d4da5351f0588",
+      "available": true,
+      "current_md5": "05b1732191f0b1fc820d4da5351f0588",
+      "current_sha256": "f7c93f0996cfe96a968497a92384cf58c176c01a3d5d5dc28a597c971375f898",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "impl_mod",
+      "path": "mod菜单/starry-mod-menu/app/src/main/jni/Android_lfdl.mk",
+      "recorded_md5": "2ef56c062c9cc55b67ae4fda52e4ad98",
+      "available": true,
+      "current_md5": "2ef56c062c9cc55b67ae4fda52e4ad98",
+      "current_sha256": "db5bb13975542c25308eb4bbdbca4030e4e54357af6ae8f4bf52ef42fef55056",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "anchor",
+      "path": "10_docs/流放地牢/流放地牢_1.0_星空版实现.md",
+      "recorded_md5": "40b24c76c172691f5e72eb08f2259356",
+      "available": true,
+      "current_md5": "635ef63043f8685aad486aaa440aa863",
+      "current_sha256": "70c342181534d09fa5e67a2b1abbeba0775f9b45b1fb11f7d409997068126c72",
+      "matches_recorded_md5": false
+    },
+    {
+      "stage": "package",
+      "path": "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk",
+      "recorded_md5": "663c1ab30953c3b0fd4cc0e453938475",
+      "available": true,
+      "current_md5": "663c1ab30953c3b0fd4cc0e453938475",
+      "current_sha256": "f56e181cb3e5169a9bb9d95f21b22fbe4f9d7438ed9fce39e12a2c186791f0a5",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "gate",
+      "path": "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk",
+      "recorded_md5": "663c1ab30953c3b0fd4cc0e453938475",
+      "available": true,
+      "current_md5": "663c1ab30953c3b0fd4cc0e453938475",
+      "current_sha256": "f56e181cb3e5169a9bb9d95f21b22fbe4f9d7438ed9fce39e12a2c186791f0a5",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk",
+      "recorded_md5": "663c1ab30953c3b0fd4cc0e453938475",
+      "available": true,
+      "current_md5": "663c1ab30953c3b0fd4cc0e453938475",
+      "current_sha256": "f56e181cb3e5169a9bb9d95f21b22fbe4f9d7438ed9fce39e12a2c186791f0a5",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "archive",
+      "path": "10_docs/流放地牢/流放地牢_1.0_星空版实现.md",
+      "recorded_md5": "635ef63043f8685aad486aaa440aa863",
+      "available": true,
+      "current_md5": "635ef63043f8685aad486aaa440aa863",
+      "current_sha256": "70c342181534d09fa5e67a2b1abbeba0775f9b45b1fb11f7d409997068126c72",
+      "matches_recorded_md5": true
+    }
+  ],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
