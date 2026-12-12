@@ -1,0 +1,15 @@
+{
+  "game_dir": "E:/nixiang/08_output/鹦鹉团",
+  "keep": "鹦鹉团_1.0.9_starry-full-20261212.apk",
+  "keep_size": 2061570462,
+  "keep_md5": "60e3da7b33fe52b3800742d3a8b36c73",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "鹦鹉团_1.0.9_starry-full-20261212.apk.idsig",
+      "size": 16242203,
+      "md5": "23141446583461403cc8299f9faf7b82"
+    }
+  ],
+  "removed_count": 1
+}

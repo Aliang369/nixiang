@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# script-policy: {"purpose": "鹦鹉团 1.0.7 星光菜单组包：官方 APK 底包 + 外科 zip 组装（登录补丁 3 个 dex 可选、菜单 dex、libstarry_magic.so、可选 libil2cpp.so/global-metadata）+ 二进制 Manifest 补丁 + zipalign + apksigner(v1/v2/v3) + 成品自检 + 可选装机；两档 --stage inject|full", "inputs": "02_apks/鹦鹉团/鹦鹉团_1.0.7_taptap原版.apk（md5 04069c0aaf23a32e95249f68577a9ff1）；菜单 APK（gradle assembleRelease 产物）；libstarry_magic.so（[Ywt] 标签）；本游戏 binary Manifest 补丁脚本；可选 libil2cpp.so + global-metadata.dat（成对）；01_tools/starry_release.jks；--stage full 时另需 patch_taptap_login_ywt.sh 产出的 classes/classes2/classes7/classes11.dex", "outputs": "08_output/鹦鹉团/鹦鹉团_1.0.7_starry-{inject|full}-{YYYYMMDD}.apk（--dry-run 只打印计划）+ stdout 的 sha256/大小/证书/自检结论", "boundary": "只做外科 zip 组装/对齐/签名/自检；不用 apktool b 整包重建；不覆盖底包输入；不改 assets 其它条目；不卸载、不清数据；装机必须显式 --install 且走 install_starry_apk.sh；不产出 dex/so/Manifest 补丁本身", "prior_art": "04_scripts/群侠传：幸存者/surgical_qxzxcz_0.2.3.10.sh（外科六段骨架与自检风格）；04_scripts/_common/install_starry_apk.sh；04_scripts/_common/pre_install_gate.sh（查10/查12）；04_scripts/_common/next_free_dex.py；skill/starry-mod/SKILL.md（so+metadata 同源）", "difference": "多 dex 底包（13 个 dex，登录补丁跨 classes/classes2/classes7/classes11 四处替换）；新增 --stage inject|full 与 --dry-run；新增 libil2cpp.so + global-metadata.dat 成对替换与压缩方式断言；输出命名 starry-{stage}-{date}；装机走统一入口", "evidence": "10_docs/鹦鹉团/鹦鹉团_组包脚本_20261119.md"}
+# script-policy: {"purpose": "鹦鹉团 1.0.9 星光菜单组包：官方 APK 底包 + 外科 zip 组装（登录补丁 4 个 dex 可选、菜单 dex、libstarry_magic.so、可选 libil2cpp.so/global-metadata）+ 二进制 Manifest 补丁 + zipalign + apksigner(v1/v2/v3) + 成品自检 + 可选装机；两档 --stage inject|full", "inputs": "02_apks/鹦鹉团/鹦鹉团_1.0.9_taptap原版.apk（md5 aa06c6b40ff95c836835e0578e7c61aa）；菜单 APK（gradle assembleRelease 产物）；libstarry_magic.so（[Ywt] 标签，arm64-v8a 交付）；本游戏 binary Manifest 补丁脚本；可选 libil2cpp.so + global-metadata.dat（成对）；01_tools/starry_release.jks；--stage full 时另需 patch_taptap_login_ywt.sh 产出的 classes/classes2/classes7/classes11.dex", "outputs": "08_output/鹦鹉团/鹦鹉团_1.0.9_starry-{inject|full}-{YYYYMMDD}.apk（--dry-run 只打印计划）+ stdout 的 sha256/大小/证书/自检结论", "boundary": "只做外科 zip 组装/对齐/签名/自检；不用 apktool b 整包重建；不覆盖底包输入；不改 assets 其它条目；不卸载、不清数据；装机必须显式 --install 且走 install_starry_apk.sh；不产出 dex/so/Manifest 补丁本身", "prior_art": "04_scripts/群侠传：幸存者/surgical_qxzxcz_0.2.3.10.sh（外科六段骨架与自检风格）；04_scripts/_common/install_starry_apk.sh；04_scripts/_common/pre_install_gate.sh（查10/查12）；04_scripts/_common/next_free_dex.py；skill/starry-mod/SKILL.md（so+metadata 同源）", "difference": "多 dex 底包（13 个 dex，登录补丁跨 classes/classes2/classes7/classes11 四处替换）；新增 --stage inject|full 与 --dry-run；新增 libil2cpp.so + global-metadata.dat 成对替换与压缩方式断言；输出命名 starry-{stage}-{date}；装机走统一入口", "evidence": "10_docs/鹦鹉团/复刻_1.0.9_20261212.md"}
 # ============================================================================
-# 鹦鹉团 1.0.7（com.jinsaina.auditionsgo.gw，Unity IL2CPP + QGSDK 聚合层 + TapTap 渠道）
+# 鹦鹉团 1.0.9（com.jinsaina.auditionsgo.gw，Unity IL2CPP + QGSDK 聚合层 + TapTap 渠道）
 #   -> 星光悬浮菜单版（外科 zip 组装，不整包重建）
 #
 # 两档：
@@ -29,7 +29,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 GAME="鹦鹉团"
-VER="1.0.7"
+VER="1.0.9"
 PKG="com.jinsaina.auditionsgo.gw"
 GAME_ID="ywt"
 SO_TAG="${YWT_SO_TAG:-[Ywt]}"
@@ -56,14 +56,27 @@ case "$STAGE" in
 esac
 
 BASE_APK="${YWT_BASE_APK:-$NIXIANG/02_apks/${GAME}/${GAME}_${VER}_taptap原版.apk}"
-BASE_MD5_EXPECT="04069c0aaf23a32e95249f68577a9ff1"
-BASE_SIZE_EXPECT=2055781509
+BASE_MD5_EXPECT="aa06c6b40ff95c836835e0578e7c61aa"
+BASE_SIZE_EXPECT=2060025913
 MENU_APK="${YWT_MENU_APK:-$NIXIANG/mod菜单/starry-mod-menu/app/build/outputs/apk/release/app-release.apk}"
 SO_SRC="${YWT_SO:-$NIXIANG/mod菜单/starry-mod-menu/libs_${GAME_ID}/arm64-v8a/libstarry_magic.so}"
 # APP_STL=c++_shared ⇒ libstarry_magic.so 的 DT_NEEDED 里有 libc++_shared.so，而本底包不含它
 # （2026-11-19 首包实测：dlopen failed: library "libc++_shared.so" not found ⇒ JNI_OnLoad 从未执行、
 #  菜单只剩 Java 壳）。默认取与 so 同目录、同一次 ndk-build 产出的那份，保证 ABI/版本一致。
 LIBCXX_SRC="${YWT_LIBCXX:-$(dirname "$SO_SRC")/libc++_shared.so}"
+# 雷电/模拟器是 x86_64：nativeLibraryDir 指向 lib/x86_64，必须同时装 x86_64 版 so。
+# 默认从 arm64 同批产物的 ../x86_64 自动取；只出 arm64 时留空（真机形态）。
+SO_X86_SRC="${YWT_SO_X86:-}"
+if [ -z "$SO_X86_SRC" ]; then
+  _x86_dir="$(dirname "$SO_SRC")/../x86_64"
+  if [ -f "$_x86_dir/libstarry_magic.so" ]; then
+    SO_X86_SRC="$(cd "$_x86_dir" && pwd)/libstarry_magic.so"
+  fi
+fi
+LIBCXX_X86_SRC="${YWT_LIBCXX_X86:-}"
+if [ -z "$LIBCXX_X86_SRC" ] && [ -n "$SO_X86_SRC" ] && [ -f "$(dirname "$SO_X86_SRC")/libc++_shared.so" ]; then
+  LIBCXX_X86_SRC="$(dirname "$SO_X86_SRC")/libc++_shared.so"
+fi
 MANIFEST_PATCH="${YWT_MANIFEST_PATCH:-$SCRIPT_DIR/patch_ywt_binary_manifest.py}"
 IL2CPP_SO="${YWT_IL2CPP_SO:-}"
 METADATA="${YWT_METADATA:-}"
@@ -111,6 +124,13 @@ if [ -f "$SO_SRC" ]; then
   SO_SHA="$(shasum -a 256 "$SO_SRC" | cut -d' ' -f1)"
   echo "   so OK：$(fsize "$SO_SRC") B  sha256 ${SO_SHA}  含标签 $GAME_ID"
 fi
+if [ -n "$SO_X86_SRC" ]; then
+  [ -f "$SO_X86_SRC" ] || die "x86_64 so 不存在：$SO_X86_SRC"
+  LC_ALL=C grep -aq "$GAME_ID" "$SO_X86_SRC" || die "x86_64 so 内找不到 game_id 标签 ${GAME_ID}：$SO_X86_SRC"
+  echo "   x86_64 so OK：$(fsize "$SO_X86_SRC") B  含标签 $GAME_ID"
+else
+  echo "   [info] 未提供 x86_64 so（真机形态可忽略；雷电 x86_64 必须提供）"
+fi
 
 MISSING=""
 [ -f "$MENU_APK" ] || MISSING="$MISSING|  - 菜单 APK：${MENU_APK}（gradle assembleRelease 产物）"
@@ -144,6 +164,7 @@ fi
 plan "菜单 dex：从 $MENU_APK 取，装成 classesN.dex（N=最小空闲下标，现算）"
 plan "替换 Manifest：$MANIFEST_PATCH"
 plan "替换 so：$SO_SRC -> lib/arm64-v8a/libstarry_magic.so（Stored）"
+if [ -n "$SO_X86_SRC" ]; then plan "新增 x86_64 so：$SO_X86_SRC -> lib/x86_64/libstarry_magic.so"; fi
 if [ -n "$IL2CPP_SO" ]; then plan "替换 native：$IL2CPP_SO -> lib/arm64-v8a/libil2cpp.so（与 metadata 同源）"; else plan "不动 libil2cpp.so（未给 YWT_IL2CPP_SO）"; fi
 if [ -n "$METADATA" ]; then plan "替换 metadata：$METADATA -> assets/bin/Data/Managed/Metadata/global-metadata.dat"; fi
 plan "zipalign -p 4 + apksigner（v1+v2+v3，${KS}）"
@@ -281,10 +302,11 @@ PY
 # ------------------------------------------------------ 6/9 外科 zip 重写
 step "6/9 外科 zip 重写（其它条目逐字节与压缩方式不变）"
 rm -f "$UNSIGNED"
-"$PY" - "$BASE_APK" "$WORK/AndroidManifest.patched.xml" "$WORK/menu.dex" "$MENU_DEX_NAME" "$SO_SRC" "$UNSIGNED" "$STAGE" "$WORK/login_dex" "$IL2CPP_SO" "$METADATA" "$LIBCXX_SRC" <<'PY'
+"$PY" - "$BASE_APK" "$WORK/AndroidManifest.patched.xml" "$WORK/menu.dex" "$MENU_DEX_NAME" "$SO_SRC" "$UNSIGNED" "$STAGE" "$WORK/login_dex" "$IL2CPP_SO" "$METADATA" "$LIBCXX_SRC" "$SO_X86_SRC" "$LIBCXX_X86_SRC" <<'PY'
 import sys, zipfile, os
-base, mf, menu, menu_name, so, out, stage, login_dir, il2cpp, metadata, libcxx = sys.argv[1:12]
+base, mf, menu, menu_name, so, out, stage, login_dir, il2cpp, metadata, libcxx, so_x86, libcxx_x86 = sys.argv[1:14]
 SO_NAME = 'lib/arm64-v8a/libstarry_magic.so'
+SO_X86_NAME = 'lib/x86_64/libstarry_magic.so'
 IL2CPP_NAME = 'lib/arm64-v8a/libil2cpp.so'
 META_NAME = 'assets/bin/Data/Managed/Metadata/global-metadata.dat'
 REPLACE = {'AndroidManifest.xml': mf}
@@ -297,6 +319,7 @@ if metadata:
     REPLACE[META_NAME] = metadata
 ADD = {menu_name: menu, SO_NAME: so}
 LIBCXX_NAME = 'lib/arm64-v8a/libc++_shared.so'
+LIBCXX_X86_NAME = 'lib/x86_64/libc++_shared.so'
 
 def drop(name):
     if not name.startswith('META-INF/'):
@@ -309,6 +332,11 @@ zin = zipfile.ZipFile(base)
 names = set(zin.namelist())
 if libcxx and os.path.exists(libcxx) and LIBCXX_NAME not in names:
     ADD[LIBCXX_NAME] = libcxx   # APP_STL=c++_shared 的运行时依赖，底包不含 ⇒ 必须自带
+if so_x86:
+    assert SO_X86_NAME not in names, '底包已含 %s（不该有）' % SO_X86_NAME
+    ADD[SO_X86_NAME] = so_x86
+if libcxx_x86 and os.path.exists(libcxx_x86) and LIBCXX_X86_NAME not in names:
+    ADD[LIBCXX_X86_NAME] = libcxx_x86
 for n in REPLACE:
     assert n in names, '底包没有条目 %s（不能替换）' % n
 assert menu_name not in names, '底包已存在 %s，下标算错' % menu_name
@@ -365,10 +393,12 @@ echo "   md5：$(m5 "$SIGNED")"
 
 # --------------------------------------------------------- 8/9 成品自检
 step "8/9 成品自检 + 装机前门禁"
-"$PY" - "$SIGNED" "$BASE_APK" "$MENU_DEX_NAME" "$SO_SRC" "$STAGE" "$IL2CPP_SO" "$METADATA" "$WORK/menu.dex" "$LIBCXX_SRC" <<'PY'
+"$PY" - "$SIGNED" "$BASE_APK" "$MENU_DEX_NAME" "$SO_SRC" "$STAGE" "$IL2CPP_SO" "$METADATA" "$WORK/menu.dex" "$LIBCXX_SRC" "$SO_X86_SRC" "$LIBCXX_X86_SRC" <<'PY'
 import sys, zipfile, hashlib, os
-apk, base, menu_name, so, stage, il2cpp, metadata, menu_dex, libcxx = sys.argv[1:10]
+apk, base, menu_name, so, stage, il2cpp, metadata, menu_dex, libcxx, so_x86, libcxx_x86 = sys.argv[1:12]
 LIBCXX_NAME = 'lib/arm64-v8a/libc++_shared.so'
+SO_X86_NAME = 'lib/x86_64/libstarry_magic.so'
+LIBCXX_X86_NAME = 'lib/x86_64/libc++_shared.so'
 za, zb = zipfile.ZipFile(apk), zipfile.ZipFile(base)
 na, nb = set(za.namelist()), set(zb.namelist())
 SO_NAME = 'lib/arm64-v8a/libstarry_magic.so'
@@ -377,6 +407,10 @@ added = {n for n in (na - nb) if not n.startswith('META-INF/')}
 expect_added = {menu_name, SO_NAME}
 if LIBCXX_NAME in na:
     expect_added.add(LIBCXX_NAME)
+if so_x86:
+    expect_added.add(SO_X86_NAME)
+if LIBCXX_X86_NAME in na:
+    expect_added.add(LIBCXX_X86_NAME)
 assert added == expect_added, '新增条目不符：%r' % sorted(added)
 removed = nb - na
 bad_removed = [n for n in removed if not (n.startswith('META-INF/') and
@@ -385,6 +419,10 @@ assert not bad_removed, '删掉了不该删的条目：%r' % bad_removed
 want = {SO_NAME: so, menu_name: menu_dex}
 if libcxx and os.path.exists(libcxx) and LIBCXX_NAME in na:
     want[LIBCXX_NAME] = libcxx
+if so_x86:
+    want[SO_X86_NAME] = so_x86
+if libcxx_x86 and os.path.exists(libcxx_x86) and LIBCXX_X86_NAME in na:
+    want[LIBCXX_X86_NAME] = libcxx_x86
 if stage == 'full':
     want['classes.dex'] = None
     want['classes2.dex'] = None

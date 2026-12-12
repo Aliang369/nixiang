@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# script-policy: {"purpose": "鹦鹉团 1.0.7 TapTap 去签名校验 + 登录改网页登录：按 smali 行级锚点打 7 处补丁（P1 门闩恒放行 / P2 弹窗掐掉 / P3 登录入口恒 Web / P4 TapSignKit.getSign 回灌官方证书 MD5 / P5a QGSdkUtils.getApkSign / P5b quicksdk k.a(Context) / P6 Check.getSignInfo 由 native 改 Java 常量实现），默认只改工作副本并打印 diff，不汇编不打包不签名不装机", "inputs": "SMALI_ROOT（默认 03_decompiled/鹦鹉团/apktool_1.0.7）；--dry-run 只打印 diff；BUILD_DEX=1 才在末尾汇编受影响 dex（默认关）", "outputs": "WORK 目录内 3 个 smali 子树副本的改动 + stdout 的 7 处 before/after 片段与自检结论；BUILD_DEX=1 时额外产出 classes.dex / classes7.dex / classes11.dex", "boundary": "只改 7 个方法（GatekeeperRepository.isGatekeeperLoadedSuccessfully / showErrorToast、DefaultTapLoginFragmentProvider.provide、TapSignKit.getSign、QGSdkUtils.getApkSign、com.quicksdk.utility.k.a(Context)、com.game.apkverify.Check.getSignInfo）；不改资源、不改 other 类、不碰 SignSpoof、不复活运行时签名伪装、不做 zipalign/apksigner/adb", "prior_art": "04_scripts/群侠传：幸存者/patch_taptap_login_qxzxcz.sh（骨架与自检风格）；skill/re-analyze/login/taptap-web-login.md 改包法四步；10_docs/鹦鹉团/鹦鹉团_登录改包方案.md；10_docs/鹦鹉团/鹦鹉团_反篡改校验排查_20261119.md", "difference": "多 dex（锚点跨 classes11 / classes7 / classes 三个 dex，不是单一 smali 树）；本包 InitializerServiceImpl 无 checkLocalInitialize，故门闩只改 GatekeeperRepository.isGatekeeperLoadedSuccessfully（不照抄群侠传的 A1/A2）；新增 P5a/P5b 两处 QGSDK 签名值回灌与新增大写/小写双格式（TapTap 小写、QGSDK 大写）；新增 P6 把 native 的 Check.getSignInfo 改成 Java 常量实现（一次覆盖 subject/issuer/md5/sha1，兜住 net/a:6107 的 sign_sha1 直取路径）；新增 --dry-run 与幂等跳过；默认不汇编", "evidence": "10_docs/鹦鹉团/鹦鹉团_登录改包方案.md §2；10_docs/鹦鹉团/鹦鹉团_登录改包脚本_dryrun_20261119.md"}
+# script-policy: {"purpose": "鹦鹉团 1.0.9 TapTap 去签名校验 + 登录改网页登录：按 smali 行级锚点打 7 处补丁（P1 门闩恒放行 / P2 弹窗掐掉 / P3 登录入口恒 Web / P4 TapSignKit.getSign 回灌官方证书 MD5 / P5a QGSdkUtils.getApkSign / P5b quicksdk k.a(Context) / P6 Check.getSignInfo 由 native 改 Java 常量实现），默认只改工作副本并打印 diff，不汇编不打包不签名不装机", "inputs": "SMALI_ROOT（默认 03_decompiled/鹦鹉团/apktool_1.0.9；收尾清理后按当前文档 §4 现场重建）；--dry-run 只打印 diff；BUILD_DEX=1 才在末尾汇编受影响 dex（默认关）", "outputs": "WORK 目录内 4 个 smali 子树副本的改动 + stdout 的 7 处 before/after 片段与自检结论；BUILD_DEX=1 时额外产出 classes.dex / classes2.dex / classes7.dex / classes11.dex", "boundary": "只改 7 个方法（GatekeeperRepository.isGatekeeperLoadedSuccessfully / showErrorToast、DefaultTapLoginFragmentProvider.provide、TapSignKit.getSign、QGSdkUtils.getApkSign、com.quicksdk.utility.k.a(Context)、com.game.apkverify.Check.getSignInfo）；不改资源、不改 other 类、不碰 SignSpoof、不复活运行时签名伪装、不做 zipalign/apksigner/adb", "prior_art": "04_scripts/群侠传：幸存者/patch_taptap_login_qxzxcz.sh（骨架与自检风格）；skill/re-analyze/login/taptap-web-login.md 改包法四步", "difference": "多 dex（锚点跨 classes11 / classes2 / classes7 / classes 四个 dex，不是单一 smali 树）；本包 InitializerServiceImpl 无 checkLocalInitialize，故门闩只改 GatekeeperRepository.isGatekeeperLoadedSuccessfully（不照抄群侠传的 A1/A2）；新增 P5a/P5b 两处 QGSDK 签名值回灌与新增大写/小写双格式（TapTap 小写、QGSDK 大写）；新增 P6 把 native 的 Check.getSignInfo 改成 Java 常量实现（一次覆盖 subject/issuer/md5/sha1，兜住 net/a:6107 的 sign_sha1 直取路径）；新增 --dry-run 与幂等跳过；默认不汇编", "evidence": "10_docs/鹦鹉团/复刻_1.0.9_20261212.md"}
 
 # ============================================================================
-# 鹦鹉团 1.0.7 - TapTap 去签名校验 + 登录改网页登录（改包法 A 轨）
+# 鹦鹉团 1.0.9 - TapTap 去签名校验 + 登录改网页登录（改包法 A 轨）
 #
 # 为什么是 A 轨：包内 Lcom/taptap/sdk/** 完全可达（classes11 1788 个 smali、classes2 1142 个），
 # 无壳（13 dex 全明文）⇒ 按 skill/re-analyze/login/taptap-web-login.md 顶部现行口径走静态改 dex，
 # 不走运行时 SPI，不复活 SignSpoof。
 #
-# 7 处补丁（锚点全部按本包 1.0.7 现取，禁止跨版本抄行号）：
+# 7 处补丁（锚点全部按本包 1.0.9 现取，禁止跨版本抄行号）：
 #   P1 smali_classes11 com/taptap/sdk/initializer/repository/GatekeeperRepository.smali
 #        isGatekeeperLoadedSuccessfully()Z -> const/4 v0,0x1; return v0
 #        （链路：TapTapLogin.loginWithScopes -> TapSdkChecker.checkInitialize(默认 true)
@@ -39,8 +39,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 GAME="鹦鹉团"
-VERSION="1.0.7"
-SMALI_ROOT="${SMALI_ROOT:-$NIXIANG/03_decompiled/$GAME/apktool_1.0.7}"
+VERSION="1.0.9"
+SMALI_ROOT="${SMALI_ROOT:-$NIXIANG/03_decompiled/$GAME/apktool_1.0.9}"
 # 证书四字段：全部从 META-INF/AIAUTION.RSA 的 DER(720 B) 现取（命令见 10_docs/鹦鹉团/鹦鹉团_登录改包脚本_dryrun_20261119.md §9）
 # TapTap 侧：CommonUtils.getHashString 走 Integer.toHexString ⇒ **小写**（与 apksigner 输出一致）
 OFFICIAL_CERT_MD5="27c2d8ca4e5703d9ad2a1ee39d2a859d"
