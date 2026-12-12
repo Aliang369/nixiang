@@ -1,0 +1,65 @@
+{
+  "schema": "starry-audit-waivers/v1",
+  "game": "流放地牢",
+  "package": "com.lfdl.tap",
+  "note": "framework_entry_audit.sh 对本游戏既有 Strap 资产载荷入口的已知误报。豁免只接受结构替代验证，不豁免运行验收。",
+  "waivers": [
+    {
+      "id": "modern_registry_no_gameconfig",
+      "match": [
+        "GameConfig.h 无 defined(STARRY_GAME_LFDL)",
+        "STARRY_AUTH_GAME_ID 未定义"
+      ],
+      "conclusion": "接受偏离",
+      "reason": "本作走 modern 注册表，鉴权 game_id 由 Games/LfdlEntry.cpp 直接提供，构建只使用私有 Android_lfdl.mk；公共 Android.mk 与 GameConfig.h 的 legacy STARRY_GAME_* 映射不参与本包编译，因此审计推断的缺失分支不会触发 #error。",
+      "evidence": "Games/LfdlEntry.cpp 的 .tag=\"Lfdl\" / .authGameId=\"lfdl\"；Android_lfdl.mk:66 LOCAL_SRC_FILES=MainModern.cpp Games/LfdlMod.cpp Games/LfdlEntry.cpp；2026-12-12 构建 so sha256 d4109cb296b822e5d811b9caa4f748d48eeee2fab844657623018decdcfda2bd，字节计数 [Lfdl]=7、lfdl=1",
+      "date": "2026-12-12",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "private_mk_not_public_android_mk",
+      "match": [
+        "激活分支",
+        "与 --game 流放地牢"
+      ],
+      "conclusion": "接受偏离",
+      "reason": "本游戏 so 用私有 Android_lfdl.mk 隔离构建，NDK_OUT/NDK_LIBS_OUT 均指向 13_scratch/lfdl_build；公共 Android.mk 当前残留的 STARRY_GAME_ZHMR 分支没有参与本次构建。",
+      "evidence": "构建命令 APP_BUILD_SCRIPT=./Android_lfdl.mk，NDK_OUT/NDK_LIBS_OUT 均指向工作区内的纯 ASCII 临时区 13_scratch/lfdl_build/（收尾清空后由同一条 ndk-build 命令重建，见 10_docs/流放地牢/流放地牢_1.0_星空版实现.md §六），APP_ABI=arm64-v8a；产物反向检查 STARRY_GAME_ZHMR=0。",
+      "date": "2026-12-12",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "strap_instead_of_provider_class",
+      "match": [
+        "dex 未含 Lcom/starry/magic/StarryInitProvider;"
+      ],
+      "conclusion": "接受偏离",
+      "reason": "本游戏保持 Activity 注入方案：AppActivity.onCreate 调用 com.starry.boot.Strap，由它从 APK assets/starry/starry.dex 添加 PathClassLoader 并启动菜单，不把框架类直接合入宿主 classes*.dex，也不挂 StarryInitProvider。",
+      "evidence": "成品 classes2.dex 字节命中 Lcom/starry/boot/Strap;（sha256 ddc464c7721adede30205bac0f71233611b55e02aa7a51276530994e895d2e24）；口径复现：从正式包 classes2.dex baksmali 后在 com/cocos/game/AppActivity.smali 的 onCreate 首行可见 invoke-static {p0}, Lcom/starry/boot/Strap;->go(Landroid/content/Context;)V；assets/starry/starry.dex sha256 b4f00229b6b26d342bfc6ff9e1765bf09c5311c524bebfa7bbe98ca17aca9af4。",
+      "date": "2026-12-12",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "menu_service_from_asset_dex",
+      "match": [
+        "dex 未含 Lcom/starry/magic/menu/MenuService;"
+      ],
+      "conclusion": "接受偏离",
+      "reason": "MenuService 位于 Strap 动态加载的 assets/starry/starry.dex，不在宿主 classes*.dex；Strap 添加 dex 后用 Class.forName 验证 MenuService 可见，再按组件名启动服务。",
+      "evidence": "assets/starry/starry.dex 字节命中 Lcom/starry/magic/menu/MenuService;；Strap.java canSee(MENU_SVC) 在 System.load 和 startService 之前执行；pre_install_gate --dex starry.dex 的门禁串检查 PASS",
+      "date": "2026-12-12",
+      "review_by": "2027-03-12"
+    },
+    {
+      "id": "activity_bootstrap_no_provider_manifest",
+      "match": [
+        "AXML 未含 com.starry.magic.StarryInitProvider"
+      ],
+      "conclusion": "接受偏离",
+      "reason": "本游戏不挂额外 ContentProvider；宿主 Application 保持官方值，MenuService 作为 service 写入二进制 Manifest，启动由 AppActivity 首行 Strap 调用完成。",
+      "evidence": "patch_lfdl_binary_manifest.py 输出 selfcheck：Application 未改；appComponentFactory/Provider(首位)/Service/权限齐备；aapt2 dump xmltree 命中 com.starry.magic.menu.MenuService；pre_install_gate 查7 AXML 形态 PASS、查12 TapTap 改包法 PASS",
+      "date": "2026-12-12",
+      "review_by": "2027-03-12"
+    }
+  ]
+}

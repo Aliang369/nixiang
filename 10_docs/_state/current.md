@@ -54,7 +54,7 @@
 | [盗墓长生印](games/盗墓长生印.md) | 2026-11-30 | ✅ 3.3.8 TapTap 渠道星空版出包并装机：TapTap 四处改点过验签+网页登录；菜单三项（金钱/钻石/道具添加）、GM 道具面板（452 条可搜索）真机实测通过 |
 | [群侠传：幸存者](games/群侠传：幸存者.md) | 2026-11-30 | ✅ 0.2.4.4 星光菜单版已装机并通过用户 L3：伤害倍率/无敌/无限银钱三项实测无问题，TapTap 网页登录正常 |
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
-| [流放地牢](games/流放地牢.md) | 2026-11-29 | ✅ 1.0 星光版直装：TapTap 静态改点（checkInitialize/showErrorToast/provide 恒WEB/getSign 回灌官方证书 MD5）+ 无敌/伤害倍率1..100/战斗速度1..5/免广告四功能，五项 JS 抓点全部真机验证 |
+| [流放地牢](games/流放地牢.md) | 2026-11-29 | ✅ 1.0 TapTap 直装：4 处静态改点（checkInitialize/showErrorToast/provide 恒WEB/getSign 回灌证书 MD5）+ 无敌/伤害倍率1..100/战斗速度1..5/免广告，JS 注入零 native hook，官方热更后锚点复验通过、四项 L3 实测通过 |
 | [公主连结](games/公主连结.md) | 2026-11-28 | ✅ bilibili 渠道 11.7.2 重做：官方底包 + 二进制 Manifest 补丁（StarryApp/MenuService）+ classes5.dex 双 ABI 外科包，game_id=gzlj；雷电 x86_64 实测 native 加载、19 挂点全装、菜单与功能正常 |
 
 > ⏸ 2 个 active/blocked 已超 45 天无更新，视为挂起、不进工作集：虚无之刃、命运（详见 `archive_index.md`）
