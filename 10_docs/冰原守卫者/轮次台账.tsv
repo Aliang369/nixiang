@@ -1,0 +1,15 @@
+# 轮次台账 — 同一功能「改代码 → 装机 → 用户实测」逐轮结果（pipeline.sh <游戏> round 追加）
+# 门禁规则：同一功能连续 3 轮「无效」⇒ 拒绝装机，先填假设矩阵（pipeline.sh <游戏> rounds）
+日期	功能#	轮次	改动摘要	装机结果	用户结果
+2026-12-12 03:07	1	1	旧包：TryInstallOn 用 wantType=0 误判 __byswz_v，Lua 补丁从未安装	pipeline.log	无效
+2026-12-12 03:07	2	1	旧包：同上，patch 未安装	pipeline.log	无效
+2026-12-12 03:07	3	1	旧包：同上，patch 未安装	pipeline.log	无效
+2026-12-12 03:07	1	2	新包：wantType 改为 LUA_TNUMBER；已见 Lua patch installed + tick 增长	pipeline.log	无效
+2026-12-12 03:07	2	2	新包：同上	pipeline.log	无效
+2026-12-12 03:07	3	2	新包：同上；进世界后需把滑块拉到 5	pipeline.log	无效
+2026-12-12 03:40	1	3	v4：S2CEffect 玩家伤害清零 + updateAttribute/changeAttribute 锁血 + enterDeath 短路	pipeline.log	无效
+2026-12-12 03:40	2	3	v4：移除本地假死；C2SAddBuff + 当前技能 C2SUseSkill 服务端结算	pipeline.log	无效
+2026-12-12 03:40	3	3	v4：只改本地 controller.changeSpeed，不改 attributes[MovSpd]，避免 DirSpeed 触发禁止移动	pipeline.log	无效
+2026-12-12 13:55	1	4	v6：EventDispatcher.dispatchEvent 入口拦 S2CEffect/S2CPlyDead，锁 pd.attrs/plyAttrs	pipeline.log	未测
+2026-12-12 13:55	2	4	v6：直接发 C2SUseSkill，记录 C2S 发送与 S2CUseSkill/S2CEffect 回包	pipeline.log	未测
+2026-12-12 13:55	3	4	v6：滑块上限收窄到 3（4/5 被服务端拉回）	pipeline.log	未测
