@@ -24,7 +24,7 @@ cocos_js_splice_check.py	py	5183	cocos_js_splice_check.py — 通用「离线复
 cocos_jsc_decrypt.sh	sh	4496	cocos_jsc_decrypt.sh — Cocos Creator JSC 通用解密（XXTEA(padding=False) + gzip）	used	16
 code_locate.sh	sh	4089	code_locate.sh — 定行读文件的省事入口（AGENTS.md P18 读文件纪律的配套工具）	used	23
 crash_forensics.sh	sh	7098	crash_forensics.sh — 崩溃取证一条命令（真机闪退 / SIGABRT / SIGSEGV 后立刻跑）	used	6
-decode_apk.sh	sh	4397	一键 jadx + apktool 拆包，按游戏名落到 03_decompiled/	used	20
+decode_apk.sh	sh	4397	一键 jadx + apktool 拆包，按游戏名落到 03_decompiled/	used	21
 decode_wbtcfg.py	py	3850	Decode a WB (斌哥新版菜单) WBTCFG01 v2 text container.	used	4
 delivery_manifest.py	py	5144	Generate and validate the machine-generated delivery manifest.	used	7
 detect_abis.py	py	2913	detect_abis.py — 读 APK **中央目录**里的 lib/<abi>/ 列表（不整包解压，1.8G 包也是秒级）。	used	11
