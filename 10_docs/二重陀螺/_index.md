@@ -2,7 +2,7 @@
 
 # 二重陀螺 · 文档索引
 
-> 生成于 2026-12-12｜4 个文件、0 个子目录。
+> 生成于 2026-12-13｜4 个文件、0 个子目录。
 > 本文件是**检索用清单**，不是分析结论；结论读 `_state/games/二重陀螺.md`。
 > 重新生成：`python3 04_scripts/_common/gen_game_doc_index.py --game 二重陀螺`
 
@@ -20,7 +20,7 @@
 
 ## 其他
 
-- `ezlx_menu_template.json`（285B，2026-12-11）
+- `ezlx_menu_template.json`（285B，2026-12-12）
 
 ---
 
