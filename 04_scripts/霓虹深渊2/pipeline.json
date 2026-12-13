@@ -220,7 +220,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:23:41",
+      "done_at": "2026-12-13 16:31:07",
       "artifacts": {
         "10_docs/霓虹深渊2/nhsy2_menu_template.json": {
           "md5": "b9c744ce0589dd538df13ca9dcf57716"
@@ -244,7 +244,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:29:24",
+      "done_at": "2026-12-13 16:31:12",
       "artifacts": {},
       "inputs": {
         "10_docs/霓虹深渊2/nhsy2_menu_template.json": "b9c744ce0589dd538df13ca9dcf57716"
