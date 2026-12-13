@@ -179,7 +179,7 @@ checks = [
    and "static HookSlot kIntegritySlots[] = {" in t       # 独立槽表，未混入 kSlots[]
    and "if (g_integrityDone.load()) return 0;" in t       # 幂等标记
    and 'LOGI(TPL_LOG " integrity hooks: ok=%d dead=%d ver=%d"' in t
-   and "if (verGate == 36 || verGate == 42) {" in t       # 3.6/4.2 共用「延迟 2s 再装」分支（与 3.5 的 35 分支互斥）
+   and "if (verGate == 36 || verGate == 42 || verGate == 50) {" in t  # 3.6/4.2/5.0 共用「延迟 2s 再装」分支（与 3.5 的 35 分支互斥）
    and t.index("        InstallIntegrityHooks();") < t.index("    SyncHooks();")  # 装在 SyncHooks 之前（绕开 AnyFeatureOn）
    and "kSize36Lib = 66383744ull" in t
    and t.index("{42, kOff42Show}") < t.index("{36, kOff36Show}")
@@ -211,6 +211,31 @@ checks = [
                         and "get_curHp 0x11C66E/7" in t and "set_curHp 0x11C676/8" in t
                         and "get_isGod 0x11BA05/24" in t),
   ("4.2 经济编码未变", "RotateKey(int) 0x4B5F0/26" in t and "RotateKey(long) 0x4B60B/37" in t),
+
+  # ---- 5.0 合同（2026-12-13 静态实测；底包 旷野征途_5.0_taptap_official.apk / vc50 / libil2cpp 68,802,792 B）----
+  ("5.0 挂点常量", "kOff50Show   = 0x1E41EBCu" in t and "kOff50Interp = 0x1B34858u" in t
+                   and "kOff50Timescale = 0x39F9F94u" in t and "kOff50HandleNative = 0x1E41C34u" in t
+                   and "kSize50Lib = 68802792ull" in t),
+  ("5.0 探针表首 + 分支", "{50, kOff50Show}" in t and "if (pr.ver == 50) {" in t
+                          and "verprobe 5.0 cond show=%d interp=%d size=%d/%llu" in t
+                          and "fsz50 == kSize50Lib" in t),
+  ("5.0 三处版本门放行", "verHook == 50" in t and "g_libVer.load() == 50" in t
+                        and "(ver == 50) ? kOff50Timescale" in t
+                        and "(ver == 50) ? kOff50Interp" in t
+                        and "(ver == 50) ? kOff50Show" in t
+                        and "(ver == 50) ? kOff50HandleNative" in t),
+  ("5.0 反篡改挂点（file + 序言成对）", "kOff50IntegrityContents = 0x2DA49D4u" in t
+                        and "kOff50IntegritySigner   = 0x2DA57FCu" in t
+                        and "kInsn50IntegrityContents = 0xD10283FFu" in t
+                        and "kInsn50IntegritySigner   = 0xD10183FFu" in t
+                        and "0x2DA89D4" in t and "0x2DA97FC" in t),
+  ("5.0 反篡改版本门", "if (ver == 50) {" in t and "} else if (ver == 42) {" in t
+                        and "verGate == 36 || verGate == 42 || verGate == 50" in t),
+  ("5.0 ApplyHp 合同锚点", "rva 0x13A200" in t and "body 1821 B" in t
+                        and "IL_0236" in t and "IL_0285" in t and "IL_05FE" in t
+                        and "get_curHp 0x13D832/7" in t and "set_curHp 0x13D83A/29" in t
+                        and "get_isGod 0x13CB39/7" in t),
+  ("5.0 经济编码未变", "RotateKey(int) 0x52920/26" in t and "RotateKey(long) 0x5293B/37" in t),
 ]
 
 CLAMP = -2.1474835e9

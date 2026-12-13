@@ -1,9 +1,9 @@
 game      : 旷野征途 (kyzt)
 dex       : classes3.dex
-built_at  : 2026-12-01 16:52:50
-javac     : /Users/aliang/Library/Java/JavaVirtualMachines/jdk-17.0.2.jdk/Contents/Home/bin/javac
-d8        : /Users/aliang/Library/Android/sdk/build-tools/36.0.0/d8
-androidjar: /Users/aliang/Library/Android/sdk/platforms/android-36/android.jar
-source    : /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/java
-sha256    : 700cf294952f88724c74d6ab6a0d5fce2fbcf2963fd5b6948152998461f11844
-source_commit: af0ab8e7a9d3f90093b5a6f3167892ec33379efa
+built_at  : 2026-12-13 16:48:08
+javac     : C:/Program Files/Microsoft/jdk-17.0.20.101-hotspot/bin/javac.exe
+d8        : C:/Users/Administrator/AppData/Local/Android/Sdk/build-tools/35.0.0/d8.bat
+androidjar: /c/Users/Administrator/AppData/Local/Android/Sdk/platforms/android-36/android.jar
+source    : /e/nixiang/mod菜单/starry-mod-menu/app/src/main/java
+sha256    : 57866a8f247aca328b5fde00ea5385c64137f9e8108a15274dc3861fc13f16de
+source_commit: 701e47ca4beaece152d9cf878f8bc43bc2c8f999
