@@ -243,7 +243,12 @@
           "path": "04_scripts/霓虹深渊2/pipeline.json"
         }
       ],
-      "status": "pending"
+      "status": "done",
+      "done_at": "2026-12-13 16:29:24",
+      "artifacts": {},
+      "inputs": {
+        "10_docs/霓虹深渊2/nhsy2_menu_template.json": "b9c744ce0589dd538df13ca9dcf57716"
+      }
     }
   ]
 }
