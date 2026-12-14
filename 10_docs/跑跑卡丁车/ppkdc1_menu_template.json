@@ -1,6 +1,6 @@
 {
   "template_id": "ppkdc1",
-  "name": "跑跑卡丁车(定制无限防御)",
+  "name": "跑跑卡丁车",
   "package": "com.tencent.tmgp.WePop",
   "source": "Games/Ppkdc1Entry.cpp GameMod_Get",
   "features": [
