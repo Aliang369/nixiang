@@ -1,8 +1,8 @@
 {
-  "template_id": "xxh2",
+  "template_id": "xxyx2",
   "name": "消消英雄2",
   "package": "com.blina.match2.tt",
-  "source": "Games/Match2Mod.h MATCH2_FEAT_* + jni/Main.cpp:790 特性表",
+  "source": "Games/Match2Mod.h Match2Feat / Main.cpp g_featureList(STARRY_GAME_MATCH2)",
   "features": [
     {"feat_num": 1, "name": "无敌"},
     {"feat_num": 2, "name": "十倍伤害"},

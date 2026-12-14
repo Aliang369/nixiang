@@ -69,7 +69,7 @@ LOCAL_CFLAGS += -DSTARRY_GAME_SELF
 | `MILTHM` | `milthm` |
 | `YWGN` | `ywgn` |
 | `WZYM` | `wzym` |
-| `MATCH2` | `xxh2` |
+| `MATCH2` | `xxyx2` |
 | `PCR` | `pcr` |
 | `GYWS` | `gyws` |
 | `ZHMR` | `zhmr` |

@@ -52,7 +52,7 @@
 #elif defined(STARRY_GAME_WZYM)
 #define STARRY_AUTH_GAME_ID "wzym"
 #elif defined(STARRY_GAME_MATCH2)
-#define STARRY_AUTH_GAME_ID "xxh2"
+#define STARRY_AUTH_GAME_ID "xxyx2"
 #elif defined(STARRY_GAME_PCR)
 #define STARRY_AUTH_GAME_ID "gzlj"
 #elif defined(STARRY_GAME_GYWS)
