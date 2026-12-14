@@ -23,7 +23,7 @@ extern "C" const StarryGameMod* const GameMod_Get() {
         .featureCount = (int)(sizeof(kPpkdc1_Features) / sizeof(kPpkdc1_Features[0])),
 
         .waitLib = "libil2cpp.so",
-        .initDelayMs = 3000000,         // 3s（微秒）：避开 il2cpp 半初始化
+        .initDelayMs = 10000000,        // 10s（微秒）：等 il2cpp 完成初始化后再碰 Il2Cpp API / 装钩
         .initRetryMax = 120,
         .initRetryIntervalMs = 2000000,
         .tickIntervalMs = 200000,

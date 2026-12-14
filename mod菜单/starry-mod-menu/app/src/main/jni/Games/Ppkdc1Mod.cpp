@@ -141,6 +141,26 @@ static std::atomic<bool> g_needShieldCleanup{false};
 static std::atomic<bool> g_maintainSeen{false};
 static std::atomic<bool> g_maintainMissLogged{false};
 static thread_local bool t_inMaintain = false;
+static std::atomic<uint64_t> g_libSeenMs{0};
+static std::atomic<uint64_t> g_lastDirectResolveMs{0};
+static std::atomic<uint64_t> g_lastMaintainDiagMs{0};
+static std::atomic<int> g_lastShieldHas{-1};
+static std::atomic<uint32_t> g_buffCallLog{0};
+static std::atomic<uint32_t> g_stateCallLog{0};
+static std::atomic<uint32_t> g_statusCallLog{0};
+
+// ItemSyncSys.OnItemChangeBuffStatus 的 buffInfo 是 16 B 值类型（4 个 4 B 字段，
+// AAPCS64 经 x2/x3 两个通用寄存器传递）：buffType/buffID/elapsedTime/duration。
+struct PpPropBuffInfo {
+    int32_t buffType;
+    int32_t buffID;
+    float   elapsedTime;
+    int32_t duration;
+};
+typedef void (*OnItemChangeBuffStatus_t)(void* self, int reason, PpPropBuffInfo info,
+                                         int itemType, int reasonItemType,
+                                         void* targetChara, void* itemOwner, bool cancel);
+static OnItemChangeBuffStatus_t g_origOnItemChangeBuffStatus = nullptr;
 
 static uint64_t Ppkdc1NowMs() {
     struct timespec ts;
@@ -247,6 +267,20 @@ enum : int {
 // ============================================================================
 static bool OkPtr(void* p) { return p && Il2Cpp::IsValidHeapPtr(p); }
 
+static const char* SafeClassName(void* obj, char* buf, size_t n) {
+    if (!buf || n == 0) return "?";
+    std::snprintf(buf, n, "?");
+    if (!OkPtr(obj)) return buf;
+    if (GetApi().ready && GetApi().object_class && GetApi().class_name) {
+        void* k = GetApi().object_class(obj);
+        if (k) {
+            const char* nm = GetApi().class_name(k);
+            if (nm) std::snprintf(buf, n, "%s", nm);
+        }
+    }
+    return buf;
+}
+
 static void ResolveDirectHelpers();
 
 // 仅本地玩家（KartData.carType == MyKart）算“自己”。挂点里 owner/giver 可能不是
@@ -342,6 +376,22 @@ static bool IsLocalPlayerKart(void* kart) {
     }
     void* fk = GetFocusedKartSafe();
     if (fk && fk == kart) return true;
+
+    if (g_getKartSys) {
+        void* ks = g_getKartSys();
+        if (OkPtr(ks)) {
+            void* arr = Il2Cpp::ReadPtr(ks, kOffKartSysPlayerKarts);
+            if (OkPtr(arr)) {
+                int len = Il2Cpp::ReadI32(arr, kOffIl2CppArrayMaxLen);
+                if (len > 0 && len <= 16) {
+                    for (int i = 0; i < len; ++i) {
+                        void* k = Il2Cpp::ReadPtr(arr, kOffIl2CppArrayElems + (size_t)i * 8);
+                        if (k == kart) return true;
+                    }
+                }
+            }
+        }
+    }
     return false;
 }
 
@@ -675,31 +725,69 @@ static void* ResolveDirectRva(uintptr_t rva, uint32_t expectInsn, const char* ta
     return va;
 }
 
+static void* ResolveMethodByShortClass(const char* cls, const char* method, int argc) {
+    if (!EnsureApi()) return nullptr;
+    void* k = FindClassNs("", cls);
+    if (!k) k = GetApi().FindClassByShortName(cls);
+    if (!k) return nullptr;
+    void* mi = GetApi().GetMethod(k, method, argc);
+    if (!mi) return nullptr;
+    void* fn = *reinterpret_cast<void**>(mi);
+    return OkPtr(fn) ? fn : nullptr;
+}
+
 static void ResolveDirectHelpers() {
     if (g_directResolveDone.load()) return;
+    const uint64_t now = Ppkdc1NowMs();
+    const uint64_t last = g_lastDirectResolveMs.load();
+    if (last != 0 && now - last < 2000) return;
+    g_lastDirectResolveMs.store(now);
     bool all = true;
+    // 本模拟器上 libil2cpp.so 走 houdini 翻译，/proc/self/maps 无 x 段 ⇒ FileOffToVa
+    // 必失败；RVA 不可用时改用 Il2Cpp API 按名取 MethodInfo->methodPointer 直调。
     if (!g_getEffectItemSys) {
         g_getEffectItemSys = reinterpret_cast<GetSystem_t>(
             ResolveDirectRva(kRvaGetEffectItemSys, kInsnGetSys, "get_EffectItemSys"));
+        if (!g_getEffectItemSys) {
+            g_getEffectItemSys = reinterpret_cast<GetSystem_t>(
+                ResolveMethodByShortClass("GameSystemBase", "get_EffectItemSys", 0));
+        }
         if (!g_getEffectItemSys) all = false;
     }
     if (!g_getKartSys) {
         g_getKartSys = reinterpret_cast<GetSystem_t>(
             ResolveDirectRva(kRvaGetKartSys, kInsnGetSys, "get_KartSys"));
+        if (!g_getKartSys) {
+            g_getKartSys = reinterpret_cast<GetSystem_t>(
+                ResolveMethodByShortClass("GameSystemBase", "get_KartSys", 0));
+        }
         if (!g_getKartSys) all = false;
     }
     if (!g_hasCharaItemBuff) {
         g_hasCharaItemBuff = reinterpret_cast<HasCharaItemBuff_t>(
             ResolveDirectRva(kRvaHasCharaItemBuff, kInsnHasCharaItemBuff, "HasCharaItemBuff"));
+        if (!g_hasCharaItemBuff) {
+            g_hasCharaItemBuff = reinterpret_cast<HasCharaItemBuff_t>(
+                ResolveMethodByShortClass("EffectItemSys", "HasCharaItemBuff", 2));
+        }
         if (!g_hasCharaItemBuff) all = false;
     }
     if (!g_removeCharaItemBuffs) {
         g_removeCharaItemBuffs = reinterpret_cast<RemoveCharaItemBuffs_t>(
             ResolveDirectRva(kRvaRemoveCharaItemBuffs, kInsnRemoveCharaItemBuffs,
                              "RemoveCharaItemBuffs"));
+        if (!g_removeCharaItemBuffs) {
+            g_removeCharaItemBuffs = reinterpret_cast<RemoveCharaItemBuffs_t>(
+                ResolveMethodByShortClass("EffectItemSys", "RemoveCharaItemBuffs", 3));
+        }
         if (!g_removeCharaItemBuffs) all = false;
     }
-    if (all) g_directResolveDone.store(true);
+    if (all) {
+        g_directResolveDone.store(true);
+        LOGI(TPL_LOG " direct helpers resolved by-name (eis=%p ks=%p has=%p rm=%p)",
+             (void*)g_getEffectItemSys, (void*)g_getKartSys,
+             (void*)g_hasCharaItemBuff, (void*)g_removeCharaItemBuffs);
+    }
 }
 
 // ============================================================================
@@ -746,48 +834,62 @@ static void MaintainDefenseBuff() {
 
     t_inMaintain = true;
     ResolveDirectHelpers();
-    if (g_getEffectItemSys && g_getKartSys) {
-        void* eis = g_getEffectItemSys();
-        void* kart = FindLocalPlayerKart();
-        if (!OkPtr(eis) || !OkPtr(kart)) {
-            if (!g_maintainMissLogged.exchange(true)) {
-                LOGI(TPL_LOG " defense maintain waiting: eis=%p kart=%p", eis, kart);
-            }
-        } else {
-            if (!g_maintainSeen.exchange(true)) {
-                void* d = Il2Cpp::ReadPtr(kart, kOffKartData);
-                int ct = OkPtr(d) ? Il2Cpp::ReadI32(d, kOffKartDataCarType) : -99;
-                int idx = OkPtr(d) ? Il2Cpp::ReadI32(d, kOffKartDataIndex) : -99;
-                LOGI(TPL_LOG " defense maintain: local kart=%p carType=%d index=%d",
-                     kart, ct, idx);
-            }
-            bool has = false;
-            if (g_hasCharaItemBuff) has = g_hasCharaItemBuff(eis, kart, kBuffAngelShield);
-            if (!has) {
-                bool granted = false;
-                if (g_origAddCharaItemBuff) {
-                    granted = g_origAddCharaItemBuff(
-                                  eis, kart, kart, kItemAngelShield, kBuffAngelShield,
+    void* eis = g_getEffectItemSys ? g_getEffectItemSys() : nullptr;
+    void* kart = FindLocalPlayerKart();
+    if (!OkPtr(eis) || !OkPtr(kart)) {
+        const uint64_t ld = g_lastMaintainDiagMs.load();
+        if (ld == 0 || now - ld >= 5000) {
+            g_lastMaintainDiagMs.store(now);
+            void* ks = g_getKartSys ? g_getKartSys() : nullptr;
+            LOGW(TPL_LOG " defense wait: effSysFn=%d kartSysFn=%d eis=%p ks=%p kart=%p",
+                 g_getEffectItemSys ? 1 : 0, g_getKartSys ? 1 : 0, eis, ks, kart);
+        }
+    } else {
+        if (!g_maintainSeen.exchange(true)) {
+            void* d = Il2Cpp::ReadPtr(kart, kOffKartData);
+            int ct = OkPtr(d) ? Il2Cpp::ReadI32(d, kOffKartDataCarType) : -99;
+            int idx = OkPtr(d) ? Il2Cpp::ReadI32(d, kOffKartDataIndex) : -99;
+            char cn[64]; SafeClassName(kart, cn, sizeof(cn));
+            LOGI(TPL_LOG " defense maintain: local kart=%p class=%s carType=%d index=%d",
+                 kart, cn, ct, idx);
+        }
+        bool has = false;
+        if (g_hasCharaItemBuff) has = g_hasCharaItemBuff(eis, kart, kBuffAngelShield);
+        const int hasI = has ? 1 : 0;
+        if (g_lastShieldHas.exchange(hasI) != hasI) {
+            LOGI(TPL_LOG " defense shield presence -> %d (hasFn=%d)", hasI,
+                 g_hasCharaItemBuff ? 1 : 0);
+        }
+        if (!has) {
+            bool granted = false;
+            if (g_origAddCharaItemBuff) {
+                granted = g_origAddCharaItemBuff(
+                              eis, kart, kart, kItemAngelShield, kBuffAngelShield,
+                              static_cast<float>(kShieldDurationSec), nullptr) != nullptr;
+            } else if (g_origBuffMgrAdd) {
+                void* bm = Il2Cpp::ReadPtr(eis, kOffEffectItemSysBuffMgr);
+                if (OkPtr(bm)) {
+                    granted = g_origBuffMgrAdd(
+                                  bm, kart, kart, kItemAngelShield, kBuffAngelShield,
                                   static_cast<float>(kShieldDurationSec), nullptr) != nullptr;
-                } else if (g_origBuffMgrAdd) {
-                    void* bm = Il2Cpp::ReadPtr(eis, kOffEffectItemSysBuffMgr);
-                    if (OkPtr(bm)) {
-                        granted = g_origBuffMgrAdd(
-                                      bm, kart, kart, kItemAngelShield, kBuffAngelShield,
-                                      static_cast<float>(kShieldDurationSec), nullptr) != nullptr;
-                    }
                 }
-                if (granted) {
-                    g_shieldGranted.store(true);
-                    const uint32_t n = g_shieldEnsure.fetch_add(1) + 1;
-                    if (n <= 3 || (n % 20) == 0) {
-                        LOGI(TPL_LOG " angel shield ensured #%u (dur=%ds)",
-                             n, kShieldDurationSec);
-                    }
-                } else {
-                    // BuffMgr 尚未就绪或创建失败：退避 5s，避免每 500ms 刷游戏侧错误日志
-                    g_lastShieldSyncMs.store(now + 4500);
+            }
+            if (granted) {
+                g_shieldGranted.store(true);
+                const uint32_t n = g_shieldEnsure.fetch_add(1) + 1;
+                if (n <= 10 || (n % 20) == 0) {
+                    LOGI(TPL_LOG " angel shield ensured #%u (dur=%ds)",
+                         n, kShieldDurationSec);
                 }
+            } else {
+                const uint64_t ld = g_lastMaintainDiagMs.load();
+                if (ld == 0 || now - ld >= 5000) {
+                    g_lastMaintainDiagMs.store(now);
+                    LOGW(TPL_LOG " angel shield grant FAILED (eis=%p kart=%p addOrig=%d mgrOrig=%d)",
+                         eis, kart, g_origAddCharaItemBuff ? 1 : 0,
+                         g_origBuffMgrAdd ? 1 : 0);
+                }
+                g_lastShieldSyncMs.store(now + 4500);
             }
         }
     }
@@ -881,6 +983,14 @@ static void* Hooked_AddCharaItemBuffImpl(const char* where, void* self, void* bu
     const bool defOn = g_defense.load();
     const bool targetLocal = IsLocalPlayerKart(buffOwner);
     const bool giverLocal = IsLocalPlayerKart(buffGiver);
+    const uint32_t callNo = g_buffCallLog.fetch_add(1) + 1;
+    if (defOn && (callNo <= 40 || targetLocal)) {
+        char tc[48], gc[48];
+        SafeClassName(buffOwner, tc, sizeof(tc));
+        SafeClassName(buffGiver, gc, sizeof(gc));
+        LOGI(TPL_LOG " buff-call[%s] #%u item=%d buff=%d tgtLocal=%d gvrLocal=%d tgt=%s gvr=%s",
+             where, callNo, itemType, buffType, targetLocal ? 1 : 0, giverLocal ? 1 : 0, tc, gc);
+    }
 
     if (defOn && targetLocal) {
         if (!IsSafeBuff(buffType) && (IsOffensiveBuff(buffType) || !giverLocal)) {
@@ -918,6 +1028,16 @@ static void* Hooked_BuffMgrAdd(void* self, void* buffOwner, void* buffGiver,
                                        g_origBuffMgrAdd);
 }
 
+static void LogStateCall(const char* name, void* self, bool enable) {
+    const uint32_t n = g_stateCallLog.fetch_add(1) + 1;
+    if (n <= 30) {
+        char cn[48];
+        SafeClassName(self, cn, sizeof(cn));
+        LOGI(TPL_LOG " state-call %s #%u enable=%d local=%d obj=%p class=%s",
+             name, n, enable ? 1 : 0, IsLocalPlayerKart(self) ? 1 : 0, self, cn);
+    }
+}
+
 static void LogStateBlocked(const char* name, bool enable) {
     const uint32_t n = g_stateBlocked.fetch_add(1) + 1;
     if (n <= 10 || (n % 20) == 0) {
@@ -927,6 +1047,7 @@ static void LogStateBlocked(const char* name, bool enable) {
 }
 
 static void Hooked_SetUFOState(void* self, bool enable, float coeff) {
+    LogStateCall("UFO", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("UFO", enable);
         enable = false;
@@ -936,6 +1057,7 @@ static void Hooked_SetUFOState(void* self, bool enable, float coeff) {
 }
 
 static void Hooked_SetWeakState(void* self, bool enable, float coeff) {
+    LogStateCall("WEAK", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("WEAK", enable);
         enable = false;
@@ -946,6 +1068,7 @@ static void Hooked_SetWeakState(void* self, bool enable, float coeff) {
 
 static void Hooked_ForceToAir(void* self, bool enable, float height,
                               float totalTime, float moveUpTime, bool calFalling) {
+    LogStateCall("AIR", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("AIR", enable);
         enable = false;
@@ -954,6 +1077,7 @@ static void Hooked_ForceToAir(void* self, bool enable, float height,
 }
 
 static void Hooked_SetBananaSkinState(void* self, bool enable, float duration) {
+    LogStateCall("BANANA", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("BANANA", enable);
         enable = false;
@@ -963,6 +1087,7 @@ static void Hooked_SetBananaSkinState(void* self, bool enable, float duration) {
 }
 
 static void Hooked_LightningStroke(void* self, bool enable, float time, bool autoRecover) {
+    LogStateCall("LIGHTNING", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("LIGHTNING", enable);
         enable = false;
@@ -973,6 +1098,7 @@ static void Hooked_LightningStroke(void* self, bool enable, float time, bool aut
 // NewNetKart override：调完 KartBase 后还会把原始 enable 转发给状态组件
 // [this+0x490]，所以必须在 override 入口就把 enable 改成 false。
 static void Hooked_NewNet_SetUFOState(void* self, bool enable, float coeff) {
+    LogStateCall("UFO(NewNetKart)", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("UFO(NewNetKart)", enable);
         enable = false;
@@ -983,6 +1109,7 @@ static void Hooked_NewNet_SetUFOState(void* self, bool enable, float coeff) {
 
 static void Hooked_NewNet_ForceToAir(void* self, bool enable, float height,
                                      float totalTime, float moveUpTime, bool calFalling) {
+    LogStateCall("AIR(NewNetKart)", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("AIR(NewNetKart)", enable);
         enable = false;
@@ -992,6 +1119,7 @@ static void Hooked_NewNet_ForceToAir(void* self, bool enable, float height,
 }
 
 static void Hooked_NewNet_SetBananaSkinState(void* self, bool enable, float duration) {
+    LogStateCall("BANANA(NewNetKart)", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("BANANA(NewNetKart)", enable);
         enable = false;
@@ -1001,6 +1129,7 @@ static void Hooked_NewNet_SetBananaSkinState(void* self, bool enable, float dura
 }
 
 static void Hooked_NewNet_LightningStroke(void* self, bool enable, float time, bool autoRecover) {
+    LogStateCall("LIGHTNING(NewNetKart)", self, enable);
     if (enable && g_defense.load() && IsLocalPlayerKart(self)) {
         LogStateBlocked("LIGHTNING(NewNetKart)", enable);
         enable = false;
@@ -1014,6 +1143,26 @@ static void Hooked_SetItemSyncProxy(void* self, int proxyType) {
                      : (proxyType == 0) ? "NetProxy" : "Unknown";
     LOGI(TPL_LOG " ItemSync proxy = %s (%d)", name, proxyType);
     if (g_origSetSyncProxy) g_origSetSyncProxy(self, proxyType);
+}
+
+static void Hooked_OnItemChangeBuffStatus(void* self, int reason, PpPropBuffInfo info,
+                                         int itemType, int reasonItemType,
+                                         void* targetChara, void* itemOwner, bool cancel) {
+    const bool defOn = g_defense.load();
+    const bool tgtLocal = IsLocalPlayerKart(targetChara);
+    const bool ownerLocal = IsLocalPlayerKart(itemOwner);
+    const uint32_t n = g_statusCallLog.fetch_add(1) + 1;
+    if (defOn && (tgtLocal || n <= 25)) {
+        char tc[48];
+        SafeClassName(targetChara, tc, sizeof(tc));
+        LOGI(TPL_LOG " buffstatus #%u reason=%d item=%d ritem=%d buffType=%d buffID=%d dur=%d cancel=%d tgtLocal=%d ownerLocal=%d tgt=%s",
+             n, reason, itemType, reasonItemType, info.buffType, info.buffID,
+             info.duration, cancel ? 1 : 0, tgtLocal ? 1 : 0, ownerLocal ? 1 : 0, tc);
+    }
+    if (g_origOnItemChangeBuffStatus) {
+        g_origOnItemChangeBuffStatus(self, reason, info, itemType, reasonItemType,
+                                     targetChara, itemOwner, cancel);
+    }
 }
 
 static const HookSlot kSlots[] = {
@@ -1059,6 +1208,9 @@ static const HookSlot kSlots[] = {
     {"ItemSyncSys.SetItemSyncProxy", kRvaSetSyncProxy, kInsnSetSyncProxy,
      "", "ItemSyncSys", "SetItemSyncProxy", 1,
      (void*)Hooked_SetItemSyncProxy, (void**)&g_origSetSyncProxy, true},
+    {"ItemSyncSys.OnItemChangeBuffStatus", 0x3DCB99Cu, 0xD10243FFu,
+     "", "ItemSyncSys", "OnItemChangeBuffStatus", 7,
+     (void*)Hooked_OnItemChangeBuffStatus, (void**)&g_origOnItemChangeBuffStatus, true},
 };
 
 // ============================================================================
@@ -1161,15 +1313,22 @@ void Ppkdc1_Tick(const bool* features, const int* values) {
     }
 
     if (!g_libReady.load() && isLibraryLoaded(TPL_TARGET_LIB)) {
-        InstallFaultGuard();
-        g_libReady.store(true);
-        LOGI(TPL_LOG " lib ready (via Tick fallback)");
+        uint64_t seen = g_libSeenMs.load();
+        if (seen == 0) {
+            g_libSeenMs.store(Ppkdc1NowMs());
+        } else if (Ppkdc1NowMs() - seen >= 10000000ULL) {
+            InstallFaultGuard();
+            g_libReady.store(true);
+            LOGI(TPL_LOG " lib ready (via Tick fallback after 10s delay)");
+        }
     }
-    SyncHooks();
-    if (AnySpeedFeatureOn()) {
-        ResolveSetTimeScale();
-    } else {
-        RestoreTimeScaleOnce();
+    if (g_libReady.load()) {
+        SyncHooks();
+        if (AnySpeedFeatureOn()) {
+            ResolveSetTimeScale();
+        } else {
+            RestoreTimeScaleOnce();
+        }
     }
 }
 
