@@ -1,7 +1,8 @@
 /* ================================================================
- *  蛋壳战机 1.1.8 / 私服 1.2.1 (vc35) — 星光 Mod
- *  私服 1.2.1 通过 Android_dkzjsf.mk 的 DKZJ_TARGET_1_2_1 选择新锚点；
- *  官方/旧私服 1.1.8 仍走原锚点（同一份源码，两个版本表）。
+ *  蛋壳战机 1.1.8 / 1.2.1 / 国服 1.6.0 (vc71) — 星光 Mod
+ *  国服 1.6.0 走 Android_dkzj160.mk 的 DKZJ_TARGET_1_6_0；
+ *  1.2.1 走 Android_dkzjsf.mk / Android_dkzj121.mk 的 DKZJ_TARGET_1_2_1；
+ *  官方/旧私服 1.1.8 仍走原锚点（同一份源码，三个版本表）。
  *
  *  固定 file offset 只适用于 1.1.8。RVA = file offset + 0x4000。
  *
@@ -64,8 +65,26 @@ constexpr int kMaxDiagnosticLogs = 32;
 constexpr uint32_t kMaxCandLogs = 200;
 
 // 蛋壳战机 libil2cpp file offsets. RVA = file offset + 0x4000.
-// 1.2.1 与 1.1.8 的 code layout 不同；由 Android_dkzjsf.mk 选择 1.2.1 表。
-#if defined(DKZJ_TARGET_1_2_1)
+// 1.6.0 / 1.2.1 / 1.1.8 的 code layout 各不相同，由私有 mk 选择版本表。
+#if defined(DKZJ_TARGET_1_6_0)
+// 国服 1.6.0 (vc71, taptap): libil2cpp sha256 f931455f… / metadata addae974…
+// 锚点由 06_dumped/蛋壳战机/il2cpp_dump_1.6.0/dump.cs 全量重定位。
+constexpr uintptr_t kFileEntityCharacterChangeHp = 0x7166970;   // RVA 0x716A970
+constexpr uintptr_t kFileCheckAndPlayVideo = 0x7FEF270;         // RVA 0x7FF3270
+constexpr uintptr_t kFilePostProcessLearnedSkill = 0x73F6A70;   // RVA 0x73FAA70
+constexpr uintptr_t kFileAddSkillToCharacter = 0x73E6180;       // RVA 0x73EA180
+constexpr uintptr_t kFileGetSkillMain = 0x6D6FE44;              // RVA 0x6D73E44
+constexpr uintptr_t kFileGameGetTable = 0x7DB97A4;              // RVA 0x7DBD7A4
+constexpr uintptr_t kFileSetShowSkillsRandom = 0x7203220;       // RVA 0x7207220
+constexpr uintptr_t kFileSetShowSkillsAngle = 0x813D224;        // RVA 0x8141224
+constexpr uintptr_t kFileSetShowSkillsContract = 0x82649B0;     // RVA 0x82689B0
+constexpr uintptr_t kFileSetShowSkillsPunchboard = 0x87618D4;   // RVA 0x87658D4
+constexpr uintptr_t kFileIsNeedUploadSaveData = 0x7C958B4;      // RVA 0x7C998B4
+constexpr uintptr_t kFileHurtBaseFinalizeAttackResult = 0x723FE8C;  // RVA 0x7243E8C
+constexpr uintptr_t kFileEntityHeroSetCurrentHp = 0x7226A00;    // RVA 0x722AA00
+constexpr uintptr_t kFileAdsMgrCheckAndPlayVideo = 0x469EA58;   // RVA 0x46A2A58
+constexpr size_t kOffCharCurrentHp = 0x198;    // EntityCharacter._currentHp (1.6.0)
+#elif defined(DKZJ_TARGET_1_2_1)
 // 私服 1.2.1 (vc35): libil2cpp sha256 ff308eea… / metadata def5f032…
 constexpr uintptr_t kFileEntityCharacterChangeHp = 0x6D1B118;   // RVA 0x6D1F118
 constexpr uintptr_t kFileEntityHeroChangeHp = 0x6E13D30;        // RVA 0x6E17D30
@@ -104,12 +123,15 @@ constexpr size_t kOffCharCurrentHp = 0x198;    // EntityCharacter._currentHp (1.
 #endif
 constexpr uint32_t kInsnIsNeedUploadSaveData = 0xA9BE57FE;
 constexpr uint32_t kInsnHurtBaseFinalizeAttackResult = 0xF81D0FFE;
-constexpr size_t kOffHurtEntity = 0x60;        // HurtBase.Entity（被击中方）
 constexpr int64_t kFpRawOne = 65536;           // FP.RAW_ONE
 constexpr uint32_t kInsnEntityHeroSetCurrentHp = 0xF81D0FFE;
 constexpr uint32_t kInsnAdsMgrCheckAndPlayVideo = 0xD10183FF;
 
+#if defined(DKZJ_TARGET_1_6_0)
+constexpr uint32_t kInsnEntityCharacterChangeHp = 0xF81B0FFE;
+#else
 constexpr uint32_t kInsnEntityCharacterChangeHp = 0xA9BB6FFE;
+#endif
 constexpr uint32_t kInsnEntityHeroChangeHp = 0xF81D0FFE;
 constexpr uint32_t kInsnPostProcessLearnedSkill = 0xD10303FF;
 constexpr uint32_t kInsnCheckAndPlayVideo = 0xA9BC67FE;
@@ -120,7 +142,6 @@ constexpr uint32_t kInsnSetShowSkills = 0xF81D0FFE;
 // List.items 0x10 / List.size 0x18 / 数组 length 0x18 / 数组 data 0x20 /
 // Skill_Main.UpgradeSkillId 0x30（LocalModels.Bean，另有 UpgradeSkillId_B 0x150 未用）
 constexpr size_t kOffHrsAllSkills = 0x58;
-constexpr size_t kOffHrsRandomSkillResult = 0x88;
 constexpr size_t kOffRandomSkillShowSkills = 0x60;
 constexpr size_t kOffListItems = 0x10;
 constexpr size_t kOffListSize = 0x18;
@@ -140,11 +161,21 @@ constexpr size_t kOffSkillUnlockUpgradeId = 0x158;
 constexpr size_t kOffSkillRepeatSkills = 0x168;
 
 // RandomSkillResult (HotFix.BattleLogic) 其余字段：诊断用
-constexpr size_t kOffRandomSkillType = 0x28;
 constexpr size_t kOffRandomSkillAllSkills = 0x30;
 constexpr size_t kOffRandomSkillOwnSkills = 0x58;
 constexpr size_t kOffRandomSkillLastSel = 0x70;
 constexpr size_t kOffRandomSkillNeedSelect = 0x74;
+
+// 1.6.0 的 HeroComponentRandomSkill / HurtBase 字段整体后移（dump.cs 实测）。
+#if defined(DKZJ_TARGET_1_6_0)
+constexpr size_t kOffHurtEntity = 0x78;            // HurtBase.Entity
+constexpr size_t kOffHrsRandomSkillResult = 0x98;  // HeroComponentRandomSkill._randomSkillResult
+constexpr size_t kOffRandomSkillType = 0x44;       // RandomSkillResult.SkillType
+#else
+constexpr size_t kOffHurtEntity = 0x60;
+constexpr size_t kOffHrsRandomSkillResult = 0x88;
+constexpr size_t kOffRandomSkillType = 0x28;
+#endif
 
 std::atomic<bool> g_libReady{false};
 std::mutex g_hookMutex;
@@ -182,7 +213,13 @@ std::atomic<int64_t> g_lastStealMs{0};
 
 std::atomic<bool> g_il2cppRuntimeUp{false};
 
+#if defined(DKZJ_TARGET_1_6_0)
+// 1.6.0 起 EntityCharacter.ChangeHp 增加 HurtAttackerType 参数；
+// EntityHero 不再 override ChangeHp（dump.cs 全表仅此一个 ChangeHp）。
+typedef void (*ChangeHpFn)(void* self, int64_t hp, int32_t attackerType, void* method);
+#else
 typedef void (*ChangeHpFn)(void* self, int64_t hp, void* method);
+#endif
 typedef void (*PostProcessLearnedSkillFn)(void* self, void* entity, int32_t skillId,
                                           void* skillData, bool addToComponent,
                                           void* heroSkill, void* method);
@@ -528,6 +565,51 @@ void ResetHeroDepth() {
     t_heroDepth = 0;
 }
 
+#if defined(DKZJ_TARGET_1_6_0)
+// 1.6.0：EntityHero 不再 override ChangeHp，无法用「进入英雄 ChangeHp 时打深度标记」
+// 区分英雄与敌人。改为按运行时类名判定（与 VictimIsHero 同一套命名约定）。
+bool ObjectClassHas(void* obj, const char* sub) {
+    if (!OkPtr(obj) || !sub || !*sub) return false;
+    auto& api = Il2Cpp::GetApi();
+    if (!api.object_class || !api.class_name) return false;
+    void* klass = api.object_class(obj);
+    if (!klass) return false;
+    const char* name = api.class_name(klass);
+    return name && strstr(name, sub) != nullptr;
+}
+
+void Hooked_EntityCharacter_ChangeHp_160(void* self, int64_t hp, int32_t attackerType,
+                                         void* method) {
+    g_il2cppRuntimeUp.store(true, std::memory_order_release);
+    if (!g_origEntityCharacterChangeHp) return;
+
+    int64_t adjustedHp = hp;
+    if (ObjectClassHas(self, "Hero")) {
+        if (g_godMode.load(std::memory_order_relaxed) && hp < 0) {
+            adjustedHp = 0;
+            const uint32_t hit = g_godHits.fetch_add(1, std::memory_order_relaxed);
+            if (hit < kMaxDiagnosticLogs) {
+                LOGI(DKZJ_LOG " god blocked hero hp delta=%lld",
+                     static_cast<long long>(hp));
+            }
+        }
+    } else if (hp < 0 && !g_dmgAtkHookLive.load(std::memory_order_relaxed)) {
+        // 兜底路径：攻击结算挂点（HurtBase.FinalizeAttackResult）没装上时才在扣血处乘倍率。
+        const int multiplier = ClampAttackMultiplier(
+            g_attackMultiplier.load(std::memory_order_relaxed));
+        if (multiplier > 1) {
+            adjustedHp = SaturatingScaleNegative(hp, multiplier);
+            const uint32_t hit = g_damageHits.fetch_add(1, std::memory_order_relaxed);
+            if (hit < kMaxDiagnosticLogs) {
+                LOGI(DKZJ_LOG " attack x%d hpdelta %lld -> %lld",
+                     multiplier, static_cast<long long>(hp),
+                     static_cast<long long>(adjustedHp));
+            }
+        }
+    }
+    g_origEntityCharacterChangeHp(self, adjustedHp, attackerType, method);
+}
+#else
 void Hooked_EntityHero_ChangeHp(void* self, int64_t hp, void* method) {
     g_il2cppRuntimeUp.store(true, std::memory_order_release);
     if (!g_origEntityHeroChangeHp) return;
@@ -569,6 +651,7 @@ void Hooked_EntityCharacter_ChangeHp(void* self, int64_t hp, void* method) {
     }
     g_origEntityCharacterChangeHp(self, adjustedHp, method);
 }
+#endif
 
 int ReadShowSkillIds(void* hrs, int32_t* out, int capacity) {
     if (!OkPtr(hrs) || !out || capacity <= 0) return 0;
@@ -1363,10 +1446,16 @@ const HookSlot kHookSlots[] = {
         "HotFix.BattleLogic",
         "EntityCharacter",
         "ChangeHp",
+#if defined(DKZJ_TARGET_1_6_0)
+        2,
+        reinterpret_cast<void*>(Hooked_EntityCharacter_ChangeHp_160),
+#else
         1,
         reinterpret_cast<void*>(Hooked_EntityCharacter_ChangeHp),
+#endif
         reinterpret_cast<void**>(&g_origEntityCharacterChangeHp),
     },
+#if !defined(DKZJ_TARGET_1_6_0)
     {
         "EntityHero.ChangeHp",
         kFileEntityHeroChangeHp,
@@ -1378,6 +1467,7 @@ const HookSlot kHookSlots[] = {
         reinterpret_cast<void*>(Hooked_EntityHero_ChangeHp),
         reinterpret_cast<void**>(&g_origEntityHeroChangeHp),
     },
+#endif
     // ── 卡密包挂点对齐（1.1.8 新增；见 03_卡密包挂点还原与1.1.8映射_20261014.md）──
     {
         "HurtBase.FinalizeAttackResult",

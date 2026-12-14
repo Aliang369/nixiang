@@ -82,7 +82,7 @@
 | [伊莫](games/伊莫.md) | 2026-11-21 | ✅ 1.1.0 星空版六项全通：移速走原生 il2cpp（SetVelocity 目标速度×N，锚点 speed native ok）；秒杀(多重命中)/无敌/跳跃/体力/瞬移均用户实测 |
 | [冒险战争](games/冒险战争.md) | 2026-11-21 | ✅ 1.1.036/vc7 星光版（game_id=mxzz，包 com.mxzz.zbml）：HybridCLR 程序集离线 IL 补丁 + 外科 zip 组装，秒杀/无敌挂 ClientLife::set_HP + LogicRecord_HPValue::PerformDoRecord + 死亡拦截；**正式包＝b11**（用户 2026-11-21 定案）sha256 447b4f0f… / md5 7ef6774b…（1,519,809,682 B），存于 08_output/冒险战争；b16 文件已丢失不入库；真机战斗表现未记录（not_proven） |
 | [墨守孤城](games/墨守孤城.md) | 2026-11-21 | ✅ ⛔ 收尾：Unity DOTS+Burst+HybridCLR 三层封死注入面，四项功能未实现；已出可玩包，全部地址/坑位已归档 |
-| [蛋壳战机](games/蛋壳战机.md) | 2026-11-21 | ✅ 国服1.2.1(vc44) 收官：唯一正式包 bafd52ca…（sha256 eb304dacff35…）双机已装，TapTap改包法，四项功能用户终审PASS |
+| [蛋壳战机](games/蛋壳战机.md) | 2026-11-21 | ✅ 国服1.6.0(vc71) 收官：正式包 md5 282e5996…、雷电已装、TapTap改包法、四项功能用户终审PASS |
 | [霸海争锋](games/霸海争锋.md) | 2026-11-21 | ✅ 1.1.036 b8 已交付：用户真机实测无敌/秒杀可用且敌人不生效（2026-11-14 03:24 终审） |
 | [999秒幸存者](games/999秒幸存者.md) | 2026-11-15 | ✅ V0.0866/vc866 星光版六项收官（用户 L3：全部功能正常）：无敌(hpcheck+enemyhurt/enemyhurtnotnac 拦截)/伤害倍率(nmhurte dimmul)/移速(player.move stat.sp)/解锁皮肤(onelock.haveac)/无限券(数据型 sd.unlockcoupon=0xBC=9999)/免广告(getadcheck 保链→LoadRewardAd 拦下直调 reward)；正式包 md5 77ee50fc…（95,421,205 B，so 044fdc0e→e8f37696）；真机 arm64 实测，雷电 houdini 下 RVA hook 不可用（so 全段 r--） |
 | [宝石战争](games/宝石战争.md) | 2026-11-10 | ✅ 热更 1.0.0.15 星空版替换（md5 dfc6a705，526,663,187B）：真机星光包当底包 + 3 个官方增量；4 锚点全命中、142 资产=3 增量+139 底包（140 项 hash 与底包一致）；覆盖安装保数据、外部 HotUpdate 清零；预检 PASS_TO_HUMAN，G2 ✓（用户「功能都没问题了」） |
