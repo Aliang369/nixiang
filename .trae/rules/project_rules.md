@@ -10,5 +10,5 @@ alwaysApply: true
 
 按需来源（正文各自唯一）：
 
-- **路由表唯一正文＝`AGENTS.md` §7「现行专题文档与历史归档指针」**（本文件不复制该表，避免两处维护后漂移）。
+- **路由表唯一正文＝`AGENTS.md` §7「指针、下移纪律与授权范围」**（本文件不复制该表，避免两处维护后漂移）。
 - 快速记忆：通用政策 → `AGENTS.md`；机械管线 → `04_scripts/_common/stages.md`；接手/日常/工具 → `PLAYBOOK.md` / `WORKFLOW.md` / `TOOLBOOK.md`；技能索引 → `skill/SKILL.md`；当前状态 → `10_docs/_state/current.md` → `games/{游戏}.md`；历史与变更经过 → `10_docs/_state/规范变更日志.md`。

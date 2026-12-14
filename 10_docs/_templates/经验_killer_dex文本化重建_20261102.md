@@ -9,7 +9,7 @@ targets: "skill/re-analyze/login/taptap-web-login.md#现行口径 / 10_docs/_tem
 approved_by: user（2026-12-01 会话指令「只需要1就可以」）
 approved_at: 2026-12-01
 approval_ref: "skill/re-analyze/login/taptap-web-login.md#killer（B 轨运行时签名替换）的资产形态"
-merged_commit: 随 2026-12-01 爆裂防线 1.03.01 提交
+merged_commit: 518ec044109f2243870515ea48dd7a9bce5a7557
 ---
 
 # 经验候选卡：killer dex 的「文本源码化 + 构建机烘焙」可复现方案
