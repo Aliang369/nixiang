@@ -2,6 +2,6 @@
 pkg|com.tencent.tmgp.WePop
 menu_load|StarryMagic
 menu_shown|native menu shown
-hook_hit|\[Ppkdc1\].*(hooked|defense blocked)
+hook_hit|\[Ppkdc1\].*(hooked|defense (replace|buff|state)-block|angel shield ensured)
 auth_fail|renew auth fail
 auth_ok|auth game_id synced
