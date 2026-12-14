@@ -115,7 +115,7 @@ jadx -d 03_decompiled/{游戏名}/jadx_{版本}/ 02_apks/{游戏名}/{游戏名}
 ### C2. 对照包抓点（优先）
 
 ```
-1. 基线快照：dump shared_prefs + 菜单功能名（**以用户提供的截图/口述为准**；AI 不自行 `screencap`，见 `AGENTS.md` §4「真机交互零截图」）
+1. 基线快照：dump shared_prefs + 菜单功能名（**以用户提供的截图/口述、或已获授权的只读截图/界面树为准**；无授权不自行截屏；界面只作可见状态观察，见 `AGENTS.md` §4「设备交互的授权与取证分层」）
 2. 逐项 ON → dump shared_prefs → 差分 → 功能名 ↔ prefs key ↔ value
 3. 全开 → BSS dump（dump_binge_shell_mem.sh）→ 提取：
    - Cocos JS：evalString 拼接的明文 JS payload

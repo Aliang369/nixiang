@@ -811,7 +811,7 @@ bash 04_scripts/_common/code_locate.sh <文件> '<正则>' --ctx 3
 
 **推论**：
 
-1. 大文件（>1000 行，如 `Games/nhsy2Mod.cpp` 4008 行）**禁止整读、禁止 heredoc 整文件重写**。整文件重写会同时冲掉并行改动，也是读戳失效的根源。
+1. 大文件（如 `Games/nhsy2Mod.cpp` 4008 行）**先定位再读相关片段，不整份复读；禁止 heredoc 整文件重写**（会冲掉并行改动，也是读戳失效的根源）。
 2. 撞到 `file changed since it was read`，正确反应是**重新 `read` 再 `edit`**；把 `old_string` 加长硬试会升级成 `matched N times`。
 3. 允许的例外：纯追加（`cat >> 文档 <<EOF`、`>> 台账`）不需要读戳，但同一轮内不要再对同一文件用 `edit`。
 4. 这条纪律的机器观测口：`python3 04_scripts/_common/session_stats.py` 会统计 edit 报错类型与热点文件；edit 失败率 >5% 即为违规信号。

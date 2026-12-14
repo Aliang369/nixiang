@@ -316,17 +316,12 @@ tar -xf out.tar -C <dest>
   - `adb shell ls /data/system/dropbox/`（闪退归因：`data_app_crash`=Java 层、`data_app_native_crash`=native 层，分开计数）
 - 迭代收敛后把最终 so 指纹与验证结论落 10_docs 游戏文档
 
-### 人工测试时序（铁律：行为证据以人的反馈为第一来源）
+### 测试与验收时序（2026-12-14 起：授权范围内可先自测，人工保留终审）
 
-```
-AI 装好包 → 告知用户「请测试 X 功能，测完告诉我结果」→ 停下等待（不发指令不抓日志不下结论）
-  ├─ 用户反馈"正常" → 收官/下一阶段（不需要主动抓日志复查——人的确认就是行为证据）
-  └─ 用户反馈"有问题" → 这时才抓 logcat/dropbox 诊断
-```
-
-- **等待期间 AI 唯一允许的主动动作**：被动崩溃监控（只看 `data_app_crash`/`data_app_native_crash`/ANR 关键字是否出现——这是异常哨兵，不是功能验证）
-- 禁止：轮询业务日志行、基于"日志里还没出现 X"幻想出错、人没测完就先动手改代码
-- **自动化点击同理禁止**：人不测试而 AI 用 `adb input tap` 瞎猜坐标点界面=低价值高污染（点错状态污染+行为特征异常）。行为验证=人的职责；AI=日志监控+异常诊断。真要 UI 自动化必须先建专门基建（uiautomator/accessibility）并作为管线阶段接入，不允许临场发挥
+- 授权范围内 AI 可先跑已接入的 L2 自动预检/只读取证；有当轮设备授权且 CUA/无障碍/管线基建已接入时，可做**可逆** UI 导航，用截图/界面树证明可见状态，用 `logcat`/探针/行为证据证明功能生效；不靠猜坐标，截图不单独当生效证明。
+- **游戏级更严约束优先**（例如单游戏明确「别控制屏幕」）：这类游戏不做任何屏幕控制，只走日志/`/proc`/frida 取证。
+- 需要人工实测时，说明测什么/成功标志/看哪条证据再等待；等待期间不轮询业务日志、不臆测故障、不抢改代码，只允许被动崩溃哨兵（`data_app_crash`/`data_app_native_crash`/ANR）。用户回「正常」即按约定收官，不主动复查业务日志；「有问题」才抓 logcat/dropbox。
+- 需要用户配合用操作请求卡最小一组，能自动化完成的不再请用户代点；以有区分力实验为准，**无信息增益即停**。人工保留终审、不可逆操作与主观验收。
 
 ## 收官口令（用户说「收尾+正式包+清理+git」时，AI 展开此清单）
 
@@ -438,14 +433,13 @@ AI 装好包 → 告知用户「请测试 X 功能，测完告诉我结果」→
 
    **三条共享文件硬规则（2026-09-30 补，勇士之心收官实际踩过，提交 `9aed48b9` 混入他会话 17 行 → `7d5e331c` 修正）**：
 
-   a. **共享文件禁止路径级 add**：`mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic/sign/SignSpoof.java`、`10_docs/_state/current.md`、`10_docs/_state/底包再获取台账.md` 是多会话同时改的文件。
+   a. **共享文件禁止路径级 add**：`10_docs/_state/current.md`、`10_docs/_state/底包再获取台账.md` 是多会话同时改的文件（`SignSpoof.java` 已于 2026-10-28 删除，不得再作示例/路径）。
    只能先内容级暂存再提交：
    ```bash
-   python3 04_scripts/_common/stage_shared_file.py \
-     --path mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic/sign/SignSpoof.java \
-     --drop-block '伊莫 官方原版::^\s+"[A-Za-z0-9+/=]+";\s*$' \
-     --drop-pattern 'YIMO_' --assert-absent 伊莫
-   bash 04_scripts/_common/archive_scoped_git.sh --staged-only --message "…" --path <同名文件>
+   # 内容级暂存：只把本会话的块写进索引，他人改动原样留在工作区
+   python3 04_scripts/_common/stage_shared_file.py --path <共享文件> \
+     --drop-block '<标记>::<块首正则>' --drop-pattern '<唯一标记>' --assert-absent <他人标记>
+   bash 04_scripts/_common/archive_scoped_git.sh --staged-only --message "…" --path <共享文件>
    ```
    `archive_scoped_git.sh` 已内置硬门禁：共享文件存在未暂存改动时，路径级 add 直接 exit 1 并给出上面两条命令。
    `stage_shared_file.py` 只写索引、不动工作区（他人改动原样留在工作区），并自带**截断语句门禁**：被丢弃的行若以 `= + , ( \` 结尾且下一行被保留，报错 exit 4（防只按标记串丢弃、留下他人无标记续行）。
@@ -514,25 +508,27 @@ native 自读）、热重载做法、四条验收与可 grep 的日志锚点都�
   - 2026-10-15 实例二（规范去重：弱模型旧规则退役）：新指纹 `pipeline_sh_sha256=bf5eac4f6eee1da7ce1fb737d42e7bb32a98366733394f94e0f00c14b2a3aebd`（旧 `5efdea57…`）。改动**仅注释与 3 处 die 提示文案**（把原先按模型档次划分的「禁改」表述改成模型无关的变更纪律，指向本节），已用「剥注释逐行比对」证明可执行代码零差异；指纹门禁正/负例实测：刷新后 `status --brief` rc=0、把 lock 改成全 0 后 die `rc=1`。
 
 
-## 装机预检与验收阶梯（2026-10-27 从 `AGENTS.md` §6 移入，原文保留）
+## 装机预检与验收阶梯（2026-10-27 从 `AGENTS.md` §6 移入；2026-12-14 同步 L3 措辞）
 
-- **装机预检闸门＋验收阶梯 L1/L2/L3**（`04_scripts/_common/`）：装机后、用户上手前先 `bash 04_scripts/_common/post_install_precheck.sh --game <游戏>`（机器只管装机层证据：包在不在、启动崩不崩、菜单 so 加载与弹出、授权墙发卡、空转不崩），**预检全过才请用户上手；挂了直接出 A/B 判定，不消耗用户实测轮**。三层走**同一个包**（同 so、同签名）：**L1 静态**（AI 出包前不碰设备；`check_release_clean.sh --tag <tag>` + 本地产物与包内 so md5 一致 + 菜单串自检）／**L2 机器**（AI 全自动跑模拟器：装机→预检→`flight_recorder.sh` 冷启→`device_profile.sh` 三行自检，自判 PASS/FAIL，**不打扰用户、不消耗实测轮**，通过也**不构成**再测理由）／**L3 人工**（用户唯一终审，AI 只发操作请求卡 + 收 logcat 定案）。**禁止为模拟器单独出包**；设备差异一律落运行时判据（`hook-rules.md` §31）。涉及 `libil2cpp` 基址/hook 的游戏装机前先 `device_profile.sh`（报告落 `_state/设备画像/<serial>.md`，rc=2 判据异常**就不装机**）；游玩取证、标记与切片见 `TOOLBOOK.md` 与 `hook-rules.md`。
+- **装机预检闸门＋验收阶梯 L1/L2/L3**（`04_scripts/_common/`）：装机后、用户上手前先 `bash 04_scripts/_common/post_install_precheck.sh --game <游戏>`（机器只管装机层证据：包在不在、启动崩不崩、菜单 so 加载与弹出、授权墙发卡、空转不崩），**预检全过才请用户上手；挂了直接出 A/B 判定，不消耗用户实测轮**。三层走**同一个包**（同 so、同签名）：**L1 静态**（AI 出包前不碰设备；`check_release_clean.sh --tag <tag>` + 本地产物与包内 so md5 一致 + 菜单串自检）／**L2 机器**（AI 全自动跑模拟器：装机→预检→`flight_recorder.sh` 冷启→`device_profile.sh` 三行自检，自判 PASS/FAIL，**不打扰用户、不消耗实测轮**，通过也**不构成**再测理由）／**L3 人工终审**（用户保留最终验收；授权范围内 AI 可先用 CUA/无障碍/管线基建做可逆 UI 观察/导航并收 logcat、截图、界面树证据再交用户终审；单游戏更严约束优先）。**禁止为模拟器单独出包**；设备差异一律落运行时判据（`hook-rules.md` §31）。涉及 `libil2cpp` 基址/hook 的游戏装机前先 `device_profile.sh`（报告落 `_state/设备画像/<serial>.md`，rc=2 判据异常**就不装机**）；游玩取证、标记与切片见 `TOOLBOOK.md` 与 `hook-rules.md`。
 
-## 会话规模与效率阈值（2026-10-27 从 `AGENTS.md` §6 移入，原文保留）
+## 会话交接与协作节奏（2026-12-14 起；旧固定 KPI 退役）
 
-- **会话规模、切点与效率硬指标**（长正文与实测数据在 `10_docs/_state/规范变更日志.md`）：单会话机械行为预算 ≈600 次工具调用 / ≈40 次装机 / ≈150K prune 阴影 token，任一触顶即**交接**（把「已确认事实 / 未决问题 / 下一步 / 证据落点」写进 `games/{游戏}.md` 后开新会话，不硬撑）。① 同一 step 内**下一步动作不依赖其返回**的独立调用必须合并发出（阈值 calls/step ≥1.6、单发占比 <60%）；② 子代理只用于「可独立落盘的深度探查」，不派「帮我统计 / 帮我找文件」类；**子代理不可访问会话历史工具（`session_event_search`/`session_event_read`/`session_trace` 等）——依赖会话历史/上下文的探查（含会话重建）必须主代理自己做，派给子代理必空转**（2026-10-18 实测 3/3 子代理在会话工具处失败、历史决策官会话子代理单条回传仅 53 字符）；③ 子代理回报只允许「结论 ≤20 行 + 落盘路径 + 行数/md5 + 未闭环项」，**单条入父 ≤3,000 字符**；④ 同一共享文件被触达 >10 次、或连续 3 个 step 单发，即先 `compress` / 写交接再继续；`compress` 触发点前移到上下文 ≈90 K，一个压缩条目只装一个主题；同一状态文件每会话触达 ≤4 次（结论变化 + 收尾各一次）。
+- **会话交接**：上下文/成本接近承受边界、或交接后更可靠时，把「已确认事实 / 未决问题 / 下一步 / 证据落点」写状态文件（`_state/games/{游戏}.md`）再交接。旧 600 调用/40 装机/150K prune token、calls/step≥1.6、单发<60%、90K compress、同一共享文件>10 次、状态文件每会话≤4 次等指标均按旧 harness 拟合，**已退役，不作硬指标**。
+- **并行与批次**：独立的只读/无依赖调用宜合并并发，依赖链串行；不为凑 calls/step 拆并调用。
+- **子代理**：可派独立只读盘点/统计/找文件/核验/落盘探查，给足路径/范围/停止条件；不要把父会话历史当作子代理默认可见——要继承上下文用支持 fork 的入口，或把上下文写进 brief；回报给「结论＋关键证据（file:line/命令/判据）＋落盘路径＋未闭环项」，证据多先落盘、正文精简，不设 ≤20 行/≤3000 字符硬上限；主代理复核关键证据并做合并决策。
 
-## 入口 §5/§6 细则正文（2026-11-10 从 `AGENTS.md` 下移，原文保留）
+## 入口 §5/§6 细则正文（2026-11-10 从 `AGENTS.md` 下移；2026-12-14 精简）
 
 > `AGENTS.md` §5/§6 只留强制句 + 指向本节的指针。**改这些细则改本节，不要回填入口**（§1「入口增量纪律」）。
 > 下移理由：这些条目全部由脚本或固定动作执行，属于"怎么敲命令"而非"能做什么"；入口保留"必须/禁止"即可。
 
-### A. 读取体量纪律（原 `AGENTS.md` §5）
+### A. 读取纪律（原「读取体量纪律」；2026-12-14 阈值退役）
 
-- KB 级可整读：`10_docs/_state/games/{游戏}.md`、`skill/**/*.md`、`04_scripts/{游戏}/*.sh`。
-- MB / KB-heavy 级**禁整读**：`06_dumped/**/dump.cs`、`meta/dump_all.txt`、`pipeline.log`、原始 logcat —— 一律 `rg -n -m <N>` 或 `sed -n 'A,Bp'` 切片；metadata 清单只按 TYPE/类名片段取值。
-- **禁止 `cat 04_scripts/{游戏}/pipeline.json`**（会把历史阶段一起灌入），只取目标 stage。`git status` / `git diff` 必须带游戏 pathspec，禁止裸跑后自行过滤。
-- **阈值**：同一 dump 每轮 grep ≤10 次、单条工具结果 ≤8 KB；长脚本/模板（`surgical_*.sh` 同限）先取大纲再切片。
+- KB 级小文档可整读：`games/{游戏}.md`、`skill/**/*.md`、`04_scripts/{游戏}/*.sh`。
+- 大产物（`06_dumped/**/dump.cs`、`meta/dump_all.txt`、`pipeline.log`、原始 logcat）先检索定位、只取必要片段；metadata 按 TYPE/类名片段取值；长脚本/模板（`surgical_*.sh`）先取大纲再切片。
+- 不设「每轮 grep ≤10 次、单条结果 ≤8 KB、同一大文件 bash 触达 ≤15 次」硬配额；按待证问题读够即止，输出多先落盘或结构化取摘要。不再一刀禁 `cat 04_scripts/{游戏}/pipeline.json`：优先结构化查询（`jq`、只看目标 stage/字段），小文件按需读。
+- `git status` / `git diff` 仍必须带游戏 pathspec（多会话隔离）；大文件不整文件重写，用读定位＋原子 patch。
 
 ### B. 提交与推送细则（原 `AGENTS.md` §5）
 
@@ -552,4 +548,4 @@ native 自读）、热重载做法、四条验收与可 grep 的日志锚点都�
 - **产物生命周期**：`02_apks/`、dump、`08_output/`、构建产物、热更样本、JS 解密产物的保留/清理/入库规则正文＝`10_docs/tools/05_…`「收尾清理」（2026-11-25 起七处全清；历史口径见《规范变更日志》§归档正文 D）；裁剪唯一正式包走 `prune_output_final.sh` / `finalize_game_delivery.sh`（**禁手工重造**）；菜单模板照抄 `_templates/menu_template.example.json`，收尾按 `_menu_template` §3 自检字段集严格相等。
 - **状态索引维护**：`current.md` 是生成物，由 `gen_state_index.py` 从 `games/*.md` 头部 frontmatter 生成，`preflight --check` 校验；活跃日取 git 提交时间（排除生成物与批量提交），frontmatter 的 `updated` 仅作无 git 历史时兜底。只放当前工作集，全量在 `archive_index.md`。收尾改状态＝改该游戏 frontmatter 再重跑生成器；单游戏摘要 >12 KB 时旧轮次下沉 `history/`。纯评估/文档维护不改游戏状态。
 - **经验生命周期细化**：登记＝`_state/pending_experience.md`，机检＝`audit_experience_registry.py`；「合并」只并入已有唯一权威章节，不新造同类文件；复盘结构见 `_templates/会话复盘模板.md`。
-- **加固停用件清单**：`harden_apk.py` / `harden_gate.sh` / `harden_coverage.py` 与 `pre_install_gate.sh` 查11 已按 2026-10-27 用户裁决撤销强制；脚本暂留因三款已接入游戏的出包脚本仍调用（硬删断包），**新游戏不再要求加固**。
+- **加固体系已删除（2026-11-27）**：`harden_apk.py` / `harden_gate.sh` / `harden_coverage.py`、`pre_install_gate.sh` 查11 及相关参数/停用件均已按 2026-11-27 移除，**无脚本暂留、无逃生门**；不得再要求加固（见 `AGENTS.md` §6 与《规范变更日志》）。

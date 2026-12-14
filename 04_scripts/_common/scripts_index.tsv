@@ -73,10 +73,10 @@ next_free_dex.py	py	885	Print the smallest unused classesN.dex index for an APK.
 obfuscate_menu_dex.sh	sh	7595	obfuscate_menu_dex.sh — 给注入用 menu dex 做 R8 混淆	used	43
 pipeline_record_cleanup.py	py	10384	Record already-performed cleanup in a game's pipeline.json.	used	36
 portable_users_path_migrate.py	py	8239	-*- coding: utf-8 -*-	used	2
-post_install_precheck.sh	sh	25819	post_install_precheck.sh — 装机预检闸门（装机后运行时证据关）	used	179
+post_install_precheck.sh	sh	25864	post_install_precheck.sh — 装机预检闸门（装机后运行时证据关）	used	180
 pre_install_gate.sh	sh	40900	pre_install_gate.sh — 装机前产物机器关（六查）	used	239
-preflight.sh	sh	27615	preflight.sh — 文件变更检查关（改完任何文件后必跑；全部会话/所有模型一体适用）	used	244
-prior_art.sh	sh	4325	prior_art.sh — 动手前 3 分钟先例检索（P11）	used	59
+preflight.sh	sh	27615	preflight.sh — 文件变更检查关（改完任何文件后必跑；全部会话/所有模型一体适用）	used	246
+prior_art.sh	sh	4335	prior_art.sh — 动手前 3 分钟先例检索（P11）	used	60
 prune_output_final.sh	sh	7251	将 08_output/<游戏> 裁剪为唯一正式 APK。	used	126
 rebuild_sign_install.sh	sh	3725	apktool 重建 → 对齐/签名 → 可选 adb 安装	used	5
 rootcause_note.sh	sh	16461	rootcause_note.sh — 「根因定案」登记与闸门（2026-10-10 复盘 P1-3）	used	26
@@ -84,8 +84,8 @@ run_audit_tests.sh	sh	3771	一条命令复跑「规则文档」相关的全部�
 scan_mod_cpp.sh	sh	1911	扫描 Games/*Mod.cpp：ast-grep 规则 + 文本级硬禁项	used	2
 scan_shell_mem.py	py	4022	Scan binge shell/il2cpp memory dumps for Dobby / il2cpp / menu strings.	used	7
 selftest_env.sh	sh	5583	selftest_env.sh — 自测影响面快照（AGENTS.md P17）	used	6
-session_metrics.py	py	21150	-*- coding: utf-8 -*-	used	55
-session_start.sh	sh	22184	session_start.sh — 开工 preflight（任何长会话的第一道强制关口）	used	63
+session_metrics.py	py	21150	-*- coding: utf-8 -*-	used	56
+session_start.sh	sh	22543	session_start.sh — 开工 preflight（任何长会话的第一道强制关口）	used	64
 session_stats.py	py	9206	-*- coding: utf-8 -*-	used	9
 so_hotswap.sh	sh	9055	so_hotswap.sh — 已装机包的 so 原地热替换（只改 so 的轮次：秒级迭代，免重打包/免重装）	used	22
 so_inspect.py	py	8350	-*- coding: utf-8 -*-	used	15

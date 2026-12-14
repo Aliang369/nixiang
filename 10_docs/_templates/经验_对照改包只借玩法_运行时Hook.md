@@ -41,7 +41,7 @@
 3. **dump handler / BSS 明文** → 确认：方法名字符串、写偏移、枚举值（如 Perfect=5）。  
 4. **星光落地**：`DobbyHook(RVA)` → `method_get_name`（+可选 class）过滤 → 改参 → **必须**调原函数。  
 5. **禁止**：无过滤钩 HybridCLR 共用解释器入口（易断连服）。  
-6. **过检另线**：签名/PM 用自建（如 SignSpoof），勿为过检乱钩 Quit / 清 CriticalRisk。  
+6. **过检另线**：签名/PM 按现行改包法处理，不复活已删除的 `SignSpoof` 等运行时伪装类；勿为过检乱钩 Quit / 清 CriticalRisk。
 7. **验证 log**：`hooked @ rva=…` → feat ON → 局内命中计数（如 `SendScore→Perfect #N`）。
 
 ---

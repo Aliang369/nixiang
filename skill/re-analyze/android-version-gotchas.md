@@ -19,7 +19,7 @@
 
 | 项 | 实测结论 | 应对 |
 |----|----------|------|
-| adb 注入点击 | `SecurityException: Injecting input events requires the caller … INJECT_EVENTS` | 交互验证必须请用户手点；不要反复尝试 `adb shell input tap` |
+| adb 注入点击 | `SecurityException: Injecting input events requires the caller … INJECT_EVENTS` | 无已授权 UI 基建时请用户手点；已获授权且有 CUA/无障碍等专门基建时按 `AGENTS.md` §4；不要反复试无权限的 `adb shell input tap` |
 | 读 `/data/app` | 非 root 读不到 | 装机校验改组件指纹：`dumpsys package <pkg>` 里本包独有组件 + `versionName=`/`signatures=`（先例 `04_scripts/勇士之心/install_ysxz.sh --VERIFY_MODE=sig`） |
 | `pm grant` | 普通 shell 被拒：`Neither user 2000 nor current process has android.permission.GRANT_RUNTIME_PERMISSIONS` | 有 root 时 `su -c 'pm grant …'`；无 root 走首次启动的系统弹窗 |
 | 覆盖安装 | 签名一致可直接 `pm install -r -d` 覆盖；不一致报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE: … signatures do not match newer version` | 换签名的那一次必须卸载重装（破坏性操作需用户授权） |

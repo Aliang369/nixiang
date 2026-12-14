@@ -260,8 +260,8 @@ if command -v "$ADB" >/dev/null 2>&1; then
 else
   note "adb 不在 PATH（设 ADB=/abs/path/adb 或 export PATH）"
 fi
-kv "会话预算（AGENTS.md P6）：工具调用 ≈600 / 装机 ≈40 / 阴影 token ≈150K —— 超了就按复盘格式记账"
-kv "纪律卡：① 禁止 input tap/swipe（m01899：屏幕由用户操作）② 出网/改外部机器/改交付形态 ⇒ 先出 10_docs/_templates/方案选型卡.md 等用户选定（m03714）③ 装机后跑 post_install_precheck.sh ④ 卸载/清数据后此前结论全部作废（状态归零纪律）"
+kv "会话交接：接近上下文/成本边界时，先写清已确认事实 / 未决问题 / 下一步 / 证据落点再交接（旧固定 KPI ≈600 次调用等已退役，见 AGENTS.md §6）"
+kv "纪律卡：① 设备交互先授权；授权范围内可用 CUA/无障碍做只读观察与可逆 UI 操作，不猜坐标；单游戏更严约束优先（如明确「别控制屏幕」）② 出网/改外部机器/改交付形态 ⇒ 先出 10_docs/_templates/方案选型卡.md 等用户选定（m03714）③ 装机后跑 post_install_precheck.sh ④ 未授权不可卸载/清数据；卸载/清数据后此前结论全部作废（状态归零纪律）"
 
 # ---------- 查7 外部先例（2026-10-15 新增；用户本会话「按照你说的方案进行全量修改」） ----------
 # 为什么要有这一查：境界刀鸣 2026-09-23 记录 `web_search` 不可用；霓虹深渊2 2026-10-11 会话
@@ -277,8 +277,8 @@ else
   note "无外部方案台账（10_docs/_state/外部方案台账.md）⇒ 本轮查到的东西无处沉淀"
 fi
 kv "症状 → 外部关键词：见 skill/diagnosis-index.md「外部检索协议」（先按症状行取词，再检索）"
-kv "通道（curl 直连，2026-10-15 实测全 200）：DuckDuckGo html 端点 / GitHub API / 看雪 bbs.kanxue.com / 吾爱 52pojie.cn / MT 论坛 bbs.binmt.cc（curl 走 Bing 不可用；web_search 常年不可用）"
-kv "纪律：报错原文加引号优先 · ≤3 次即止 · 未命中写台账「空结果」栏 · 外部结论先落「候选」，本仓实测通过才升「已合并」"
+kv "外部检索：先用当前 harness 原生联网搜索/抓取（如 web_search / research / web_fetch），遵循 skill/diagnosis-index.md「外部检索协议」；原生不可用才回退 curl 直连 DuckDuckGo html 端点 / GitHub API / 看雪 bbs.kanxue.com / 吾爱 52pojie.cn / MT 论坛 bbs.binmt.cc（curl 走 Bing 实测无关，不首选）"
+kv "纪律：报错原文加引号优先 · 少而准、命中即止 · 未命中写台账「空结果」栏 · 外部结论先落「候选」，本仓实测通过才升「已合并」"
 
 # ---------- 查8 分析工具链（2026-11-04 新增，档1 自动化） ----------
 # 为什么要有这一查：01_工具清单与安装状态.md 自己写明「均为历史观测，不是实时事实」，

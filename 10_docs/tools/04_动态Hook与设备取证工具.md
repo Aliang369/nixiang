@@ -64,7 +64,7 @@ adb push frida-server /data/local/tmp/
 # 查看日志
 adb logcat | grep -i "关键词"
 
-# 截图（⚠️ 仅用户/人工执行：AI 禁止 `screencap` 猜坐标或判界面状态 —— AGENTS.md §4「真机交互零截图」）
+# 截图：授权范围内可用于只读观察；不要靠猜坐标或单凭截图判功能生效；按 AGENTS.md §4 授权并先看单游戏硬约束
 adb exec-out screencap -p > 09_test/screenshot.png
 ```
 

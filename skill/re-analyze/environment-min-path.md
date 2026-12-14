@@ -53,8 +53,8 @@
 - 第 2 步：禁止因为「先看看到底能不能过校验」而整包 `apktool b`。
 - 第 3/4 步：禁止自己抓授权链路（见 [../starry-mod/auth-chain.md](../starry-mod/auth-chain.md)「排查前置条件」）；
   账号先由**用户人工登录**。
-- 第 5 步：禁止用截图或 `input tap` 判断结果（见 AGENTS.md「真机交互零截图」）；
-  要看的是 `logcat` 里 `Mod_Menu` / `StarryMagic` / `spoof hit` / `grant ok` 几条锚点。
+- 第 5 步：不靠猜坐标或单凭截图判功能结果（见 AGENTS.md §4「设备交互的授权与取证分层」）；
+  授权范围内可只读截图/界面树看界面，功能结果看 `logcat` 里 `Mod_Menu` / `StarryMagic` / `spoof hit` / `grant ok` 几条锚点。
 - 全程：禁止为「以后反正要做」而提前枚举 metadata、dump 符号表、算 RVA。
 
 ---

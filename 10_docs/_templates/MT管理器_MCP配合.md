@@ -72,4 +72,4 @@ Cursor：`Settings → Tools & MCP` 刷新 `MT_APK_MCP`；聊天里启用该 MCP
 
 - **静态读改 / 快速试 patch / 重打包**：MT MCP  
 - **运行时 hook、卡密、注入正式包**：星光 / Frida / 本仓脚本  
-- 音舞：`KillerApplication193` = MT 去签产物；星光侧用 `SignSpoof`（killPM 同款）
+- 音舞：`KillerApplication193` = MT 去签产物；早期星光侧曾用 `SignSpoof`（killPM 同款）——该类已删除，现行按改包法 / `AGENTS.md` §7，**不得复活**
