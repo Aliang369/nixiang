@@ -1,6 +1,6 @@
 ---
 description: 需要用户配合进游戏、开菜单或开工具时的聊天协作指针
-alwaysApply: true
+alwaysApply: false
 ---
 
 先读 `AGENTS.md`，按其路由与授权边界执行。

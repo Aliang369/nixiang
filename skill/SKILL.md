@@ -26,11 +26,7 @@ IDE 无关——Cursor / Kilo Code / QClaw / 任何 AI 都可使用。
 
 判断标准一句话：**这条内容换个游戏还成立吗？** 不成立 ⇒ 不是技能内容。
 
-**清理节奏＝「触碰即清」（2026-10-15 用户 m00008 定，策略 B）**：不专门为清理开一轮；**任何会话修改某个技能文件时，顺手把该文件里的单游戏细节清出去**，三步：
-
-1. 单游戏细节 → `10_docs/{游戏}/技能先例.md`（新建或追加；注明来源章节与日期）；
-2. 技能侧改写成一行「先例：见 …」；**通用机制/规则/判据逐字保留**，不动；
-3. 回填 `10_docs/_state/技能层待办.md`（该文件状态 ✅ + 把「剩余待清」数字减 1）。
+**清理节奏＝「触碰即清」**：不专门为清理开一轮；任何会话修改某个技能文件时，顺手把该文件里的单游戏细节迁到 `10_docs/{游戏}/技能先例.md`（注明来源章节与日期），技能侧只留一行「先例：见 …」，通用机制/规则/判据保留。
 
 进度与队列见 `10_docs/_state/技能层待办.md`（每个会话开工时 `twin_status.sh` 会显示剩余量）。与入口文件同一条原则（入口 `AGENTS.md` = 通用规则 + 路由）。
 
@@ -103,7 +99,7 @@ IDE 无关——Cursor / Kilo Code / QClaw / 任何 AI 都可使用。
    框架类（`StarryApp`/`StarryInitProvider`/`MenuService`/`ModBridge`/`ModTarget`）不许出现具体游戏名。
    TapTap 强制网页登录＝`GameHookImpl` 里调 `TapLoginForceWeb`（该类已无包名白名单）。
    机器关：`bash 04_scripts/_common/check_framework_isolation.sh`（7 项，`preflight` 自动跑）。
-4. 装机前产物门禁：`bash 04_scripts/_common/pre_install_gate.sh`（**现 10 查**：JS 语法 / JNI 配套 / P-Invoke 符号 / 控件读取 / 门禁串 / 轮次根因 / Manifest 形态 / so 构建戳 / so-metadata 配套 / 菜单 dex 新鲜度；原查11「加固凭证」已于 2026-10-27 按用户裁决下线。定义与逃生门见 `04_scripts/_common/stages.md`「查项总表」）
+4. 装机前产物门禁：`bash 04_scripts/_common/pre_install_gate.sh`（查项与逃生门以 `04_scripts/_common/stages.md`「查项总表」为准：查1–查10＋查12；查8 恒 SKIP，查11 已删除）
 
 ### 收尾与最小复现
 1. [TOOLBOOK.md](../TOOLBOOK.md)「清理规则」「真机残留清理」— 保留输入、隔离重建、授权执行与设备分责。

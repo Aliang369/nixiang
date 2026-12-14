@@ -1,6 +1,6 @@
 ---
 description: 真机逆向、Frida、补丁、试装结束后的残留清理来源指针
-alwaysApply: true
+alwaysApply: false
 ---
 
 先读 `AGENTS.md`，按其路由与授权边界执行。

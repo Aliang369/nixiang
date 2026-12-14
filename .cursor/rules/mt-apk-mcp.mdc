@@ -1,6 +1,6 @@
 ---
 description: MT 管理器 APK MCP — 连接方式、分工与分析用法（全会话适用）
-alwaysApply: true
+alwaysApply: false
 ---
 
 先读 `AGENTS.md`，按其路由与授权边界执行。

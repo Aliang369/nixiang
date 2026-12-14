@@ -27,6 +27,7 @@
 #    .sh   → bash -n + bash 3.2 兼容门禁（macOS 自带 bash 就是 3.2；见下 "bash 3.2 门禁"）
 #            + shell 环境坑位 lint（lint_shell_traps.py：rg 不存在 / 设备侧 $((0x…)) /
 #              BRE 方括号 grep / 大包直接哈希 / timeout / grep -c 进 &&；ERROR 级挡关）
+#            + win 兼容提示（check_win_compat.sh，mac 专有写法计 REMIND）
 #  bash 3.2 门禁（2026-09-30 起，伊莫复盘 P1-3）：本仓库一律在 macOS bash 3.2 下运行，
 #    bash 4+ 的语法会**整套脚本直接跑不起来**，`set -u` + 空数组/多字节变量名会**静默少做事**。
 #    检查项：① `$VAR` 紧跟非 ASCII 字符（bash 会把中文并进变量名 ⇒ unbound variable；
@@ -98,6 +99,16 @@ check_one() {
           echo "       ✗ FAIL  [坑位lint] ${f}（ERROR 级：本机会静默失败，必须先修）"
           fail=$((fail+1))
         elif [ -n "$lint_out" ]; then
+          remind=$((remind+1))
+        fi
+      fi
+      # ---- win 兼容提示（2026-12-14：三连自检并入 preflight）----
+      if [ -f "$SCRIPT_DIR/check_win_compat.sh" ]; then
+        if _wc_out=$(bash "$SCRIPT_DIR/check_win_compat.sh" "$f" 2>&1); then
+          :
+        else
+          echo "⚠ REMIND [win兼容] ${f} 含 mac 专有写法（多平台回退可忽略；Windows 适配脚本需改为 0 命中）："
+          printf '%s\n' "$_wc_out" | sed 's/^/       /' | head -5
           remind=$((remind+1))
         fi
       fi

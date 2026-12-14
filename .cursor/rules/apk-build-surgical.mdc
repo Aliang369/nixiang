@@ -1,6 +1,6 @@
 ---
 description: APK 构建、外科 zip 组装与只换 so 的流程指针
-alwaysApply: true
+alwaysApply: false
 ---
 
 先读 `AGENTS.md`，按其路由与授权边界执行。

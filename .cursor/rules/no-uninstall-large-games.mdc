@@ -1,6 +1,6 @@
 ---
 description: 大资源游戏安装、重装与数据保留边界指针
-alwaysApply: true
+alwaysApply: false
 ---
 
 先读 `AGENTS.md`，按其路由与授权边界执行。

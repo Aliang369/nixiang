@@ -5,6 +5,7 @@
 
 **入口判定（第一步，2026-09-20 起）**：`ls 04_scripts/{游戏}/pipeline.json`——
 - **存在** → 机械操作走 `pipeline.sh`（下方铁律）；
+- `pipeline.json` 是机器可读真源：直接读目标 stage/字段即可规划下一步；下方阶段定义/门禁细节按需查，不必整读本文。
 - **不存在**（未接入管线的存量游戏）→ 该游戏的 `04_scripts/{游戏}/surgical_*.sh` /
   `*_so_only.sh` / `inject_*.sh`，或 `mod菜单/starry-mod-menu/scripts/surgical_*.sh`
   即合法机械入口；**仍禁止手敲 adb/apktool/zip/ndk-build 命令序列**，报错时读脚本输出
@@ -108,18 +109,10 @@ bash 04_scripts/_common/pre_install_gate.sh \
 | ~~查11~~ | ~~**加固凭证**：`09_test/<游戏>/harden/<apk_md5>.stamp` 与 APK md5 对应~~ **已删除**（2026-10-27 下线 → 2026-11-27 连同参数与停用件一并移除） | 2026-10-27 下线<br>2026-11-27 删除 | 无（`--allow-no-harden/--harden-reason` 已不认；`harden_gate.sh`/`harden_coverage.py` 已删） |
 | 查12 | **TapTap 落地关**：探针＝dex 内 TapTap 登录/验签强信号（`GatekeeperRepository` / `com/taptap/sdk/kit` / `com/taptap/sdk/login`；斜杠形式，不误命中框架的点号常量），全不命中 ⇒ SKIP。① manifest 不得挂 `SignSpoofAppComponentFactory`（UTF-8 与 UTF-16LE 双编码匹配；挂着必崩；`StarryAppComponentFactory` 是合法入口，不判）⇒ FAIL。② 落地证据：框架 dex（含 `com/starry/magic/games`）内出现本包名 ⇒ SPI 落地 PASS；传 `--base-apk` 时链路 dex 任一与底包不同 ⇒ 改包法落地 PASS；有 base 却全同且无 SPI ⇒ FAIL；无 `--base-apk` ⇒ WARN | 2026-10-28<br>2026-11-27 重写 | `TAP_MODE_CHECK=0`（须在装机报告写明理由） |
 
-> 查11 已删除（2026-11-27）：加固体系整体移除（用户：已换 mod 框架，后续全部无加固），详见 `AGENTS.md` §6 与 `_state/规范变更日志.md`。三款历史待办（冒险与征途/勇士之心/无限升级 `去加固_待办_20261027.md`）保留为历史记录，不再作为任务。
-> 查12 依据 = 用户 2026-10-28 定案「TapTap 验签/网页登录一律改包法，不再用签名伪装」（`_state/规范变更日志.md` 同名条目）；落地起因＝蛋壳战机 1.2.1 首版误沿用旧伪装且当时没有任何机器关能发现「没改包」。
-> 2026-11-27 重写（当日两次）：① 上午先把「门闩 dex 必须变 ⇒ FAIL」降为 WARN、改用整包指纹判「真没改包」——随即发现这会让 FAIL 永不触发（我们的包必然注入过，整包永远有差异），等于废掉本查；② 下午定稿为「落地证据关」：证据只有两种——框架 dex 内有本包名（SPI 落地）或链路 dex 与底包有差异（改包法落地），两者皆无且包内确有 TapTap 登录/验签链路才 FAIL。
-> 查1–查11 无任何一查覆盖这两条落地（查5 只能查「某字面量必须存在」，表达不了「门闩恒 true」「登录入口改跳转」这类不产生新字面量的改动），故本查保留而不是删。manifest 池编码实测：明日方舟 2.7.91、魔法奇录 1.0.1 为 UTF-16LE，旧版只做 UTF-8 字节匹配 ⇒ 挂旧工厂的包装上照过，本次一并修。
+> 查11 已删除（加固体系整体移除，详见 `AGENTS.md` §6）；三款历史待办（冒险与征途/勇士之心/无限升级 `去加固_待办_20261027.md`）仅作历史记录。查12 依据＝用户 2026-10-28 定案「TapTap 验签/网页登录一律改包法」；落地证据只认两种：框架 dex 含本包名（SPI）或链路 dex 与底包有差异（改包法），manifest 按 UTF-8/UTF-16LE 双编码匹配。
 
 - 查4 局限：只抓字面量索引调用（`getRet(4)` 形式）；变量传参（`getRet(n)`）靠人工核对
-- **查9 是什么（2026-10-19 补，我的勇者 7.6.3 首装闪退）**：包内 `lib/arm64-v8a/libil2cpp.so` 与
-  `assets/bin/Data/Managed/Metadata/global-metadata.dat` 的「换没换」必须一致；**只换 so 不换 metadata
-  （或反之）= 混搭 ⇒ FAIL**。事故链：把热更 build 357 的 so 塞进底包、metadata 留底包版 ⇒ 干净机
-  （无热更副本）被游戏自带 `r2.labs.unitypatch` 回退加载包内 so ⇒ il2cpp 互递归爆栈、启动约 7 s 崩；
-  旧机因 `files/update/current` 有配套副本（运行时根本不加载包内 so）才一直正常。逃生门 `SO_META_CHECK=0`。
-  两类都替换时只 WARN（机器无法判定二者同源，需文档/人工确认）。
+- **查9（so/metadata 配套）**：包内 `lib/arm64-v8a/libil2cpp.so` 与 `assets/bin/Data/Managed/Metadata/global-metadata.dat` 必须同换；只换一边=混搭 ⇒ FAIL。逃生门 `SO_META_CHECK=0`；两类都替换时只 WARN（机器无法判定二者同源，需文档/人工确认）。
 - 检出 FAIL 若属故意保留（如兼容空实现），须在装机报告显式说明并经用户确认才可放行
 - 与 preflight 职责区分：preflight 管"改完源文件"的语法；本门禁管"装机前"的产物交叉核对
 - **装机脚本内建门禁（2026-09-30 起）**：`install_*.sh` 应自带门禁并"不过即 exit 1 阻止装机"，
@@ -275,27 +268,11 @@ STARRY_INSTALL_ONLY=1 SERIAL=<serial> bash mod菜单/starry-mod-menu/scripts/sur
   而"文本包含"式门禁仍显示通过（2026-10-02 疾风骑士为此连续 2 轮装机失败）。
   机检入口：`04_scripts/_common/pre_install_gate.sh --apk <apk> --needle '<字面量>'`（查5）。
 
-### 日志采集铁律（2026-09-21 起：省 token + 保信号）
+### 日志采集（保信号）
 
-系统日志里存在**单行数千字符**的输出（如 `AppOrder{...}`、`ContextAware_*`），
-全缓冲 `grep` 一次就能吃掉大量上下文，且把真正的 hook 行淹没。规则：
-
-```bash
-# ✅ 首选：按 tag 白名单过滤（不读系统日志）
-adb -s $SERIAL logcat -v time -s Mod_Menu:V Ysxz:V StarryMagic:V MenuService:V
-
-# ✅ 需要离线归档：先落盘，再只 grep 文件、只 tail 命中行
-adb -s $SERIAL logcat -v time > /tmp/run.log
-grep -E 'MODMOD|Ysxz|splice|REPORT' /tmp/run.log | tail -40
-
-# ❌ 禁止：全缓冲 adb logcat -d | grep -Ei ...（会被超长系统行淹没/放大）
-```
-
-- 判定 hook 是否挂上，**只 grep 白名单关键字**：`hooked se::evalString`、`logic splice`、
-  `[MODMOD] names:`、`REPORT`、`feature #`；不读整段日志。
-- 收尾时把决定性行写进 `10_docs/{游戏}/evidence_日期/README.md`，**完整 logcat 不入库**。
-- 崩溃哨兵另算（只看 `data_app_crash`/`data_app_native_crash`/ANR 关键字），
-  与功能验证分开，不因"日志里还没出现 X"就改代码。
+- 首选摘要器：`bash 04_scripts/_common/logtriage.sh --serial $SERIAL --tag StarryMagic:V --tag Mod_Menu:V [--pattern '<ERE>'] [--out 09_test/.../run.log]`（只读 logcat，按 tag/关键字切片、截断超长行、单列崩溃哨兵）。
+- 判定 hook 只 grep 白名单关键字：`hooked se::evalString`、`logic splice`、`[MODMOD] names:`、`REPORT`、`feature #`；不读整段日志。
+- 收尾把决定性行写进 `10_docs/{游戏}/evidence_日期/README.md`，**完整 logcat 不入库**；崩溃哨兵（`data_app_crash`/`data_app_native_crash`/ANR）与功能验证分开，不因“日志里还没出现 X”就改代码。
 
 ### 设备批量拉取铁律（2026-09-21 起：先量后拉）
 
@@ -352,17 +329,13 @@ tar -xf out.tar -C <dest>
    目录为空或正式包不存在 → 报告并停下，不要从 `09_test` 里翻中间包冒充正式包。
    icon / 菜单模板是**按需交付物**（2026-10-05 用户定）：仅「新游戏首次交付」（`08_output/{游戏}` 下无 `delivery_*`）或用户当轮点名「图标和菜单模板」时，才用 `bash 04_scripts/_common/finalize_game_delivery.sh --game {游戏} --apk {正式包} --icon-source {原图} --menu-template 10_docs/{游戏}/{id}_menu_template.json [--prune --sync-doc] --apply` 生成 delivery 目录（icon 512/144 + 模板副本 + 字段自检）；其余收尾**不传这两个参数**（脚本默认跳过、不建 delivery 目录），裁剪与文档片段分别走上面的 `prune_output_final.sh` 与 `--sync-doc`。
 
-   **收尾四条固定命令（2026-10-15 霓虹深渊2 r19 补；都是本轮实测踩出来的）**：
-   - 看状态**用 `--brief`**（全量 `status` 会回显「硬约束生效条目全文 + 台账尾部」≈34 KB，整读等于白烧一次压缩；`--brief` 实测 0.9 KB）：
-     `bash 04_scripts/pipeline.sh {游戏} status --brief`（要全量/要钉硬约束时才用不带 `--brief` 的 status）。
-   - `next` 报 `missing …<某阶段产物>` 且该阶段**已经跑过**（典型：`archive` 的 prune 删掉了 `sign` 的输入 unsigned apk）⇒ 先按产物裁剪清单登记清理
-     `python3 04_scripts/_common/pipeline_record_cleanup.py --game {游戏} --manifest 10_docs/{游戏}/正式包裁剪清单_日期.json [--apply]`（**先 dry-run**；它默认**不改写 `verify` 语义**（只从快照移除该产物/下游 inputs，并在该 stage 记 `cleaned` + `note`）；旧行为「把 `verify` 改 `not_exists`」需显式加 `--flip-verify`，见下方 2026-11-05 修正），
-     再用 `bash 04_scripts/pipeline.sh {游戏} verify <stage> --set` 把「产物已在、状态需补」的阶段置回 done；**禁**手改 stage 的 `verify` 语义。
-     （2026-10-15 实例：`sign` 因 prune 被标 failed 且一路留在台账里，`--brief` 一跑就暴露 ⇒ 登记清理 + 三个 `--set` 后 9/9 全绿、无 stale 标记。）
-   - 真机残留清理：**已获当轮授权收尾**时才走现成脚本（**禁手打 rm 名单**：非 root 会静默删不动，实测 `su 0` 才删得掉）：
-     `bash 04_scripts/_common/cleanup_device_re_residue.sh --deep`（先 `--dry-run` 看范围；保留项写进台账）。
-     **未获授权时（复盘/分析/纯文档会话）不跑该脚本**，只做定向核验并报告待处理项 —— 本行按 `AGENTS.md` §6 从严口径统一（2026-10-16 消解与「归档正文 D」的冲突）。定向核验示例：
-     `adb -s <serial> shell "su -c 'ls -la /data/local/tmp/ | grep -iE \"<pkg>|nxreserve\" || echo 无残留'"`。
+   **收尾固定命令**：
+   - 看状态用 `--brief`：`bash 04_scripts/pipeline.sh {游戏} status --brief`（全量 status 仅在需要硬约束全文/台账时用）。
+   - `next` 报 `missing …<某阶段产物>` 且该阶段已跑过 ⇒ 先按产物裁剪清单登记清理
+     `python3 04_scripts/_common/pipeline_record_cleanup.py --game {游戏} --manifest 10_docs/{游戏}/正式包裁剪清单_日期.json [--apply]`（先 dry-run），
+     再 `bash 04_scripts/pipeline.sh {游戏} verify <stage> --set` 把「产物已在、状态需补」的阶段置回 done；**禁**手改 stage 的 `verify` 语义。
+   - 真机残留清理：**已获当轮授权收尾**时才跑 `bash 04_scripts/_common/cleanup_device_re_residue.sh --deep`（先 `--dry-run` 看范围；**禁手打 rm 名单**）。
+     **未获授权时（复盘/分析/纯文档会话）不跑该脚本**，只做定向核验并报告待处理项。
 3. 官包归位：`02_apks`（用户手动管理，AI 不探测不整理）；本轮是否有原版以**用户声明**为准。
 4. **滚动物清理＝七处零保留（2026-11-25 口径）**：本游戏在 `03_decompiled`/`05_ida`/`06_dumped`/
    `07_patched`/`09_logs`/`09_test`/`13_scratch` 下的内容**全部删除、零保留**，不设「怕断证据链」
@@ -396,19 +369,11 @@ tar -xf out.tar -C <dest>
    对应 `artifacts`/下游 `inputs`、把原 md5 追加到 stage `note`，并写 `cleaned: {"日期": [路径]}` 说明「产物已在收尾清理中删除，属正常」。
    `archive.verify` 仍应显式声明应清理的中间产物。**顺序：清理 → 脚本修快照 → 跑 `archive`**。
 
-   **2026-11-05 修正（一念通天 779 实测，根因修复）**：旧版脚本会把命中的 `verify` 一律改成 `not_exists`，
-   结果下一轮该阶段重跑时「产物刚生成就被 `not_exists` 判失败」，只能靠人记着翻回来 —— 等于把债转嫁给下一轮。
-   现默认不改写；已按旧行为改坏的条目用修复模式还原（只动生产阶段，不动 `cleanup`/`archive`）：
-   `python3 04_scripts/_common/pipeline_record_cleanup.py --game {游戏} --restore-verify [--stages build_so,surgical,sign,install] [--apply]`。
-   2026-11-05 已按此还原 24 个游戏共 54 条被改写条目（明细见《规范变更日志》同日条目）。
+   旧行为改坏的条目可用 `pipeline_record_cleanup.py --game {游戏} --restore-verify [--stages ...] [--apply]` 还原（只动生产阶段）。
 
-   **禁止手改 stage 的 `verify` 语义（2026-09-30 补，复盘 2.2，实测踩过）**：清理产物只能通过
-   `pipeline_record_cleanup.py` 登记；`verify` 永远保持"该阶段的真产物"语义。清理后下游显示
-   「⚠️上游已更新，本阶段过期（需重跑）」**属正常**，不要为了让界面好看把 `verify` 改成 `not_exists`
-   ——上轮这么改过一次，下一轮 `pipeline.sh {游戏} next` 直接报「仍存在 …libstarry_magic.so」自相矛盾，
-   白耗一轮定位。
+   **禁止手改 stage 的 `verify` 语义**：清理产物只能通过 `pipeline_record_cleanup.py` 登记；`verify` 永远保持"该阶段的真产物"语义。清理后下游显示「⚠️上游已更新，本阶段过期（需重跑）」**属正常**。
 
-   **manifest schema 对照（2026-09-21 补，实测）**：脚本认 `removed_paths` /
+   **manifest schema**：脚本认 `removed_paths` /
    `removed_roots` / `removed` 三种键，条目可以是字符串路径，也可以是带 `name` 的对象
    （`name` 会补成 `08_output/{游戏}/{name}`）。`prune_output_final.sh` 产出的裁剪清单
    用 `removed: [{name,size,md5}]`，**可直接喂给脚本**，无需手改：
@@ -431,7 +396,7 @@ tar -xf out.tar -C <dest>
    全部跑完，再走本步提交；否则提交后 `verify --set` 会再改写 `pipeline.json` 的阶段状态/指纹，
    产生二次未提交 diff（r22 实测：先提交时 8/9 done，后 settle 到 9/9，pipeline.json 留 17 行未提交）。
 
-   **三条共享文件硬规则（2026-09-30 补，勇士之心收官实际踩过，提交 `9aed48b9` 混入他会话 17 行 → `7d5e331c` 修正）**：
+   **三条共享文件硬规则**：
 
    a. **共享文件禁止路径级 add**：`10_docs/_state/current.md`、`10_docs/_state/底包再获取台账.md` 是多会话同时改的文件（`SignSpoof.java` 已于 2026-10-28 删除，不得再作示例/路径）。
    只能先内容级暂存再提交：
@@ -444,9 +409,9 @@ tar -xf out.tar -C <dest>
    `archive_scoped_git.sh` 已内置硬门禁：共享文件存在未暂存改动时，路径级 add 直接 exit 1 并给出上面两条命令。
    `stage_shared_file.py` 只写索引、不动工作区（他人改动原样留在工作区），并自带**截断语句门禁**：被丢弃的行若以 `= + , ( \` 结尾且下一行被保留，报错 exit 4（防只按标记串丢弃、留下他人无标记续行）。
 
-   b. **共享文件核验必须逐行，禁止用「grep 标记串 = 0」代替**：实例如 `private static final String YIMO_CERT_B64 =` 后面跟 15 行 base64 字符串续行，续行里既无「伊莫」也无 `YIMO_` ⇒ `grep -c` 全为 0 但提交里躺着 17 行他人代码。正确做法：读 `git diff --cached`（或 `stage_shared_file.py` 打印的「索引 vs HEAD」差异与 `git show <commit>:<file>`）**逐行确认归属**，并回看 `git diff --cached --stat` 的改动量是否与预期一致。
+   b. **共享文件核验看实际差异，不用 `grep 标记串 = 0` 代替**：读 `git diff --cached`（或 `stage_shared_file.py` 打印的「索引 vs HEAD」差异）确认归属，并回看 `git diff --cached --stat` 的改动量是否与预期一致。
 
-   c. **目录白名单会顺带纳入他会话新文件**：`git add -A -- <目录>` 实测把同目录下伊莫会话的 `YimoEntry.cpp`/`YimoMod.cpp`/`YimoMod.h` 一起暂存。提交前必须 `git diff --cached --diff-filter=A --name-only` 逐条确认归属，误入的用 `git restore --staged -- <path>` 撤下；脚本对非字面白名单的新增文件会打印「提醒: 目录白名单顺带纳入的新增文件」。**优先给字面文件路径，少用目录路径**。
+   c. **目录白名单会顺带纳入他会话新文件**：**优先给字面文件路径，少用目录路径**；提交前用 `git diff --cached --diff-filter=A --name-only` 确认归属，误入的用 `git restore --staged -- <path>` 撤下。
    `--path` 只传**非忽略**路径（2026-09-20 实测）：传 `.gitignore` 覆盖的
    `mod菜单/**/app/src/libs*/` 下副本时，`git add -A` 打印「ignored by one of your
    .gitignore files」并返回非 0 → 脚本 `set -e` 中止，已暂存内容需 `git reset` 收拾
@@ -473,7 +438,7 @@ tar -xf out.tar -C <dest>
 
 | 脚本 | 角色 | 触发场景 |
 |---|---|---|
-| `pipeline.sh` + `pipeline.lock` | 状态机本体（**禁随手改；确需改只按「同一提交 + 刷新 lock + push」**，详见文末跨机姿势；lock 由 git 跟踪、被 Syncthing 忽略，见下注）。**2026-10-03 起原生带**：硬约束钉行（P1）/ 轮次门禁（P4）/ 内循环 `next --loop N` + `log`（P5）/ UTF-8 输出垫片 | 所有机械动词 |
+| `pipeline.sh` + `pipeline.lock` | 状态机本体（**禁随手改；确需改只按「同一提交 + 刷新 lock + push」**，详见文末跨机姿势）。原生带：硬约束钉行 / 轮次门禁 / 内循环 `next --loop N` + `log` / `status [--brief]` / `verify --set` / UTF-8 输出 | 所有机械动词 |
 | `stage_next.sh` | pipeline.sh 的**同义转发器**（旧命令形态兼容层，不再自己实现逻辑） | 旧习惯命令 / 文档里的旧写法 |
 | `preflight.sh` | 阶段执行前的语法/格式机器关 | 阶段声明 `preflight` 时自动调用 |
 | `bash32_check.sh` | macOS bash 3.2 兼容门禁（本仓脚本都要在 3.2 下跑） | 新增/改 `*.sh` 后 |
@@ -502,32 +467,29 @@ C2 = 把只在排障时要的诊断/扫描代码抽成编译期开关（`STARRY_
 native 自读）、热重载做法、四条验收与可 grep 的日志锚点都在里面。
 
 - **清理禁通配符（P9）**：删除一律写**显式名单**，先打印解析出的绝对路径复核、删后复扫一次；禁止 `_*.py`、`rm -rf <dir>/*` 这类会命中库内文件的通配符（历史事故：误删 16 个已入库 tracked 脚本，靠 `git checkout` 才救回）。
-- **真要改 `pipeline.sh` 时的跨机姿势（2026-10-03 澄清，当日已按此流程改过一次）**：`pipeline.sh` 与 `_common/pipeline.lock` 都是 **git 跟踪文件**（`git ls-files 04_scripts/_common/pipeline.lock` 命中），只是 `_common/pipeline.lock` 被 Syncthing `.stignore` 忽略（`10_docs/双机协作/双机协作同步方案.md:482`，避免双通道冲突），而 `pipeline.sh` 本身走 Syncthing。所以改法是：**同一提交**改 `pipeline.sh` + 刷新 `pipeline.lock` 的 `shasum -a 256`，然后 push，另一台 `git pull --rebase --autostash` 后即一致（不必手工碰 lock）；**禁止**只改一边或两端同时改 —— Syncthing 会先把新 `pipeline.sh` 送到另一台而那边 lock 还是旧的，该机任何 `pipeline.sh` 命令都会 die「指纹不匹配」，`git pull` 一次即恢复。
-  - 2026-10-03 实例（P1/P4/P5 并入 + UTF-8 垫片）：新指纹 `pipeline_sh_sha256=1bf3e07b9486b9a8b5b596df3823c78e65c4a58b2cffc31e5fd0a16d25233b42`（旧 `0a2e133157760ce0b4a715b293d3718574b495772a46b48cac81fc089f72a435`），`stage_next.sh` 同批缩为转发器；另一台机器拉取后先跑一次 `bash 04_scripts/pipeline.sh <游戏> status` 确认不再 die 即为同步成功。
-  - 2026-10-15 实例（霓虹深渊2 r19 复盘：`status --brief` + `verify --set`）：新指纹 `pipeline_sh_sha256=5efdea573dc23c381e1f701369abff636afbea760a35fe383ad2b58f05a83029`（旧 `1bf3e07b…`）。同一提交内改 `pipeline.sh`（`status [--brief]`＝跳过 说明/阶段名/前置 与「硬约束+台账」回显；`verify <stage> [--set]`＝校验通过即 `set_status done`，用于「产物已在、状态需补」的收尾）＋刷新 `_common/pipeline.lock`。另一台机器 `git pull --rebase --autostash` 后先跑 `bash 04_scripts/pipeline.sh <游戏> status --brief` 验证不再 die。
-  - 2026-10-15 实例二（规范去重：弱模型旧规则退役）：新指纹 `pipeline_sh_sha256=bf5eac4f6eee1da7ce1fb737d42e7bb32a98366733394f94e0f00c14b2a3aebd`（旧 `5efdea57…`）。改动**仅注释与 3 处 die 提示文案**（把原先按模型档次划分的「禁改」表述改成模型无关的变更纪律，指向本节），已用「剥注释逐行比对」证明可执行代码零差异；指纹门禁正/负例实测：刷新后 `status --brief` rc=0、把 lock 改成全 0 后 die `rc=1`。
+- **真要改 `pipeline.sh` 时的跨机姿势**：`pipeline.sh` 与 `_common/pipeline.lock` 都是 **git 跟踪文件**（`pipeline.lock` 另被 Syncthing `.stignore` 忽略，见 `10_docs/双机协作/双机协作同步方案.md:482`）。改法是：**同一提交**改 `pipeline.sh` + 刷新 `pipeline.lock` 的 `shasum -a 256`，然后 push，另一台 `git pull --rebase --autostash` 后即一致；**禁止**只改一边或两端同时改（否则另一台任何 `pipeline.sh` 命令都会因指纹不匹配 die，pull 一次即恢复）。历史指纹实例见《规范变更日志》（2026-10-03/10-15）。
 
 
 ## 装机预检与验收阶梯（2026-10-27 从 `AGENTS.md` §6 移入；2026-12-14 同步 L3 措辞）
 
 - **装机预检闸门＋验收阶梯 L1/L2/L3**（`04_scripts/_common/`）：装机后、用户上手前先 `bash 04_scripts/_common/post_install_precheck.sh --game <游戏>`（机器只管装机层证据：包在不在、启动崩不崩、菜单 so 加载与弹出、授权墙发卡、空转不崩），**预检全过才请用户上手；挂了直接出 A/B 判定，不消耗用户实测轮**。三层走**同一个包**（同 so、同签名）：**L1 静态**（AI 出包前不碰设备；`check_release_clean.sh --tag <tag>` + 本地产物与包内 so md5 一致 + 菜单串自检）／**L2 机器**（AI 全自动跑模拟器：装机→预检→`flight_recorder.sh` 冷启→`device_profile.sh` 三行自检，自判 PASS/FAIL，**不打扰用户、不消耗实测轮**，通过也**不构成**再测理由）／**L3 人工终审**（用户保留最终验收；授权范围内 AI 可先用 CUA/无障碍/管线基建做可逆 UI 观察/导航并收 logcat、截图、界面树证据再交用户终审；单游戏更严约束优先）。**禁止为模拟器单独出包**；设备差异一律落运行时判据（`hook-rules.md` §31）。涉及 `libil2cpp` 基址/hook 的游戏装机前先 `device_profile.sh`（报告落 `_state/设备画像/<serial>.md`，rc=2 判据异常**就不装机**）；游玩取证、标记与切片见 `TOOLBOOK.md` 与 `hook-rules.md`。
 
-## 会话交接与协作节奏（2026-12-14 起；旧固定 KPI 退役）
+## 会话交接与协作节奏（2026-12-14 起）
 
-- **会话交接**：上下文/成本接近承受边界、或交接后更可靠时，把「已确认事实 / 未决问题 / 下一步 / 证据落点」写状态文件（`_state/games/{游戏}.md`）再交接。旧 600 调用/40 装机/150K prune token、calls/step≥1.6、单发<60%、90K compress、同一共享文件>10 次、状态文件每会话≤4 次等指标均按旧 harness 拟合，**已退役，不作硬指标**。
-- **并行与批次**：独立的只读/无依赖调用宜合并并发，依赖链串行；不为凑 calls/step 拆并调用。
-- **子代理**：可派独立只读盘点/统计/找文件/核验/落盘探查，给足路径/范围/停止条件；不要把父会话历史当作子代理默认可见——要继承上下文用支持 fork 的入口，或把上下文写进 brief；回报给「结论＋关键证据（file:line/命令/判据）＋落盘路径＋未闭环项」，证据多先落盘、正文精简，不设 ≤20 行/≤3000 字符硬上限；主代理复核关键证据并做合并决策。
+- **会话交接**：上下文/成本接近承受边界、或交接后更可靠时，把「已确认事实 / 未决问题 / 下一步 / 证据落点」写状态文件（`_state/games/{游戏}.md`）再交接。
+- **并行与批次**：独立的只读/无依赖调用并发，依赖链串行；不为凑指标拆并调用。
+- **子代理**：可派独立只读盘点/统计/找文件/核验/落盘探查，给足路径/范围/停止条件；需要继承上下文时用支持 fork 的入口或把上下文写进 brief；回报给「结论＋关键证据（file:line/命令/判据）＋落盘路径＋未闭环项」，主代理复核关键证据并做合并决策。
 
 ## 入口 §5/§6 细则正文（2026-11-10 从 `AGENTS.md` 下移；2026-12-14 精简）
 
-> `AGENTS.md` §5/§6 只留强制句 + 指向本节的指针。**改这些细则改本节，不要回填入口**（§1「入口增量纪律」）。
+> `AGENTS.md` §5/§6 只留强制句 + 指向本节的指针。**改这些细则改本节，不要回填入口**（§1「入口体量」）。
 > 下移理由：这些条目全部由脚本或固定动作执行，属于"怎么敲命令"而非"能做什么"；入口保留"必须/禁止"即可。
 
 ### A. 读取纪律（原「读取体量纪律」；2026-12-14 阈值退役）
 
 - KB 级小文档可整读：`games/{游戏}.md`、`skill/**/*.md`、`04_scripts/{游戏}/*.sh`。
 - 大产物（`06_dumped/**/dump.cs`、`meta/dump_all.txt`、`pipeline.log`、原始 logcat）先检索定位、只取必要片段；metadata 按 TYPE/类名片段取值；长脚本/模板（`surgical_*.sh`）先取大纲再切片。
-- 不设「每轮 grep ≤10 次、单条结果 ≤8 KB、同一大文件 bash 触达 ≤15 次」硬配额；按待证问题读够即止，输出多先落盘或结构化取摘要。不再一刀禁 `cat 04_scripts/{游戏}/pipeline.json`：优先结构化查询（`jq`、只看目标 stage/字段），小文件按需读。
+- 按待证问题读够即止，输出多先落盘或结构化取摘要。`pipeline.json` 可结构化查询（只看目标 stage/字段）或按需整读。
 - `git status` / `git diff` 仍必须带游戏 pathspec（多会话隔离）；大文件不整文件重写，用读定位＋原子 patch。
 
 ### B. 提交与推送细则（原 `AGENTS.md` §5）

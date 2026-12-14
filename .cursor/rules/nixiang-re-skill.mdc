@@ -1,7 +1,8 @@
 ---
-description: 本工作区 nixiang 安卓逆向任务入口与 skill/ 按需索引
+description: 本工作区 nixiang 安卓逆向任务唯一 alwaysApply 总入口
 alwaysApply: true
 ---
 
-先读 `AGENTS.md`，按其路由与授权边界执行。
-按需参考：`skill/SKILL.md` 按需索引、`TOOLBOOK.md` 环境与脚本速查。
+先读 `AGENTS.md`，按其路由、授权边界与门禁执行。
+专题正文：接手/日常/工具 → `PLAYBOOK.md` / `WORKFLOW.md` / `TOOLBOOK.md`；管线与门禁 → `04_scripts/_common/stages.md`；技能索引 → `skill/SKILL.md`；专题参考 → 同目录其余 `.cursor/rules/*.mdc`（按需，不自动注入）。
+状态与硬约束：`10_docs/_state/current.md` → `10_docs/_state/games/{游戏}.md` → `10_docs/{游戏}/硬约束.md`。

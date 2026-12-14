@@ -1,6 +1,6 @@
 ---
 description: 星光菜单 game_id 命名、编译宏与存量映射来源指针
-alwaysApply: true
+alwaysApply: false
 ---
 
 先读 `AGENTS.md`，按其路由与授权边界执行。

@@ -1,6 +1,6 @@
 ---
 description: reverse-skill 通用安全任务路由（与 nixiang skill/ 协同）
-alwaysApply: true
+alwaysApply: false
 ---
 
 先读 `AGENTS.md`，按其路由与授权边界执行。

@@ -6,7 +6,7 @@
 
 ## 0. 执行政策入口
 
-通用政策见 `AGENTS.md`；本文件保留目录、构建、动态分析与验证细节。Cursor 指针见 `.cursor/rules/apk-build-surgical.mdc`、`.cursor/rules/self-hosted-trace.mdc`；接手阶段参考 `PLAYBOOK.md`，知识索引见 `skill/SKILL.md`，工具细节查 `TOOLBOOK.md` → `10_docs/tools/`。
+通用政策见 `AGENTS.md`；本文件保留目录、构建、动态分析与验证细节。Cursor 统一入口见 `.cursor/rules/nixiang-re-skill.mdc`（其余 `.cursor/rules/*.mdc` 为按需参考）；接手阶段参考 `PLAYBOOK.md`，知识索引见 `skill/SKILL.md`，工具细节查 `TOOLBOOK.md` → `10_docs/tools/`。
 
 ---
 
@@ -200,7 +200,7 @@
 | Unity IL2CPP | Il2CppDumper | - |
 | Hook Java | 自注入 `libstarry_magic.so` | 短时 Frida |
 | Hook Native | Dobby 自注入 | 短时 Frida |
-| 内存读写 | KittyMemory / `memdump64` | `/proc/pid/mem` |
+| 内存读写 | xDL / `memdump64` | `/proc/pid/mem` |
 | dump DEX | frida-dexdump(普通游戏) | BlackDex |
 | 抓包 | mitmproxy | - |
 | 重打包游戏 | 外科 zip 组装 | MT `mt_apk_build` |
