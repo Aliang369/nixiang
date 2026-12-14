@@ -83,9 +83,22 @@ adbsu() {  # $1 = 设备侧 shell 片段（**内层不得用单引号**）
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/starry_install.XXXXXX")"
 trap 'rm -rf "${TMP}"' EXIT
 
+# ★2026-12-14（封神阿拉德 v1b 装机实测）：原实现只认 mac 的
+#   $HOME/Library/Android/sdk/build-tools/<v>/apksigner，Windows/Git Bash 下
+#   永远拿不到 apksigner（查 1 签名身份被静默跳过），且 build-tools 版本号写死
+#   34.0.0–36.0.0 漏掉 36.1.0。改成多根目录 + apksigner/apksigner.bat 双探测。
 BT=""
-for v in 36.0.0 35.0.0 34.0.0; do
-  if [[ -x "$HOME/Library/Android/sdk/build-tools/${v}/apksigner" ]]; then BT="$HOME/Library/Android/sdk/build-tools/${v}"; break; fi
+APKSIGNER=""
+WS_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+for v in 36.1.0 36.0.0 35.0.0 34.0.0 33.0.2; do
+  for root in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" "$HOME/Library/Android/sdk" "$HOME/AppData/Local/Android/Sdk" "${WS_ROOT}/01_tools/android-sdk"; do
+    [ -n "$root" ] || continue
+    # .bat 必须优先：Windows 版 build-tools 同时带无扩展名的 Linux shell 包装，
+    #   Git Bash 下 `[ -x ` 会选中它，执行只吐出 cmd 横幅而没有证书输出（假阴性）。
+    if [ -f "${root}/build-tools/${v}/apksigner.bat" ]; then BT="${root}/build-tools/${v}"; APKSIGNER="${BT}/apksigner.bat"; break; fi
+    if [ -x "${root}/build-tools/${v}/apksigner" ]; then BT="${root}/build-tools/${v}"; APKSIGNER="${BT}/apksigner"; break; fi
+  done
+  [ -n "$APKSIGNER" ] && break
 done
 
 md5f() { if command -v md5 >/dev/null 2>&1; then md5 -q "$1"; else md5sum "$1" | awk '{print $1}'; fi; }
@@ -102,7 +115,7 @@ echo "  pkg    = ${PKG}    serial = ${SERIAL:-<默认>}    clean=${CLEAN} dry=${
 #   ALLOW_FOREIGN_SIGNER=1 把查 1 降为警告。只用于「我们改的包 vs 官方包」单变量
 #   对照；正常出包装机不得设置该变量。
 if [[ -n "$BT" ]]; then
-  "$BT/apksigner" verify --print-certs "$APK" > "${TMP}/signer.txt" 2>&1 || true
+  "$APKSIGNER" verify --print-certs "$APK" > "${TMP}/signer.txt" 2>&1 || true
   if grep -q "CN=StarryMagic" "${TMP}/signer.txt"; then
     echo "  ✓ 签名身份 CN=StarryMagic"
   elif [[ "${ALLOW_FOREIGN_SIGNER:-0}" == 1 ]]; then
@@ -115,13 +128,20 @@ if [[ -n "$BT" ]]; then
     exit 1
   fi
 else
-  echo "  ! 未找到 apksigner（build-tools）⇒ 跳过签名身份检查"
+  echo "  ! 未找到 apksigner（build-tools；已探 ANDROID_HOME/ANDROID_SDK_ROOT/AppData/01_tools）⇒ 跳过签名身份检查"
 fi
 
 # ---- 查 2：包内 so 的本游戏标签 / game_id（防"装到上一款游戏的包"）----
 if [[ -n "$SO_TAG" || -n "$GAME_ID" ]]; then
-  unzip -p "$APK" lib/arm64-v8a/libstarry_magic.so > "${TMP}/so" 2>/dev/null || true
-  [[ -s "${TMP}/so" ]] || { echo "ERROR: 包内缺 lib/arm64-v8a/libstarry_magic.so" >&2; exit 1; }
+  # ★2026-12-14（封神阿拉德实测）：原实现写死 lib/arm64-v8a ⇒ 纯 armeabi-v7a 的
+  #   游戏（封神阿拉德）在查 2 直接 ERROR 退出，统一入口对这些游戏不可用。
+  #   改为按 arm64-v8a → armeabi-v7a → armeabi 顺序探测包内真实 ABI。
+  SO_ABI=""
+  for abi in arm64-v8a armeabi-v7a armeabi; do
+    if unzip -p "$APK" "lib/${abi}/libstarry_magic.so" > "${TMP}/so" 2>/dev/null && [ -s "${TMP}/so" ]; then SO_ABI="$abi"; break; fi
+  done
+  [ -n "$SO_ABI" ] || { echo "ERROR: 包内缺 lib/{arm64-v8a,armeabi-v7a,armeabi}/libstarry_magic.so" >&2; exit 1; }
+  echo "  so abi = ${SO_ABI}"
   echo "  so md5 = $(md5f "${TMP}/so")"
   if [[ -n "$SO_TAG" ]]; then
     grep -a -F -q -- "$SO_TAG" "${TMP}/so" || { echo "ERROR: 包内 so 不含标签 ${SO_TAG}" >&2; exit 1; }

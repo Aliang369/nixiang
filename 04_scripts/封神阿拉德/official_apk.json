@@ -1,0 +1,39 @@
+{
+  "package": "com.achao.ald.dev",
+  "game": "封神阿拉德",
+  "channel": "device",
+  "kind": "device_installed_original",
+  "apk_path": "E:\\nixiang\\02_apks\\封神阿拉德\\封神阿拉德_1.0_device_original.apk",
+  "apk_exists": true,
+  "version_name": "1.0",
+  "version_code": 1,
+  "installer": "com.android.coreservice",
+  "primary_cpu_abi": "armeabi-v7a",
+  "serial": "emulator-5554",
+  "remote_path": "/data/app/~~dB-Sn0oekeu-GLOfNGIXaA==/com.achao.ald.dev-uhSLV54bQ5nO16DGOFoOIA==/base.apk",
+  "size": 1549491644,
+  "sha256": "5ee8dba11f39e8ebeea773e012fa5f291290c1a88048fc6c4fb88871c9b811e1",
+  "device_sha256": "5ee8dba11f39e8ebeea773e012fa5f291290c1a88048fc6c4fb88871c9b811e1",
+  "device_sha256_match": true,
+  "md5": "f28604a4c83b43e2a3d951f7bc2bfa57",
+  "signer_dn": "CN=Doublemine, OU=Test, O=Test, L=Test, ST=Test, C=Test",
+  "signer_sha256": "619563011afc4cdcbbe66acc29e861689cd82476d452c97183371ed7825262a2",
+  "signer_sha1": "a016834903c0732ddcc720c4c8b399f9cb255218",
+  "official_signer_sha256_baseline": "619563011afc4cdcbbe66acc29e861689cd82476d452c97183371ed7825262a2",
+  "official_signer_baseline_source": "official_apk.json 记录",
+  "cert_baseline_ok": true,
+  "no_starry_lib": true,
+  "starry_hits": [],
+  "so_count": 16,
+  "dex_count": 1,
+  "lib_abis": [
+    "armeabi-v7a"
+  ],
+  "key_entry_sizes": {
+    "assets/bin/Data/Managed/Assembly-CSharp.dll": 18572800,
+    "lib/armeabi-v7a/libmono.so": 3770808,
+    "lib/armeabi-v7a/libunity.so": 18254900,
+    "lib/armeabi-v7a/libxlua.so": 534484
+  },
+  "complete": true
+}

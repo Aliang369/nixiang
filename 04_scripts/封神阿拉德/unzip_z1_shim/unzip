@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# unzip_z1_shim/unzip — 只拦 `unzip -Z1`（zipinfo 模式）的垫片。
+# 原因（2026-12-14 实测）：本机 winuxcmd 的 unzip 在 -Z1 下**忽略成员通配符**，
+#   `unzip -Z1 -- <apk> 'classes*.dex'` 会列出全部 11533 条目；framework_entry_audit.sh
+#   的 [F] 因此对每个条目各跑一次 unzip -p，1.45GB 包上必然挂死。
+# 这里只对 -Z1 用 python zipfile + fnmatch 正确筛选；其余参数原样透传真 unzip。
+if [ "$1" = "-Z1" ]; then
+  shift
+  [ "$1" = "--" ] && shift
+  APK="$1"; shift || true
+  exec python3 -c 'import sys,zipfile,fnmatch
+apk=sys.argv[1]; pats=sys.argv[2:] or ["*"]
+z=zipfile.ZipFile(apk)
+for n in z.namelist():
+    if any(fnmatch.fnmatchcase(n,p) for p in pats): print(n)' "$APK" "$@"
+fi
+REAL_UNZIP="/c/Users/Administrator/.local/bin/unzip"
+[ -x "$REAL_UNZIP" ] || REAL_UNZIP="/usr/bin/unzip"
+exec "$REAL_UNZIP" "$@"

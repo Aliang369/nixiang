@@ -12,7 +12,7 @@
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
-| [封神阿拉德](games/封神阿拉德.md) | 2026-12-13 | 🟡 1.0(vc1) com.achao.ald.dev 设备原包已拉取（sha256 5ee8dba1…）；Unity 5.6.3 Mono/v7a；功能定层完成：伤害 DoHurt/GetDamage、无敌 DoHurt/CanBeHit、技能 GetSkillCannotUseType/mIsIgnoreCD/GetMPCost，均为候选待计数；PvE LocalFrame 无帧校验证据、热更仅 AssetBundles 三件 |
+| [封神阿拉德](games/封神阿拉德.md) | 2026-12-14 | 🟡 星空版 v1b 已实现并同签名覆盖装机：无敌/无限技能/伤害倍率三项在单人 PvE 经用户实测通过；下一阶段做组队/PvP 门控与收尾 |
 | [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-10 | 🟡 1.48.2 星光版已交付：签名块 PPKD 载荷 XOR 0xA5 过 ACE；get_deltaTime RVA 0x54484D0 → timeScale=min(1+v*0.1,7)；L3 三项实测通过 |
 | [幻想九霄](games/幻想九霄.md) | 2026-12-09 | 🟡 1.0.212 TapTap 星光版：HotFix.dll 40fc3162，强制走位 4 点 IL 补丁，so d79f0bb9；雷电与小米真机验证通过 |
 | [斗破苍穹](games/斗破苍穹.md) | 2026-12-09 | ⚠️ 去卡密已交付并装机（同签包 md5 e328e127…，门禁不再拉起、登录/助手正常）；进服被卖家服务端拒绝（TCP 通、97ms 结束会话），卖家后端 WS 9999 全挂，待卖家确认 |

@@ -1,0 +1,115 @@
+{
+  "game_dir": "E:/nixiang/08_output/封神阿拉德",
+  "keep": "fsald_starry_v1b_20261214.apk",
+  "keep_size": 1550442994,
+  "keep_md5": "2cc030cb189e9be2a8d1d6e431883a6f",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "fsald_diag_20261213.apk",
+      "size": 1549582618,
+      "md5": "416f43b5d0358f0aa5825fba763081df"
+    },
+    {
+      "name": "fsald_diag_20261213.apk.idsig",
+      "size": 12211739,
+      "md5": "b31ee430c9f4b4cf8993b2cd2ff4c09c"
+    },
+    {
+      "name": "fsald_diag_20261213_fix1.apk",
+      "size": 1549582618,
+      "md5": "665a851facbaf9b0104d06eb3100bef5"
+    },
+    {
+      "name": "fsald_diag_20261213_fix1.apk.idsig",
+      "size": 12211739,
+      "md5": "662cfe0796dcae9b0e1f44fc9e5113dc"
+    },
+    {
+      "name": "fsald_diag_20261213_fix2.apk",
+      "size": 1549582618,
+      "md5": "42bc15a654935b58ddc3f98f56f6c56a"
+    },
+    {
+      "name": "fsald_diag_20261213_fix2.apk.idsig",
+      "size": 12211739,
+      "md5": "3c96dc5cf406e9ba718fd0fe9f3d5af4"
+    },
+    {
+      "name": "fsald_diag_20261213_fix2.apk.tmp.aligned.apk",
+      "size": 1549538003,
+      "md5": "2cb65e37f49e31499fcdb926410a7441"
+    },
+    {
+      "name": "fsald_diag_20261213_fix2.apk.tmp.apk",
+      "size": 1549520918,
+      "md5": "eab67ebf8768864b3b5903be34b042bb"
+    },
+    {
+      "name": "fsald_diag_20261214_integ.apk",
+      "size": 1550057912,
+      "md5": "7c513fc4ee8f93673f1bad1bb1f676fa"
+    },
+    {
+      "name": "fsald_diag_20261214_integ.apk.idsig",
+      "size": 12215835,
+      "md5": "0f8a23a241dd3d5f895d06c2f2421098"
+    },
+    {
+      "name": "fsald_diag_20261214_integ.apk.tmp.aligned.apk",
+      "size": 1550013468,
+      "md5": "a02228eabed7407aae80ce2b32282fa3"
+    },
+    {
+      "name": "fsald_diag_20261214_integ.apk.tmp.apk",
+      "size": 1549996384,
+      "md5": "0b76bfccefc047cc465adf6dc3138509"
+    },
+    {
+      "name": "fsald_starry_deps_complete_diag_20261214.apk",
+      "size": 1550389688,
+      "md5": "a8c843a6d35c493a990ad7fdb7dd195e"
+    },
+    {
+      "name": "fsald_starry_deps_complete_diag_20261214.apk.idsig",
+      "size": 12219931,
+      "md5": "c3a010c71c39093c31036e91cc19588c"
+    },
+    {
+      "name": "fsald_starry_init_diag_20261214.apk",
+      "size": 1550438840,
+      "md5": "a756c7e76d6d8907d448ab464bfd77d4"
+    },
+    {
+      "name": "fsald_starry_init_diag_20261214.apk.idsig",
+      "size": 12219931,
+      "md5": "39639b574696530f15a6dc0747dd5dc2"
+    },
+    {
+      "name": "fsald_starry_init_pruned_diag_20261214.apk",
+      "size": 1550336440,
+      "md5": "e2bafc8a967f404ef8073218a45c4255"
+    },
+    {
+      "name": "fsald_starry_init_pruned_diag_20261214.apk.idsig",
+      "size": 12219931,
+      "md5": "e6c200331fe8ed67b2e778b5d04233b4"
+    },
+    {
+      "name": "fsald_starry_v1b_20261214.apk.idsig",
+      "size": 12219931,
+      "md5": "d54b4d61ee01558e416f5dc0262b4c87"
+    },
+    {
+      "name": "fsald_starry_v1_20261214.apk",
+      "size": 1550442994,
+      "md5": "d75b408a1f0511dad157dfb9db99f43d"
+    },
+    {
+      "name": "fsald_starry_v1_20261214.apk.idsig",
+      "size": 12219931,
+      "md5": "678a6f7e1c698a31ee470c98dbdb6143"
+    }
+  ],
+  "removed_count": 21
+}
