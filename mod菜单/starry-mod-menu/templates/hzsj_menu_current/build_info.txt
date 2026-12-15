@@ -1,9 +1,9 @@
 game      : 魂坠深境 (hzsj)
 dex       : classes5.dex
-built_at  : 2026-11-27 21:25:24
-javac     : /Users/aliang/Library/Java/JavaVirtualMachines/jdk-17.0.2.jdk/Contents/Home/bin/javac
-d8        : /Users/aliang/Library/Android/sdk/build-tools/36.0.0/d8
-androidjar: /Users/aliang/Library/Android/sdk/platforms/android-36/android.jar
-source    : /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/java
-sha256    : f57e94fc22dd972242abb79a3996e4bc4b11d507ba4fc854ab6e6f3dd8325891
-source_commit: c0fd0f8e8bb882bd0a47ae7729cf7dd9679e6c84
+built_at  : 2026-12-15 18:14:47
+javac     : C:/Program Files/Microsoft/jdk-17.0.20.101-hotspot/bin/javac.exe
+d8        : C:/Users/Administrator/AppData/Local/Android/Sdk/build-tools/35.0.0/d8.bat
+androidjar: /c/Users/Administrator/AppData/Local/Android/Sdk/platforms/android-36/android.jar
+source    : /e/nixiang/mod菜单/starry-mod-menu/app/src/main/java
+sha256    : 48b326a4db67737306325250e5f06537396e61123b3c63c692d12ec9d581c6ed
+source_commit: 701e47ca4beaece152d9cf878f8bc43bc2c8f999

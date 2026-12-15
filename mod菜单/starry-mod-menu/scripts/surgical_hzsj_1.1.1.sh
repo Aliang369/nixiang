@@ -54,7 +54,7 @@ source "${STARRY_SRC}/../../04_scripts/_common/env.sh"
 
 NIXIANG="${NIXIANG_ROOT}"
 GAME="魂坠深境"
-VERSION="${HZSJ_VERSION:-1.1.7}"
+VERSION="${HZSJ_VERSION:-1.1.8}"
 PKG="com.chillyroom.containerofsoul.yw"
 AUTHORITY="${PKG}.starryinit"
 SERIAL="${SERIAL:-127.0.0.1:16416}"
@@ -91,7 +91,14 @@ case "${VERSION}" in
     DEX_ADD_NAME="${HZSJ_DEX_NAME:-classes5.dex}"     # 官方原包只到 dex4
     LEGACY_MENU_DEX=""                                # 官方包无 com/starry，免清理
     ;;
-  *) echo "ERROR: 未知 HZSJ_VERSION=${VERSION}（只支持 1.1.1 / 1.1.2 / 1.1.3 / 1.1.7）" >&2; exit 1 ;;
+  1.1.8)
+    # 2026-12-15 官方 TapTap 1.1.8 / vc46（948,212,394 B / md5 c413bc14…；4 dex / arm64-v8a only）。
+    BASE_DEFAULT="${NIXIANG}/02_apks/${GAME}/${GAME}_1.1.8_taptap_official.apk"
+    BASE_MD5_EXPECT="${HZSJ_BASE_MD5:-c413bc14fd22a1ac758651a25d134d9e}"
+    DEX_ADD_NAME="${HZSJ_DEX_NAME:-classes5.dex}"     # 官方原包只到 dex4
+    LEGACY_MENU_DEX=""                                # 官方包无 com/starry，免清理
+    ;;
+  *) echo "ERROR: 未知 HZSJ_VERSION=${VERSION}（只支持 1.1.1 / 1.1.2 / 1.1.3 / 1.1.7 / 1.1.8）" >&2; exit 1 ;;
 esac
 
 BASE_APK="${HZSJ_BASE_APK:-${BASE_DEFAULT}}"
