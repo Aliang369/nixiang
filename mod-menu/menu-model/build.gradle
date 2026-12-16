@@ -1,0 +1,23 @@
+apply plugin: 'java-library'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+sourceSets {
+    verify {
+        java.srcDir 'src/verify/java'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+task verifyModel(type: JavaExec, dependsOn: verifyClasses) {
+    group = 'verification'
+    description = 'Runs pure-Java assertions for the menu manifest and state machine.'
+    classpath = sourceSets.verify.runtimeClasspath
+    mainClass = 'com.starry.menu.model.verify.ModelVerifier'
+}
+
+check.dependsOn verifyModel

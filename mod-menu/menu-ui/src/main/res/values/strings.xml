@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_brand_title">星光菜单</string>
+    <string name="menu_brand_tag">STARLIGHT GLASS</string>
+    <string name="menu_waiting_receipt">正在等待回执…</string>
+    <string name="menu_retry_error">上次操作未生效，可重试</string>
+    <string name="menu_processing">处理中…</string>
+    <string name="menu_cancel">取消</string>
+    <string name="menu_confirm">确认</string>
+    <string name="menu_notice_error_title">操作未生效</string>
+    <string name="menu_toast_applied">已应用</string>
+    <string name="menu_toast_error_prefix">操作未生效 · </string>
+    <string name="menu_timeout_message">执行超时，请重试</string>
+    <string name="menu_close">收起菜单</string>
+    <string name="menu_open">打开星光菜单</string>
+    <string name="menu_item_count">%1$d 项</string>
+    <string name="menu_active_count">%1$d / %2$d 项功能已开启</string>
+    <string name="menu_active_suffix">/ %1$d 项功能已开启</string>
+    <string name="menu_unavailable">当前不可用</string>
+    <string name="menu_hero_eyebrow_gameplay">CURRENT PROFILE</string>
+    <string name="menu_hero_eyebrow_account">STARLIGHT ACCOUNT</string>
+    <string name="menu_hero_eyebrow_preferences">MENU SKIN</string>
+    <string name="menu_hero_eyebrow_terms">TERMS &amp; BOUNDARIES</string>
+    <string name="menu_hero_prefs_title">琉璃星光</string>
+    <string name="menu_hero_prefs_meta">玻璃质感、动效与本地档案 · 保存于本机</string>
+    <string name="menu_hero_terms_title">使用条款</string>
+    <string name="menu_hero_terms_meta">使用范围 · 免责声明 · 数据与隐私</string>
+    <string name="menu_hero_account_meta">UID %1$s · %2$s</string>
+    <string name="menu_notice_close">关闭错误提示</string>
+    <string name="menu_confirm_default_title">请确认</string>
+    <string name="menu_confirm_default_button">确认</string>
+    <string name="menu_section_empty">暂无功能项</string>
+    <string name="menu_footer_default">本地配置 · 未连接游戏适配层</string>
+    <string name="menu_toast_confirm_title">请确认操作</string>
+</resources>

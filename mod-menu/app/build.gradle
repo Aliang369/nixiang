@@ -1,0 +1,57 @@
+apply plugin: 'com.android.application'
+
+def signingProps = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) {
+    signingFile.withInputStream { signingProps.load(it) }
+}
+def env = System.getenv()
+def storePath = env.STARRY_KEYSTORE ?: signingProps.getProperty('storeFile') ?: rootProject.file('../01_tools/starry_release.jks').absolutePath
+def storePass = env.STARRY_KEYSTORE_PASSWORD ?: signingProps.getProperty('storePassword') ?: 'starry2026'
+def keyAliasName = env.STARRY_KEY_ALIAS ?: signingProps.getProperty('keyAlias') ?: 'starry'
+def keyPass = env.STARRY_KEY_PASSWORD ?: signingProps.getProperty('keyPassword') ?: storePass
+
+android {
+    namespace 'com.starry.menu.host'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.starry.menu.host'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(storePath)
+            storePassword storePass
+            keyAlias keyAliasName
+            keyPassword keyPass
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            shrinkResources false
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':menu-model')
+    implementation project(':menu-ui')
+}
