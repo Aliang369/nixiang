@@ -12,9 +12,8 @@
  *    3 全屏攻击                        → EnemyCtr2::FixedUpdate 登记活体
  *                                        + Enemy::GetHurt 扩散同一份伤害
  *
- *  锚点（file_off，原版 libil2cpp.so md5 563b40a81370833858ef2d4452f8dc3f，
- *        与斌哥改包同文件逐字节一致 → 15 处 RVA 可直接沿用）：
- *    10_docs/圣翼传说/斌哥hook锚点_20260924.json
+ *  锚点（file_off，原版 7.8.16 libil2cpp.so md5 69f17ce963a6328cd85ccf4e56c3df52）：
+ *    10_docs/圣翼传说/hook锚点_7.8.16_20261217.json
  *    va = file_off + 0x4000（本 so 实测：vaddr = file + 0x4000）
  *
  *  20261026 用户实测后收窄：删除战斗加速、怪物/BOSS瞬刷及其反作弊组；
@@ -70,16 +69,16 @@ static VoidSelf_t      g_origEnemyCtr2Fix  = nullptr;
 // ② 字段偏移与 file_off（实测，禁止猜；换包必须重新抓点）
 // ============================================================
 enum : uintptr_t {
-    kFoEnemyGetHurt      = 0x13323C4,
-    kFoPlayerGetHurt     = 0x13D9644,
-    kFoPlayerFixedUpdate = 0x13DB4B4,
-    kFoEnemyCtr2Fixed    = 0x139B24C,
+    kFoEnemyGetHurt      = 0x1333638,
+    kFoPlayerGetHurt     = 0x13F8734,
+    kFoPlayerFixedUpdate = 0x13FA4B0,
+    kFoEnemyCtr2Fixed    = 0x13B9EF8,
 };
 
 // 序言首 4 字节（小端）= 原版磁盘 so 实测值，防版本漂移挂错地址
 enum : uint32_t {
-    kInsEnemyGetHurt  = 0xFC170FEC,
-    kInsPlayerGetHurt = 0xFC190FEC,
+    kInsEnemyGetHurt  = 0xFC180FEA,
+    kInsPlayerGetHurt = 0xFC1A0FEA,
     kInsPlayerFixed   = 0x6DBB23E9,
     kInsEnemyCtr2Fix  = 0x6DBA33ED,
 };
@@ -134,28 +133,75 @@ static bool IsLibMapLine(const char* line, const char* lib) {
     return line && lib && strstr(line, lib) && strstr(line, ".so");
 }
 
-// file_off → 运行时 VA：只在 RX 段找（libil2cpp 分段映射，base+RVA 会挂错）
+// file_off → 运行时 VA：区间覆盖即成立（hook-rules §30.2）。
+// 真机有 RX 段时优先可执行段；houdini/翻译层下 guest 库只有 r--p/rw-p（无 x 段），
+// 允许退回只读段——禁止把「段可执行」当必要条件（否则静默恒失败）。
+// ⚠️ 2026-12-17 雷电实测：同一 libil2cpp.so 在 maps 里有两份私映像（主映像带 rw-p 数据段，
+//    另一份是整文件 r--p 副本，同 dev:inode 但无 w/x、地址相距甚远）。只按「覆盖且段最大」
+//    选会把 EnemyGetHurt/PlayerFixed 的补丁写进不执行的只读副本 → 日志 hooked 正常、
+//    eHurt/pFix 恒 0、功能静默失效。按地址簇（gap ≤ 64KiB）分组，优先选「簇内含 w/x 的
+//    主映像」，簇内仍优先 x 段；全无主映像簇才退回旧的 largest-span 逻辑。
 static void* FileOffToVa(const char* lib, uintptr_t fileOff) {
+    enum { kMaxSeg = 128 };
+    struct Seg { uintptr_t s, e, off; char perm[8]; };
+    Seg segs[kMaxSeg];
+    int n = 0;
     FILE* fp = fopen("/proc/self/maps", "rt");
     if (!fp) return nullptr;
     char line[768];
-    void* found = nullptr;
-    size_t bestSpan = 0;
     while (fgets(line, sizeof(line), fp)) {
         if (!IsLibMapLine(line, lib)) continue;
         unsigned long start = 0, end = 0, off = 0;
         char perm[8] = {0};
         if (sscanf(line, "%lx-%lx %7s %lx", &start, &end, perm, &off) != 4) continue;
-        if (!strchr(perm, 'x') || end <= start) continue;
-        if (fileOff < off || fileOff - off >= static_cast<uintptr_t>(end - start)) continue;
-        const size_t span = static_cast<size_t>(end - start);
-        if (span > bestSpan) {
-            bestSpan = span;
-            found = reinterpret_cast<void*>(start + (fileOff - off));
-        }
+        if (end <= start || n >= kMaxSeg) continue;
+        segs[n].s = start; segs[n].e = end; segs[n].off = off;
+        memcpy(segs[n].perm, perm, sizeof(segs[n].perm) - 1);
+        segs[n].perm[sizeof(segs[n].perm) - 1] = 0;
+        n++;
     }
     fclose(fp);
-    return found;
+    if (n == 0) return nullptr;
+
+    bool pref[kMaxSeg] = {};
+    for (int i = 0; i < n; ) {
+        int j = i;
+        uintptr_t hi = segs[i].e;
+        bool good = strchr(segs[i].perm, 'w') || strchr(segs[i].perm, 'x');
+        while (j + 1 < n && segs[j + 1].s <= hi + 0x10000) {
+            j++;
+            if (segs[j].e > hi) hi = segs[j].e;
+            if (strchr(segs[j].perm, 'w') || strchr(segs[j].perm, 'x')) good = true;
+        }
+        if (good) { for (int k = i; k <= j; k++) pref[k] = true; }
+        i = j + 1;
+    }
+
+    void* pfX = nullptr; size_t pfXSpan = 0;
+    void* pfAny = nullptr; size_t pfSpan = 0;
+    void* anyX = nullptr; size_t anyXSpan = 0;
+    void* any = nullptr; size_t anySpan = 0;
+    for (int i = 0; i < n; i++) {
+        if (segs[i].e <= segs[i].s) continue;
+        if (fileOff < segs[i].off || fileOff - segs[i].off >= static_cast<uintptr_t>(segs[i].e - segs[i].s)) continue;
+        const size_t span = static_cast<size_t>(segs[i].e - segs[i].s);
+        void* cand = reinterpret_cast<void*>(segs[i].s + (fileOff - segs[i].off));
+        const bool isX = strchr(segs[i].perm, 'x') != nullptr;
+        if (pref[i]) {
+            if (isX) { if (span > pfXSpan) { pfXSpan = span; pfX = cand; } }
+            if (span > pfSpan) { pfSpan = span; pfAny = cand; }
+        }
+        if (isX) { if (span > anyXSpan) { anyXSpan = span; anyX = cand; } }
+        if (span > anySpan) { anySpan = span; any = cand; }
+    }
+    if (pfX) return pfX;
+    if (pfAny) return pfAny;
+    if (anyX) return anyX;
+    if (any) {
+        LOGW("file_off 0x%lX no preferred image seg — fallback to r--p copy", (unsigned long)fileOff);
+        return any;
+    }
+    return nullptr;
 }
 
 // RVA 路径：序言不匹配 = 版本漂移/空页，拒绝挂（防挂错地址闪退），转按名

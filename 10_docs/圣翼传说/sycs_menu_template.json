@@ -2,7 +2,7 @@
   "template_id": "sycs",
   "name": "圣翼传说",
   "package": "com.aiyue.wscq",
-  "source": "Games/WscqEntry.cpp kWscq_Features / GameMod_Get @ v7.7.13",
+  "source": "Games/WscqEntry.cpp kWscq_Features / GameMod_Get @ v7.8.16",
   "features": [
     {
       "feat_num": 1,

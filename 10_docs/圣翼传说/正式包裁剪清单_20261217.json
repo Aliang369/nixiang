@@ -1,0 +1,20 @@
+{
+  "game_dir": "E:/nixiang/08_output/圣翼传说",
+  "keep": "圣翼传说_7.8.16_surgical-releaseSigned.apk",
+  "keep_size": 230628088,
+  "keep_md5": "f6edd34ed687d20876ccb371f9d69161",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "圣翼传说_7.8.16_surgical-releaseSigned.apk.idsig",
+      "size": 1824283,
+      "md5": "573b2c8da9abcbb83e4bae5cfc8dae91"
+    },
+    {
+      "name": "圣翼传说_7.8.16_surgical-unsigned.apk",
+      "size": 230581119,
+      "md5": "a6ae3ed6d5c9a4205c2ad7e306ebf8c9"
+    }
+  ],
+  "removed_count": 2
+}

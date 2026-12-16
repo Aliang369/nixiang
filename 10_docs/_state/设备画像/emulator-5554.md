@@ -1,22 +1,22 @@
 # 设备画像 — emulator-5554
 
-- 生成: 2026-10-26 21:35:57（主机 MINGW64_NT-10.0-19045）/ 脚本 `04_scripts/_common/device_profile.sh`
+- 生成: 2026-12-17 02:21:19（主机 MINGW64_NT-10.0-19045）/ 脚本 `04_scripts/_common/device_profile.sh`
 - **静态预判: 进程未运行 ⇒ 映射层未探测（加 --launch 冷启后再跑）**（运行时真值仍以三行自检 + 菜单 SELFCHECK 行为准，见文末）
-- 复现命令: `bash 04_scripts/_common/device_profile.sh --serial emulator-5554 --pkg com.mxyzt.gzmy`
+- 复现命令: `bash 04_scripts/_common/device_profile.sh --serial emulator-5554 --pkg com.aiyue.wscq --rva EnemyGetHurt=0x1337638 --rva PlayerGetHurt=0x13FC734 --rva PlayerFixed=0x13FE4B0 --rva EnemyCtr2Fixed=0x13BDEF8`
 
 ## 1. 设备与系统
 
 | 项 | 值 |
 |---|---|
-| 型号/厂商 | 2509FPN0BC / XIAOMI |
+| 型号/厂商 | SGT-AL10 / HUAWEI |
 | Android / SDK | 14 / 34 |
 | ABI / abilist | x86_64 / x86_64,arm64-v8a,x86,armeabi-v7a,armeabi |
 | 内核 | 5.15.178+ |
 | 页大小 | 4096  |
 | ro.kernel.qemu | （空=不是 qemu/模拟器） |
 | 物理内存 | MemTotal:        6086764 kB |
-| fingerprint | Xiaomi/unicorn/unicorn:14/UQ1A.240205.10211507/ucsm.20261021.150701:user/release-keys |
-| 容器/虚拟化线索 | ro.boot.hardware=qcom ro.product.board=2509FPN0BC |
+| fingerprint | OnePlus/graceltexx/graceltexx:14/UQ1A.240205.11021056/ucsm.20261102.105637:user/release-keys |
+| 容器/虚拟化线索 | ro.boot.hardware=qcom ro.product.board=SGT-AL10 |
 
 ## 2. root 与注入条件
 
@@ -30,11 +30,11 @@
 
 | 项 | 值 |
 |---|---|
-| 包名 / 版本 | com.mxyzt.gzmy / 1.5.9 |
-| base.apk | /data/app/~~qB-jzkc-tBZokraT7e2Psw==/com.mxyzt.gzmy-Cs8DTZdIYKIeFmDfetvEgg==/base.apk |
+| 包名 / 版本 | com.aiyue.wscq / 7.8.16 |
+| base.apk | /data/app/~~9M_7d-SKazwI-IsAD8Bb1w==/com.aiyue.wscq-oN1ylL7Rm4wqEYTJ4O1U_w==/base.apk |
 | 进程 pid | （未运行） |
-| apk 大小 | 885371839 |
-| 已装菜单 so | 该目录 21 个 .so（starry*=1 il2cpp*=1）⇒ **lib 已展开到磁盘**，extractNativeLibs 应为 true |
+| apk 大小 | 230628088 |
+| 已装菜单 so | 该目录 8 个 .so（starry*=1 il2cpp*=1）⇒ **lib 已展开到磁盘**，extractNativeLibs 应为 true |
 
 ## 4. libil2cpp 映射分组（★设备差异核心判据）
 
@@ -66,6 +66,6 @@
 ## 8. 原始证据
 
 ```
-(pidof com.mxyzt.gzmy) = 空
+(pidof com.aiyue.wscq) = 空
 
 ```
