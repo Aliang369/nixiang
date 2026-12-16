@@ -26,7 +26,6 @@
     <string name="section_values">数值调节</string>
     <string name="section_resources">资源辅助</string>
     <string name="section_strategy">策略</string>
-    <string name="section_connection">连接状态</string>
     <string name="section_account_info">账号信息</string>
     <string name="section_account_actions">账号操作</string>
     <string name="section_account_connection">连接状态</string>
@@ -61,10 +60,6 @@
     <string name="sync_timing_immediate">立即生效</string>
     <string name="sync_timing_next_wave">下一波</string>
     <string name="sync_timing_restart">重新开始</string>
-    <string name="resources_cloud_sync_label">云端同步</string>
-    <string name="resources_cloud_sync_desc">将本机配置同步到云端存档</string>
-    <string name="resources_cloud_sync_badge">未接入</string>
-    <string name="resources_cloud_sync_unavailable">当前未连接游戏适配层，云端同步暂不可用</string>
 
     <string name="account_profile_label">账号昵称</string>
     <string name="account_profile_desc">当前未登录，登录后将在此显示昵称</string>
@@ -78,9 +73,6 @@
     <string name="account_expiry_label">权益与到期时间</string>
     <string name="account_expiry_desc">登录后查看权益与到期时间</string>
     <string name="account_expiry_badge">未获取</string>
-    <string name="account_refresh_label">连接状态</string>
-    <string name="account_refresh_desc">刷新菜单与游戏适配层的连接状态</string>
-    <string name="account_refresh_button">刷新</string>
     <string name="account_bind_label">设备绑定</string>
     <string name="account_bind_desc">登录后可绑定当前设备</string>
     <string name="account_bind_button">绑定</string>
@@ -90,9 +82,6 @@
     <string name="account_logout_label">退出登录</string>
     <string name="account_logout_desc">当前未登录</string>
     <string name="account_logout_button">退出</string>
-    <string name="account_connection_label">连接状态</string>
-    <string name="account_connection_desc">菜单外壳已就绪；等待游戏适配层连接后下发功能。</string>
-    <string name="account_connection_badge">未连接</string>
 
     <string name="prefs_glass_label">玻璃质感</string>
     <string name="prefs_glass_desc">调整玻璃面板的模糊和透光程度，只影响菜单外观</string>
@@ -147,7 +136,6 @@
     <string name="host_toggle_off">%1$s 已关闭 · 已保存到本地配置档案</string>
     <string name="host_slider_changed">%1$s 已设为 %2$s · 已保存到本地配置档案</string>
     <string name="host_choice_changed">%1$s 已切换为「%2$s」 · 已保存到本地配置档案</string>
-    <string name="host_connection_refreshed">连接状态已刷新：未连接游戏适配层</string>
     <string name="account_nickname_logged_out">未登录</string>
     <string name="account_membership_none">未开通</string>
     <string name="account_benefits_none">登录后查看权益与到期时间</string>

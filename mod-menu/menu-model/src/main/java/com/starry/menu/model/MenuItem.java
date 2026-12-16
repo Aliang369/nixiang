@@ -8,7 +8,6 @@ public final class MenuItem {
     private final String id;
     private final ItemType type;
     private final String actionId;
-    private final String iconKey;
     private final String label;
     private final String description;
     private final String tag;
@@ -34,7 +33,6 @@ public final class MenuItem {
         this.id = b.id;
         this.type = b.type;
         this.actionId = b.actionId;
-        this.iconKey = b.iconKey;
         this.label = b.label;
         this.description = b.description;
         this.tag = b.tag;
@@ -60,7 +58,6 @@ public final class MenuItem {
     public String id() { return id; }
     public ItemType type() { return type; }
     public String actionId() { return actionId; }
-    public String iconKey() { return iconKey; }
     public String label() { return label; }
     public String description() { return description; }
     public String tag() { return tag; }
@@ -104,7 +101,6 @@ public final class MenuItem {
         private final String id;
         private final ItemType type;
         private String actionId;
-        private String iconKey = "spark";
         private String label = "";
         private String description = "";
         private String tag;
@@ -132,7 +128,6 @@ public final class MenuItem {
         }
 
         public Builder actionId(String value) { this.actionId = value; return this; }
-        public Builder iconKey(String value) { this.iconKey = value; return this; }
         public Builder label(String value) { this.label = value; return this; }
         public Builder description(String value) { this.description = value; return this; }
         public Builder tag(String value) { this.tag = value; return this; }

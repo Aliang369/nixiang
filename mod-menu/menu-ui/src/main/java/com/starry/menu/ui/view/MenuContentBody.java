@@ -214,12 +214,18 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
-        paddingH = (int) dp(portrait ? 12f : 20f);
+        paddingH = (int) dp(20f);
         int innerWidth = width - paddingH * 2;
-        int y = (int) dp(3f);
-        float heroHeight = dp(122f);
-        heroRect.set(paddingH, y, width - paddingH, y + heroHeight);
-        y = (int) heroRect.bottom + (int) dp(14f);
+        int y;
+        if (tab != null && MenuTabIds.GAMEPLAY.equals(tab.id())) {
+            heroRect.setEmpty();
+            y = (int) dp(14f);
+        } else {
+            y = (int) dp(3f);
+            float heroHeight = dp(122f);
+            heroRect.set(paddingH, y, width - paddingH, y + heroHeight);
+            y = (int) heroRect.bottom + (int) dp(14f);
+        }
 
         noticeLayout = null;
         noticeCloseRect.setEmpty();
@@ -240,7 +246,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         sectionHeaderTitles.clear();
         sectionHeaderCounts.clear();
         int index = 0;
-        int gap = (int) dp(9f);
+        int gap = (int) dp(12f);
         int cardWidth = (innerWidth - gap) / 2;
         for (int s = 0; s < tab.sections().size(); s++) {
             MenuSection section = tab.sections().get(s);
@@ -303,7 +309,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     @Override
     protected void onDraw(Canvas canvas) {
         if (controller == null || tab == null) return;
-        drawHero(canvas);
+        if (!heroRect.isEmpty()) drawHero(canvas);
         drawNotice(canvas);
         drawSections(canvas);
     }
@@ -407,8 +413,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             AccountSnapshot account = controller.account();
             title = account == null ? "" : account.nickname();
             meta = context.getString(R.string.menu_hero_account_meta,
-                    account == null ? "—" : account.uid(),
-                    account == null ? "" : account.connectionLabel());
+                    account == null ? "—" : account.uid());
         } else if (MenuTabIds.PREFERENCES.equals(tab.id())) {
             eyebrow = context.getString(R.string.menu_hero_eyebrow_preferences);
             title = context.getString(R.string.menu_hero_prefs_title);

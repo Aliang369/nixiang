@@ -216,8 +216,6 @@ public final class LocalMenuHost implements MenuHost {
             resetToDefaults();
             message = context.getString(R.string.host_reset_done);
             dirty = true;
-        } else if ("account.refreshConnection".equals(actionId)) {
-            message = context.getString(R.string.host_connection_refreshed);
         } else if ("account.bindDevice".equals(actionId) || "account.unbindDevice".equals(actionId)
                 || "account.logout".equals(actionId)) {
             return ActionResult.failure(ErrorCode.UNAVAILABLE, context.getString(R.string.host_not_logged_in));

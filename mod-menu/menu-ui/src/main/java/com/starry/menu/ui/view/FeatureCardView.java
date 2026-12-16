@@ -25,7 +25,6 @@ import com.starry.menu.model.MenuOption;
 import com.starry.menu.model.MenuStateMachine;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.R;
-import com.starry.menu.ui.draw.StarIcons;
 import com.starry.menu.ui.draw.StarPaint;
 import com.starry.menu.ui.draw.TextLayouts;
 import com.starry.menu.ui.theme.AccentPalette;
@@ -42,19 +41,14 @@ public final class FeatureCardView extends ViewGroup {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint iconStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint iconFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint;
     private final TextPaint descPaint;
     private final TextPaint tagPaint;
     private final TextPaint statusPaint;
     private final TextPaint pillPaint;
     private final RectF cardRect = new RectF();
-    private final RectF iconRect = new RectF();
-    private final RectF iconTile = new RectF();
     private final RectF pillRect = new RectF();
     private final Path clipPath = new Path();
-    private final Path iconTilePath = new Path();
 
     private MenuController controller;
     private MenuItem item;
@@ -325,12 +319,15 @@ public final class FeatureCardView extends ViewGroup {
         return type == ItemType.TOGGLE || type == ItemType.ACTION || type == ItemType.NOTE;
     }
 
+    private static final float PAD = 14f;
+    private static final float DOT_RADIUS = 3.2f;
+
     private float textLeft() {
-        return dp(12f) + dp(41f) + dp(11f);
+        return dp(PAD) + dp(DOT_RADIUS * 2f) + dp(8f);
     }
 
     private int textWidthFor(int width) {
-        float right = width - dp(12f);
+        float right = width - dp(PAD);
         if (isRowLayout() && control != null) {
             int controlWidth = control.getMeasuredWidth();
             right -= controlWidth + dp(10f);
@@ -364,7 +361,7 @@ public final class FeatureCardView extends ViewGroup {
             return;
         }
         if (isRowLayout() && control != null) {
-            int cwSpec = MeasureSpec.makeMeasureSpec(Math.max(0, width - (int) (textLeft() + dp(12f))),
+            int cwSpec = MeasureSpec.makeMeasureSpec(Math.max(0, width - (int) (textLeft() + dp(PAD))),
                     MeasureSpec.AT_MOST);
             int chSpec = MeasureSpec.makeMeasureSpec((int) dp(44f), MeasureSpec.AT_MOST);
             control.measure(cwSpec, chSpec);
@@ -373,14 +370,14 @@ public final class FeatureCardView extends ViewGroup {
         float descHeight = descLayout == null ? 0f : descLayout.getHeight();
         float textHeight = dp(18f) + (descHeight > 0 ? dp(3f) + descHeight : 0f) + statusHeight();
         if (isRowLayout()) {
-            float rowHeight = Math.max(dp(41f), Math.max(textHeight, dp(44f)));
+            float rowHeight = Math.max(textHeight, dp(44f));
             int height = (int) Math.ceil(dp(11f) * 2f + rowHeight);
-            setMeasuredDimension(width, Math.max(height, (int) dp(64f)));
+            setMeasuredDimension(width, Math.max(height, (int) dp(66f)));
         } else {
-            float headerHeight = Math.max(dp(41f), textHeight);
+            float headerHeight = textHeight;
             int controlHeight = (int) dp(44f);
             if (control != null) {
-                control.measure(MeasureSpec.makeMeasureSpec(width - (int) dp(24f), MeasureSpec.EXACTLY),
+                control.measure(MeasureSpec.makeMeasureSpec(width - (int) dp(PAD * 2f), MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(controlHeight, MeasureSpec.EXACTLY));
             }
             int height = (int) Math.ceil(dp(13f) + headerHeight + dp(10f) + controlHeight + dp(12f));
@@ -396,14 +393,14 @@ public final class FeatureCardView extends ViewGroup {
         if (isRowLayout()) {
             int cw = control.getMeasuredWidth();
             int ch = control.getMeasuredHeight();
-            int left = width - (int) dp(12f) - cw;
+            int left = width - (int) dp(PAD) - cw;
             int top = (height - ch) / 2;
             control.layout(left, top, left + cw, top + ch);
         } else {
             float descHeight = descLayout == null ? 0f : descLayout.getHeight();
             float textHeight = dp(18f) + (descHeight > 0 ? dp(3f) + descHeight : 0f) + statusHeight();
-            float headerHeight = Math.max(dp(41f), textHeight);
-            int left = (int) dp(12f);
+            float headerHeight = textHeight;
+            int left = (int) dp(PAD);
             int top = (int) Math.ceil(dp(13f) + headerHeight + dp(10f));
             control.layout(left, top, left + control.getMeasuredWidth(), top + control.getMeasuredHeight());
         }
@@ -518,42 +515,45 @@ public final class FeatureCardView extends ViewGroup {
         }
         canvas.drawRoundRect(cardRect, radius, radius, borderPaint);
 
-        // icon tile
-        float iconSize = dp(41f);
-        float iconLeft = dp(12f);
-        float headerHeight;
         float descHeight = descLayout == null ? 0f : descLayout.getHeight();
         float textHeight = dp(18f) + (descHeight > 0 ? dp(3f) + descHeight : 0f) + statusHeight();
-        if (isRowLayout()) {
-            iconTile.set(iconLeft, (height - iconSize) / 2f, iconLeft + iconSize, (height - iconSize) / 2f + iconSize);
-        } else {
-            headerHeight = Math.max(dp(41f), textHeight);
-            iconTile.set(iconLeft, dp(13f), iconLeft + iconSize, dp(13f) + iconSize);
-        }
-        float iconRadius = dp(15f);
-        paint.setShader(null);
-        if (active) {
-            paint.setAlpha(255);
-            paint.setShader(new LinearGradient(iconTile.left, iconTile.top, iconTile.right, iconTile.bottom,
-                    new int[] { accent.bright, accent.accent }, null, Shader.TileMode.CLAMP));
-            canvas.drawRoundRect(iconTile, iconRadius, iconRadius, paint);
-            paint.setShader(null);
-        } else {
-            paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.055f));
-            canvas.drawRoundRect(iconTile, iconRadius, iconRadius, paint);
-        }
-        borderPaint.setColor(active ? StarTokens.alpha(accent.bright, 0.55f) : StarTokens.alpha(0xFFFFFFFF, 0.12f));
-        canvas.drawRoundRect(iconTile, iconRadius, iconRadius, borderPaint);
-        iconRect.set(iconTile.left + dp(10f), iconTile.top + dp(10f), iconTile.right - dp(10f), iconTile.bottom - dp(10f));
-        StarIcons.draw(canvas, item.iconKey(), iconRect, active ? 0xFFFFFFFF : accent.bright, iconStroke, iconFill);
+        float textTop = isRowLayout() ? (height - textHeight) / 2f : dp(13f);
 
+        // state dot (no per-feature icon)
+        float dotRadius = dp(DOT_RADIUS);
+        float dotCx = dp(PAD) + dotRadius;
+        float dotCy = textTop + dp(9f);
+        int dotColor;
+        if (error) dotColor = StarTokens.DANGER;
+        else if (busy) dotColor = accent.bright;
+        else if (active) dotColor = accent.bright;
+        else if (!available) dotColor = StarTokens.INK_3;
+        else dotColor = StarTokens.mix(StarTokens.BRAND_SOFT, StarTokens.INK_2, 0.35f);
+        float dotAlpha = busy ? 0.45f + 0.55f * pulse : (available ? 1f : 0.65f);
+        if (active || busy || error) {
+            paint.setShader(null);
+            paint.setColor(StarTokens.alpha(dotColor, 0.20f * dotAlpha));
+            canvas.drawCircle(dotCx, dotCy, dotRadius * 2.4f, paint);
+            paint.setColor(StarTokens.alpha(dotColor, 0.14f * dotAlpha));
+            canvas.drawCircle(dotCx, dotCy, dotRadius * 3.8f, paint);
+        }
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(dotColor, dotAlpha));
+        canvas.drawCircle(dotCx, dotCy, dotRadius, paint);
+        if (!active && !busy && !error) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(1f));
+            paint.setColor(StarTokens.alpha(0xFFFFFFFF, available ? 0.25f : 0.15f));
+            canvas.drawCircle(dotCx, dotCy, dotRadius, paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+        paint.setAlpha(255);
         // text block
         float tx = textLeft();
-        float textTop = isRowLayout() ? (height - textHeight) / 2f : dp(13f);
         float titleBaseline = textTop - titlePaint.ascent();
         String title = item.label();
         String tag = tagText();
-        float maxTitleWidth = width - tx - dp(12f);
+        float maxTitleWidth = width - tx - dp(PAD);
         if (tag != null) {
             float tagWidth = tagPaint.measureText(tag) + dp(10f);
             maxTitleWidth -= tagWidth + dp(6f);
@@ -604,19 +604,19 @@ public final class FeatureCardView extends ViewGroup {
             int color = isStatusError() ? StarTokens.DANGER_STRONG
                     : (isStatusUnavailable() ? StarTokens.INK_3 : accent.bright);
             statusPaint.setColor(color);
-            float dotRadius = dp(2f);
-            float dotAlpha = busy ? 0.45f + 0.55f * pulse : 0.9f;
+            float sDotRadius = dp(2f);
+            float sDotAlpha = busy ? 0.45f + 0.55f * pulse : 0.9f;
             paint.setShader(null);
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(StarTokens.alpha(color, dotAlpha));
-            float dotCx = tx + dotRadius;
-            float dotCy = statusTop + dp(7.5f);
-            canvas.drawCircle(dotCx, dotCy, dotRadius, paint);
+            paint.setColor(StarTokens.alpha(color, sDotAlpha));
+            float sDotCx = tx + sDotRadius;
+            float sDotCy = statusTop + dp(7.5f);
+            canvas.drawCircle(sDotCx, sDotCy, sDotRadius, paint);
             if (busy) {
                 paint.setColor(StarTokens.alpha(color, 0.25f * (1f - pulse)));
-                canvas.drawCircle(dotCx, dotCy, dotRadius + dp(2f) * pulse, paint);
+                canvas.drawCircle(sDotCx, sDotCy, sDotRadius + dp(2f) * pulse, paint);
             }
-            float maxStatusWidth = width - tx - dp(12f) - dp(8f);
+            float maxStatusWidth = width - tx - dp(PAD) - dp(6f);
             if (isRowLayout() && control != null) {
                 maxStatusWidth -= control.getMeasuredWidth() + dp(10f);
             }
@@ -631,7 +631,7 @@ public final class FeatureCardView extends ViewGroup {
             String valueText = MenuStateMachine.formatSlider(item, sliderDisplay);
             float pillW = Math.max(dp(58f), pillPaint.measureText(valueText) + dp(18f));
             float pillH = dp(30f);
-            float pillRight = width - dp(12f);
+            float pillRight = width - dp(PAD);
             float pillTop = (isRowLayout() ? (height - pillH) / 2f : dp(13f));
             pillRect.set(pillRight - pillW, pillTop, pillRight, pillTop + pillH);
             float pillRadius = dp(12f);

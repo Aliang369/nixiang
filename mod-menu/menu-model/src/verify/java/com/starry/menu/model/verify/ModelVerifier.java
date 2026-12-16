@@ -111,7 +111,7 @@ public final class ModelVerifier {
     private static MenuManifest referenceManifest() {
         List<MenuItem> items = new ArrayList<MenuItem>();
         items.add(MenuItem.builder("t.flag", ItemType.TOGGLE).actionId("a.flag")
-                .label("flag").description("desc").iconKey("bolt").defaultValue(Boolean.FALSE).build());
+                .label("flag").description("desc").defaultValue(Boolean.FALSE).build());
         items.add(MenuItem.builder("t.slider", ItemType.SLIDER).actionId("a.slider")
                 .label("slider").range(1, 100, 1).unit("x").defaultValue(25d).decimals(0).build());
         items.add(MenuItem.builder("t.choice", ItemType.CHOICE).actionId("a.choice")
