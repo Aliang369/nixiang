@@ -30,11 +30,11 @@ public final class GlassInput extends EditText {
 
     public GlassInput(Context context) {
         super(context);
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setBackground(null);
         setSingleLine(true);
         setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, StarTokens.sp(context, 12.5f));
         setTextColor(0xFFFFFFFF);
         setHintTextColor(StarTokens.alpha(StarTokens.INK_3, 0.56f));
         setTypeface(StarTokens.SANS);

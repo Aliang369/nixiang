@@ -50,7 +50,6 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private boolean motionEnabled = true;
     private ValueAnimator openAnim;
     private float openT = 1f;
-    private int safeLeft, safeTop, safeRight, safeBottom;
     private int panelRadiusPx;
     private int sidebarWidthPx;
     private BackdropSource backdropSource;
@@ -70,7 +69,7 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     public MenuPanelView(Context context) {
         super(context);
         this.context = context;
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setWillNotDraw(false);
         sidebar = new SidebarView(context);
         sidebar.setListener(this);
@@ -92,11 +91,6 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         scheduleBlurCapture();
     }
 
-    public void setSafeInsets(int left, int top, int right, int bottom) {
-        if (safeLeft == left && safeTop == top && safeRight == right && safeBottom == bottom) return;
-        safeLeft = left; safeTop = top; safeRight = right; safeBottom = bottom;
-        requestLayout();
-    }
 
     public void bind(MenuController menuController, FeatureCardView.Host host, Listener panelListener) {
         this.controller = menuController;
@@ -245,24 +239,16 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        // Fixed landscape design canvas: every device renders this exact layout and is scaled by the host.
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
-        boolean landscape = width > height;
-        float side = dp(landscape ? 12f : 10f);
-        float top = dp(landscape ? 10f : 12f);
-        float bottom = dp(landscape ? 10f : 10f);
-        panelRect.set(safeLeft + side, safeTop + top, width - safeRight - side, height - safeBottom - bottom);
-        if (panelRect.width() < dp(120f)) panelRect.right = panelRect.left + Math.max(dp(120f), width - safeLeft - safeRight - side);
-        if (panelRect.height() < dp(120f)) panelRect.bottom = panelRect.top + Math.max(dp(120f), height - safeTop - safeBottom - top);
+        float side = dp(10f);
+        panelRect.set(side, side, width - side, height - side);
         int panelW = Math.round(panelRect.width());
         int panelH = Math.round(panelRect.height());
-        boolean wide = panelW >= dp(720f);
-        panelRadiusPx = (int) dp(wide ? 30f : (panelH < dp(380f) ? 20f : 26f));
-        int preferredSidebar = sidebar.computePreferredWidth();
-        int maxSidebar = Math.max((int) dp(104f), Math.round(panelW * 0.42f));
-        sidebarWidthPx = Math.max((int) dp(104f), Math.min(preferredSidebar, maxSidebar));
+        panelRadiusPx = (int) dp(26f);
+        sidebarWidthPx = (int) dp(152f);
         int mainW = Math.max(0, panelW - sidebarWidthPx);
-        main.setShortMode(panelH < dp(430f));
         sidebar.measure(MeasureSpec.makeMeasureSpec(sidebarWidthPx, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(panelH, MeasureSpec.EXACTLY));
         main.measure(MeasureSpec.makeMeasureSpec(mainW, MeasureSpec.EXACTLY),

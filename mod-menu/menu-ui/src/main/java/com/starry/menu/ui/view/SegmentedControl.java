@@ -46,7 +46,7 @@ public final class SegmentedControl extends View {
 
     public SegmentedControl(Context context) {
         super(context);
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         border.setStyle(Paint.Style.STROKE);
         border.setStrokeWidth(dp(1f));
         textPaint.setTypeface(StarTokens.MEDIUM);

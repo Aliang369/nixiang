@@ -52,7 +52,7 @@ public final class SideTabView extends View {
         super(context);
         this.tab = tab;
         this.accent = accent;
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         tabHeightPx = (int) dp(52f);
         labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         labelPaint.setTextSize(StarTokens.sp(context, 13f));

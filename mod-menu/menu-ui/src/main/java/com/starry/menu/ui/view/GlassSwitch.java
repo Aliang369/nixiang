@@ -40,7 +40,7 @@ public final class GlassSwitch extends View {
 
     public GlassSwitch(Context context) {
         super(context);
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1f));
         setClickable(true);

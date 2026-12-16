@@ -36,7 +36,7 @@ public final class GlassSlider extends View {
 
     public GlassSlider(Context context) {
         super(context);
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setFocusable(true);
     }
 

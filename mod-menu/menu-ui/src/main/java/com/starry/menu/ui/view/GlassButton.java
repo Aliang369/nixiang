@@ -39,7 +39,7 @@ public final class GlassButton extends View {
 
     public GlassButton(Context context) {
         super(context);
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         textPaint.setTypeface(StarTokens.MEDIUM);
         textPaint.setTextSize(StarTokens.sp(context, 12f));
         processingLabel = context.getString(R.string.menu_processing);

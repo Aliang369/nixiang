@@ -24,12 +24,15 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         void onMotionPreferenceChanged(boolean reduceMotion);
     }
 
+    static final int DESIGN_WIDTH = 2400;
+    static final int DESIGN_HEIGHT = 1080;
     private final Context context;
     private final ScrimView scrim;
+    private final DesignCanvas design;
     private final MenuPanelView panel;
     private final ToastHost toastHost;
     private final ConfirmDialog confirmDialog;
-    private final float density;
+    private int safeLeft, safeTop, safeRight, safeBottom;
     private MenuController controller;
     private Listener listener;
     private boolean open;
@@ -45,7 +48,6 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     public MenuOverlayView(Context context) {
         super(context);
         this.context = context;
-        density = context.getResources().getDisplayMetrics().density;
         setWillNotDraw(true);
         scrim = new ScrimView(context);
         scrim.setOnClickListener(new OnClickListener() {
@@ -57,14 +59,14 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         panel = new MenuPanelView(context);
         toastHost = new ToastHost(context);
         confirmDialog = new ConfirmDialog(context);
+        design = new DesignCanvas(context);
+        design.addView(panel);
+        design.addView(toastHost);
+        design.addView(confirmDialog);
         addView(scrim);
-        addView(panel);
-        addView(toastHost);
-        addView(confirmDialog);
+        addView(design);
         setVisibility(GONE);
     }
-
-    private float dp(float v) { return v * density; }
 
     public void bind(MenuController menuController, BackdropSource backdropSource, Listener overlayListener) {
         this.controller = menuController;
@@ -160,9 +162,12 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         int top = insets.getSystemWindowInsetTop();
         int right = insets.getSystemWindowInsetRight();
         int bottom = insets.getSystemWindowInsetBottom();
-        panel.setSafeInsets(left, top, right, bottom);
-        toastHost.setSafeBottom(bottom);
-        confirmDialog.setSafeInsets(top, bottom);
+        if (safeLeft == left && safeTop == top && safeRight == right && safeBottom == bottom) return;
+        safeLeft = left;
+        safeTop = top;
+        safeRight = right;
+        safeBottom = bottom;
+        requestLayout();
     }
 
     @Override
@@ -172,9 +177,19 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         int exactW = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY);
         int exactH = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY);
         scrim.measure(exactW, exactH);
-        panel.measure(exactW, exactH);
-        toastHost.measure(exactW, exactH);
-        confirmDialog.measure(exactW, exactH);
+        design.measure(MeasureSpec.makeMeasureSpec(DESIGN_WIDTH, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(DESIGN_HEIGHT, MeasureSpec.EXACTLY));
+        float availW = Math.max(1f, width - safeLeft - safeRight);
+        float availH = Math.max(1f, height - safeTop - safeBottom);
+        float scale = Math.min(availW / DESIGN_WIDTH, availH / DESIGN_HEIGHT);
+        float left = safeLeft + (availW - DESIGN_WIDTH * scale) / 2f;
+        float top = safeTop + (availH - DESIGN_HEIGHT * scale) / 2f;
+        design.setPivotX(0f);
+        design.setPivotY(0f);
+        design.setScaleX(scale);
+        design.setScaleY(scale);
+        design.setTranslationX(left);
+        design.setTranslationY(top);
         setMeasuredDimension(width, height);
     }
 
@@ -183,9 +198,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         int width = getWidth();
         int height = getHeight();
         scrim.layout(0, 0, width, height);
-        panel.layout(0, 0, width, height);
-        toastHost.layout(0, 0, width, height);
-        confirmDialog.layout(0, 0, width, height);
+        design.layout(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
     }
 
     @Override
@@ -249,6 +262,32 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     @Override
     public void onCardFocus(FeatureCardView card, MenuItem item, boolean focused) {
         if (focused) panel.ensureCardVisible(card);
+    }
+
+    /** Fixed design canvas: every menu child is laid out at 2400x1080 design pixels and scaled uniformly. */
+    private static final class DesignCanvas extends ViewGroup {
+        DesignCanvas(Context context) {
+            super(context);
+            setClipChildren(false);
+            setClipToPadding(false);
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int w = MeasureSpec.makeMeasureSpec(DESIGN_WIDTH, MeasureSpec.EXACTLY);
+            int h = MeasureSpec.makeMeasureSpec(DESIGN_HEIGHT, MeasureSpec.EXACTLY);
+            for (int i = 0; i < getChildCount(); i++) {
+                getChildAt(i).measure(w, h);
+            }
+            setMeasuredDimension(DESIGN_WIDTH, DESIGN_HEIGHT);
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            for (int i = 0; i < getChildCount(); i++) {
+                getChildAt(i).layout(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
+            }
+        }
     }
 
     private static final class ScrimView extends View {

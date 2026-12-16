@@ -78,7 +78,7 @@ public final class FeatureCardView extends ViewGroup {
     public FeatureCardView(Context context) {
         super(context);
         this.context = context;
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setWillNotDraw(false);
         titlePaint = StarTokensText.of(StarTokens.INK, StarTokens.sp(context, 13.5f), StarTokens.MEDIUM);
         descPaint = StarTokensText.of(StarTokens.alpha(0xFFCECCE4, 0.84f), StarTokens.sp(context, 11f), StarTokens.SANS);

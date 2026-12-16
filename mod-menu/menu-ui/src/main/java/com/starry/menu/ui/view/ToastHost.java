@@ -39,7 +39,7 @@ public final class ToastHost extends ViewGroup {
     public ToastHost(Context context) {
         super(context);
         this.context = context;
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setWillNotDraw(true);
     }
 
@@ -180,7 +180,7 @@ public final class ToastHost extends ViewGroup {
 
         ToastView(Context context, String message, MenuController.ToastTone tone) {
             super(context);
-            density = context.getResources().getDisplayMetrics().density;
+            density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
             this.message = message;
             this.tone = tone == null ? MenuController.ToastTone.INFO : tone;
             textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);

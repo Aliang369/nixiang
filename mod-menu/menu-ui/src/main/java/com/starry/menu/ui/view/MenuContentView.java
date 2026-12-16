@@ -14,7 +14,7 @@ public final class MenuContentView extends ScrollView {
 
     public MenuContentView(Context context) {
         super(context);
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setFillViewport(false);
         setVerticalScrollBarEnabled(false);
         setHorizontalScrollBarEnabled(false);
@@ -23,12 +23,6 @@ public final class MenuContentView extends ScrollView {
         setVerticalFadingEdgeEnabled(false);
         body = new MenuContentBody(context);
         addView(body, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
-    }
-
-    @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        body.setViewportHeight(MeasureSpec.getSize(heightMeasureSpec));
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 
     public void bind(MenuController controller, MenuTab tab, AccentPalette accent, boolean motion,

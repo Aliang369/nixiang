@@ -51,7 +51,7 @@ public final class ConfirmDialog extends ViewGroup {
     public ConfirmDialog(Context context) {
         super(context);
         this.context = context;
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setWillNotDraw(false);
         setVisibility(GONE);
         titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);

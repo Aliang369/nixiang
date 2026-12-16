@@ -42,13 +42,14 @@ public final class StarTokens {
     private StarTokens() {
     }
 
+    public static final float DESIGN_DENSITY = 2.625f;
+
     public static float dp(Context context, float value) {
-        return value * context.getResources().getDisplayMetrics().density;
+        return value * DESIGN_DENSITY;
     }
 
     public static float sp(Context context, float value) {
-        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value,
-                context.getResources().getDisplayMetrics());
+        return value * DESIGN_DENSITY;
     }
 
     public static int alpha(int color, float alpha) {

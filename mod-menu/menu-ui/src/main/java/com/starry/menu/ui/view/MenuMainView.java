@@ -38,7 +38,6 @@ public final class MenuMainView extends ViewGroup {
     private MenuTab tab;
     private AccentPalette accent = AccentPalette.VIOLET;
     private boolean motionEnabled = true;
-    private boolean shortMode;
     private boolean closePressed;
     private float closePressScale = 1f;
     private int headerHeight;
@@ -47,7 +46,7 @@ public final class MenuMainView extends ViewGroup {
     public MenuMainView(Context context) {
         super(context);
         this.context = context;
-        density = context.getResources().getDisplayMetrics().density;
+        density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setWillNotDraw(false);
         titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         titlePaint.setTextSize(StarTokens.sp(context, 22f));
@@ -97,12 +96,6 @@ public final class MenuMainView extends ViewGroup {
         invalidate();
     }
 
-    public void setShortMode(boolean value) {
-        if (shortMode == value) return;
-        shortMode = value;
-        requestLayout();
-        invalidate();
-    }
 
     public void ensureCardVisible(FeatureCardView card) {
         contentView.ensureCardVisible(card);
@@ -112,7 +105,7 @@ public final class MenuMainView extends ViewGroup {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
-        headerHeight = (int) dp(shortMode ? 54f : 72f);
+        headerHeight = (int) dp(72f);
         int contentHeight = Math.max(0, height - headerHeight);
         contentView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(contentHeight, MeasureSpec.EXACTLY));
@@ -135,9 +128,9 @@ public final class MenuMainView extends ViewGroup {
         canvas.drawRect(0f, headerHeight - dp(1f), width, headerHeight, paint);
 
         if (tab != null) {
-            float left = dp(shortMode ? 14f : 20f);
-            titlePaint.setTextSize(StarTokens.sp(context, shortMode ? 19f : 22f));
-            float maxTitle = width - left - dp(shortMode ? 56f : 68f);
+            float left = dp(20f);
+            titlePaint.setTextSize(StarTokens.sp(context, 22f));
+            float maxTitle = width - left - dp(68f);
             titlePaint.setAlpha(255);
             titlePaint.setShader(new LinearGradient(left, 0f, left + dp(190f), 0f,
                     new int[] { 0xFFFFFFFF, 0xFFDDD6FE, 0xFFBAE6FD, 0xFFFFFFFF },
@@ -149,8 +142,8 @@ public final class MenuMainView extends ViewGroup {
         }
 
         // round close button
-        float radius = dp(shortMode ? 16f : 18f);
-        float cx = width - dp(shortMode ? 14f : 18f) - radius;
+        float radius = dp(18f);
+        float cx = width - dp(18f) - radius;
         float cy = headerHeight / 2f;
         closeRect.set(cx - radius, cy - radius, cx + radius, cy + radius);
         closeTouch.set(cx - dp(24f), cy - dp(24f), cx + dp(24f), cy + dp(24f));
