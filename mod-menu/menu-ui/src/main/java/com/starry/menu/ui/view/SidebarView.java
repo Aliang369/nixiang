@@ -192,10 +192,10 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
-        padH = (int) dp(10f);
+        padH = (int) dp(5.5f);
         padTop = (int) dp(12f);
         padBottom = (int) dp(10f);
-        brandHeight = (int) dp(54f);
+        brandHeight = (int) dp(52f);
         moreHeight = (int) dp(44f);
         tabHeight = (int) dp(52f);
         tabGap = (int) dp(8f);
@@ -222,7 +222,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
             v.layout(padH, y, width - padH, y + h);
             y += h + tabGap;
         }
-        moreRect.set(padH, height - padBottom - moreHeight, width - padH, height - padBottom);
+        moreRect.set((int) dp(12f), height - padBottom - moreHeight, width - (int) dp(12f), height - padBottom);
     }
 
     @Override
@@ -236,8 +236,8 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         canvas.drawRect(width - dp(1f), 0f, width, height, paint);
 
         // brand box: logo on the left, title and account tag stacked on the right
-        brandBox.set(dp(10f), padTop, width - dp(10f), padTop + brandHeight);
-        float boxRadius = dp(12f);
+        brandBox.set(dp(12f), padTop, width - dp(12f), padTop + brandHeight);
+        float boxRadius = dp(14f);
         paint.setShader(new LinearGradient(brandBox.left, brandBox.top, brandBox.right, brandBox.bottom,
                 new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), StarTokens.alpha(0xFFFFFFFF, 0.04f) },
                 null, Shader.TileMode.CLAMP));
@@ -246,8 +246,8 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         borderPaint.setStrokeWidth(dp(1f));
         borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.16f));
         canvas.drawRoundRect(brandBox, boxRadius, boxRadius, borderPaint);
-        float logoSize = dp(30f);
-        float innerPad = dp(7f);
+        float logoSize = dp(38f);
+        float innerPad = dp(6f);
         logoRect.set(brandBox.left + innerPad, brandBox.centerY() - logoSize / 2f,
                 brandBox.left + innerPad + logoSize, brandBox.centerY() + logoSize / 2f);
         paint.setAlpha(255);
@@ -271,7 +271,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
                     new int[] { 0xFFFFFFFF, 0xFFDDD6FE, 0xFFBAE6FD, 0xFFFFFFFF },
                     new float[] { 0.18f, 0.46f, 0.72f, 1f }, Shader.TileMode.CLAMP));
             CharSequence title = TextUtils.ellipsize(brandTitle, brandPaint, maxText, TextUtils.TruncateAt.END);
-            float titleTop = brandBox.top + dp(7f);
+            float titleTop = brandBox.top + dp(6.5f);
             canvas.drawText(title, 0, title.length(), tx, titleTop - brandPaint.ascent(), brandPaint);
             brandPaint.setShader(null);
             if (!accountTag.isEmpty()) {
@@ -316,7 +316,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         paint.setShader(null);
         paint.setAlpha(255);
         float iconSize = dp(22f);
-        float iconLeft = moreRect.left + dp(9f);
+        float iconLeft = moreRect.left + dp(8f);
         moreIconRect.set(iconLeft, moreRect.centerY() - iconSize / 2f, iconLeft + iconSize, moreRect.centerY() + iconSize / 2f);
         if (logo != null && !logo.isRecycled()) {
             canvas.drawBitmap(logo, null, moreIconRect, bitmapPaint);
@@ -326,7 +326,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         }
         float mtx = moreIconRect.right + dp(7f);
         float arrowSize = dp(14f);
-        float arrowLeft = moreRect.right - dp(9f) - arrowSize;
+        float arrowLeft = moreRect.right - dp(8f) - arrowSize;
         moreArrowRect.set(arrowLeft, moreRect.centerY() - arrowSize / 2f, arrowLeft + arrowSize, moreRect.centerY() + arrowSize / 2f);
         float maxMoreText = arrowLeft - dp(4f) - mtx;
         morePaint.setTextSize(StarTokens.sp(context, 11.5f));
