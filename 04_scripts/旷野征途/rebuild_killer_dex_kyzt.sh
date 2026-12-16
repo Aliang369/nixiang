@@ -24,7 +24,9 @@
 # 用法：
 #   bash 04_scripts/旷野征途/rebuild_killer_dex_kyzt.sh
 #   KYZT_BASE_APK=/path/to/base.apk bash 04_scripts/旷野征途/rebuild_killer_dex_kyzt.sh
-#   出货时把它交给组包脚本：KYZT_KILLER_DEX=<产物> bash 04_scripts/旷野征途/surgical_kyzt_3.5.sh
+#   5.2 独立产物（不覆盖历史目录）：KYZT_BASE_APK=<5.2官方底包> \
+#     KYZT_KILLER_OUTDIR=/e/nixiang/13_scratch/kyzt52_killer bash 04_scripts/旷野征途/rebuild_killer_dex_kyzt.sh
+#   出货时把它交给组包脚本：KYZT_KILLER_DEX=<产物> bash <对应版本 surgical 脚本>
 # 门禁：官方证书 SHA-256 不匹配即退出（防止把错的 DER 烘进 killer）。
 set -euo pipefail
 
@@ -47,8 +49,8 @@ else
 fi
 JAVA="${NIXIANG_JAVA17:-${JAVA_HOME:-/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot}}/bin/java"
 
-# 输出目录固定留在 13_scratch（可重建工作区，不入库）
-OUTDIR="$NIXIANG/13_scratch/kyzt32_killer"
+# 默认沿用历史目录；KYZT_KILLER_OUTDIR 可指定版本独立的 13_scratch 暂存目录（不覆盖旧产物）
+OUTDIR="${KYZT_KILLER_OUTDIR:-$NIXIANG/13_scratch/kyzt32_killer}"
 OUT="$OUTDIR/kyzt_signature_killer.dex"
 
 [[ -f "$BASE_APK" ]] || { echo "ERROR: 缺少官方底包 $BASE_APK" >&2; exit 1; }
@@ -137,4 +139,4 @@ echo "  $(wc -c <"$OUT" | tr -d ' ') B  $OUT"
 if command -v sha256sum >/dev/null 2>&1; then sha256sum "$OUT"; else shasum -a 256 "$OUT"; fi
 if command -v md5sum >/dev/null 2>&1; then md5sum "$OUT"; else md5 -q "$OUT"; fi
 echo
-echo "完成。装机版组包：KYZT_KILLER_DEX=$OUT bash 04_scripts/旷野征途/surgical_kyzt_3.5.sh"
+echo "完成。产物：${OUT}（装机版组包时用 KYZT_KILLER_DEX 显式指向它）"

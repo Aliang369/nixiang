@@ -202,7 +202,7 @@ static void  LogHookDiag(const char* tag, void* target, void* orig, int installe
 static uintptr_t kRvaShowInternal = 0x1C8A9AC;   // 1.8 实测（file）
 static uintptr_t kRvaHandleNative = 0x1C8A724;   // 1.8 实测（file，只调不挂）
 static uintptr_t kRvaEnterInterp  = 0x19876a8;   // 1.8 实测（file）
-static std::atomic<int> g_libVer{0};             // 0=未知 / 18=1.8 / 22=2.2 / 24=2.4 / 32=3.2 / 33=3.3 / 35=3.5 / 36=3.6 / 42=4.2 / 50=5.0
+static std::atomic<int> g_libVer{0};             // 0=未知 / 18=1.8 / 22=2.2 / 24=2.4 / 32=3.2 / 33=3.3 / 35=3.5 / 36=3.6 / 42=4.2 / 50=5.0 / 52=5.2
 
 // 3.2 指纹常量（2026-11-24 静态实测；全部 **file offset**，VA = file + 0x4000）
 static const uintptr_t kOff32Show   = 0x1CFC6D0u;  // ShowInternal（VA 0x1D006D0，序言 0xF81E0FFE）
@@ -282,6 +282,28 @@ static const uintptr_t kOff50IntegritySigner   = 0x2DA57FCu;   // VA 0x2DA97FC�
 static const uint32_t  kInsn50IntegrityContents = 0xD10283FFu;  // 装钩前序言校验字（不符即拒绝，不盲挂）
 static const uint32_t  kInsn50IntegritySigner   = 0xD10183FFu;  // 装钩前序言校验字（不符即拒绝，不盲挂）
 
+// 5.2 指纹常量（2026-12-16 静态实测；底包 旷野征途_5.2_taptap_official.apk / vc52 / 单 ABI arm64-v8a）
+//   libil2cpp.so 68,848,376 B / sha256 12325969dd019ee28f82baaf748f209507a54a53bf1f00e1dae46aec78e50304
+//   段表 4 个 PT_LOAD，delta(va-file) = 0x0 / 0x4000 / 0x8000 / 0xC000 ⇒ 下面挂点全在 +0x4000 段。
+//   来源：Il2CppDumper dump.cs（Metadata Version 31 / Il2Cpp Version 29.1；CodeRegistration 0x3CE7288 / MetadataRegistration 0x3E232F8），
+//         挂点地址取 dump 的 Offset 列，序言用 file offset 直读 so 复核。
+static const uintptr_t kOff52Show   = 0x1E45C74u;  // DirichletRewardAdBase::ShowInternal（VA 0x1E49C74，Slot 5，序言 0xF81E0FFE）
+static const uintptr_t kOff52HandleNative = 0x1E459ECu;  // DirichletRewardAdBase::HandleNativeEvent（VA 0x1E499EC，Slot 7，序言 0xD10183FF；只调不挂）
+static const uintptr_t kOff52Timescale = 0x3A04504u;     // UnityEngine.Time::set_timeScale（VA 0x3A08504，序言 0xFC1E0FE8）
+static const uintptr_t kOff52Interp = 0x1B38530u;  // InterpFrameGroup::EnterFrameFromInterpreter（VA 0x1B3C530，序言 0xF81D0FFE）
+static const unsigned long long kSize52Lib = 68848376ull;  // libil2cpp.so 68,848,376 B
+
+// 5.2 反篡改两挂点（AndroidPackageIntegrity；同名方法，偏移全部重定位）
+//   ① VerifyPackageContents（dump.cs 5 参：apkPath, versionCode, abi, verifyFileIndex, hashEntry）
+//      file 0x2DAC4C4 / RVA 0x2DB04C4 / 序言 0xD10283FF。既有 hook 只接前 4 个参数并恒返回 true；
+//      AArch64 前 4 参在 x0-x3，第 5 参不读，RVA 路径 ABI 安全（argc=4 仅影响 by-name 兜底）。
+//   ② VerifyCurrentSigner（2 参：info, modern）file 0x2DAD2EC / RVA 0x2DB12EC / 序言 0xD10183FF
+//   常量 SignerSha256 = "Cjt4JZHHiVQ3RypHaKR1TmSH/SfL4Yh2l+vDjeQaBI8=" 未变 ⇒ 官方签名钥未换。
+static const uintptr_t kOff52IntegrityContents = 0x2DAC4C4u;   // VA 0x2DB04C4，序言 0xD10283FF
+static const uintptr_t kOff52IntegritySigner   = 0x2DAD2ECu;   // VA 0x2DB12EC，序言 0xD10183FF
+static const uint32_t  kInsn52IntegrityContents = 0xD10283FFu;  // 装钩前序言校验字（不符即拒绝，不盲挂）
+static const uint32_t  kInsn52IntegritySigner   = 0xD10183FFu;  // 装钩前序言校验字（不符即拒绝，不盲挂）
+
 // 3.5 指纹常量（2026-11-28 静态实测；全部 **file offset**，VA = file + 0x4000）
 //   底包 libil2cpp.so 66,377,504 B / sha256 26d210e1e9e93a6d27c6cb56b78671fa47f724d5dfca907f9fad920601ce4f6c
 //   ⚠ 3.5 三个首字与 3.3 **完全相同**（show 0xF81E0FFE / interp 0xF81D0FFE / timescale 0xFC1E0FE8）：
@@ -307,13 +329,38 @@ static int DetectLibVersion() {
     // 3.2 单点序言不足（0xF81E0FFE 在段内多处同构）⇒ 三点取二，见下。
     // 3.6 / 3.5 首插表首（2026-11-28）：两版三个首字都与 3.3 一模一样（同段结构），
     //   只能靠「各版地址表 + 文件大小」区分 ⇒ 36、35 各自先试，3.3 分支原样保留。
-    static const Probe probes[] = {{50, kOff50Show}, {42, kOff42Show}, {36, kOff36Show}, {35, kOff35Show}, {33, kOff33Show}, {32, kOff32Show}, {24, 0x1CCE6CCu}, {22, 0x1CA9130u}, {18, 0x1C8A9ACu}};
+    static const Probe probes[] = {{52, kOff52Show}, {50, kOff50Show}, {42, kOff42Show}, {36, kOff36Show}, {35, kOff35Show}, {33, kOff33Show}, {32, kOff32Show}, {24, 0x1CCE6CCu}, {22, 0x1CA9130u}, {18, 0x1C8A9ACu}};
     for (const auto& pr : probes) {
         void* va = FileOffToVa(TPL_TARGET_LIB, pr.off);
         if (!va) continue;
         uint32_t insn = 0;
         const bool prologueOk = ReadU32Guarded("verprobe", va, &insn) && insn == 0xF81E0FFEu;
 
+        if (pr.ver == 52) {
+            // 5.2 判据（三取二，2026-12-16 静态实测；底包 旷野征途_5.2_taptap_official.apk / vc52）
+            //   ① file 0x1E45C74 == 0xF81E0FFE（ShowInternal 序言；VA 0x1E49C74）
+            //   ② file 0x1B38530 == 0xF81D0FFE（解释器帧入口序言；VA 0x1B3C530）
+            //   ③ libil2cpp.so 文件大小 == 68,848,376
+            // 接受条件：① && (② || ③) 或 ② && ③。5.2 与 5.0 的 Show/interp 首字相同，必须靠地址表+size 判版。
+            const bool c1 = prologueOk;
+            bool c2 = false, c3 = false;
+            uint32_t insn52 = 0;
+            void* va52 = FileOffToVa(TPL_TARGET_LIB, kOff52Interp);
+            if (va52) c2 = ReadU32Guarded("verprobe", va52, &insn52) && insn52 == 0xF81D0FFEu;
+            unsigned long long fsz52 = 0;
+            c3 = LibFileSize(TPL_TARGET_LIB, &fsz52) && fsz52 == kSize52Lib;
+            LOGI(TPL_LOG " verprobe 5.2 cond show=%d interp=%d size=%d/%llu",
+                 (int)c1, (int)c2, (int)c3, fsz52);
+            DbgLog("verprobe: 5.2 cond show=%d interp=%d size=%d/%llu", (int)c1, (int)c2, (int)c3, fsz52);
+            if (!((c1 && (c2 || c3)) || (c2 && c3))) continue;
+            g_libVer.store(52);
+            kRvaShowInternal = kOff52Show;          // file；VA 0x1E49C74
+            kRvaHandleNative = kOff52HandleNative;  // file；VA 0x1E499EC（只记录，不挂）
+            kRvaEnterInterp  = kOff52Interp;        // file；VA 0x1B3C530，序言 0xF81D0FFE
+            LOGI(TPL_LOG " lib version probe: 5.2 (ShowInternal file=0x1E45C74, interp=0x1B38530)");
+            DbgLog("verprobe: 5.2 showInternal=0x1E45C74 interp=0x1B38530");
+            return 52;
+        }
         if (pr.ver == 50) {
             // 5.0 判据（三取二，2026-12-13 静态实测；底包 旷野征途_5.0_taptap_official.apk / vc50）：
             //   ① file 0x1E41EBC == 0xF81E0FFE（ShowInternal 序言；VA 0x1E45EBC）
@@ -1357,7 +1404,12 @@ static int InstallIntegrityHooks() {
     const int ver = (g_libVer.load() == 0) ? DetectLibVersion() : g_libVer.load();
     // 版本 → 两个挂点的 (file offset, 序言) 一一对应：4.2 与 3.6 的序言字**不同**（0xD10283FF vs 0xD10203FF），
     // 混用会当场被序言校验拒掉 ⇒ 这里必须成对取，不允许跨版本借用。
-    if (ver == 50) {
+    if (ver == 52) {
+        kIntegritySlots[0].rva = kOff52IntegrityContents;
+        kIntegritySlots[0].expectInsn = kInsn52IntegrityContents;
+        kIntegritySlots[1].rva = kOff52IntegritySigner;
+        kIntegritySlots[1].expectInsn = kInsn52IntegritySigner;
+    } else if (ver == 50) {
         kIntegritySlots[0].rva = kOff50IntegrityContents;
         kIntegritySlots[0].expectInsn = kInsn50IntegrityContents;
         kIntegritySlots[1].rva = kOff50IntegritySigner;
@@ -1406,6 +1458,7 @@ static void InitSlotAddrs() {
     const uintptr_t interp = (ver == 18) ? 0x19876a8u
                            : (ver == 22) ? 0x19a5004u          // VA 0x19a9004
                            : (ver == 24) ? 0x19C9A78u          // VA 0x19cda78
+                           : (ver == 52) ? kOff52Interp        // 5.2 VA 0x1B3C530（序言 0xF81D0FFE）
                            : (ver == 50) ? kOff50Interp        // 5.0 VA 0x1B38858（序言 0xF81D0FFE）
                            : (ver == 42) ? kOff42Interp        // 4.2 VA 0x1A039C0（序言 0xF81D0FFE）
                            : (ver == 36) ? kOff36Interp        // 3.6 VA 0x1A0282C（序言 0xF81D0FFE）
@@ -1415,6 +1468,7 @@ static void InitSlotAddrs() {
     const uintptr_t noad   = (ver == 18) ? 0x1C8A9ACu
                            : (ver == 22) ? 0x1CA9130u
                            : (ver == 24) ? 0x1CCE6CCu          // VA 0x1CD26CC
+                           : (ver == 52) ? kOff52Show          // 5.2 VA 0x1E49C74
                            : (ver == 50) ? kOff50Show          // 5.0 VA 0x1E45EBC
                            : (ver == 42) ? kOff42Show          // 4.2 VA 0x1D0A290
                            : (ver == 36) ? kOff36Show          // 3.6 VA 0x1D090FC
@@ -1426,6 +1480,7 @@ static void InitSlotAddrs() {
     kRvaHandleNative = (ver == 18) ? 0x1C8A724u
                      : (ver == 22) ? 0x1CA8EA8u
                      : (ver == 24) ? 0x1CCE444u            // 2.4 只记录不挂
+                     : (ver == 52) ? kOff52HandleNative    // 5.2 VA 0x1E499EC（只记录不挂）
                      : (ver == 50) ? kOff50HandleNative    // 5.0 VA 0x1E45C34（只记录不挂）
                      : (ver == 42) ? kOff42HandleNative    // 4.2 VA 0x1D09AC0（只记录不挂）
                      : (ver == 36) ? kOff36HandleNative    // 3.6 VA 0x1D08E74（只记录不挂）
@@ -1436,7 +1491,8 @@ static void InitSlotAddrs() {
     //   UnityEngine.Time::set_timeScale 在游戏 C# 里是 **AOT 直调**（bl 到函数体），
     //   by-name 换 MethodInfo->methodPointer 影响不到直调点 ⇒ 装钩成功但零命中（MODHIT 缺失）。
     //   GameUpdate 之所以 by-name 能命中，是因为它由 Unity 引擎回调（delegate/虚表路径）。
-    const uintptr_t timescale = (ver == 50) ? kOff50Timescale    // 5.0 VA 0x39FDF94，序言 0xFC1E0FE8
+    const uintptr_t timescale = (ver == 52) ? kOff52Timescale    // 5.2 VA 0x3A08504，序言 0xFC1E0FE8
+                              : (ver == 50) ? kOff50Timescale    // 5.0 VA 0x39FDF94，序言 0xFC1E0FE8
                               : (ver == 42) ? kOff42Timescale    // 4.2 VA 0x37D39C8，序言 0xFC1E0FE8
                               : (ver == 36) ? kOff36Timescale    // 3.6 VA 0x37D00F8，序言 0xFC1E0FE8
                               : (ver == 35) ? kOff35Timescale    // 3.5 VA 0x37CE8F0，序言 0xFC1E0FE8
@@ -1726,7 +1782,7 @@ static int InstallBattleHooks() {
     // 地址一律取 InitSlotAddrs 填好的 kRvaEnterInterp（不在此写版本字面量）。
     const int verHook = g_libVer.load();
     if (verHook == 22 || verHook == 24 || verHook == 32 || verHook == 33 || verHook == 35 || verHook == 36
-        || verHook == 42 || verHook == 50) {
+        || verHook == 42 || verHook == 50 || verHook == 52) {
         if (HookAtRva("Battle", kRvaEnterInterp, 0xF81D0FFEu,
                       (void*)kb::Hooked_EnterFrame, &kb::g_origEnter)) {
             ++ok;
@@ -2601,7 +2657,7 @@ bool 旷野征途_TryInit(JavaVM* /*vm*/) {
     if (verGate == 35) {
         InstallAntiTamperHooks();  // §⑥-b 3.5 反篡改：恒通，不调 orig
         InstallExitProbeHooks();   // §⑥-c 3.5 退出探针：同样不依赖开关
-    } else if (verGate == 36 || verGate == 42 || verGate == 50) {
+    } else if (verGate == 36 || verGate == 42 || verGate == 50 || verGate == 52) {
         // ★ 2026-11-28 时序修正（houdini-safe）；4.2 沿用同一时序（真机无翻译层也照装，晚 2s 不影响）：
         //   merge 回 3.5 的 early-init 线程后，装钩发生在
         //   lib appeared +18ms —— 此时 libhoudini 尚未完成翻译/页状态稳定，Dobby 写入的 patch 被
@@ -2682,7 +2738,7 @@ void 旷野征途_OnFeatureChanged(int featNum, bool enabled) {
         //（delta24 已核 2.4 HotUpdate.dll 名字齐备）⇒ 字段常量零改动，只放行版本门。
         if (g_libVer.load() == 22 || g_libVer.load() == 24 || g_libVer.load() == 32 ||
             g_libVer.load() == 33 || g_libVer.load() == 35 || g_libVer.load() == 36 ||
-            g_libVer.load() == 42 || g_libVer.load() == 50) {
+            g_libVer.load() == 42 || g_libVer.load() == 50 || g_libVer.load() == 52) {
             // 2.2：菜单回调（Java UI 线程）**只入队**，真正调用发生在 ET.GameManagerMono.Update
             // （Unity 线程）里 drain —— 不在 UI 线程直接碰 il2cpp 对象。
             const unsigned long ut = g_unityTid.load();
