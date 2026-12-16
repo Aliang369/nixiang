@@ -1,22 +1,15 @@
 package com.starry.menu.ui.view;
 
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.RectF;
 import android.view.View;
 import android.widget.ScrollView;
 
-import com.starry.menu.model.MenuItem;
 import com.starry.menu.model.MenuTab;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.theme.AccentPalette;
-import com.starry.menu.ui.theme.StarTokens;
 
 public final class MenuContentView extends ScrollView {
     private final MenuContentBody body;
-    private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF barRect = new RectF();
     private final float density;
 
     public MenuContentView(Context context) {
@@ -71,27 +64,5 @@ public final class MenuContentView extends ScrollView {
         } else if (bottom + margin > getScrollY() + viewport) {
             smoothScrollTo(0, Math.max(0, bottom + margin - viewport));
         }
-    }
-
-    @Override
-    protected void dispatchDraw(Canvas canvas) {
-        super.dispatchDraw(canvas);
-        int contentHeight = body.getHeight();
-        int viewport = getHeight();
-        int range = contentHeight - viewport;
-        if (range <= 0 || viewport <= 0) return;
-        float w = density * 4f;
-        float thumb = Math.max(density * 40f, viewport * (viewport / (float) contentHeight));
-        float y = getScrollY() / (float) range * (viewport - thumb);
-        float right = getWidth() - density * 3f;
-        barRect.set(right - w, y + density * 4f, right, y + thumb - density * 4f);
-        barPaint.setColor(StarTokens.alpha(StarTokens.BRAND_SOFT, 0.34f));
-        canvas.drawRoundRect(barRect, w / 2f, w / 2f, barPaint);
-    }
-
-    @Override
-    protected void onScrollChanged(int l, int t, int oldl, int oldt) {
-        super.onScrollChanged(l, t, oldl, oldt);
-        invalidate();
     }
 }

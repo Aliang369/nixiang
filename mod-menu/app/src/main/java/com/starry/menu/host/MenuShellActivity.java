@@ -10,7 +10,6 @@ import android.widget.FrameLayout;
 
 import com.starry.menu.model.MenuPreferenceKeys;
 import com.starry.menu.ui.MenuController;
-import com.starry.menu.ui.draw.ViewBackdropSource;
 import com.starry.menu.ui.view.FloatingOrbView;
 import com.starry.menu.ui.view.MenuOverlayView;
 import com.starry.menu.ui.view.StarlightBackdropView;
@@ -52,7 +51,7 @@ public final class MenuShellActivity extends Activity implements MenuOverlayView
 
         host = new LocalMenuHost(this);
         controller = new MenuController(this, host);
-        overlay.bind(controller, new ViewBackdropSource(backdrop), this);
+        overlay.bind(controller, this);
         overlay.setVisibility(View.GONE);
         boolean reduceMotion = controller.reduceMotion();
         backdrop.setMotionEnabled(!reduceMotion);

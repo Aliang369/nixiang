@@ -139,14 +139,10 @@ public final class SideTabView extends View {
 
         if (selectedT > 0.01f) {
             StarPaint.drawGlow(canvas, rect, radius, accent.accent, selectedT, glowPaint);
-        }
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.055f + 0.025f * selectedT));
-        canvas.drawRoundRect(rect, radius, radius, paint);
-        if (selectedT > 0.01f) {
+            paint.setShader(null);
             paint.setAlpha(255);
             paint.setShader(new LinearGradient(rect.left, rect.top, rect.right, rect.top,
-                    new int[] { accent.soft, StarTokens.alpha(0xFFFFFFFF, 0.055f), accent.soft },
+                    new int[] { accent.soft, StarTokens.alpha(0xFFFFFFFF, 0.045f), accent.soft },
                     new float[] { 0f, 0.52f, 1f }, Shader.TileMode.CLAMP));
             paint.setAlpha(Math.round(255f * Math.max(0f, Math.min(1f, selectedT))));
             canvas.drawRoundRect(rect, radius, radius, paint);
@@ -154,8 +150,8 @@ public final class SideTabView extends View {
             paint.setAlpha(255);
         }
         borderPaint.setColor(selectedT > 0.01f
-                ? StarTokens.mix(StarTokens.alpha(0xFFFFFFFF, 0.09f), accent.glow, selectedT)
-                : StarTokens.alpha(0xFFFFFFFF, 0.09f));
+                ? StarTokens.mix(StarTokens.LINE, accent.glow, selectedT)
+                : StarTokens.LINE);
         canvas.drawRoundRect(rect, radius, radius, borderPaint);
 
         float iconSize = dp(22f);

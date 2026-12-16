@@ -495,38 +495,22 @@ public final class FeatureCardView extends ViewGroup {
         float scale = pressed ? 0.985f : 1f;
         canvas.scale(scale, scale, width / 2f, height / 2f);
 
-        if (active || busy || error) {
-            int glowColor = error ? StarTokens.DANGER : accent.accent;
-            StarPaint.drawGlow(canvas, cardRect, radius, glowColor, error ? 0.7f : 1f, glowPaint);
-        }
-
-        if (active) {
-            paint.setAlpha(255); paint.setShader(new LinearGradient(0f, 0f, width, height,
-                    new int[] { accent.soft, StarTokens.alpha(0xFFFFFFFF, 0.05f), StarTokens.alpha(0xFFFFFFFF, 0.035f) },
-                    new float[] { 0f, 0.58f, 1f }, Shader.TileMode.CLAMP));
-        } else {
-            paint.setAlpha(255); paint.setShader(new LinearGradient(0f, 0f, width, height,
-                    new int[] { StarTokens.alpha(0xFFFFFFFF, 0.092f), StarTokens.alpha(0xFFFFFFFF, 0.037f) },
-                    null, Shader.TileMode.CLAMP));
-        }
-        canvas.drawRoundRect(cardRect, radius, radius, paint);
+        int fillColor;
+        if (error) fillColor = StarTokens.mix(StarTokens.PANEL_RAISED, StarTokens.DANGER, 0.14f);
+        else if (active) fillColor = StarTokens.mix(StarTokens.PANEL_RAISED, accent.accent, 0.24f);
+        else fillColor = StarTokens.PANEL_RAISED;
         paint.setShader(null);
+        paint.setColor(fillColor);
+        canvas.drawRoundRect(cardRect, radius, radius, paint);
 
         if (error) {
-            borderPaint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.34f));
+            borderPaint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.62f));
         } else if (active || busy) {
-            borderPaint.setColor(accent.glow);
+            borderPaint.setColor(StarTokens.alpha(accent.bright, 0.55f));
         } else {
-            borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.095f));
+            borderPaint.setColor(StarTokens.LINE);
         }
         canvas.drawRoundRect(cardRect, radius, radius, borderPaint);
-
-        // top inner highlight
-        paint.setAlpha(255); paint.setShader(new LinearGradient(0f, 0f, 0f, dp(24f),
-                new int[] { StarTokens.alpha(0xFFFFFFFF, active ? 0.18f : 0.11f), 0x00FFFFFF },
-                null, Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(cardRect, radius, radius, paint);
-        paint.setShader(null);
 
         // icon tile
         float iconSize = dp(41f);
@@ -541,17 +525,18 @@ public final class FeatureCardView extends ViewGroup {
             iconTile.set(iconLeft, dp(13f), iconLeft + iconSize, dp(13f) + iconSize);
         }
         float iconRadius = dp(15f);
-        if (active) {
-            paint.setAlpha(255); paint.setShader(new LinearGradient(iconTile.left, iconTile.top, iconTile.right, iconTile.bottom,
-                    new int[] { accent.bright, accent.accent }, null, Shader.TileMode.CLAMP));
-        } else {
-            paint.setAlpha(255); paint.setShader(new LinearGradient(iconTile.left, iconTile.top, iconTile.right, iconTile.bottom,
-                    new int[] { StarTokens.alpha(0xFFFFFFFF, 0.14f), StarTokens.alpha(0xFFFFFFFF, 0.04f) },
-                    null, Shader.TileMode.CLAMP));
-        }
-        canvas.drawRoundRect(iconTile, iconRadius, iconRadius, paint);
         paint.setShader(null);
-        borderPaint.setColor(active ? accent.glow : StarTokens.alpha(0xFFFFFFFF, 0.12f));
+        if (active) {
+            paint.setAlpha(255);
+            paint.setShader(new LinearGradient(iconTile.left, iconTile.top, iconTile.right, iconTile.bottom,
+                    new int[] { accent.bright, accent.accent }, null, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(iconTile, iconRadius, iconRadius, paint);
+            paint.setShader(null);
+        } else {
+            paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.055f));
+            canvas.drawRoundRect(iconTile, iconRadius, iconRadius, paint);
+        }
+        borderPaint.setColor(active ? StarTokens.alpha(accent.bright, 0.55f) : StarTokens.LINE);
         canvas.drawRoundRect(iconTile, iconRadius, iconRadius, borderPaint);
         iconRect.set(iconTile.left + dp(10f), iconTile.top + dp(10f), iconTile.right - dp(10f), iconTile.bottom - dp(10f));
         StarIcons.draw(canvas, item.iconKey(), iconRect, active ? 0xFFFFFFFF : accent.bright, iconStroke, iconFill);

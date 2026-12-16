@@ -4,11 +4,8 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
-import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
@@ -21,7 +18,7 @@ import com.starry.menu.model.ActionTone;
 import com.starry.menu.model.ConfirmSpec;
 import com.starry.menu.ui.R;
 import com.starry.menu.ui.draw.StarIcons;
-import com.starry.menu.ui.draw.StarPaint;
+import com.starry.menu.ui.draw.TextLayouts;
 import com.starry.menu.ui.theme.StarTokens;
 
 public final class ConfirmDialog extends ViewGroup {
@@ -29,7 +26,6 @@ public final class ConfirmDialog extends ViewGroup {
     private final float density;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint;
@@ -132,7 +128,7 @@ public final class ConfirmDialog extends ViewGroup {
         setTranslationY(dp(10f));
         if (anim != null) { anim.cancel(); anim = null; }
         anim = ValueAnimator.ofFloat(0f, 1f);
-        anim.setDuration(300L);
+        anim.setDuration(260L);
         anim.setInterpolator(new DecelerateInterpolator(1.6f));
         anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
@@ -166,7 +162,7 @@ public final class ConfirmDialog extends ViewGroup {
         final float startAlpha = getAlpha();
         final float startScale = getScaleX();
         anim = ValueAnimator.ofFloat(1f, 0f);
-        anim.setDuration(200L);
+        anim.setDuration(180L);
         anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
             public void onAnimationUpdate(ValueAnimator animation) {
@@ -208,7 +204,7 @@ public final class ConfirmDialog extends ViewGroup {
             textLayout = null;
             return;
         }
-        textLayout = com.starry.menu.ui.draw.TextLayouts.build(text, textPaint, width, 0, 1.25f);
+        textLayout = TextLayouts.build(text, textPaint, width, 0, 1.25f);
     }
 
     @Override
@@ -248,33 +244,27 @@ public final class ConfirmDialog extends ViewGroup {
     @Override
     protected void onDraw(Canvas canvas) {
         if (!showing) return;
-        canvas.drawColor(StarTokens.alpha(0xFF040512, 0.68f));
-        float radius = dp(26f);
-        StarPaint.drawGlow(canvas, cardRect, radius, danger ? StarTokens.DANGER : StarTokens.BRAND, 1.1f, glowPaint);
-        paint.setAlpha(255); paint.setShader(new LinearGradient(cardRect.left, cardRect.top, cardRect.right, cardRect.bottom,
-                new int[] { StarTokens.alpha(0xFF4B3E96, 0.84f), StarTokens.alpha(0xFF19173E, 0.92f) },
-                null, Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(cardRect, radius, radius, paint);
+        canvas.drawColor(StarTokens.alpha(0xFF040512, 0.72f));
+        float radius = dp(22f);
         paint.setShader(null);
-        borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.19f));
+        paint.setColor(StarTokens.PANEL_RAISED);
+        canvas.drawRoundRect(cardRect, radius, radius, paint);
+        borderPaint.setStrokeWidth(dp(1.5f));
+        borderPaint.setColor(danger ? StarTokens.alpha(StarTokens.DANGER, 0.6f) : StarTokens.alpha(StarTokens.BRAND_SOFT, 0.5f));
         canvas.drawRoundRect(cardRect, radius, radius, borderPaint);
-        paint.setAlpha(255); paint.setShader(new LinearGradient(0f, cardRect.top, 0f, cardRect.top + dp(40f),
-                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), 0x00FFFFFF },
-                null, Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(cardRect, radius, radius, paint);
-        paint.setShader(null);
 
         float iconSize = dp(42f);
         float iconLeft = cardRect.left + dp(20f);
         float iconTop = cardRect.top + dp(20f);
         iconTile.set(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize);
         float tileRadius = dp(15f);
+        borderPaint.setStrokeWidth(dp(1f));
         if (danger) {
-            paint.setColor(StarTokens.alpha(0xFF8D3643, 0.24f));
-            borderPaint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.24f));
+            paint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.18f));
+            borderPaint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.45f));
         } else {
-            paint.setColor(StarTokens.alpha(StarTokens.BRAND, 0.20f));
-            borderPaint.setColor(StarTokens.alpha(StarTokens.BRAND_PALE, 0.20f));
+            paint.setColor(StarTokens.alpha(StarTokens.BRAND, 0.18f));
+            borderPaint.setColor(StarTokens.alpha(StarTokens.BRAND_PALE, 0.38f));
         }
         canvas.drawRoundRect(iconTile, tileRadius, tileRadius, paint);
         canvas.drawRoundRect(iconTile, tileRadius, tileRadius, borderPaint);

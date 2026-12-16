@@ -10,6 +10,11 @@ public final class StarTokens {
     public static final int BG_NIGHT = 0xFF141834;
     public static final int BG_INDIGO = 0xFF1A1B3A;
     public static final int SURFACE = 0xFF252650;
+    public static final int PANEL = 0xFF121431;
+    public static final int PANEL_DEEP = 0xFF0F112A;
+    public static final int PANEL_RAISED = 0xFF171A3C;
+    public static final int LINE = 0xFF2B2F5E;
+    public static final int LINE_SOFT = 0xFF23264F;
     public static final int SURFACE_2 = 0xFF2D2E5F;
     public static final int BRAND = 0xFF8B5CF6;
     public static final int BRAND_DEEP = 0xFF7C3AED;

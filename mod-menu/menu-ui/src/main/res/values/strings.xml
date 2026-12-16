@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="menu_brand_title">星光菜单</string>
+    <string name="menu_brand_title">星光魔法</string>
+    <string name="menu_more_games">更多游戏</string>
     <string name="menu_brand_tag">STARLIGHT GLASS</string>
     <string name="menu_waiting_receipt">正在等待回执…</string>
     <string name="menu_retry_error">上次操作未生效，可重试</string>
