@@ -1,0 +1,10 @@
+{
+  "template_id": "hzdlq",
+  "name": "黑子的篮球",
+  "package": "com.dyyfgame.kuroko.cn",
+  "source": "Games/HzdlqEntry.cpp kHzdlq_Features + Games/HzdlqMod.h HzdlqFeat",
+  "features": [
+    {"feat_num": 1, "name": "无限技能无冷却"},
+    {"feat_num": 2, "name": "投篮命中必进"}
+  ]
+}
