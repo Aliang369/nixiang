@@ -39,6 +39,7 @@ public final class MenuMainView extends ViewGroup {
     private AccentPalette accent = AccentPalette.VIOLET;
     private boolean motionEnabled = true;
     private boolean closePressed;
+    private boolean portrait;
     private float closePressScale = 1f;
     private int headerHeight;
     private Listener listener;
@@ -97,6 +98,11 @@ public final class MenuMainView extends ViewGroup {
     }
 
 
+    public void setPortrait(boolean value) {
+        portrait = value;
+        contentView.setPortrait(value);
+    }
+
     public void ensureCardVisible(FeatureCardView card) {
         contentView.ensureCardVisible(card);
     }
@@ -107,6 +113,7 @@ public final class MenuMainView extends ViewGroup {
         int height = MeasureSpec.getSize(heightMeasureSpec);
         headerHeight = (int) dp(72f);
         int contentHeight = Math.max(0, height - headerHeight);
+        contentView.setPortrait(portrait);
         contentView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(contentHeight, MeasureSpec.EXACTLY));
         setMeasuredDimension(width, height);

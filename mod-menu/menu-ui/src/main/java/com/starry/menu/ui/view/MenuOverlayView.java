@@ -24,8 +24,10 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         void onMotionPreferenceChanged(boolean reduceMotion);
     }
 
-    static final int DESIGN_WIDTH = 2400;
-    static final int DESIGN_HEIGHT = 1080;
+    static final int LANDSCAPE_WIDTH = 2400;
+    static final int LANDSCAPE_HEIGHT = 1080;
+    static final int PORTRAIT_WIDTH = 1080;
+    static final int PORTRAIT_HEIGHT = 2400;
     private final Context context;
     private final ScrimView scrim;
     private final DesignCanvas design;
@@ -177,13 +179,17 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         int exactW = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY);
         int exactH = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY);
         scrim.measure(exactW, exactH);
-        design.measure(MeasureSpec.makeMeasureSpec(DESIGN_WIDTH, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(DESIGN_HEIGHT, MeasureSpec.EXACTLY));
+        boolean portrait = height > width;
+        int designW = portrait ? PORTRAIT_WIDTH : LANDSCAPE_WIDTH;
+        int designH = portrait ? PORTRAIT_HEIGHT : LANDSCAPE_HEIGHT;
+        design.setDesignSize(designW, designH);
+        design.measure(MeasureSpec.makeMeasureSpec(designW, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(designH, MeasureSpec.EXACTLY));
         float availW = Math.max(1f, width - safeLeft - safeRight);
         float availH = Math.max(1f, height - safeTop - safeBottom);
-        float scale = Math.min(availW / DESIGN_WIDTH, availH / DESIGN_HEIGHT);
-        float left = safeLeft + (availW - DESIGN_WIDTH * scale) / 2f;
-        float top = safeTop + (availH - DESIGN_HEIGHT * scale) / 2f;
+        float scale = Math.min(availW / designW, availH / designH);
+        float left = safeLeft + (availW - designW * scale) / 2f;
+        float top = safeTop + (availH - designH * scale) / 2f;
         design.setPivotX(0f);
         design.setPivotY(0f);
         design.setScaleX(scale);
@@ -198,7 +204,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         int width = getWidth();
         int height = getHeight();
         scrim.layout(0, 0, width, height);
-        design.layout(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
+        design.layout(0, 0, design.getDesignWidth(), design.getDesignHeight());
     }
 
     @Override
@@ -266,26 +272,39 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
 
     /** Fixed design canvas: every menu child is laid out at 2400x1080 design pixels and scaled uniformly. */
     private static final class DesignCanvas extends ViewGroup {
+        private int designW = LANDSCAPE_WIDTH;
+        private int designH = LANDSCAPE_HEIGHT;
+
         DesignCanvas(Context context) {
             super(context);
             setClipChildren(false);
             setClipToPadding(false);
         }
 
+        void setDesignSize(int width, int height) {
+            if (designW == width && designH == height) return;
+            designW = width;
+            designH = height;
+            requestLayout();
+        }
+
+        int getDesignWidth() { return designW; }
+        int getDesignHeight() { return designH; }
+
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            int w = MeasureSpec.makeMeasureSpec(DESIGN_WIDTH, MeasureSpec.EXACTLY);
-            int h = MeasureSpec.makeMeasureSpec(DESIGN_HEIGHT, MeasureSpec.EXACTLY);
+            int w = MeasureSpec.makeMeasureSpec(designW, MeasureSpec.EXACTLY);
+            int h = MeasureSpec.makeMeasureSpec(designH, MeasureSpec.EXACTLY);
             for (int i = 0; i < getChildCount(); i++) {
                 getChildAt(i).measure(w, h);
             }
-            setMeasuredDimension(DESIGN_WIDTH, DESIGN_HEIGHT);
+            setMeasuredDimension(designW, designH);
         }
 
         @Override
         protected void onLayout(boolean changed, int l, int t, int r, int b) {
             for (int i = 0; i < getChildCount(); i++) {
-                getChildAt(i).layout(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
+                getChildAt(i).layout(0, 0, designW, designH);
             }
         }
     }

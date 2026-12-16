@@ -246,9 +246,11 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         panelRect.set(side, side, width - side, height - side);
         int panelW = Math.round(panelRect.width());
         int panelH = Math.round(panelRect.height());
+        boolean portrait = height > width;
         panelRadiusPx = (int) dp(26f);
-        sidebarWidthPx = (int) dp(152f);
+        sidebarWidthPx = (int) dp(portrait ? 142f : 152f);
         int mainW = Math.max(0, panelW - sidebarWidthPx);
+        main.setPortrait(portrait);
         sidebar.measure(MeasureSpec.makeMeasureSpec(sidebarWidthPx, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(panelH, MeasureSpec.EXACTLY));
         main.measure(MeasureSpec.makeMeasureSpec(mainW, MeasureSpec.EXACTLY),

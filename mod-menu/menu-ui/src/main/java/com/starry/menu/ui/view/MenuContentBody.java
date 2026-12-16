@@ -86,6 +86,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private float phase = 0.18f;
     private ValueAnimator phaseAnim;
     private boolean noticePressed;
+    private boolean portrait;
 
     MenuContentBody(Context context) {
         super(context);
@@ -113,6 +114,8 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     private float dp(float v) { return v * density; }
+
+    void setPortrait(boolean value) { portrait = value; }
 
     void bind(MenuController menuController, MenuTab menuTab, AccentPalette palette,
               boolean motion, FeatureCardView.Host cardHost) {
@@ -211,7 +214,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
-        paddingH = (int) dp(20f);
+        paddingH = (int) dp(portrait ? 12f : 20f);
         int innerWidth = width - paddingH * 2;
         int y = (int) dp(3f);
         float heroHeight = dp(122f);
@@ -248,15 +251,17 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             y += (int) dp(26f);
             int rowStart = index;
             int itemCount = section.items().size();
-            if (itemCount == 1) {
-                Slot slot = slots.get(rowStart);
-                slot.card.measure(MeasureSpec.makeMeasureSpec(innerWidth, MeasureSpec.EXACTLY),
-                        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                slot.x = paddingH;
-                slot.y = y;
-                slot.width = innerWidth;
-                slot.height = slot.card.getMeasuredHeight();
-                y += slot.height + gap;
+            if (portrait || itemCount == 1) {
+                for (int i = 0; i < itemCount; i++) {
+                    Slot slot = slots.get(rowStart + i);
+                    slot.card.measure(MeasureSpec.makeMeasureSpec(innerWidth, MeasureSpec.EXACTLY),
+                            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                    slot.x = paddingH;
+                    slot.y = y;
+                    slot.width = innerWidth;
+                    slot.height = slot.card.getMeasuredHeight();
+                    y += slot.height + gap;
+                }
             } else {
                 for (int r = 0; r < itemCount; r += 2) {
                     int rowHeight = 0;
