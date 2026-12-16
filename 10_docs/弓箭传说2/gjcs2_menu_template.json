@@ -1,0 +1,11 @@
+{
+  "template_id": "gjcs2",
+  "name": "弓箭传说2",
+  "package": "com.xq.archeroii.ua",
+  "source": "Games/Gjc2Entry.cpp kGjc2_Features",
+  "features": [
+    {"feat_num": 1, "name": "拿全部技能"},
+    {"feat_num": 2, "name": "玩家隐身"},
+    {"feat_num": 3, "name": "全屏攻击"}
+  ]
+}

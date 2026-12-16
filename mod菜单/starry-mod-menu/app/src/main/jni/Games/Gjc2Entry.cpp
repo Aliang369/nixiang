@@ -1,5 +1,5 @@
 /* ================================================================
- *  Gjc2Entry.cpp — 弓箭传说2 国服 (com.xq.archeroii.ua / TapTap 1.1.9) 注册表入口
+ *  Gjc2Entry.cpp — 弓箭传说2 国服 (com.xq.archeroii.ua / TapTap 1.2.0) 注册表入口
  *
  *  Unity IL2CPP + HybridCLR 热更（HotFix.BattleLogic）
  *
@@ -37,7 +37,7 @@ static void Gjc2Entry_Tick(const bool* features, const int* /*values*/) {
 extern "C" const StarryGameMod* const GameMod_Get() {
     static const StarryGameMod mod = {
         .tag = "gjc2",
-        .authGameId = "gjc2",           // 弓箭传说2 国服（8-17 起沿用，未变）
+        .authGameId = "gjcs2",          // 弓箭传说2 国服当前菜单/后台模板 game_id = gjcs2
         .featureList = kGjc2_Features,
         .featureCount = (int)(sizeof(kGjc2_Features) / sizeof(kGjc2_Features[0])),
 

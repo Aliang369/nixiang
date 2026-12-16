@@ -41,6 +41,10 @@ LOCAL_CFLAGS    += -DENABLE_UNITY_HOOK -DSTARRY_GAME_GJC2
 LOCAL_CPPFLAGS  += -DENABLE_UNITY_HOOK -DSTARRY_GAME_GJC2
 LOCAL_SRC_FILES := MainModern.cpp Games/Archero2Mod.cpp Games/Gjc2Entry.cpp Unity/Il2CppApi.cpp
 
+# MainModern.cpp JNI_OnLoad 无条件引用 SignalQuarantine_Start / FgoBoot_InjectEarlyFromOnLoad；
+# 本作非 ACE 壳且外科 zip 组装（菜单 dex 已在包内）⇒ 用 no-op 桩（与 Android_blfx.mk 同口径）。
+LOCAL_SRC_FILES += Games/NoAceStubs.cpp
+
 ifdef STARRY_TRACE
 LOCAL_CFLAGS    += -DSTARRY_TRACE=1
 endif

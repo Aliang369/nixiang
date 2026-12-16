@@ -1,0 +1,20 @@
+{
+  "game_dir": "E:/nixiang/08_output/弓箭传说2",
+  "keep": "弓箭传说2_1.2.0_surgical-releaseSigned.apk",
+  "keep_size": 791718393,
+  "keep_md5": "c31e545ea790bd683edf36da34406c3f",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "弓箭传说2_1.2.0_surgical-releaseSigned.apk.idsig",
+      "size": 6243867,
+      "md5": "43ff68b526946977f0be22c4d19850aa"
+    },
+    {
+      "name": "弓箭传说2_1.2.0_surgical-unsigned.apk",
+      "size": 791013612,
+      "md5": "3e0d9a7f7cb5bcd9f430ae29d1eb58a2"
+    }
+  ],
+  "removed_count": 2
+}
