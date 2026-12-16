@@ -27,7 +27,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     static final int LANDSCAPE_WIDTH = 2400;
     static final int LANDSCAPE_HEIGHT = 1080;
     static final int PORTRAIT_WIDTH = 1080;
-    static final int PORTRAIT_HEIGHT = 2400;
+    static final int PORTRAIT_HEIGHT = 1920;
     private final Context context;
     private final ScrimView scrim;
     private final DesignCanvas design;
