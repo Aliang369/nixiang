@@ -42,8 +42,8 @@ public final class MenuShellActivity extends Activity implements MenuOverlayView
         FrameLayout.LayoutParams orbLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.END);
-        orbLp.rightMargin = dp(10f);
-        orbLp.bottomMargin = dp(14f);
+        orbLp.rightMargin = dp(14f);
+        orbLp.bottomMargin = dp(16f);
         root.addView(orb, orbLp);
 
         overlay = new MenuOverlayView(this);
@@ -69,7 +69,7 @@ public final class MenuShellActivity extends Activity implements MenuOverlayView
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
                 overlay.applyInsets(insets);
                 FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) orb.getLayoutParams();
-                int bottom = dp(14f) + insets.getSystemWindowInsetBottom();
+                int bottom = dp(16f) + insets.getSystemWindowInsetBottom();
                 if (lp.bottomMargin != bottom) {
                     lp.bottomMargin = bottom;
                     orb.setLayoutParams(lp);

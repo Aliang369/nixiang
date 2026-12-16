@@ -45,7 +45,7 @@ public final class MenuMainView extends ViewGroup {
     private MenuTab tab;
     private AccentPalette accent = AccentPalette.VIOLET;
     private boolean motionEnabled = true;
-    private boolean compactHeight;
+    private boolean shortMode;
     private boolean closePressed;
     private float closePressScale = 1f;
     private int headerHeight;
@@ -116,9 +116,9 @@ public final class MenuMainView extends ViewGroup {
         invalidate();
     }
 
-    public void setCompactHeight(boolean value) {
-        if (compactHeight == value) return;
-        compactHeight = value;
+    public void setShortMode(boolean value) {
+        if (shortMode == value) return;
+        shortMode = value;
         requestLayout();
         invalidate();
     }
@@ -131,8 +131,8 @@ public final class MenuMainView extends ViewGroup {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
-        headerHeight = (int) dp(compactHeight ? 68f : 82f);
-        footerHeight = compactHeight ? 0 : (int) dp(38f);
+        headerHeight = (int) dp(shortMode ? 56f : 80f);
+        footerHeight = shortMode ? 0 : (int) dp(36f);
         int contentHeight = Math.max(0, height - headerHeight - footerHeight);
         contentView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(contentHeight, MeasureSpec.EXACTLY));
@@ -163,18 +163,19 @@ public final class MenuMainView extends ViewGroup {
 
         if (tab != null) {
             float left = dp(20f);
-            float top = dp(compactHeight ? 12f : 20f);
+            float top = dp(shortMode ? 9f : 19f);
             String kicker = tab.kicker() == null ? "" : tab.kicker();
             canvas.drawText(kicker, left, top - kickerPaint.ascent(), kickerPaint);
-            float titleTop = top + dp(13f);
-            float maxTitle = width - left - dp(72f);
+            float titleTop = top + dp(shortMode ? 11f : 13f);
+            titlePaint.setTextSize(StarTokens.sp(context, shortMode ? 19f : 22f));
+            float maxTitle = width - left - dp(shortMode ? 60f : 72f);
             titlePaint.setAlpha(255); titlePaint.setShader(new LinearGradient(left, 0f, left + dp(190f), 0f,
                     new int[] { 0xFFFFFFFF, 0xFFDDD6FE, 0xFFBAE6FD, 0xFFFFFFFF },
                     new float[] { 0.22f, 0.48f, 0.76f, 1f }, Shader.TileMode.CLAMP));
             CharSequence title = TextUtils.ellipsize(tab.label(), titlePaint, maxTitle, TextUtils.TruncateAt.END);
             canvas.drawText(title, 0, title.length(), left, titleTop - titlePaint.ascent(), titlePaint);
             titlePaint.setShader(null);
-            if (!compactHeight) {
+            if (!shortMode) {
                 String subtitle = tab.subtitle() == null || tab.subtitle().isEmpty() ? tab.desc() : tab.subtitle();
                 CharSequence sub = TextUtils.ellipsize(subtitle, subtitlePaint, maxTitle, TextUtils.TruncateAt.END);
                 canvas.drawText(sub, 0, sub.length(), left, titleTop + dp(24f) - subtitlePaint.ascent(), subtitlePaint);
@@ -182,8 +183,8 @@ public final class MenuMainView extends ViewGroup {
         }
 
         // close button
-        float closeSize = dp(40f);
-        float closeLeft = width - dp(20f) - closeSize;
+        float closeSize = dp(shortMode ? 36f : 40f);
+        float closeLeft = width - dp(shortMode ? 12f : 20f) - closeSize;
         float closeTop = headerHeight / 2f - closeSize / 2f;
         closeRect.set(closeLeft, closeTop, closeLeft + closeSize, closeTop + closeSize);
         closeTouch.set(closeLeft - dp(4f), closeTop - dp(4f), closeLeft + closeSize + dp(4f), closeTop + closeSize + dp(4f));
@@ -199,13 +200,14 @@ public final class MenuMainView extends ViewGroup {
         borderPaint.setStrokeWidth(dp(1f));
         borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.16f));
         canvas.drawRoundRect(closeRect, radius, radius, borderPaint);
-        iconRect.set(closeRect.left + dp(11.5f), closeRect.top + dp(11.5f),
-                closeRect.right - dp(11.5f), closeRect.bottom - dp(11.5f));
+        float closeInset = dp(shortMode ? 10.5f : 11.5f);
+        iconRect.set(closeRect.left + closeInset, closeRect.top + closeInset,
+                closeRect.right - closeInset, closeRect.bottom - closeInset);
         StarIcons.draw(canvas, "close", iconRect, StarTokens.INK_2, iconStroke, iconFill);
         canvas.restore();
 
         // footer
-        if (!compactHeight && controller != null) {
+        if (!shortMode && controller != null) {
             float footTop = height - footerHeight;
             paint.setAlpha(255); paint.setShader(new LinearGradient(0f, footTop, width, footTop,
                     new int[] { StarTokens.alpha(0xFF10102C, 0.36f), StarTokens.alpha(0xFF0A0A21, 0.22f) },

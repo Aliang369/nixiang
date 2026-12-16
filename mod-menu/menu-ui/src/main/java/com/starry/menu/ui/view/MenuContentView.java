@@ -32,6 +32,12 @@ public final class MenuContentView extends ScrollView {
         addView(body, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
     }
 
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        body.setViewportHeight(MeasureSpec.getSize(heightMeasureSpec));
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
     public void bind(MenuController controller, MenuTab tab, AccentPalette accent, boolean motion,
                      FeatureCardView.Host host) {
         body.bind(controller, tab, accent, motion, host);

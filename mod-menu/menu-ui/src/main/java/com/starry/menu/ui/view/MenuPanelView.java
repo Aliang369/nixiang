@@ -11,6 +11,7 @@ import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 
@@ -273,19 +274,21 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
         boolean landscape = width > height;
-        float side = dp(landscape ? 14f : 10f);
-        float top = dp(landscape ? 12f : 14f);
-        float bottom = dp(landscape ? 12f : 12f);
+        float side = dp(landscape ? 12f : 10f);
+        float top = dp(landscape ? 10f : 12f);
+        float bottom = dp(landscape ? 10f : 10f);
         panelRect.set(safeLeft + side, safeTop + top, width - safeRight - side, height - safeBottom - bottom);
         if (panelRect.width() < dp(120f)) panelRect.right = panelRect.left + Math.max(dp(120f), width - safeLeft - safeRight - side);
         if (panelRect.height() < dp(120f)) panelRect.bottom = panelRect.top + Math.max(dp(120f), height - safeTop - safeBottom - top);
-        boolean wide = width >= dp(720f);
-        panelRadiusPx = (int) dp(wide ? 38f : 30f);
-        sidebarWidthPx = (int) dp(wide ? 208f : 88f);
-        sidebar.setCompact(!wide);
+        int panelW = Math.round(panelRect.width());
         int panelH = Math.round(panelRect.height());
-        int mainW = Math.max(0, Math.round(panelRect.width()) - sidebarWidthPx);
-        main.setCompactHeight(panelH < dp(560f));
+        boolean wide = panelW >= dp(720f);
+        panelRadiusPx = (int) dp(wide ? 34f : (panelH < dp(380f) ? 24f : 30f));
+        int preferredSidebar = sidebar.computePreferredWidth();
+        int maxSidebar = Math.max((int) dp(104f), Math.round(panelW * 0.42f));
+        sidebarWidthPx = Math.max((int) dp(104f), Math.min(preferredSidebar, maxSidebar));
+        int mainW = Math.max(0, panelW - sidebarWidthPx);
+        main.setShortMode(panelH < dp(430f));
         sidebar.measure(MeasureSpec.makeMeasureSpec(sidebarWidthPx, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(panelH, MeasureSpec.EXACTLY));
         main.measure(MeasureSpec.makeMeasureSpec(mainW, MeasureSpec.EXACTLY),
@@ -393,6 +396,24 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
                 new float[] { 0f, 0.45f, 1f }, Shader.TileMode.CLAMP));
         canvas.drawCircle(x, y, radius, paint);
         paint.setShader(null);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        // Consume taps inside the panel so blank panel areas never fall through to the scrim.
+        if (panelRect.contains(event.getX(), event.getY())) {
+            if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                performClick();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
+        return true;
     }
 
     @Override

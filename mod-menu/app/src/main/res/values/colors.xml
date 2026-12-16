@@ -3,4 +3,5 @@
     <color name="backdrop_base">#0E0F23</color>
     <color name="brand">#8B5CF6</color>
     <color name="brand_soft">#A78BFA</color>
+    <color name="icon_bg">#0E0F23</color>
 </resources>

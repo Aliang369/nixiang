@@ -86,6 +86,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private float phase = 0.18f;
     private ValueAnimator phaseAnim;
     private boolean noticePressed;
+    private int viewportHeight;
 
     MenuContentBody(Context context) {
         super(context);
@@ -113,6 +114,10 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     private float dp(float v) { return v * density; }
+
+    void setViewportHeight(int px) { viewportHeight = px; }
+
+    private boolean compact() { return viewportHeight > 0 && viewportHeight < dp(300f); }
 
     void bind(MenuController menuController, MenuTab menuTab, AccentPalette palette,
               boolean motion, FeatureCardView.Host cardHost) {
@@ -214,7 +219,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         paddingH = (int) dp(width < dp(520f) ? 12f : 20f);
         int innerWidth = width - paddingH * 2;
         int y = (int) dp(3f);
-        float heroHeight = dp(122f);
+        float heroHeight = dp(compact() ? 86f : 122f);
         heroRect.set(paddingH, y, width - paddingH, y + heroHeight);
         y = (int) heroRect.bottom + (int) dp(14f);
 
@@ -237,16 +242,16 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         sectionHeaderTitles.clear();
         sectionHeaderCounts.clear();
         int index = 0;
-        int cols = innerWidth >= dp(520f) ? 2 : 1;
+        int cols = innerWidth >= dp(560f) ? 2 : 1;
         int gap = (int) dp(9f);
         int cardWidth = cols == 2 ? (innerWidth - gap) / 2 : innerWidth;
         for (int s = 0; s < tab.sections().size(); s++) {
             MenuSection section = tab.sections().get(s);
-            y += (s == 0 ? 0 : (int) dp(6f));
+            y += (s == 0 ? 0 : (int) dp(compact() ? 4f : 6f));
             sectionHeaderTops.add((float) y);
             sectionHeaderTitles.add(section.title());
             sectionHeaderCounts.add(section.items().size());
-            y += (int) dp(26f);
+            y += (int) dp(compact() ? 22f : 26f);
             int rowStart = index;
             int itemCount = section.items().size();
             for (int r = 0; r < itemCount; r += cols) {
@@ -293,12 +298,14 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     private void drawHero(Canvas canvas) {
-        float radius = dp(28f);
+        boolean compact = compact();
+        float radius = dp(compact ? 22f : 28f);
         canvas.save();
         clipPath.reset();
         clipPath.addRoundRect(heroRect, radius, radius, Path.Direction.CW);
         canvas.clipPath(clipPath);
-        paint.setAlpha(255); paint.setShader(new LinearGradient(heroRect.left, heroRect.top, heroRect.right, heroRect.bottom,
+        paint.setAlpha(255);
+        paint.setShader(new LinearGradient(heroRect.left, heroRect.top, heroRect.right, heroRect.bottom,
                 new int[] { StarPaint.withAlpha(accent.accent, 0.40f),
                         StarPaint.withAlpha(StarTokens.AURORA_CYAN, 0.24f),
                         StarPaint.withAlpha(StarTokens.AURORA_PINK, 0.26f),
@@ -307,18 +314,23 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         canvas.drawRect(heroRect, paint);
         paint.setShader(null);
 
-        float drift = (float) Math.sin(phase * Math.PI * 2f) * dp(10f);
-        paint.setAlpha(255); paint.setShader(new RadialGradient(heroRect.right - dp(48f) + drift, heroRect.top + dp(8f), dp(92f),
+        float drift = (float) Math.sin(phase * Math.PI * 2f) * dp(compact ? 6f : 10f);
+        float glowR = dp(compact ? 64f : 92f);
+        float glowCx = heroRect.right - dp(compact ? 38f : 48f) + drift;
+        float glowCy = heroRect.top + dp(compact ? 6f : 8f);
+        paint.setAlpha(255);
+        paint.setShader(new RadialGradient(glowCx, glowCy, glowR,
                 new int[] { StarPaint.withAlpha(accent.bright, 0.26f), 0x00FFFFFF },
                 new float[] { 0f, 1f }, Shader.TileMode.CLAMP));
-        canvas.drawCircle(heroRect.right - dp(48f) + drift, heroRect.top + dp(8f), dp(92f), paint);
+        canvas.drawCircle(glowCx, glowCy, glowR, paint);
         paint.setShader(null);
 
         float sweepT = phase;
         float bandX = heroRect.left - heroRect.width() * 0.45f + sweepT * heroRect.width() * 1.9f;
         float bandW = heroRect.width() * 0.38f;
         int sweepAlpha = (int) (Math.sin(sweepT * Math.PI) * 40f);
-        paint.setAlpha(255); paint.setShader(new LinearGradient(bandX, heroRect.top, bandX + bandW, heroRect.bottom,
+        paint.setAlpha(255);
+        paint.setShader(new LinearGradient(bandX, heroRect.top, bandX + bandW, heroRect.bottom,
                 new int[] { 0x00FFFFFF, StarTokens.alpha(0xFFFFFFFF, sweepAlpha / 255f), 0x00FFFFFF },
                 new float[] { 0f, 0.5f, 1f }, Shader.TileMode.CLAMP));
         canvas.drawRect(heroRect, paint);
@@ -328,12 +340,12 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         borderPaint.setColor(StarTokens.alpha(accent.bright, 0.22f));
         canvas.drawRoundRect(heroRect, radius, radius, borderPaint);
 
-        // hero art
-        float artCx = heroRect.right - dp(46f);
-        float artCy = heroRect.centerY() - dp(1f);
-        float artRadius = dp(34f);
+        float artRadius = dp(compact ? 27f : 34f);
+        float artCx = heroRect.right - dp(compact ? 36f : 46f);
+        float artCy = heroRect.centerY() - dp(compact ? 0f : 1f);
         artRect.set(artCx - artRadius, artCy - artRadius, artCx + artRadius, artCy + artRadius);
-        paint.setAlpha(255); paint.setShader(new RadialGradient(artCx - artRadius * 0.25f, artCy - artRadius * 0.3f, artRadius * 1.5f,
+        paint.setAlpha(255);
+        paint.setShader(new RadialGradient(artCx - artRadius * 0.25f, artCy - artRadius * 0.3f, artRadius * 1.5f,
                 new int[] { StarTokens.alpha(0xFFFFFFFF, 0.26f), StarTokens.alpha(accent.bright, 0.13f),
                         StarTokens.alpha(accent.accent, 0.05f) },
                 new float[] { 0f, 0.42f, 0.78f }, Shader.TileMode.CLAMP));
@@ -342,16 +354,19 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.15f));
         canvas.drawCircle(artCx, artCy, artRadius, borderPaint);
 
+        float ringScale = compact ? 0.78f : 1f;
         float angle = phase * 360f;
         canvas.save();
         canvas.rotate(angle, artCx, artCy);
-        scratch.set(artCx - dp(34f), artCy - dp(13.5f), artCx + dp(34f), artCy + dp(13.5f));
+        scratch.set(artCx - dp(34f) * ringScale, artCy - dp(13.5f) * ringScale,
+                artCx + dp(34f) * ringScale, artCy + dp(13.5f) * ringScale);
         borderPaint.setColor(StarTokens.alpha(accent.bright, 0.55f));
         canvas.drawOval(scratch, borderPaint);
         canvas.restore();
         canvas.save();
         canvas.rotate(-angle * 0.7f + 44f, artCx, artCy);
-        scratch.set(artCx - dp(28.5f), artCy - dp(11f), artCx + dp(28.5f), artCy + dp(11f));
+        scratch.set(artCx - dp(28.5f) * ringScale, artCy - dp(11f) * ringScale,
+                artCx + dp(28.5f) * ringScale, artCy + dp(11f) * ringScale);
         borderPaint.setColor(StarTokens.alpha(StarTokens.AURORA_CYAN, 0.38f));
         canvas.drawOval(scratch, borderPaint);
         canvas.restore();
@@ -361,15 +376,19 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         else if (MenuTabIds.PREFERENCES.equals(tab.id())) heroIcon = "palette";
         else if (MenuTabIds.TERMS.equals(tab.id())) heroIcon = "book";
         float pulse = 1f + 0.05f * (float) Math.sin(phase * Math.PI * 2f);
-        float iconSize = dp(34f) * pulse;
+        float iconSize = dp(compact ? 26f : 34f) * pulse;
         iconRect.set(artCx - iconSize / 2f, artCy - iconSize / 2f, artCx + iconSize / 2f, artCy + iconSize / 2f);
         StarIcons.draw(canvas, heroIcon, iconRect, 0xFFFFFFFF, iconStroke, iconFill);
         paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.85f));
-        canvas.drawCircle(artCx + dp(20f), artCy - dp(22f), dp(2f), paint);
+        canvas.drawCircle(artCx + dp(compact ? 16f : 20f), artCy - dp(compact ? 17f : 22f), dp(compact ? 1.6f : 2f), paint);
 
-        // hero text
-        float left = heroRect.left + dp(17f);
-        float textRight = artRect.left - dp(8f);
+        eyebrowPaint.setTextSize(StarTokens.sp(context, compact ? 8.5f : 9.5f));
+        heroTitlePaint.setTextSize(StarTokens.sp(context, compact ? 17f : 20f));
+        heroMetaPaint.setTextSize(StarTokens.sp(context, compact ? 10.5f : 11f));
+        heroStrongPaint.setTextSize(StarTokens.sp(context, compact ? 13.5f : 15f));
+
+        float left = heroRect.left + dp(compact ? 14f : 17f);
+        float textRight = artRect.left - dp(compact ? 6f : 8f);
         String eyebrow;
         String title;
         String meta;
@@ -398,13 +417,13 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             total = controller.totalFeatureCount();
             meta = context.getString(R.string.menu_active_count, active, total);
         }
-        float eyebrowTop = heroRect.top + dp(24f);
+        float eyebrowTop = heroRect.top + dp(compact ? 18f : 24f);
         canvas.drawText(eyebrow, left, eyebrowTop - eyebrowPaint.ascent(), eyebrowPaint);
-        float titleTop = eyebrowTop + dp(16f);
+        float titleTop = eyebrowTop + dp(compact ? 12f : 16f);
         float maxTitle = Math.max(dp(40f), textRight - left);
         CharSequence titleText = TextUtils.ellipsize(title, heroTitlePaint, maxTitle, TextUtils.TruncateAt.END);
         canvas.drawText(titleText, 0, titleText.length(), left, titleTop - heroTitlePaint.ascent(), heroTitlePaint);
-        float metaTop = titleTop + dp(28f);
+        float metaTop = titleTop + dp(compact ? 23f : 28f);
         if (MenuTabIds.GAMEPLAY.equals(tab.id()) && total > 0) {
             String strong = String.valueOf(active);
             float strongWidth = heroStrongPaint.measureText(strong);
@@ -454,7 +473,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         for (int i = 0; i < sectionHeaderTops.size(); i++) {
             float top = sectionHeaderTops.get(i);
             float dotCx = paddingH + dp(3.5f);
-            float dotCy = top + dp(12.5f);
+            float dotCy = top + dp(compact() ? 10.5f : 12.5f);
             paint.setAlpha(255); paint.setShader(new RadialGradient(dotCx, dotCy, dp(7f),
                     new int[] { StarTokens.alpha(0xFFFFFFFF, 0.9f), StarTokens.alpha(accent.bright, 0.55f), 0x00FFFFFF },
                     new float[] { 0f, 0.35f, 1f }, Shader.TileMode.CLAMP));
@@ -465,7 +484,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             String title = sectionHeaderTitles.get(i);
             sectionPaint.setAlpha(255); sectionPaint.setShader(new LinearGradient(paddingH + dp(14f), 0f, getWidth() - paddingH, 0f,
                     new int[] { 0xF2FFFFFF, 0xD6C4B5FD, 0xCCBAE6FD }, null, Shader.TileMode.CLAMP));
-            float baseline = top + dp(6f) - sectionPaint.ascent();
+            float baseline = top + dp(compact() ? 4.5f : 6f) - sectionPaint.ascent();
             canvas.drawText(title, paddingH + dp(14f), baseline, sectionPaint);
             sectionPaint.setShader(null);
             String count = context.getString(R.string.menu_item_count, sectionHeaderCounts.get(i));
