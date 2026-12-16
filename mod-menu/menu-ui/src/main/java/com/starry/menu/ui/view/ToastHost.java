@@ -237,9 +237,15 @@ public final class ToastHost extends ViewGroup {
             rect.set(0f, 0f, getWidth(), getHeight());
             float radius = dp(15f);
             paint.setShader(null);
-            paint.setColor(StarTokens.PANEL_RAISED);
+            paint.setColor(StarTokens.alpha(0xFF18163B, 0.88f));
             canvas.drawRoundRect(rect, radius, radius, paint);
-            borderPaint.setColor(StarTokens.LINE);
+            paint.setAlpha(255);
+            paint.setShader(new LinearGradient(0f, 0f, 0f, getHeight(),
+                    new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), 0x00FFFFFF },
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(rect, radius, radius, paint);
+            paint.setShader(null);
+            borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.18f));
             canvas.drawRoundRect(rect, radius, radius, borderPaint);
             borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.15f));
             canvas.drawRoundRect(rect, radius, radius, borderPaint);

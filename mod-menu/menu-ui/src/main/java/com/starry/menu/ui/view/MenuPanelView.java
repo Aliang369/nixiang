@@ -2,10 +2,13 @@ package com.starry.menu.ui.view;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
@@ -15,11 +18,14 @@ import com.starry.menu.model.MenuManifest;
 import com.starry.menu.model.MenuTab;
 import com.starry.menu.model.MenuTabIds;
 import com.starry.menu.ui.MenuController;
+import com.starry.menu.ui.draw.BackdropSource;
+import com.starry.menu.ui.draw.BlurEngine;
+import com.starry.menu.ui.draw.StarPaint;
 import com.starry.menu.ui.theme.AccentPalette;
 import com.starry.menu.ui.theme.GlassTier;
 import com.starry.menu.ui.theme.StarTokens;
 
-/** Full menu panel: one solid surface cut by divider lines, with a continuous rounded border. */
+/** Full menu panel: one frosted-glass surface cut by divider lines, with a continuous border. */
 public final class MenuPanelView extends ViewGroup implements SidebarView.Listener, MenuMainView.Listener {
     public interface Listener {
         void onCloseRequested();
@@ -29,6 +35,8 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private final float density;
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF panelRect = new RectF();
     private final Path clipPath = new Path();
     private final SidebarView sidebar;
@@ -45,6 +53,19 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private int safeLeft, safeTop, safeRight, safeBottom;
     private int panelRadiusPx;
     private int sidebarWidthPx;
+    private BackdropSource backdropSource;
+    private Bitmap blurBitmap;
+    private int blurTargetW;
+    private int blurTargetH;
+    private boolean blurScheduled;
+    private boolean attached;
+    private final Runnable captureTask = new Runnable() {
+        @Override
+        public void run() {
+            blurScheduled = false;
+            captureBackdrop();
+        }
+    };
 
     public MenuPanelView(Context context) {
         super(context);
@@ -64,6 +85,12 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private float dp(float v) { return v * density; }
 
     public void setListener(Listener value) { this.listener = value; }
+
+    public void setBackdropSource(BackdropSource value) {
+        backdropSource = value;
+        blurBitmap = null;
+        scheduleBlurCapture();
+    }
 
     public void setSafeInsets(int left, int top, int right, int bottom) {
         if (safeLeft == left && safeTop == top && safeRight == right && safeBottom == bottom) return;
@@ -121,6 +148,7 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     public void setTier(GlassTier value) {
         if (tier == value) return;
         tier = value;
+        scheduleBlurCapture();
         invalidate();
     }
 
@@ -177,9 +205,42 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        attached = true;
+        scheduleBlurCapture();
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        attached = false;
+        removeCallbacks(captureTask);
         if (openAnim != null) { openAnim.cancel(); openAnim = null; }
+    }
+
+    private void scheduleBlurCapture() {
+        if (blurScheduled) return;
+        blurScheduled = true;
+        removeCallbacks(captureTask);
+        post(captureTask);
+    }
+
+    private void captureBackdrop() {
+        if (backdropSource == null || panelRect.width() < 2f || panelRect.height() < 2f) return;
+        int tw = Math.max(8, Math.round(panelRect.width() / tier.blurDownscale));
+        int th = Math.max(8, Math.round(panelRect.height() / tier.blurDownscale));
+        Bitmap raw = backdropSource.capture(tw, th);
+        if (raw == null) {
+            blurBitmap = null;
+            invalidate();
+            return;
+        }
+        int radius = Math.max(1, Math.round(tier.blurRadiusDp / tier.blurDownscale * 1.5f));
+        blurBitmap = BlurEngine.blur(raw, radius);
+        blurTargetW = tw;
+        blurTargetH = th;
+        invalidate();
     }
 
     @Override
@@ -217,15 +278,38 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         int bottom = Math.round(panelRect.bottom);
         sidebar.layout(left, top, left + sidebarWidthPx, bottom);
         main.layout(left + sidebarWidthPx, top, right, bottom);
+        if (attached && (blurBitmap == null
+                || blurTargetW != Math.max(8, Math.round(panelRect.width() / tier.blurDownscale))
+                || blurTargetH != Math.max(8, Math.round(panelRect.height() / tier.blurDownscale)))) {
+            scheduleBlurCapture();
+        }
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         if (panelRect.isEmpty()) return;
+        int radius = panelRadiusPx;
+        canvas.save();
+        clipPath.reset();
+        clipPath.addRoundRect(panelRect, radius, radius, Path.Direction.CW);
+        canvas.clipPath(clipPath);
+        if (blurBitmap != null && !blurBitmap.isRecycled()) {
+            bitmapPaint.setAlpha(255);
+            canvas.drawBitmap(blurBitmap, null, panelRect, bitmapPaint);
+        }
+        float alpha = tier.surfaceAlpha;
         fillPaint.setShader(null);
-        fillPaint.setStyle(Paint.Style.FILL);
-        fillPaint.setColor(tier.surface);
-        canvas.drawRoundRect(panelRect, panelRadiusPx, panelRadiusPx, fillPaint);
+        fillPaint.setColor(StarTokens.alpha(tier.surface, alpha));
+        canvas.drawRect(panelRect, fillPaint);
+        fillPaint.setAlpha(255);
+        fillPaint.setShader(new LinearGradient(panelRect.left, panelRect.top, panelRect.right, panelRect.bottom,
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f * tier.highlightScale),
+                        StarTokens.alpha(accent.accent, 0.05f),
+                        StarTokens.alpha(0xFF0A0B22, 0.18f) },
+                new float[] { 0f, 0.42f, 1f }, Shader.TileMode.CLAMP));
+        canvas.drawRect(panelRect, fillPaint);
+        fillPaint.setShader(null);
+        canvas.restore();
     }
 
     @Override
@@ -241,11 +325,13 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         super.dispatchDraw(canvas);
         canvas.restoreToCount(save);
 
+        int accentColor = StarTokens.mix(StarTokens.BRAND, StarTokens.BRAND_PALE, 0.35f);
+        StarPaint.drawGlow(canvas, panelRect, panelRadiusPx, accentColor,
+                0.9f * Math.min(1.15f, tier.highlightScale), glowPaint);
         float inset = dp(0.75f);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1.5f));
-        int base = StarTokens.mix(StarTokens.BRAND, StarTokens.BRAND_PALE, 0.35f);
-        borderPaint.setColor(StarTokens.alpha(base, Math.min(1f, 0.55f * tier.highlightScale)));
+        borderPaint.setColor(StarTokens.alpha(accentColor, Math.min(1f, 0.62f * tier.highlightScale)));
         canvas.drawRoundRect(panelRect.left + inset, panelRect.top + inset,
                 panelRect.right - inset, panelRect.bottom - inset,
                 panelRadiusPx - inset, panelRadiusPx - inset, borderPaint);

@@ -300,10 +300,43 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private void drawHero(Canvas canvas) {
         boolean compact = compact();
         float radius = dp(compact ? 20f : 24f);
+        canvas.save();
+        clipPath.reset();
+        clipPath.addRoundRect(heroRect, radius, radius, Path.Direction.CW);
+        canvas.clipPath(clipPath);
         paint.setShader(null);
-        paint.setColor(StarTokens.mix(StarTokens.PANEL_RAISED, accent.accent, 0.20f));
-        canvas.drawRoundRect(heroRect, radius, radius, paint);
-        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.42f));
+        paint.setColor(StarTokens.alpha(accent.accent, 0.16f));
+        canvas.drawRect(heroRect, paint);
+        paint.setAlpha(255);
+        paint.setShader(new LinearGradient(heroRect.left, heroRect.top, heroRect.right, heroRect.bottom,
+                new int[] { StarTokens.alpha(accent.accent, 0.30f),
+                        StarTokens.alpha(StarTokens.AURORA_CYAN, 0.12f),
+                        StarTokens.alpha(StarTokens.AURORA_PINK, 0.10f),
+                        StarTokens.alpha(StarTokens.AURORA_GOLD, 0.06f) },
+                new float[] { 0f, 0.42f, 0.72f, 1f }, Shader.TileMode.CLAMP));
+        canvas.drawRect(heroRect, paint);
+        paint.setShader(null);
+        float drift = (float) Math.sin(phase * Math.PI * 2f) * dp(compact ? 5f : 8f);
+        float glowR = dp(compact ? 64f : 96f);
+        float glowCx = heroRect.right - dp(compact ? 38f : 48f) + drift;
+        float glowCy = heroRect.top + dp(compact ? 6f : 10f);
+        paint.setAlpha(255);
+        paint.setShader(new RadialGradient(glowCx, glowCy, glowR,
+                new int[] { StarTokens.alpha(accent.bright, 0.22f), 0x00FFFFFF },
+                new float[] { 0f, 1f }, Shader.TileMode.CLAMP));
+        canvas.drawCircle(glowCx, glowCy, glowR, paint);
+        paint.setShader(null);
+        float bandX = heroRect.left - heroRect.width() * 0.45f + phase * heroRect.width() * 1.9f;
+        float bandW = heroRect.width() * 0.36f;
+        int sweepAlpha = (int) (Math.sin(phase * Math.PI) * 34f);
+        paint.setAlpha(255);
+        paint.setShader(new LinearGradient(bandX, heroRect.top, bandX + bandW, heroRect.bottom,
+                new int[] { 0x00FFFFFF, StarTokens.alpha(0xFFFFFFFF, sweepAlpha / 255f), 0x00FFFFFF },
+                new float[] { 0f, 0.5f, 1f }, Shader.TileMode.CLAMP));
+        canvas.drawRect(heroRect, paint);
+        paint.setShader(null);
+        canvas.restore();
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.45f));
         canvas.drawRoundRect(heroRect, radius, radius, borderPaint);
         float artRadius = dp(compact ? 27f : 34f);
         float artCx = heroRect.right - dp(compact ? 36f : 46f);
@@ -409,7 +442,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         if (!controller.hasNotice() || noticeRect.isEmpty()) return;
         float radius = dp(16f);
         paint.setShader(null);
-        paint.setColor(0xFF2E1A2A);
+        paint.setColor(StarTokens.alpha(0xFF3A1B2C, 0.78f));
         canvas.drawRoundRect(noticeRect, radius, radius, paint);
         borderPaint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.55f));
         canvas.drawRoundRect(noticeRect, radius, radius, borderPaint);

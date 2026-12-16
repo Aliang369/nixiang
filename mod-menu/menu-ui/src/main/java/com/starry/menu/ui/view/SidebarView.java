@@ -50,6 +50,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
     private final RectF tagRect = new RectF();
     private final RectF moreRect = new RectF();
     private final RectF moreIconRect = new RectF();
+    private final RectF moreArrowRect = new RectF();
     private final RectF iconRect = new RectF();
     private final List<SideTabView> tabViews = new ArrayList<SideTabView>();
     private final String brandTitle;
@@ -67,6 +68,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
     private boolean showMore;
     private boolean morePressed;
     private boolean compact;
+    private float morePressScale = 1f;
     private int padH;
     private int padTop;
     private int padBottom;
@@ -82,7 +84,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         brandTitle = context.getString(R.string.menu_brand_title);
         moreLabel = context.getString(R.string.menu_more_games);
         brandPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        brandPaint.setTextSize(StarTokens.sp(context, 15f));
+        brandPaint.setTextSize(StarTokens.sp(context, 14.5f));
         brandPaint.setTypeface(StarTokens.BOLD);
         tagPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         tagPaint.setTextSize(StarTokens.sp(context, 9.5f));
@@ -110,9 +112,10 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         for (int i = 0; i < tabViews.size(); i++) {
             labelMax = Math.max(labelMax, measureLabelPaint.measureText(tabViews.get(i).tab().label()));
         }
-        float tabW = dp(12f) + dp(22f) + dp(10f) + labelMax + dp(14f);
-        float brandW = dp(10f) * 2f + dp(8f) * 2f + dp(28f) + dp(8f) + brandPaint.measureText(brandTitle);
-        float moreW = dp(10f) * 2f + dp(10f) * 2f + dp(20f) + dp(8f) + morePaint.measureText(moreLabel);
+        float tabW = dp(10f) * 2f + dp(6.5f) * 2f + dp(12f) + dp(22f) + dp(10f) + labelMax + dp(7f) + dp(4f);
+        float brandText = Math.max(brandPaint.measureText(brandTitle), tagPaint.measureText(accountTag.isEmpty() ? "登录状态" : accountTag));
+        float brandW = dp(10f) * 2f + dp(7f) * 2f + dp(30f) + dp(7f) + brandText;
+        float moreW = dp(10f) * 2f + dp(9f) + dp(22f) + dp(7f) + morePaint.measureText(moreLabel) + dp(6f) + dp(14f) + dp(9f);
         float width = Math.max(tabW, Math.max(brandW, moreW));
         width = Math.max(dp(116f), Math.min(dp(176f), width));
         return (int) Math.ceil(width);
@@ -160,6 +163,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         String safe = tag == null ? "" : tag;
         if (safe.equals(accountTag)) return;
         accountTag = safe;
+        requestLayout();
         invalidate();
     }
 
@@ -209,15 +213,15 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
         compact = height < dp(380f);
-        showBrand = height >= dp(compact ? 280f : 330f);
+        showBrand = height >= dp(compact ? 285f : 330f);
         showMore = height >= dp(240f);
         padH = (int) dp(10f);
         padTop = (int) dp(compact ? 6f : 12f);
         padBottom = (int) dp(compact ? 6f : 10f);
-        brandHeight = showBrand ? (int) dp(compact ? 54f : 72f) : 0;
-        moreHeight = showMore ? (int) dp(compact ? 32f : 42f) : 0;
+        brandHeight = showBrand ? (int) dp(compact ? 42f : 54f) : 0;
+        moreHeight = showMore ? (int) dp(compact ? 36f : 44f) : 0;
         int brandGap = showBrand ? (int) dp(compact ? 3f : 8f) : 0;
-        int moreGap = showMore ? (int) dp(compact ? 3f : 8f) : 0;
+        int moreGap = showMore ? (int) dp(compact ? 4f : 8f) : 0;
         int n = Math.max(1, tabViews.size());
         int available = height - padTop - padBottom - brandHeight - brandGap - moreHeight - moreGap;
         int gap = (int) dp(compact ? 3f : 6f);
@@ -263,72 +267,92 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         int width = getWidth();
         int height = getHeight();
         if (width <= 0 || height <= 0) return;
-        // right divider line (the panel background itself is drawn by the parent)
         paint.setShader(null);
-        paint.setColor(StarTokens.LINE);
+        paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.10f));
         canvas.drawRect(width - dp(1f), 0f, width, height, paint);
 
         if (showBrand) {
-            float boxH = dp(compact ? 36f : 46f);
+            float boxH = dp(compact ? 42f : 54f);
             brandBox.set(dp(10f), padTop, width - dp(10f), padTop + boxH);
             float boxRadius = dp(compact ? 10f : 12f);
+            paint.setShader(new LinearGradient(brandBox.left, brandBox.top, brandBox.right, brandBox.bottom,
+                    new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), StarTokens.alpha(0xFFFFFFFF, 0.04f) },
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(brandBox, boxRadius, boxRadius, paint);
+            paint.setShader(null);
             borderPaint.setStrokeWidth(dp(1f));
-            borderPaint.setColor(StarTokens.LINE);
+            borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.16f));
             canvas.drawRoundRect(brandBox, boxRadius, boxRadius, borderPaint);
-            float logoSize = dp(compact ? 24f : 28f);
-            float logoPad = dp(compact ? 6f : 8f);
-            logoRect.set(brandBox.left + logoPad, brandBox.centerY() - logoSize / 2f,
-                    brandBox.left + logoPad + logoSize, brandBox.centerY() + logoSize / 2f);
+            float logoSize = dp(compact ? 26f : 30f);
+            float innerPad = dp(compact ? 6f : 7f);
+            logoRect.set(brandBox.left + innerPad, brandBox.centerY() - logoSize / 2f,
+                    brandBox.left + innerPad + logoSize, brandBox.centerY() + logoSize / 2f);
+            paint.setAlpha(255);
+            paint.setShader(new android.graphics.RadialGradient(logoRect.centerX(), logoRect.centerY(), logoSize * 0.9f,
+                    new int[] { StarTokens.alpha(StarTokens.BRAND, 0.30f), 0x00FFFFFF },
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawCircle(logoRect.centerX(), logoRect.centerY(), logoSize * 0.9f, paint);
+            paint.setShader(null);
             if (logo != null && !logo.isRecycled()) {
                 canvas.drawBitmap(logo, null, logoRect, bitmapPaint);
             } else {
                 iconRect.set(logoRect.left + dp(4f), logoRect.top + dp(4f), logoRect.right - dp(4f), logoRect.bottom - dp(4f));
                 StarIcons.draw(canvas, "star", iconRect, 0xFFFFFFFF, iconStroke, iconFill);
             }
-            float tx = logoRect.right + dp(compact ? 6f : 8f);
+            float tx = logoRect.right + dp(compact ? 5f : 7f);
             float maxText = brandBox.right - tx - dp(6f);
             if (maxText > dp(16f)) {
                 brandPaint.setAlpha(255);
-                brandPaint.setTextSize(StarTokens.sp(context, compact ? 13.5f : 15f));
-                brandPaint.setShader(new LinearGradient(tx, 0f, tx + dp(80f), 0f,
+                brandPaint.setTextSize(StarTokens.sp(context, compact ? 13f : 14.5f));
+                brandPaint.setShader(new LinearGradient(tx, 0f, tx + dp(72f), 0f,
                         new int[] { 0xFFFFFFFF, 0xFFDDD6FE, 0xFFBAE6FD, 0xFFFFFFFF },
                         new float[] { 0.18f, 0.46f, 0.72f, 1f }, Shader.TileMode.CLAMP));
                 CharSequence title = TextUtils.ellipsize(brandTitle, brandPaint, maxText, TextUtils.TruncateAt.END);
-                float baseline = brandBox.centerY() - (brandPaint.ascent() + brandPaint.descent()) / 2f;
-                canvas.drawText(title, 0, title.length(), tx, baseline, brandPaint);
+                float titleTop = brandBox.top + dp(compact ? 5f : 7f);
+                canvas.drawText(title, 0, title.length(), tx, titleTop - brandPaint.ascent(), brandPaint);
                 brandPaint.setShader(null);
-            }
-            if (!accountTag.isEmpty()) {
-                float tagTop = brandBox.bottom + dp(compact ? 3f : 6f);
-                float tagH = dp(compact ? 15f : 19f);
-                tagPaint.setTextSize(StarTokens.sp(context, compact ? 8.5f : 9.5f));
-                float tagTextW = tagPaint.measureText(accountTag);
-                float maxTagW = Math.max(dp(20f), width - dp(10f) - tx - dp(10f));
-                CharSequence tag = TextUtils.ellipsize(accountTag, tagPaint, Math.max(dp(20f), maxTagW - dp(12f)), TextUtils.TruncateAt.END);
-                float tagW = Math.min(maxTagW, tagPaint.measureText(tag, 0, tag.length()) + dp(12f));
-                tagRect.set(tx, tagTop, tx + tagW, tagTop + tagH);
-                float tagRadius = tagH / 2f;
-                paint.setShader(null);
-                paint.setColor(StarTokens.alpha(StarTokens.BRAND, 0.18f));
-                canvas.drawRoundRect(tagRect, tagRadius, tagRadius, paint);
-                borderPaint.setColor(StarTokens.alpha(StarTokens.BRAND_SOFT, 0.38f));
-                canvas.drawRoundRect(tagRect, tagRadius, tagRadius, borderPaint);
-                tagPaint.setColor(StarTokens.BRAND_PALE);
-                float tagBaseline = tagRect.centerY() - (tagPaint.ascent() + tagPaint.descent()) / 2f;
-                canvas.drawText(tag, 0, tag.length(), tagRect.left + dp(6f), tagBaseline - (compact ? dp(0.5f) : 0f), tagPaint);
+                if (!accountTag.isEmpty()) {
+                    tagPaint.setAlpha(255);
+                    tagPaint.setTextSize(StarTokens.sp(context, compact ? 8f : 9.5f));
+                    float tagH = dp(compact ? 14f : 17f);
+                    float tagTop = brandBox.bottom - dp(compact ? 4f : 6f) - tagH;
+                    CharSequence tag = TextUtils.ellipsize(accountTag, tagPaint, Math.max(dp(18f), maxText - dp(12f)), TextUtils.TruncateAt.END);
+                    float tagW = Math.min(maxText, tagPaint.measureText(tag, 0, tag.length()) + dp(12f));
+                    tagRect.set(tx, tagTop, tx + tagW, tagTop + tagH);
+                    float tagRadius = tagH / 2f;
+                    paint.setShader(null);
+                    paint.setColor(StarTokens.alpha(StarTokens.BRAND, 0.24f));
+                    canvas.drawRoundRect(tagRect, tagRadius, tagRadius, paint);
+                    borderPaint.setColor(StarTokens.alpha(StarTokens.BRAND_SOFT, 0.5f));
+                    canvas.drawRoundRect(tagRect, tagRadius, tagRadius, borderPaint);
+                    tagPaint.setColor(StarTokens.BRAND_PALE);
+                    float tagBaseline = tagRect.centerY() - (tagPaint.ascent() + tagPaint.descent()) / 2f;
+                    canvas.drawText(tag, 0, tag.length(), tagRect.left + dp(6f), tagBaseline, tagPaint);
+                }
             }
         }
 
         if (showMore && !moreRect.isEmpty()) {
-            float radius = dp(12f);
-            paint.setShader(null);
-            paint.setColor(morePressed ? StarTokens.alpha(StarTokens.BRAND, 0.20f) : 0x00000000);
+            float radius = dp(compact ? 11f : 14f);
+            canvas.save();
+            canvas.scale(morePressScale, morePressScale, moreRect.centerX(), moreRect.centerY());
+            paint.setShader(new LinearGradient(moreRect.left, moreRect.top, moreRect.right, moreRect.bottom,
+                    new int[] { StarTokens.alpha(morePressed ? 0xFF8C6BFF : 0xFF7A5AF0, 0.46f),
+                            StarTokens.alpha(StarTokens.AURORA_CYAN, morePressed ? 0.30f : 0.20f),
+                            StarTokens.alpha(0xFFB65CD8, 0.30f) },
+                    new float[] { 0f, 0.55f, 1f }, Shader.TileMode.CLAMP));
             canvas.drawRoundRect(moreRect, radius, radius, paint);
+            paint.setShader(null);
             borderPaint.setStrokeWidth(dp(1f));
-            borderPaint.setColor(morePressed ? StarTokens.alpha(StarTokens.BRAND_SOFT, 0.55f) : StarTokens.LINE);
+            borderPaint.setColor(StarTokens.alpha(0xFFDDD6FE, morePressed ? 0.75f : 0.44f));
             canvas.drawRoundRect(moreRect, radius, radius, borderPaint);
-            float iconSize = dp(compact ? 16f : 20f);
-            float iconLeft = moreRect.left + dp(compact ? 8f : 10f);
+            paint.setShader(new LinearGradient(0f, moreRect.top, 0f, moreRect.top + dp(16f),
+                    new int[] { StarTokens.alpha(0xFFFFFFFF, 0.16f), 0x00FFFFFF },
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(moreRect, radius, radius, paint);
+            paint.setShader(null);
+            float iconSize = dp(compact ? 18f : 22f);
+            float iconLeft = moreRect.left + dp(compact ? 8f : 9f);
             moreIconRect.set(iconLeft, moreRect.centerY() - iconSize / 2f, iconLeft + iconSize, moreRect.centerY() + iconSize / 2f);
             if (logo != null && !logo.isRecycled()) {
                 canvas.drawBitmap(logo, null, moreIconRect, bitmapPaint);
@@ -336,13 +360,18 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
                 iconRect.set(moreIconRect.left + dp(3f), moreIconRect.top + dp(3f), moreIconRect.right - dp(3f), moreIconRect.bottom - dp(3f));
                 StarIcons.draw(canvas, "star", iconRect, 0xFFFFFFFF, iconStroke, iconFill);
             }
-            float tx = moreIconRect.right + dp(compact ? 6f : 8f);
-            float maxText = moreRect.right - tx - dp(6f);
+            float tx = moreIconRect.right + dp(compact ? 5f : 7f);
+            float arrowSize = dp(compact ? 12f : 14f);
+            float arrowLeft = moreRect.right - dp(compact ? 7f : 9f) - arrowSize;
+            moreArrowRect.set(arrowLeft, moreRect.centerY() - arrowSize / 2f, arrowLeft + arrowSize, moreRect.centerY() + arrowSize / 2f);
+            float maxText = arrowLeft - dp(4f) - tx;
             morePaint.setTextSize(StarTokens.sp(context, compact ? 10.5f : 11.5f));
-            morePaint.setColor(StarTokens.INK_SOFT);
+            morePaint.setColor(0xFFFFFFFF);
             CharSequence label = TextUtils.ellipsize(moreLabel, morePaint, Math.max(dp(20f), maxText), TextUtils.TruncateAt.END);
             float baseline = moreRect.centerY() - (morePaint.ascent() + morePaint.descent()) / 2f;
             canvas.drawText(label, 0, label.length(), tx, baseline, morePaint);
+            StarIcons.draw(canvas, "chevron", moreArrowRect, StarTokens.alpha(0xFFDDD6FE, 0.92f), iconStroke, iconFill);
+            canvas.restore();
         }
     }
 
@@ -353,24 +382,30 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
                 && event.getY() >= moreRect.top && event.getY() <= moreRect.bottom;
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                if (inMore) { morePressed = true; invalidate(); return true; }
+                if (inMore) {
+                    morePressed = true;
+                    morePressScale = motionEnabled ? 0.97f : 1f;
+                    invalidate();
+                    return true;
+                }
                 return false;
             case MotionEvent.ACTION_MOVE:
                 if (morePressed) {
-                    if (!inMore) { morePressed = false; invalidate(); }
+                    if (!inMore) { morePressed = false; morePressScale = 1f; invalidate(); }
                     return true;
                 }
                 return false;
             case MotionEvent.ACTION_UP:
                 if (morePressed) {
                     morePressed = false;
+                    morePressScale = 1f;
                     invalidate();
                     if (inMore) { performClick(); openMoreGames(); }
                     return true;
                 }
                 return false;
             case MotionEvent.ACTION_CANCEL:
-                if (morePressed) { morePressed = false; invalidate(); return true; }
+                if (morePressed) { morePressed = false; morePressScale = 1f; invalidate(); return true; }
                 return false;
             default:
                 return super.onTouchEvent(event);

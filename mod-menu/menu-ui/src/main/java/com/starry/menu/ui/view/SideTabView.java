@@ -131,8 +131,9 @@ public final class SideTabView extends View {
         float width = getWidth();
         float height = getHeight();
         if (width <= 0 || height <= 0) return;
-        float radius = Math.min(dp(16f), height * 0.34f);
-        rect.set(0f, 0f, width, height);
+        float inset = dp(6.5f);
+        rect.set(inset, inset, width - inset, height - inset);
+        float radius = Math.min(dp(14f), rect.height() * 0.34f);
         canvas.save();
         clipPath.reset();
         clipPath.addRoundRect(rect, radius, radius, Path.Direction.CW);
@@ -156,23 +157,23 @@ public final class SideTabView extends View {
 
         float iconSize = dp(22f);
         float iconLeft = dp(12f);
-        float iconTop = (height - iconSize) / 2f;
+        float iconTop = rect.centerY() - iconSize / 2f;
         iconRect.set(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize);
         int iconColor = StarTokens.mix(accent.bright, 0xFFFFFFFF, selectedT);
         StarIcons.draw(canvas, tab.iconKey(), iconRect, iconColor, iconStroke, iconFill);
 
         float tx = iconLeft + iconSize + dp(10f);
-        float maxText = Math.max(dp(16f), rect.right - tx - dp(8f));
+        float maxText = Math.max(dp(16f), rect.right - tx - dp(7f));
         labelPaint.setColor(StarTokens.mix(StarTokens.INK_2, 0xFFFFFFFF, selectedT));
         CharSequence label = TextUtils.ellipsize(tab.label(), labelPaint, maxText, TextUtils.TruncateAt.END);
-        float baseline = height / 2f - (labelPaint.ascent() + labelPaint.descent()) / 2f;
+        float baseline = rect.centerY() - (labelPaint.ascent() + labelPaint.descent()) / 2f;
         canvas.drawText(label, 0, label.length(), tx, baseline, labelPaint);
 
         if (sweep > 0f && sweep < 1f) {
             canvas.clipPath(clipPath);
-            float bandX = -width * 0.85f + sweep * width * 1.7f;
+            float bandX = rect.left - rect.width() * 0.85f + sweep * rect.width() * 1.7f;
             paint.setAlpha(255);
-            paint.setShader(new LinearGradient(bandX, 0f, bandX + width * 0.45f, height,
+            paint.setShader(new LinearGradient(bandX, rect.top, bandX + rect.width() * 0.45f, rect.bottom,
                     new int[] { 0x00FFFFFF, StarTokens.alpha(0xFFFFFFFF, 0.13f), 0x00FFFFFF },
                     new float[] { 0f, 0.5f, 1f }, Shader.TileMode.CLAMP));
             canvas.drawRect(rect, paint);

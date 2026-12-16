@@ -123,6 +123,7 @@ public final class StarIcons {
         if ("clock".equals(key)) return new IconSpec()
                 .strokeCircle(12, 12, 8.5f)
                 .stroke("M12 7.5V12l3 2");
+        if ("chevron".equals(key)) return new IconSpec().stroke("m9 6 6 6-6 6");
         if ("sparkle".equals(key)) return new IconSpec()
                 .stroke("M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18");
         return new IconSpec().fill("M12 3l1.5 4.9L18.5 9.5l-5 1.6L12 16l-1.5-4.9-5-1.6 5-1.6L12 3Z");

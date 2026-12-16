@@ -4,8 +4,10 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
@@ -247,10 +249,17 @@ public final class ConfirmDialog extends ViewGroup {
         canvas.drawColor(StarTokens.alpha(0xFF040512, 0.72f));
         float radius = dp(22f);
         paint.setShader(null);
-        paint.setColor(StarTokens.PANEL_RAISED);
+        paint.setColor(StarTokens.alpha(0xFF1A1740, 0.92f));
         canvas.drawRoundRect(cardRect, radius, radius, paint);
+        paint.setAlpha(255);
+        paint.setShader(new LinearGradient(cardRect.left, cardRect.top, cardRect.right, cardRect.bottom,
+                new int[] { StarTokens.alpha(danger ? 0xFF4A2433 : 0xFF4B3E96, 0.72f), StarTokens.alpha(0xFF14122F, 0.55f) },
+                null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(cardRect, radius, radius, paint);
+        paint.setShader(null);
+        paint.setAlpha(255);
         borderPaint.setStrokeWidth(dp(1.5f));
-        borderPaint.setColor(danger ? StarTokens.alpha(StarTokens.DANGER, 0.6f) : StarTokens.alpha(StarTokens.BRAND_SOFT, 0.5f));
+        borderPaint.setColor(danger ? StarTokens.alpha(StarTokens.DANGER, 0.55f) : StarTokens.alpha(0xFFFFFFFF, 0.20f));
         canvas.drawRoundRect(cardRect, radius, radius, borderPaint);
 
         float iconSize = dp(42f);

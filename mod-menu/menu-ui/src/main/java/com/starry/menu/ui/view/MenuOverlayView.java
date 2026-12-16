@@ -13,6 +13,7 @@ import android.view.WindowInsets;
 import android.view.animation.DecelerateInterpolator;
 
 import com.starry.menu.model.MenuItem;
+import com.starry.menu.ui.draw.BackdropSource;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.R;
 import com.starry.menu.ui.theme.GlassTier;
@@ -65,10 +66,11 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
 
     private float dp(float v) { return v * density; }
 
-    public void bind(MenuController menuController, Listener overlayListener) {
+    public void bind(MenuController menuController, BackdropSource backdropSource, Listener overlayListener) {
         this.controller = menuController;
         this.listener = overlayListener;
         motionEnabled = !menuController.reduceMotion();
+        panel.setBackdropSource(backdropSource);
         panel.setReduceMotion(!motionEnabled);
         panel.setTier(menuController.currentTier());
         panel.bind(menuController, this, new MenuPanelView.Listener() {
