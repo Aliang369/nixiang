@@ -139,7 +139,7 @@ public final class StarlightCatalog {
 
     private static MenuTab accountTab(Context c) {
         List<MenuSection> sections = Arrays.asList(
-                new MenuSection("profile", c.getString(R.string.account_profile_label), Arrays.asList(
+                new MenuSection("profile", c.getString(R.string.section_account_info), Arrays.asList(
                         MenuItem.builder("account.profile", ItemType.NOTE)
                                 .iconKey("user")
                                 .label(c.getString(R.string.account_profile_label))
@@ -164,7 +164,7 @@ public final class StarlightCatalog {
                                 .description(c.getString(R.string.account_expiry_desc))
                                 .badge(c.getString(R.string.account_expiry_badge))
                                 .build())),
-                new MenuSection("accountActions", c.getString(R.string.tab_account_desc), Arrays.asList(
+                new MenuSection("accountActions", c.getString(R.string.section_account_actions), Arrays.asList(
                         MenuItem.builder("account.refresh", ItemType.ACTION)
                                 .actionId("account.refreshConnection")
                                 .iconKey("refresh")
@@ -203,7 +203,7 @@ public final class StarlightCatalog {
                                 .requires("account.login")
                                 .unavailableReason(c.getString(R.string.account_logout_desc))
                                 .build())),
-                new MenuSection("accountConnection", c.getString(R.string.account_connection_label), Arrays.asList(
+                new MenuSection("accountConnection", c.getString(R.string.section_account_connection), Arrays.asList(
                         MenuItem.builder("account.connection", ItemType.NOTE)
                                 .iconKey("info")
                                 .label(c.getString(R.string.account_connection_label))
@@ -221,7 +221,7 @@ public final class StarlightCatalog {
 
     private static MenuTab preferencesTab(Context c) {
         List<MenuSection> sections = Arrays.asList(
-                new MenuSection("appearance", c.getString(R.string.tab_preferences_desc), Arrays.asList(
+                new MenuSection("appearance", c.getString(R.string.section_appearance), Arrays.asList(
                         MenuItem.builder("prefs.glass", ItemType.CHOICE)
                                 .actionId("prefs.glass")
                                 .iconKey("palette")
@@ -239,7 +239,7 @@ public final class StarlightCatalog {
                                 .description(c.getString(R.string.prefs_reduce_motion_desc))
                                 .defaultValue(Boolean.FALSE)
                                 .build())),
-                new MenuSection("localProfile", c.getString(R.string.prefs_profile_name_label), Arrays.asList(
+                new MenuSection("localProfile", c.getString(R.string.section_local_profile), Arrays.asList(
                         MenuItem.builder("prefs.profileName", ItemType.INPUT)
                                 .iconKey("tag")
                                 .label(c.getString(R.string.prefs_profile_name_label))
@@ -257,7 +257,7 @@ public final class StarlightCatalog {
                                 .tone(ActionTone.PRIMARY)
                                 .inputItemId("prefs.profileName")
                                 .build())),
-                new MenuSection("reset", c.getString(R.string.prefs_reset_label), Arrays.asList(
+                new MenuSection("reset", c.getString(R.string.section_reset), Arrays.asList(
                         MenuItem.builder("prefs.resetAll", ItemType.ACTION)
                                 .actionId("prefs.resetAll")
                                 .iconKey("refresh")

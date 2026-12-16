@@ -27,6 +27,12 @@
     <string name="section_resources">资源辅助</string>
     <string name="section_strategy">策略</string>
     <string name="section_connection">连接状态</string>
+    <string name="section_account_info">账号信息</string>
+    <string name="section_account_actions">账号操作</string>
+    <string name="section_account_connection">连接状态</string>
+    <string name="section_appearance">玻璃与动效</string>
+    <string name="section_local_profile">本地档案</string>
+    <string name="section_reset">重置</string>
 
     <string name="quick_recommended_label">应用推荐配置</string>
     <string name="quick_recommended_desc">一次应用推荐的开关与数值组合</string>
