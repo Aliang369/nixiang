@@ -358,8 +358,8 @@ public final class FeatureCardView extends ViewGroup {
         }
         if (inputActionButton != null) {
             inputActionButton.measure(
-                    MeasureSpec.makeMeasureSpec((int) dp(76f), MeasureSpec.AT_MOST),
-                    MeasureSpec.makeMeasureSpec((int) dp(32f), MeasureSpec.EXACTLY));
+                    MeasureSpec.makeMeasureSpec((int) dp(78f), MeasureSpec.AT_MOST),
+                    MeasureSpec.makeMeasureSpec((int) dp(34f), MeasureSpec.EXACTLY));
         }
         if (isRowLayout() && control != null) {
             int cwSpec = MeasureSpec.makeMeasureSpec(Math.max(0, width - (int) (textLeft() + dp(PAD))),
