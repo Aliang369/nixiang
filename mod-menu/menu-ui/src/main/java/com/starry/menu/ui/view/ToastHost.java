@@ -174,6 +174,7 @@ public final class ToastHost extends ViewGroup {
         private final String message;
         private final MenuController.ToastTone tone;
         private final RectF rect = new RectF();
+        private final RectF borderRect = new RectF();
         private final RectF iconRect = new RectF();
         private StaticLayout layout;
         private int layoutWidth = -1;
@@ -245,10 +246,13 @@ public final class ToastHost extends ViewGroup {
                     null, Shader.TileMode.CLAMP));
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
-            borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.18f));
-            canvas.drawRoundRect(rect, radius, radius, borderPaint);
-            borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.15f));
-            canvas.drawRoundRect(rect, radius, radius, borderPaint);
+            float stroke = dp(1f);
+            float borderInset = stroke / 2f;
+            borderRect.set(borderInset, borderInset, getWidth() - borderInset, getHeight() - borderInset);
+            float borderRadius = Math.max(0f, radius - borderInset);
+            borderPaint.setStrokeWidth(stroke);
+            borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.16f));
+            canvas.drawRoundRect(borderRect, borderRadius, borderRadius, borderPaint);
             paint.setAlpha(255); paint.setShader(new LinearGradient(0f, 0f, 0f, dp(18f),
                     new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), 0x00FFFFFF },
                     null, Shader.TileMode.CLAMP));
