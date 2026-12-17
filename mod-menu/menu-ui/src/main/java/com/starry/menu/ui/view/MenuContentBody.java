@@ -348,6 +348,17 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
                 for (int r = 0; r < itemCount; r += 2) {
                     int rowHeight = 0;
                     int count = Math.min(2, itemCount - r);
+                    if (count == 1) {
+                        Slot slot = slots.get(rowStart + r);
+                        slot.card.measure(MeasureSpec.makeMeasureSpec(innerWidth, MeasureSpec.EXACTLY),
+                                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                        slot.x = paddingH;
+                        slot.y = y;
+                        slot.width = innerWidth;
+                        slot.height = slot.card.getMeasuredHeight();
+                        y += slot.height + gap;
+                        continue;
+                    }
                     for (int c = 0; c < count; c++) {
                         Slot slot = slots.get(rowStart + r + c);
                         slot.card.measure(MeasureSpec.makeMeasureSpec(cardWidth, MeasureSpec.EXACTLY),

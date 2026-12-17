@@ -140,15 +140,19 @@ public final class GlassButton extends View {
         canvas.scale(scale, scale, getWidth() / 2f, getHeight() / 2f);
         paint.setShader(null);
         if (tone == ActionTone.PRIMARY) {
-            paint.setAlpha(255); paint.setShader(new LinearGradient(0f, 0f, getWidth(), 0f,
-                    new int[] { 0xFFA47CFF, 0xFF5FB8F2, 0xFFF472B6 },
-                    new float[] { 0f, 0.72f, 1f }, Shader.TileMode.CLAMP));
+            paint.setShader(null);
+            paint.setAlpha(255);
+            paint.setColor(StarTokens.alpha(0xFF8B5CF6, pressed ? 0.32f : 0.18f));
+            canvas.drawRoundRect(rect, radius, radius, paint);
+            paint.setShader(new LinearGradient(0f, 0f, 0f, getHeight(),
+                    new int[] { StarTokens.alpha(0xFFFFFFFF, pressed ? 0.16f : 0.10f), 0x00FFFFFF },
+                    null, Shader.TileMode.CLAMP));
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
-            border.setColor(StarTokens.alpha(StarTokens.BRAND_PALE, 0.36f));
+            border.setColor(StarTokens.alpha(StarTokens.BRAND_PALE, pressed ? 0.75f : 0.45f));
             border.setStrokeWidth(stroke);
             canvas.drawRoundRect(borderRect, borderRadius, borderRadius, border);
-            textPaint.setColor(0xFFFFFFFF);
+            textPaint.setColor(0xFFEDE7FF);
         } else if (tone == ActionTone.DANGER) {
             paint.setColor(StarTokens.alpha(0xFF8D3643, 0.30f));
             canvas.drawRoundRect(rect, radius, radius, paint);
