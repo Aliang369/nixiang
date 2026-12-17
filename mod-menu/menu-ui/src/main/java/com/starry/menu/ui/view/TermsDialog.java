@@ -115,18 +115,18 @@ public final class TermsDialog extends ViewGroup {
         density = StarTokens.DESIGN_DENSITY;
         setWillNotDraw(false);
         setVisibility(GONE);
-        headerTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15.5f), StarTokens.BOLD);
-        headerSubtitlePaint = textPaint(StarTokens.alpha(0xFFB9C8DD, 0.86f), StarTokens.sp(context, 9.5f), StarTokens.SANS);
-        panelTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 14f), StarTokens.BOLD);
-        badgePaint = textPaint(0xFFD8F1FF, StarTokens.sp(context, 8.5f), StarTokens.MEDIUM);
-        highlightPaint = textPaint(0xFFF6FAFF, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
-        bodyPaint = textPaint(StarTokens.alpha(0xFFD3DEEE, 0.86f), StarTokens.sp(context, 11.5f), StarTokens.SANS);
-        emailPaint = textPaint(ACCENT_BRIGHT, StarTokens.sp(context, 11.5f), StarTokens.MEDIUM);
-        agreeTextPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 13f), StarTokens.BOLD);
-        refuseTextPaint = textPaint(0xFFEAF3FF, StarTokens.sp(context, 13f), StarTokens.MEDIUM);
-        moreTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 13f), StarTokens.MEDIUM);
-        moreBadgePaint = textPaint(0xFFD8F1FF, StarTokens.sp(context, 8f), StarTokens.MEDIUM);
-        directTextPaint = textPaint(0xFFE8F3FF, StarTokens.sp(context, 10.5f), StarTokens.MEDIUM);
+        headerTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 19f), StarTokens.BOLD);
+        headerSubtitlePaint = textPaint(StarTokens.alpha(0xFFB9C8DD, 0.86f), StarTokens.sp(context, 11f), StarTokens.SANS);
+        panelTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 17f), StarTokens.BOLD);
+        badgePaint = textPaint(0xFFD8F1FF, StarTokens.sp(context, 10f), StarTokens.MEDIUM);
+        highlightPaint = textPaint(0xFFF6FAFF, StarTokens.sp(context, 15f), StarTokens.MEDIUM);
+        bodyPaint = textPaint(StarTokens.alpha(0xFFD3DEEE, 0.86f), StarTokens.sp(context, 14f), StarTokens.SANS);
+        emailPaint = textPaint(ACCENT_BRIGHT, StarTokens.sp(context, 14.5f), StarTokens.MEDIUM);
+        agreeTextPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15.5f), StarTokens.BOLD);
+        refuseTextPaint = textPaint(0xFFEAF3FF, StarTokens.sp(context, 15.5f), StarTokens.MEDIUM);
+        moreTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15f), StarTokens.MEDIUM);
+        moreBadgePaint = textPaint(0xFFD8F1FF, StarTokens.sp(context, 9.5f), StarTokens.MEDIUM);
+        directTextPaint = textPaint(0xFFE8F3FF, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
         borderPaint.setStyle(Paint.Style.STROKE);
         title = context.getString(R.string.terms_dialog_title);
         subtitle = context.getString(R.string.terms_dialog_subtitle);
@@ -268,7 +268,7 @@ public final class TermsDialog extends ViewGroup {
         lineWidth = textWidth;
         for (int i = 0; i < lineTexts.length; i++) {
             TextPaint tp = i == 0 ? highlightPaint : (i == 6 ? emailPaint : bodyPaint);
-            lineLayouts[i] = TextLayouts.build(lineTexts[i], tp, textWidth, 0, 1.36f);
+            lineLayouts[i] = TextLayouts.build(lineTexts[i], tp, textWidth, 0, 1.42f);
         }
     }
 
@@ -277,7 +277,7 @@ public final class TermsDialog extends ViewGroup {
         for (int i = 0; i < lineLayouts.length; i++) {
             if (lineLayouts[i] != null) h += lineLayouts[i].getHeight();
         }
-        h += dp(6f) + dp(4f);
+        h += dp(8f) + dp(6f);
         return h;
     }
 
@@ -285,26 +285,26 @@ public final class TermsDialog extends ViewGroup {
         viewW = width;
         viewH = height;
         portrait = height > width;
-        float margin = dp(12f);
+        float margin = dp(10f);
         float winW = Math.max(1f, width - margin * 2f);
-        innerPad = portrait ? dp(14f) : dp(16f);
-        headerH = portrait ? dp(38f) : dp(42f);
-        headerGap = dp(10f);
+        innerPad = portrait ? dp(18f) : dp(22f);
+        headerH = portrait ? dp(46f) : dp(50f);
+        headerGap = dp(12f);
         float contentW = Math.max(1f, winW - innerPad * 2f);
-        float colGap = dp(12f);
-        float rightW = portrait ? contentW : Math.max(dp(200f), contentW * 0.34f);
+        float colGap = dp(14f);
+        float rightW = portrait ? contentW : Math.max(dp(230f), contentW * 0.35f);
         float leftW = portrait ? contentW : contentW - rightW - colGap;
-        panelPad = portrait ? dp(12f) : dp(14f);
-        int textWidth = Math.max(1, (int) (leftW - panelPad * 2f - dp(13f)));
+        panelPad = portrait ? dp(16f) : dp(18f);
+        int textWidth = Math.max(1, (int) (leftW - panelPad * 2f - dp(14f)));
         buildLineLayouts(textWidth);
         lineTextWidth = textWidth;
-        panelPadHeight = dp(24f);
-        lineGap = portrait ? dp(8f) : dp(10f);
+        panelPadHeight = dp(28f);
+        lineGap = portrait ? dp(10f) : dp(12f);
         float panelMinH = panelPad * 2f + panelPadHeight + lineGap + dp(1f) + lineGap + linesHeight();
-        float btnH = dp(44f);
-        float btnGap = dp(10f);
-        float moreH = portrait ? dp(64f) : dp(74f);
-        float blockGap = dp(12f);
+        float btnH = dp(46f);
+        float btnGap = dp(12f);
+        float moreH = portrait ? dp(70f) : dp(80f);
+        float blockGap = dp(14f);
         float winH;
         float contentH;
         if (portrait) {
@@ -343,16 +343,16 @@ public final class TermsDialog extends ViewGroup {
                 moreRect.bottom = moreRect.top + moreH;
             }
         }
-        float logoSize = dp(portrait ? 30f : 34f);
+        float logoSize = dp(portrait ? 36f : 42f);
         headerIconRect.set(winLeft + innerPad, winTop + innerPad + (headerH - logoSize) / 2f,
                 winLeft + innerPad + logoSize, winTop + innerPad + (headerH - logoSize) / 2f + logoSize);
-        float closeR = dp(14f);
+        float closeR = dp(portrait ? 15f : 16f);
         float closeCx = winLeft + winW - innerPad - closeR;
         float closeCy = winTop + innerPad + headerH / 2f;
         closeRect.set(closeCx - closeR, closeCy - closeR, closeCx + closeR, closeCy + closeR);
-        closeTouch.set(closeCx - dp(22f), closeCy - dp(22f), closeCx + dp(22f), closeCy + dp(22f));
-        float directW = dp(64f);
-        float directH = dp(30f);
+        closeTouch.set(closeCx - dp(26f), closeCy - dp(26f), closeCx + dp(26f), closeCy + dp(26f));
+        float directW = dp(74f);
+        float directH = dp(32f);
         directRect.set(moreRect.right - dp(10f) - directW, moreRect.centerY() - directH / 2f,
                 moreRect.right - dp(10f), moreRect.centerY() + directH / 2f);
         directTouch.set(directRect.left - dp(4f), directRect.top - dp(6f),
@@ -377,31 +377,26 @@ public final class TermsDialog extends ViewGroup {
     @Override
     protected void onDraw(Canvas canvas) {
         if (!showing) return;
+        int accentColor = StarTokens.mix(StarTokens.BRAND, StarTokens.BRAND_PALE, 0.35f);
+        float radius = dp(26f);
         paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFF030612, 0.62f));
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
-        float radius = dp(22f);
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFF101B33, 0.96f));
+        paint.setColor(StarTokens.alpha(0xFF121431, 0.94f));
         canvas.drawRoundRect(windowRect, radius, radius, paint);
         paint.setAlpha(255);
         paint.setShader(new LinearGradient(windowRect.left, windowRect.top, windowRect.right, windowRect.bottom,
-                new int[] { StarTokens.alpha(0xFF4E86D6, 0.22f), StarTokens.alpha(0xFF0E1830, 0.20f),
-                        StarTokens.alpha(0xFF080E20, 0.28f) },
-                new float[] { 0f, 0.45f, 1f }, Shader.TileMode.CLAMP));
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), StarTokens.alpha(accentColor, 0.05f),
+                        StarTokens.alpha(0xFF0A0B22, 0.18f) },
+                new float[] { 0f, 0.42f, 1f }, Shader.TileMode.CLAMP));
         canvas.drawRoundRect(windowRect, radius, radius, paint);
         paint.setShader(null);
         paint.setAlpha(255);
-        StarPaint.drawGlow(canvas, windowRect, radius, 0xFF6FB1F0, 0.85f, glowPaint);
+        StarPaint.drawGlow(canvas, windowRect, radius, accentColor, 0.9f, glowPaint);
         float inset = dp(0.75f);
         borderPaint.setStrokeWidth(dp(1.5f));
-        borderPaint.setShader(new LinearGradient(windowRect.left, windowRect.top, windowRect.right, windowRect.bottom,
-                new int[] { StarTokens.alpha(0xFFD6ECFF, 0.55f), StarTokens.alpha(0xFF9CC8F0, 0.22f),
-                        StarTokens.alpha(0xFFFFFFFF, 0.10f) },
-                null, Shader.TileMode.CLAMP));
+        borderPaint.setShader(null);
+        borderPaint.setColor(StarTokens.alpha(accentColor, 0.62f));
         canvas.drawRoundRect(windowRect.left + inset, windowRect.top + inset,
                 windowRect.right - inset, windowRect.bottom - inset, radius - inset, radius - inset, borderPaint);
-        borderPaint.setShader(null);
         drawHeader(canvas);
         drawPanel(canvas);
         drawButtons(canvas);
@@ -451,15 +446,15 @@ public final class TermsDialog extends ViewGroup {
         iconRect.set(closeCx - dp(6.5f), closeCy - dp(6.5f), closeCx + dp(6.5f), closeCy + dp(6.5f));
         StarIcons.draw(canvas, "close", iconRect, 0xFFE8F2FF, iconStroke, iconFill);
 
-        float tx = headerIconRect.right + dp(10f);
-        float maxTextW = Math.max(dp(40f), closeRect.left - dp(10f) - tx);
+        float tx = headerIconRect.right + dp(12f);
+        float maxTextW = Math.max(dp(40f), closeRect.left - dp(12f) - tx);
         float limitH = headerH - dp(4f);
         float titleBlockH = (headerTitlePaint.descent() - headerTitlePaint.ascent())
-                + dp(2f) + (headerSubtitlePaint.descent() - headerSubtitlePaint.ascent());
+                + dp(3f) + (headerSubtitlePaint.descent() - headerSubtitlePaint.ascent());
         float titleTop = headerIconRect.centerY() - Math.min(titleBlockH, limitH) / 2f;
         CharSequence titleText = TextUtils.ellipsize(title, headerTitlePaint, maxTextW, TextUtils.TruncateAt.END);
         canvas.drawText(titleText, 0, titleText.length(), tx, titleTop - headerTitlePaint.ascent(), headerTitlePaint);
-        float subTop = titleTop + (headerTitlePaint.descent() - headerTitlePaint.ascent()) + dp(2f);
+        float subTop = titleTop + (headerTitlePaint.descent() - headerTitlePaint.ascent()) + dp(3f);
         CharSequence subText = TextUtils.ellipsize(subtitle, headerSubtitlePaint, maxTextW, TextUtils.TruncateAt.END);
         canvas.drawText(subText, 0, subText.length(), tx, subTop - headerSubtitlePaint.ascent(), headerSubtitlePaint);
 
@@ -486,17 +481,17 @@ public final class TermsDialog extends ViewGroup {
         float pad = panelPad;
         float rowTop = panelRect.top + pad;
         float rowCy = rowTop + panelPadHeight / 2f;
-        float iconSize = dp(17f);
+        float iconSize = dp(20f);
         iconRect.set(panelRect.left + pad, rowCy - iconSize / 2f,
                 panelRect.left + pad + iconSize, rowCy + iconSize / 2f);
         StarIcons.draw(canvas, "shield", iconRect, ACCENT_BRIGHT, iconStroke, iconFill);
-        float titleX = iconRect.right + dp(8f);
+        float titleX = iconRect.right + dp(10f);
         panelTitlePaint.setColor(0xFFFFFFFF);
         canvas.drawText(panelTitle, titleX, rowCy - (panelTitlePaint.descent() + panelTitlePaint.ascent()) / 2f, panelTitlePaint);
         float titleW = panelTitlePaint.measureText(panelTitle);
-        float badgeH = dp(17f);
-        float badgeW = badgePaint.measureText(panelBadge) + dp(16f);
-        float badgeLeft = titleX + titleW + dp(8f);
+        float badgeH = dp(20f);
+        float badgeW = badgePaint.measureText(panelBadge) + dp(20f);
+        float badgeLeft = titleX + titleW + dp(10f);
         tmpRect.set(badgeLeft, rowCy - badgeH / 2f, badgeLeft + badgeW, rowCy + badgeH / 2f);
         paint.setColor(StarTokens.alpha(ACCENT, 0.20f));
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, paint);
@@ -504,21 +499,21 @@ public final class TermsDialog extends ViewGroup {
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, borderPaint);
         badgePaint.setColor(0xFFD8F1FF);
         float badgeBaseline = tmpRect.centerY() - (badgePaint.descent() + badgePaint.ascent()) / 2f;
-        canvas.drawText(panelBadge, tmpRect.left + dp(8f), badgeBaseline, badgePaint);
+        canvas.drawText(panelBadge, tmpRect.left + dp(10f), badgeBaseline, badgePaint);
 
         float divY = rowTop + panelPadHeight + lineGap;
         paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.10f));
         canvas.drawRect(panelRect.left + pad, divY, panelRect.right - pad, divY + dp(1f), paint);
 
         float y = divY + dp(1f) + lineGap;
-        float textX = panelRect.left + pad + dp(13f);
+        float textX = panelRect.left + pad + dp(14f);
         for (int i = 0; i < lineLayouts.length; i++) {
             StaticLayout layout = lineLayouts[i];
             if (layout == null) continue;
             if (i == 0) {
-                float barH = dp(14f);
+                float barH = dp(16f);
                 tmpRect.set(panelRect.left + pad, y + (layout.getHeight() - barH) / 2f + dp(0.5f),
-                        panelRect.left + pad + dp(3f), y + (layout.getHeight() - barH) / 2f + dp(0.5f) + barH);
+                        panelRect.left + pad + dp(4f), y + (layout.getHeight() - barH) / 2f + dp(0.5f) + barH);
                 paint.setShader(new LinearGradient(0f, tmpRect.top, 0f, tmpRect.bottom,
                         new int[] { 0xFF6FB1F0, ACCENT }, null, Shader.TileMode.CLAMP));
                 canvas.drawRoundRect(tmpRect, dp(1.5f), dp(1.5f), paint);
@@ -529,8 +524,8 @@ public final class TermsDialog extends ViewGroup {
             layout.draw(canvas);
             canvas.restore();
             y += layout.getHeight();
-            if (i == 0) y += dp(6f);
-            else if (i == 5) y += dp(4f);
+            if (i == 0) y += dp(8f);
+            else if (i == 5) y += dp(6f);
         }
     }
 
@@ -597,20 +592,20 @@ public final class TermsDialog extends ViewGroup {
         borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.13f));
         canvas.drawRoundRect(moreRect, radius, radius, borderPaint);
 
-        float logoSize = dp(portrait ? 30f : 34f);
-        moreLogoRect.set(moreRect.left + dp(12f), moreRect.centerY() - logoSize / 2f,
-                moreRect.left + dp(12f) + logoSize, moreRect.centerY() + logoSize / 2f);
+        float logoSize = dp(portrait ? 34f : 40f);
+        moreLogoRect.set(moreRect.left + dp(14f), moreRect.centerY() - logoSize / 2f,
+                moreRect.left + dp(14f) + logoSize, moreRect.centerY() + logoSize / 2f);
         drawCircularLogo(canvas, moreLogoRect);
 
-        float tx = moreLogoRect.right + dp(9f);
+        float tx = moreLogoRect.right + dp(10f);
         float titleBaseline = moreRect.centerY() - (moreTitlePaint.descent() + moreTitlePaint.ascent()) / 2f;
-        float maxTitleW = Math.max(dp(30f), directRect.left - dp(8f) - tx);
+        float maxTitleW = Math.max(dp(30f), directRect.left - dp(10f) - tx);
         CharSequence titleText = TextUtils.ellipsize(moreTitle, moreTitlePaint, maxTitleW, TextUtils.TruncateAt.END);
         canvas.drawText(titleText, 0, titleText.length(), tx, titleBaseline, moreTitlePaint);
         float titleW = moreTitlePaint.measureText(titleText, 0, titleText.length());
-        float badgeH = dp(16f);
-        float badgeW = moreBadgePaint.measureText(moreBadge) + dp(14f);
-        float badgeLeft = tx + titleW + dp(6f);
+        float badgeH = dp(18f);
+        float badgeW = moreBadgePaint.measureText(moreBadge) + dp(16f);
+        float badgeLeft = tx + titleW + dp(8f);
         tmpRect.set(badgeLeft, moreRect.centerY() - badgeH / 2f, badgeLeft + badgeW, moreRect.centerY() + badgeH / 2f);
         paint.setColor(StarTokens.alpha(ACCENT, 0.20f));
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, paint);
@@ -618,7 +613,7 @@ public final class TermsDialog extends ViewGroup {
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, borderPaint);
         moreBadgePaint.setColor(0xFFD8F1FF);
         float badgeBaseline = tmpRect.centerY() - (moreBadgePaint.descent() + moreBadgePaint.ascent()) / 2f;
-        canvas.drawText(moreBadge, tmpRect.left + dp(7f), badgeBaseline, moreBadgePaint);
+        canvas.drawText(moreBadge, tmpRect.left + dp(8f), badgeBaseline, moreBadgePaint);
 
         boolean active = pressed == DIRECT;
         float dRadius = directRect.height() / 2f;
@@ -628,14 +623,14 @@ public final class TermsDialog extends ViewGroup {
         borderPaint.setColor(StarTokens.alpha(ACCENT_BRIGHT, active ? 0.75f : 0.45f));
         canvas.drawRoundRect(directRect, dRadius, dRadius, borderPaint);
         float tw = directTextPaint.measureText(directLabel);
-        float iconSize = dp(10f);
-        float contentW = tw + dp(3f) + iconSize;
+        float iconSize = dp(12f);
+        float contentW = tw + dp(4f) + iconSize;
         float startX = directRect.centerX() - contentW / 2f;
         float baseline = directRect.centerY() - (directTextPaint.descent() + directTextPaint.ascent()) / 2f;
         directTextPaint.setColor(0xFFE8F3FF);
         canvas.drawText(directLabel, startX, baseline, directTextPaint);
-        directIconRect.set(startX + tw + dp(3f), directRect.centerY() - iconSize / 2f,
-                startX + tw + dp(3f) + iconSize, directRect.centerY() + iconSize / 2f);
+        directIconRect.set(startX + tw + dp(4f), directRect.centerY() - iconSize / 2f,
+                startX + tw + dp(4f) + iconSize, directRect.centerY() + iconSize / 2f);
         StarIcons.draw(canvas, "chevron", directIconRect, StarTokens.alpha(0xFFE8F3FF, 0.92f), iconStroke, iconFill);
     }
 
