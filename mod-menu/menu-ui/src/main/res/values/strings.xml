@@ -44,7 +44,7 @@
     <string name="auth_label_account">星光账号或邮箱</string>
     <string name="auth_hint_account">请输入星光账号或邮箱</string>
     <string name="auth_label_password">登录密码</string>
-    <string name="auth_hint_password">请输入登录密码（绝不本地明文保存）</string>
+    <string name="auth_hint_password">请输入登录密码</string>
     <string name="auth_action_login">立即登录</string>
     <string name="auth_hint_username">用户名（2~18 个字，非邮箱/手机号）</string>
     <string name="auth_hint_new_password">设置密码（至少 8 位，字母/数字/+-*/ 至少两种）</string>

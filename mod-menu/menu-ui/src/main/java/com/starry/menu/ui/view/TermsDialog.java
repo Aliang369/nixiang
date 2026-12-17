@@ -7,18 +7,24 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.SweepGradient;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.LinearInterpolator;
 
 import com.starry.menu.ui.R;
+import com.starry.menu.ui.draw.BackdropSource;
+import com.starry.menu.ui.draw.BlurEngine;
 import com.starry.menu.ui.draw.StarIcons;
 import com.starry.menu.ui.draw.StarPaint;
 import com.starry.menu.ui.draw.TextLayouts;
@@ -37,8 +43,14 @@ public final class TermsDialog extends ViewGroup {
     private static final int AGREE = 1;
     private static final int REFUSE = 2;
     private static final int DIRECT = 3;
-    private static final int ACCENT = 0xFF4B8DDB;
-    private static final int ACCENT_BRIGHT = 0xFFCDE8FF;
+    private static final int ACCENT = 0xFF8B5CF6;
+    private static final int ACCENT_BRIGHT = 0xFFC4B5FD;
+    private static final int ACCENT_TEXT = 0xFFEDE7FF;
+    private static final int ACCENT_PALE = 0xFFE4DCFF;
+    private static final int SURFACE_COLOR = 0xFF121431;
+    private static final float SURFACE_ALPHA = 0.80f;
+    private static final float BLUR_RADIUS_DP = 18f;
+    private static final float BLUR_DOWNSCALE = 8f;
 
     private final Context context;
     private final float density;
@@ -109,6 +121,29 @@ public final class TermsDialog extends ViewGroup {
     private float lineGap = 4f;
     private int lineWidth = -1;
     private ValueAnimator anim;
+    private BackdropSource backdropSource;
+    private Bitmap blurBitmap;
+    private int blurTargetW;
+    private int blurTargetH;
+    private boolean blurScheduled;
+    private boolean attached;
+    private ValueAnimator borderFlowAnim;
+    private SweepGradient borderFlowShader;
+    private int flowColor0;
+    private int flowColor1;
+    private int flowColor2;
+    private int flowColor3;
+    private int flowCenterX;
+    private int flowCenterY;
+    private float borderPhase = 0f;
+    private final Matrix borderMatrix = new Matrix();
+    private final Runnable captureTask = new Runnable() {
+        @Override
+        public void run() {
+            blurScheduled = false;
+            captureBackdrop();
+        }
+    };
 
     public TermsDialog(Context context) {
         super(context);
@@ -119,15 +154,15 @@ public final class TermsDialog extends ViewGroup {
         headerTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 19f), StarTokens.BOLD);
         headerSubtitlePaint = textPaint(StarTokens.alpha(0xFFB9C8DD, 0.86f), StarTokens.sp(context, 11f), StarTokens.SANS);
         panelTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 17f), StarTokens.BOLD);
-        badgePaint = textPaint(0xFFD8F1FF, StarTokens.sp(context, 10f), StarTokens.MEDIUM);
+        badgePaint = textPaint(ACCENT_TEXT, StarTokens.sp(context, 10f), StarTokens.MEDIUM);
         highlightPaint = textPaint(0xFFF6FAFF, StarTokens.sp(context, 15f), StarTokens.MEDIUM);
         bodyPaint = textPaint(StarTokens.alpha(0xFFD3DEEE, 0.86f), StarTokens.sp(context, 14f), StarTokens.SANS);
         emailPaint = textPaint(ACCENT_BRIGHT, StarTokens.sp(context, 14.5f), StarTokens.MEDIUM);
         agreeTextPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15.5f), StarTokens.BOLD);
-        refuseTextPaint = textPaint(0xFFEAF3FF, StarTokens.sp(context, 15.5f), StarTokens.MEDIUM);
+        refuseTextPaint = textPaint(0xFFF3F0FF, StarTokens.sp(context, 15.5f), StarTokens.MEDIUM);
         moreTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15f), StarTokens.MEDIUM);
-        moreBadgePaint = textPaint(0xFFD8F1FF, StarTokens.sp(context, 9.5f), StarTokens.MEDIUM);
-        directTextPaint = textPaint(0xFFE8F3FF, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
+        moreBadgePaint = textPaint(ACCENT_TEXT, StarTokens.sp(context, 9.5f), StarTokens.MEDIUM);
+        directTextPaint = textPaint(ACCENT_TEXT, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
         borderPaint.setStyle(Paint.Style.STROKE);
         title = context.getString(R.string.terms_dialog_title);
         subtitle = context.getString(R.string.terms_dialog_subtitle);
@@ -164,8 +199,16 @@ public final class TermsDialog extends ViewGroup {
         this.listener = dialogListener;
     }
 
+    public void setBackdropSource(BackdropSource value) {
+        backdropSource = value;
+        blurBitmap = null;
+        scheduleBlurCapture();
+    }
+
     public void setMotionEnabled(boolean motion) {
         motionEnabled = motion;
+        if (!motionEnabled) stopBorderFlow();
+        else if (showing) startBorderFlow();
     }
 
     public boolean isShowing() { return showing; }
@@ -179,6 +222,8 @@ public final class TermsDialog extends ViewGroup {
         pressScale = 1f;
         setVisibility(VISIBLE);
         requestLayout();
+        scheduleBlurCapture();
+        startBorderFlow();
         if (!motionEnabled) {
             setAlpha(1f);
             setScaleX(1f);
@@ -211,6 +256,7 @@ public final class TermsDialog extends ViewGroup {
     public void dismiss(boolean animated) {
         if (!showing) return;
         showing = false;
+        stopBorderFlow();
         closePressed = false;
         downOutside = false;
         pressed = NONE;
@@ -266,9 +312,83 @@ public final class TermsDialog extends ViewGroup {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        attached = true;
+        scheduleBlurCapture();
+        if (showing) startBorderFlow();
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        attached = false;
+        removeCallbacks(captureTask);
         if (anim != null) { anim.cancel(); anim = null; }
+        stopBorderFlow();
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (visibility == VISIBLE && showing) startBorderFlow();
+        else stopBorderFlow();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE && showing) startBorderFlow();
+        else stopBorderFlow();
+    }
+
+    private void startBorderFlow() {
+        if (!motionEnabled || !showing || !attached || !isShown()) return;
+        if (borderFlowAnim != null) return;
+        borderFlowAnim = ValueAnimator.ofFloat(0f, 1f);
+        borderFlowAnim.setDuration(12000L);
+        borderFlowAnim.setRepeatCount(ValueAnimator.INFINITE);
+        borderFlowAnim.setInterpolator(new LinearInterpolator());
+        borderFlowAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                borderPhase = (Float) animation.getAnimatedValue();
+                invalidate();
+            }
+        });
+        borderFlowAnim.start();
+    }
+
+    private void stopBorderFlow() {
+        if (borderFlowAnim != null) {
+            borderFlowAnim.cancel();
+            borderFlowAnim = null;
+        }
+        borderPhase = 0f;
+    }
+
+    private void scheduleBlurCapture() {
+        if (blurScheduled) return;
+        blurScheduled = true;
+        removeCallbacks(captureTask);
+        post(captureTask);
+    }
+
+    private void captureBackdrop() {
+        if (backdropSource == null || windowRect.width() < 2f || windowRect.height() < 2f) return;
+        int tw = Math.max(8, Math.round(windowRect.width() / BLUR_DOWNSCALE));
+        int th = Math.max(8, Math.round(windowRect.height() / BLUR_DOWNSCALE));
+        Bitmap raw = backdropSource.capture(tw, th);
+        if (raw == null) {
+            blurBitmap = null;
+            invalidate();
+            return;
+        }
+        int radius = Math.max(1, Math.round(BLUR_RADIUS_DP / BLUR_DOWNSCALE * 1.5f));
+        blurBitmap = BlurEngine.blur(raw, radius);
+        blurTargetW = tw;
+        blurTargetH = th;
+        invalidate();
     }
 
     private void buildLineLayouts(int textWidth) {
@@ -380,6 +500,11 @@ public final class TermsDialog extends ViewGroup {
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         // Everything inside the dialog is drawn directly on the canvas.
+        if (attached && (blurBitmap == null
+                || blurTargetW != Math.max(8, Math.round(windowRect.width() / BLUR_DOWNSCALE))
+                || blurTargetH != Math.max(8, Math.round(windowRect.height() / BLUR_DOWNSCALE)))) {
+            scheduleBlurCapture();
+        }
     }
 
     @Override
@@ -387,24 +512,63 @@ public final class TermsDialog extends ViewGroup {
         if (!showing) return;
         int accentColor = StarTokens.mix(StarTokens.BRAND, StarTokens.BRAND_PALE, 0.35f);
         float radius = dp(26f);
+        int save = canvas.save();
+        clipPath.reset();
+        clipPath.addRoundRect(windowRect, radius, radius, Path.Direction.CW);
+        canvas.clipPath(clipPath);
+        if (blurBitmap != null && !blurBitmap.isRecycled()) {
+            bitmapPaint.setAlpha(255);
+            canvas.drawBitmap(blurBitmap, null, windowRect, bitmapPaint);
+        }
         paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFF121431, 0.94f));
-        canvas.drawRoundRect(windowRect, radius, radius, paint);
+        paint.setColor(StarTokens.alpha(SURFACE_COLOR, SURFACE_ALPHA));
+        canvas.drawRect(windowRect, paint);
         paint.setAlpha(255);
         paint.setShader(new LinearGradient(windowRect.left, windowRect.top, windowRect.right, windowRect.bottom,
-                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), StarTokens.alpha(accentColor, 0.05f),
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), StarTokens.alpha(ACCENT, 0.05f),
                         StarTokens.alpha(0xFF0A0B22, 0.18f) },
                 new float[] { 0f, 0.42f, 1f }, Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(windowRect, radius, radius, paint);
+        canvas.drawRect(windowRect, paint);
         paint.setShader(null);
         paint.setAlpha(255);
+        canvas.restoreToCount(save);
         StarPaint.drawGlow(canvas, windowRect, radius, accentColor, 0.9f, glowPaint);
         float inset = dp(0.75f);
+        borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1.5f));
-        borderPaint.setShader(null);
-        borderPaint.setColor(StarTokens.alpha(accentColor, 0.62f));
+        float borderAlpha = 0.62f;
+        if (motionEnabled && borderFlowAnim != null) {
+            int bright = StarTokens.mix(accentColor, 0xFFFFFFFF, 0.42f);
+            int cyan = StarTokens.mix(accentColor, StarTokens.AURORA_CYAN, 0.55f);
+            int pink = StarTokens.mix(accentColor, StarTokens.AURORA_PINK, 0.38f);
+            int c0 = StarTokens.alpha(accentColor, borderAlpha);
+            int c1 = StarTokens.alpha(bright, Math.min(1f, borderAlpha + 0.12f));
+            int c2 = StarTokens.alpha(cyan, Math.min(1f, borderAlpha + 0.04f));
+            int c3 = StarTokens.alpha(pink, Math.max(0.16f, borderAlpha - 0.08f));
+            int cx = Math.round(windowRect.centerX());
+            int cy = Math.round(windowRect.centerY());
+            if (borderFlowShader == null || flowColor0 != c0 || flowColor1 != c1
+                    || flowColor2 != c2 || flowColor3 != c3 || flowCenterX != cx || flowCenterY != cy) {
+                borderFlowShader = new SweepGradient(cx, cy,
+                        new int[] { c0, c1, c2, c3, c0 },
+                        new float[] { 0f, 0.28f, 0.50f, 0.76f, 1f });
+                flowColor0 = c0;
+                flowColor1 = c1;
+                flowColor2 = c2;
+                flowColor3 = c3;
+                flowCenterX = cx;
+                flowCenterY = cy;
+            }
+            borderMatrix.setRotate(borderPhase * 360f, cx, cy);
+            borderFlowShader.setLocalMatrix(borderMatrix);
+            borderPaint.setShader(borderFlowShader);
+        } else {
+            borderPaint.setShader(null);
+            borderPaint.setColor(StarTokens.alpha(accentColor, borderAlpha));
+        }
         canvas.drawRoundRect(windowRect.left + inset, windowRect.top + inset,
                 windowRect.right - inset, windowRect.bottom - inset, radius - inset, radius - inset, borderPaint);
+        borderPaint.setShader(null);
         drawHeader(canvas);
         drawPanel(canvas);
         drawButtons(canvas);
@@ -416,7 +580,7 @@ public final class TermsDialog extends ViewGroup {
         float cy = rect.centerY();
         float r = rect.width() / 2f;
         paint.setShader(new LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
-                new int[] { StarTokens.alpha(0xFF5C9BE8, 0.45f), StarTokens.alpha(0xFF2D5FA8, 0.30f) },
+                new int[] { StarTokens.alpha(0xFF9F7BF2, 0.45f), StarTokens.alpha(0xFF5B3FB8, 0.30f) },
                 null, Shader.TileMode.CLAMP));
         canvas.drawCircle(cx, cy, r, paint);
         paint.setShader(null);
@@ -433,7 +597,7 @@ public final class TermsDialog extends ViewGroup {
             tmpRect.set(cx - clipR, cy - clipR, cx + clipR, cy + clipR);
             canvas.drawBitmap(logo, null, tmpRect, bitmapPaint);
         } else {
-            paint.setColor(StarTokens.alpha(0xFF3C6FB8, 0.85f));
+            paint.setColor(StarTokens.alpha(0xFF6D4AD6, 0.85f));
             canvas.drawCircle(cx, cy, clipR, paint);
             iconRect.set(cx - clipR * 0.55f, cy - clipR * 0.55f, cx + clipR * 0.55f, cy + clipR * 0.55f);
             StarIcons.draw(canvas, "star", iconRect, 0xFFFFFFFF, iconStroke, iconFill);
@@ -470,8 +634,8 @@ public final class TermsDialog extends ViewGroup {
         float dl = windowRect.left + innerPad;
         float dr = windowRect.right - innerPad;
         paint.setShader(new LinearGradient(dl, 0f, dr, 0f,
-                new int[] { 0x00D6ECFF, StarTokens.alpha(0xFFD6ECFF, 0.24f),
-                        StarTokens.alpha(0xFFD6ECFF, 0.24f), 0x00D6ECFF },
+                new int[] { 0x00DDD6FE, StarTokens.alpha(0xFFDDD6FE, 0.24f),
+                        StarTokens.alpha(0xFFDDD6FE, 0.24f), 0x00DDD6FE },
                 new float[] { 0f, 0.18f, 0.82f, 1f }, Shader.TileMode.CLAMP));
         canvas.drawRect(dl, dividerY, dr, dividerY + dp(1f), paint);
         paint.setShader(null);
@@ -505,7 +669,7 @@ public final class TermsDialog extends ViewGroup {
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, paint);
         borderPaint.setColor(StarTokens.alpha(ACCENT_BRIGHT, 0.36f));
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, borderPaint);
-        badgePaint.setColor(0xFFD8F1FF);
+        badgePaint.setColor(ACCENT_TEXT);
         float badgeBaseline = tmpRect.centerY() - (badgePaint.descent() + badgePaint.ascent()) / 2f;
         canvas.drawText(panelBadge, tmpRect.left + dp(10f), badgeBaseline, badgePaint);
 
@@ -523,7 +687,7 @@ public final class TermsDialog extends ViewGroup {
                 tmpRect.set(panelRect.left + pad, y + (layout.getHeight() - barH) / 2f + dp(0.5f),
                         panelRect.left + pad + dp(4f), y + (layout.getHeight() - barH) / 2f + dp(0.5f) + barH);
                 paint.setShader(new LinearGradient(0f, tmpRect.top, 0f, tmpRect.bottom,
-                        new int[] { 0xFF6FB1F0, ACCENT }, null, Shader.TileMode.CLAMP));
+                        new int[] { 0xFFA78BFA, ACCENT }, null, Shader.TileMode.CLAMP));
                 canvas.drawRoundRect(tmpRect, dp(1.5f), dp(1.5f), paint);
                 paint.setShader(null);
             }
@@ -554,10 +718,10 @@ public final class TermsDialog extends ViewGroup {
         paint.setShader(null);
         paint.setAlpha(255);
         if (primary) {
-            paint.setColor(StarTokens.alpha(0xFF4B84D6, 0.30f));
+            paint.setColor(StarTokens.alpha(0xFF8B5CF6, 0.30f));
             canvas.drawRoundRect(rect, radius + dp(2f), radius + dp(2f), paint);
             paint.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                    new int[] { active ? 0xFF7FB4EC : 0xFF6EA6E4, active ? 0xFF4279C0 : 0xFF3A6EB6, 0xFF2B579C },
+                    new int[] { active ? 0xFFBBA6FF : 0xFFA78BFA, active ? 0xFF6D4AD6 : 0xFF7A57DC, 0xFF5733A8 },
                     new float[] { 0f, 0.55f, 1f }, Shader.TileMode.CLAMP));
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.top + rect.height() * 0.5f,
@@ -566,9 +730,9 @@ public final class TermsDialog extends ViewGroup {
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
             borderPaint.setStrokeWidth(stroke);
-            borderPaint.setColor(StarTokens.alpha(0xFFC9E6FF, active ? 0.90f : 0.62f));
+            borderPaint.setColor(StarTokens.alpha(0xFFE9DDFF, active ? 0.90f : 0.62f));
         } else {
-            paint.setColor(StarTokens.alpha(0xFF0B152C, 0.42f));
+            paint.setColor(StarTokens.alpha(0xFF120F2C, 0.42f));
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
                     new int[] { StarTokens.alpha(0xFFFFFFFF, active ? 0.12f : 0.07f),
@@ -577,7 +741,7 @@ public final class TermsDialog extends ViewGroup {
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
             borderPaint.setStrokeWidth(stroke);
-            borderPaint.setColor(StarTokens.alpha(0xFFDCEBFF, active ? 0.70f : 0.38f));
+            borderPaint.setColor(StarTokens.alpha(ACCENT_PALE, active ? 0.70f : 0.38f));
         }
         canvas.drawRoundRect(borderRect, radius - inset, radius - inset, borderPaint);
         float baseline = rect.centerY() - (tp.descent() + tp.ascent()) / 2f;
@@ -619,7 +783,7 @@ public final class TermsDialog extends ViewGroup {
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, paint);
         borderPaint.setColor(StarTokens.alpha(ACCENT_BRIGHT, 0.36f));
         canvas.drawRoundRect(tmpRect, badgeH / 2f, badgeH / 2f, borderPaint);
-        moreBadgePaint.setColor(0xFFD8F1FF);
+        moreBadgePaint.setColor(ACCENT_TEXT);
         float badgeBaseline = tmpRect.centerY() - (moreBadgePaint.descent() + moreBadgePaint.ascent()) / 2f;
         canvas.drawText(moreBadge, tmpRect.left + dp(8f), badgeBaseline, moreBadgePaint);
 
@@ -635,11 +799,11 @@ public final class TermsDialog extends ViewGroup {
         float contentW = tw + dp(4f) + iconSize;
         float startX = directRect.centerX() - contentW / 2f;
         float baseline = directRect.centerY() - (directTextPaint.descent() + directTextPaint.ascent()) / 2f;
-        directTextPaint.setColor(0xFFE8F3FF);
+        directTextPaint.setColor(ACCENT_TEXT);
         canvas.drawText(directLabel, startX, baseline, directTextPaint);
         directIconRect.set(startX + tw + dp(4f), directRect.centerY() - iconSize / 2f,
                 startX + tw + dp(4f) + iconSize, directRect.centerY() + iconSize / 2f);
-        StarIcons.draw(canvas, "chevron", directIconRect, StarTokens.alpha(0xFFE8F3FF, 0.92f), iconStroke, iconFill);
+        StarIcons.draw(canvas, "chevron", directIconRect, StarTokens.alpha(ACCENT_TEXT, 0.92f), iconStroke, iconFill);
     }
 
     private int hitButton(float x, float y) {

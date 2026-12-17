@@ -91,6 +91,8 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         this.listener = overlayListener;
         motionEnabled = true;
         panel.setBackdropSource(backdropSource);
+        termsDialog.setBackdropSource(backdropSource);
+        authDialog.setBackdropSource(backdropSource);
         panel.bind(menuController, this, new MenuPanelView.Listener() {
             @Override
             public void onCloseRequested() {

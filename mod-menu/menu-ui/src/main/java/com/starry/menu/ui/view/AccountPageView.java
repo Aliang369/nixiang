@@ -77,7 +77,7 @@ public final class AccountPageView extends ViewGroup {
         titlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 21f), StarTokens.BOLD);
         descPaint = textPaint(StarTokens.alpha(0xFFD3DCEC, 0.88f), StarTokens.sp(context, 11.5f), StarTokens.SANS);
         primaryTextPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 12.5f), StarTokens.BOLD);
-        ghostTextPaint = textPaint(0xFFEAF3FF, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
+        ghostTextPaint = textPaint(0xFFF3F0FF, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
         borderPaint.setStyle(Paint.Style.STROKE);
         Bitmap decoded = null;
         try { decoded = BitmapFactory.decodeResource(context.getResources(), R.drawable.orb_icon); } catch (Throwable ignored) { }
@@ -212,16 +212,16 @@ public final class AccountPageView extends ViewGroup {
         paint.setShader(null);
         paint.setAlpha(255);
         paint.setShader(new RadialGradient(cx, cy, radius * 1.75f,
-                new int[] { StarTokens.alpha(0xFF5B9BE6, 0.32f), StarTokens.alpha(0xFF3D6FC4, 0.10f), 0x00FFFFFF },
+                new int[] { StarTokens.alpha(0xFFA78BFA, 0.32f), StarTokens.alpha(0xFF6D4AD6, 0.10f), 0x00FFFFFF },
                 new float[] { 0f, 0.55f, 1f }, Shader.TileMode.CLAMP));
         canvas.drawCircle(cx, cy, radius * 1.75f, paint);
         paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFF0F1B34, 0.92f));
+        paint.setColor(StarTokens.alpha(0xFF141233, 0.92f));
         canvas.drawCircle(cx, cy, radius, paint);
         float ringWidth = dp(2.2f);
         borderPaint.setStrokeWidth(ringWidth);
         borderPaint.setShader(new LinearGradient(avatarRect.left, avatarRect.top, avatarRect.right, avatarRect.bottom,
-                new int[] { 0xFFBFE4FF, 0xFF5C9BE8, 0xFF8F7CF2 },
+                new int[] { 0xFFE9DDFF, 0xFFA78BFA, 0xFF7C5CE0 },
                 new float[] { 0f, 0.5f, 1f }, Shader.TileMode.CLAMP));
         canvas.drawCircle(cx, cy, radius - ringWidth / 2f, borderPaint);
         borderPaint.setShader(null);
@@ -235,7 +235,7 @@ public final class AccountPageView extends ViewGroup {
             RectF logoRect = new RectF(cx - clipRadius, cy - clipRadius, cx + clipRadius, cy + clipRadius);
             canvas.drawBitmap(logo, null, logoRect, bitmapPaint);
         } else {
-            paint.setColor(StarTokens.alpha(0xFF3C6FB8, 0.85f));
+            paint.setColor(StarTokens.alpha(0xFF6D4AD6, 0.85f));
             canvas.drawCircle(cx, cy, clipRadius, paint);
             iconRect.set(cx - clipRadius * 0.55f, cy - clipRadius * 0.55f, cx + clipRadius * 0.55f, cy + clipRadius * 0.55f);
             StarIcons.draw(canvas, "user", iconRect, 0xFFFFFFFF, iconStroke, iconFill);
@@ -245,7 +245,7 @@ public final class AccountPageView extends ViewGroup {
         float dotR = dp(6.5f);
         float dotCx = cx + radius * 0.64f;
         float dotCy = cy + radius * 0.64f;
-        paint.setColor(0xFF0F1B34);
+        paint.setColor(0xFF141233);
         canvas.drawCircle(dotCx, dotCy, dotR + dp(2.4f), paint);
         paint.setColor(0xFF3DE0A2);
         canvas.drawCircle(dotCx, dotCy, dotR, paint);
@@ -295,10 +295,10 @@ public final class AccountPageView extends ViewGroup {
         if (primary) {
             paint.setShader(null);
             paint.setAlpha(255);
-            paint.setColor(StarTokens.alpha(0xFF4B84D6, 0.30f));
+            paint.setColor(StarTokens.alpha(0xFF8B5CF6, 0.30f));
             canvas.drawRoundRect(rect, radius + dp(2f), radius + dp(2f), paint);
             paint.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
-                    new int[] { active ? 0xFF7FB4EC : 0xFF6EA6E4, active ? 0xFF4279C0 : 0xFF3A6EB6, 0xFF2B579C },
+                    new int[] { active ? 0xFFBBA6FF : 0xFFA78BFA, active ? 0xFF6D4AD6 : 0xFF7A57DC, 0xFF5733A8 },
                     new float[] { 0f, 0.55f, 1f }, Shader.TileMode.CLAMP));
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.top + rect.height() * 0.5f,
@@ -307,19 +307,19 @@ public final class AccountPageView extends ViewGroup {
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
             borderPaint.setStrokeWidth(stroke);
-            borderPaint.setColor(StarTokens.alpha(0xFFC9E6FF, active ? 0.90f : 0.62f));
+            borderPaint.setColor(StarTokens.alpha(0xFFE9DDFF, active ? 0.90f : 0.62f));
             canvas.drawRoundRect(cardRect, radius - inset, radius - inset, borderPaint);
             String label = loggingOut ? context.getString(R.string.menu_processing)
                     : context.getString(R.string.account_landing_login);
             float baseline = rect.centerY() - (primaryTextPaint.descent() + primaryTextPaint.ascent()) / 2f;
             float textWidth = primaryTextPaint.measureText(label);
-            primaryTextPaint.setShadowLayer(dp(2f), 0f, dp(1f), StarTokens.alpha(0xFF0A1A33, 0.45f));
+            primaryTextPaint.setShadowLayer(dp(2f), 0f, dp(1f), StarTokens.alpha(0xFF150F33, 0.45f));
             canvas.drawText(label, rect.centerX() - textWidth / 2f, baseline, primaryTextPaint);
             primaryTextPaint.clearShadowLayer();
         } else {
             paint.setShader(null);
             paint.setAlpha(255);
-            paint.setColor(StarTokens.alpha(0xFF0B152C, 0.42f));
+            paint.setColor(StarTokens.alpha(0xFF120F2C, 0.42f));
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
                     new int[] { StarTokens.alpha(0xFFFFFFFF, active ? 0.12f : 0.07f), StarTokens.alpha(0xFFFFFFFF, 0.02f) },
@@ -327,7 +327,7 @@ public final class AccountPageView extends ViewGroup {
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
             borderPaint.setStrokeWidth(stroke);
-            borderPaint.setColor(StarTokens.alpha(0xFFDCEBFF, active ? 0.70f : 0.38f));
+            borderPaint.setColor(StarTokens.alpha(0xFFE4DCFF, active ? 0.70f : 0.38f));
             canvas.drawRoundRect(cardRect, radius - inset, radius - inset, borderPaint);
             String label;
             if (logout) {
