@@ -50,6 +50,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
     private final RectF logoRect = new RectF();
     private final RectF brandBox = new RectF();
     private final RectF statusRect = new RectF();
+    private final RectF verticalDividerRect = new RectF();
     private final RectF moreRect = new RectF();
     private final RectF moreIconRect = new RectF();
     private final RectF moreArrowRect = new RectF();
@@ -246,10 +247,20 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         int width = getWidth();
         int height = getHeight();
         if (width <= 0 || height <= 0) return;
-        // right divider line
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.10f));
-        canvas.drawRect(width - dp(1f), 0f, width, height, paint);
+        // vertical divider between sidebar and main content: inset gradient hairline
+        float dividerTop = dp(12f);
+        float dividerBottom = height - dp(12f);
+        if (dividerBottom > dividerTop) {
+            float dividerLeft = width - dp(1f);
+            verticalDividerRect.set(dividerLeft, dividerTop, width, dividerBottom);
+            paint.setColor(0xFFFFFFFF);
+            paint.setShader(new LinearGradient(0f, dividerTop, 0f, dividerBottom,
+                    new int[] { 0x00DDD6FE, StarTokens.alpha(0xFFDDD6FE, 0.14f),
+                            StarTokens.alpha(0xFFBAE6FD, 0.18f), StarTokens.alpha(0xFFF472B6, 0.08f), 0x00F472B6 },
+                    new float[] { 0f, 0.25f, 0.60f, 0.85f, 1f }, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(verticalDividerRect, dp(0.5f), dp(0.5f), paint);
+            paint.setShader(null);
+        }
 
         updateHeaderRects(width);
         // borderless brand header: logo with a soft glow, title and small tagline

@@ -32,6 +32,7 @@ public final class MenuMainView extends ViewGroup {
     private final TextPaint titlePaint;
     private final RectF closeRect = new RectF();
     private final RectF closeTouch = new RectF();
+    private final RectF dividerRect = new RectF();
     private final RectF iconRect = new RectF();
     private final MenuContentView contentView;
     private MenuController controller;
@@ -129,10 +130,19 @@ public final class MenuMainView extends ViewGroup {
     @Override
     protected void onDraw(Canvas canvas) {
         int width = getWidth();
-        // divider line under the title bar
-        paint.setShader(null);
-        paint.setColor(StarTokens.LINE);
-        canvas.drawRect(0f, headerHeight - dp(1f), width, headerHeight, paint);
+        // divider under the title bar: inset to align with content, soft gradient hairline
+        float dividerInset = dp(20f);
+        float dividerRight = width - dividerInset;
+        if (dividerRight > dividerInset) {
+            dividerRect.set(dividerInset, headerHeight - dp(1f), dividerRight, headerHeight);
+            paint.setColor(0xFFFFFFFF);
+            paint.setShader(new LinearGradient(dividerInset, 0f, dividerRight, 0f,
+                    new int[] { 0x00DDD6FE, StarTokens.alpha(0xFFDDD6FE, 0.16f),
+                            StarTokens.alpha(0xFFBAE6FD, 0.20f), StarTokens.alpha(0xFFF472B6, 0.10f), 0x00F472B6 },
+                    new float[] { 0f, 0.26f, 0.62f, 0.86f, 1f }, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(dividerRect, dp(0.5f), dp(0.5f), paint);
+            paint.setShader(null);
+        }
 
         if (tab != null) {
             float left = dp(20f);
