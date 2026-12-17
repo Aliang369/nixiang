@@ -121,7 +121,7 @@ public final class GlassButton extends View {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         float textWidth = textPaint.measureText(currentLabel());
         float spinnerWidth = busy ? dp(18f) : 0f;
-        int desiredWidth = (int) Math.ceil(textWidth + dp(28f) + spinnerWidth);
+        int desiredWidth = (int) Math.ceil(Math.max(dp(84f), textWidth + dp(28f) + spinnerWidth));
         int desiredHeight = (int) dp(44f);
         setMeasuredDimension(resolveSize(desiredWidth, widthMeasureSpec),
                 resolveSize(desiredHeight, heightMeasureSpec));
@@ -148,8 +148,6 @@ public final class GlassButton extends View {
             border.setColor(StarTokens.alpha(StarTokens.BRAND_PALE, 0.36f));
             border.setStrokeWidth(stroke);
             canvas.drawRoundRect(borderRect, borderRadius, borderRadius, border);
-            paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.16f));
-            canvas.drawRoundRect(dp(1f), dp(1f), getWidth() - dp(1f), dp(1.5f) + dp(1f), dp(0.75f), dp(0.75f), paint);
             textPaint.setColor(0xFFFFFFFF);
         } else if (tone == ActionTone.DANGER) {
             paint.setColor(StarTokens.alpha(0xFF8D3643, 0.30f));

@@ -57,7 +57,7 @@
     <string name="sync_timing_next_wave">下一波</string>
     <string name="sync_timing_restart">重新开始</string>
     <string name="gameplay_custom_input_label">自定义参数</string>
-    <string name="gameplay_custom_input_desc">输入自定义参数，点击下方按钮保存到本地配置</string>
+    <string name="gameplay_custom_input_desc">输入自定义参数，点击右上角按钮保存到本地配置</string>
     <string name="gameplay_custom_input_placeholder">输入参数内容</string>
     <string name="gameplay_custom_apply_label">应用自定义参数</string>
     <string name="gameplay_custom_apply_desc">将输入框中的内容保存到本地配置</string>
@@ -93,7 +93,7 @@
     <string name="prefs_reduce_motion_label">减少动效</string>
     <string name="prefs_reduce_motion_desc">关闭极光、流光、星点闪烁与过渡动画</string>
     <string name="prefs_profile_name_label">配置档案名称</string>
-    <string name="prefs_profile_name_desc">输入一个本机名称，点击下方按钮后应用；不会写入游戏</string>
+    <string name="prefs_profile_name_desc">输入一个本机名称，点击右上角按钮后应用；不会写入游戏</string>
     <string name="prefs_profile_name_default">默认配置</string>
     <string name="prefs_profile_name_placeholder">输入配置档案名称</string>
     <string name="prefs_apply_name_label">应用档案名称</string>

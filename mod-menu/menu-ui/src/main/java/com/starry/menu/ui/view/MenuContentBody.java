@@ -33,7 +33,11 @@ import com.starry.menu.ui.theme.AccentPalette;
 import com.starry.menu.ui.theme.StarTokens;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private static final class Slot {
@@ -74,6 +78,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private final List<Float> sectionHeaderTops = new ArrayList<Float>();
     private final List<String> sectionHeaderTitles = new ArrayList<String>();
     private final List<Integer> sectionHeaderCounts = new ArrayList<Integer>();
+    private final List<Integer> sectionItemCounts = new ArrayList<Integer>();
 
     private MenuController controller;
     private MenuTab tab;
@@ -130,15 +135,42 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         sectionHeaderTops.clear();
         sectionHeaderTitles.clear();
         sectionHeaderCounts.clear();
+        sectionItemCounts.clear();
+        Map<String, MenuItem> inputs = new HashMap<String, MenuItem>();
+        for (int s = 0; s < menuTab.sections().size(); s++) {
+            List<MenuItem> items = menuTab.sections().get(s).items();
+            for (int i = 0; i < items.size(); i++) {
+                MenuItem item = items.get(i);
+                if (item.type() == ItemType.INPUT) inputs.put(item.id(), item);
+            }
+        }
+        Map<String, MenuItem> inputActions = new HashMap<String, MenuItem>();
+        Set<String> hiddenActionIds = new HashSet<String>();
+        for (int s = 0; s < menuTab.sections().size(); s++) {
+            List<MenuItem> items = menuTab.sections().get(s).items();
+            for (int i = 0; i < items.size(); i++) {
+                MenuItem item = items.get(i);
+                if (item.type() == ItemType.ACTION && item.inputItemId() != null
+                        && inputs.containsKey(item.inputItemId())) {
+                    inputActions.put(item.inputItemId(), item);
+                    hiddenActionIds.add(item.id());
+                }
+            }
+        }
         for (int s = 0; s < menuTab.sections().size(); s++) {
             MenuSection section = menuTab.sections().get(s);
+            int visibleCount = 0;
             for (int i = 0; i < section.items().size(); i++) {
                 MenuItem item = section.items().get(i);
+                if (hiddenActionIds.contains(item.id())) continue;
                 FeatureCardView card = new FeatureCardView(context);
-                card.bind(controller, item, palette, motion, this);
+                MenuItem boundAction = item.type() == ItemType.INPUT ? inputActions.get(item.id()) : null;
+                card.bind(controller, item, boundAction, palette, motion, this);
                 addView(card);
                 slots.add(new Slot(card, item));
+                visibleCount++;
             }
+            sectionItemCounts.add(visibleCount);
         }
         if (motion) startPhase(); else stopPhase();
         requestLayout();
@@ -154,7 +186,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
 
     void refreshCard(String itemId) {
         for (int i = 0; i < slots.size(); i++) {
-            if (slots.get(i).item.id().equals(itemId)) {
+            if (slots.get(i).card.handlesItem(itemId)) {
                 slots.get(i).card.refresh(true);
                 break;
             }
@@ -251,17 +283,19 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         boolean showSectionHeaders = tab != null && !MenuTabIds.GAMEPLAY.equals(tab.id());
         for (int s = 0; s < tab.sections().size(); s++) {
             MenuSection section = tab.sections().get(s);
+            int itemCount = s < sectionItemCounts.size()
+                    ? sectionItemCounts.get(s) : section.items().size();
+            if (itemCount == 0) continue;
             if (showSectionHeaders) {
                 y += (s == 0 ? 0 : (int) dp(6f));
                 sectionHeaderTops.add((float) y);
                 sectionHeaderTitles.add(section.title());
-                sectionHeaderCounts.add(section.items().size());
+                sectionHeaderCounts.add(itemCount);
                 y += (int) dp(26f);
             } else if (s > 0) {
                 y += gap;
             }
             int rowStart = index;
-            int itemCount = section.items().size();
             if (portrait || itemCount == 1) {
                 for (int i = 0; i < itemCount; i++) {
                     Slot slot = slots.get(rowStart + i);

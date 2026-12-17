@@ -53,9 +53,11 @@ public final class FeatureCardView extends ViewGroup {
 
     private MenuController controller;
     private MenuItem item;
+    private MenuItem inputAction;
     private AccentPalette accent = AccentPalette.VIOLET;
     private Host host;
     private View control;
+    private GlassButton inputActionButton;
     private StaticLayout descLayout;
     private int descWidth = -1;
     private boolean motionEnabled = true;
@@ -84,10 +86,11 @@ public final class FeatureCardView extends ViewGroup {
 
     private float dp(float v) { return v * density; }
 
-    public void bind(MenuController menuController, MenuItem menuItem, AccentPalette palette,
-                     boolean motion, Host cardHost) {
+    public void bind(MenuController menuController, MenuItem menuItem, MenuItem boundAction,
+                     AccentPalette palette, boolean motion, Host cardHost) {
         this.controller = menuController;
         this.item = menuItem;
+        this.inputAction = boundAction;
         this.accent = palette;
         this.motionEnabled = motion;
         this.host = cardHost;
@@ -95,6 +98,7 @@ public final class FeatureCardView extends ViewGroup {
         this.descLayout = null;
         removeAllViews();
         control = null;
+        inputActionButton = null;
         ItemType type = menuItem.type();
         if (type == ItemType.TOGGLE) {
             GlassSwitch sw = new GlassSwitch(context);
@@ -155,6 +159,18 @@ public final class FeatureCardView extends ViewGroup {
                 }
             });
             control = input;
+            if (boundAction != null) {
+                GlassButton actionButton = new GlassButton(context);
+                actionButton.setLabel(boundAction.buttonLabel());
+                actionButton.setTone(boundAction.tone());
+                actionButton.setListener(new GlassButton.Listener() {
+                    @Override
+                    public void onClick(GlassButton view) {
+                        if (host != null) host.onCardAction(FeatureCardView.this, inputAction);
+                    }
+                });
+                inputActionButton = actionButton;
+            }
         } else if (type == ItemType.ACTION) {
             GlassButton button = new GlassButton(context);
             button.setLabel(menuItem.buttonLabel());
@@ -170,12 +186,20 @@ public final class FeatureCardView extends ViewGroup {
         if (control != null) {
             addView(control);
         }
+        if (inputActionButton != null) {
+            addView(inputActionButton);
+        }
         sliderDisplay = valueAsDouble(controller.valueOf(menuItem));
         setContentDescription(menuItem.label() + " " + menuItem.description());
         refresh(false);
     }
 
     public MenuItem item() { return item; }
+
+    public boolean handlesItem(String itemId) {
+        return (item != null && item.id().equals(itemId))
+                || (inputAction != null && inputAction.id().equals(itemId));
+    }
 
     public void setMotionEnabled(boolean value) {
         motionEnabled = value;
@@ -223,6 +247,10 @@ public final class FeatureCardView extends ViewGroup {
             GlassButton button = (GlassButton) control;
             button.setBusy(busy);
             button.setInteractive(available);
+        }
+        if (inputAction != null && inputActionButton != null) {
+            inputActionButton.setBusy(controller.isBusy(inputAction.id()));
+            inputActionButton.setInteractive(controller.isAvailable(inputAction));
         }
         firstBind = false;
         invalidate();
@@ -299,6 +327,8 @@ public final class FeatureCardView extends ViewGroup {
             right -= controlWidth + dp(10f);
         } else if (item.type() == ItemType.SLIDER) {
             right -= dp(62f) + dp(8f);
+        } else if (item.type() == ItemType.INPUT && inputActionButton != null) {
+            right -= inputActionButton.getMeasuredWidth() + dp(10f);
         }
         return Math.max((int) dp(60f), (int) (right - textLeft()));
     }
@@ -325,6 +355,11 @@ public final class FeatureCardView extends ViewGroup {
         if (item == null) {
             setMeasuredDimension(width, (int) dp(64f));
             return;
+        }
+        if (inputActionButton != null) {
+            inputActionButton.measure(
+                    MeasureSpec.makeMeasureSpec((int) dp(76f), MeasureSpec.AT_MOST),
+                    MeasureSpec.makeMeasureSpec((int) dp(32f), MeasureSpec.EXACTLY));
         }
         if (isRowLayout() && control != null) {
             int cwSpec = MeasureSpec.makeMeasureSpec(Math.max(0, width - (int) (textLeft() + dp(PAD))),
@@ -353,7 +388,7 @@ public final class FeatureCardView extends ViewGroup {
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        if (item == null || control == null) return;
+        if (item == null || (control == null && inputActionButton == null)) return;
         int width = getWidth();
         int height = getHeight();
         if (isRowLayout()) {
@@ -368,7 +403,16 @@ public final class FeatureCardView extends ViewGroup {
             float headerHeight = textHeight;
             int left = (int) dp(PAD);
             int top = (int) Math.ceil(dp(13f) + headerHeight + dp(10f));
-            control.layout(left, top, left + control.getMeasuredWidth(), top + control.getMeasuredHeight());
+            if (control != null) {
+                control.layout(left, top, left + control.getMeasuredWidth(), top + control.getMeasuredHeight());
+            }
+            if (inputActionButton != null) {
+                int bw = inputActionButton.getMeasuredWidth();
+                int bh = inputActionButton.getMeasuredHeight();
+                int bLeft = width - (int) dp(PAD) - bw;
+                int bTop = (int) Math.round(dp(13f));
+                inputActionButton.layout(bLeft, bTop, bLeft + bw, bTop + bh);
+            }
         }
     }
 
@@ -498,6 +542,9 @@ public final class FeatureCardView extends ViewGroup {
         String title = item.label();
         String tag = tagText();
         float maxTitleWidth = width - tx - dp(PAD);
+        if (inputActionButton != null) {
+            maxTitleWidth -= inputActionButton.getMeasuredWidth() + dp(10f);
+        }
         if (tag != null) {
             float tagWidth = tagPaint.measureText(tag) + dp(10f);
             maxTitleWidth -= tagWidth + dp(6f);
@@ -551,6 +598,9 @@ public final class FeatureCardView extends ViewGroup {
             float maxStatusWidth = width - tx - dp(PAD);
             if (isRowLayout() && control != null) {
                 maxStatusWidth -= control.getMeasuredWidth() + dp(10f);
+            }
+            if (inputActionButton != null) {
+                maxStatusWidth -= inputActionButton.getMeasuredWidth() + dp(10f);
             }
             CharSequence statusText = TextUtils.ellipsize(status, statusPaint, Math.max(dp(20f), maxStatusWidth),
                     TextUtils.TruncateAt.END);
