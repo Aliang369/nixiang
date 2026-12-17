@@ -37,7 +37,6 @@
     <string name="account_logout_button">退出登录</string>
     <string name="auth_title_login">账号登录</string>
     <string name="auth_title_register">注册星光账号</string>
-    <string name="auth_badge_official">官方通道</string>
     <string name="auth_badge_qq">QQ 邮箱验证</string>
     <string name="auth_close">关闭</string>
     <string name="auth_tab_login">账号登录</string>

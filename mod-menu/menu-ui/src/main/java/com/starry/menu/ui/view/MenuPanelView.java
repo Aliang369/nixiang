@@ -292,11 +292,12 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         // Fixed landscape design canvas: every device renders this exact layout and is scaled by the host.
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
+        boolean portrait = height > width;
         float side = dp(10f);
-        panelRect.set(side, side, width - side, height - side);
+        float vInset = portrait ? dp(60f) : side;
+        panelRect.set(side, vInset, width - side, height - vInset);
         int panelW = Math.round(panelRect.width());
         int panelH = Math.round(panelRect.height());
-        boolean portrait = height > width;
         panelRadiusPx = (int) dp(26f);
         sidebarWidthPx = (int) dp(portrait ? 142f : 152f);
         int mainW = Math.max(0, panelW - sidebarWidthPx);

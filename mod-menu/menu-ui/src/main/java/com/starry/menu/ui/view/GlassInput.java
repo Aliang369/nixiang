@@ -47,6 +47,7 @@ public final class GlassInput extends EditText {
         setTypeface(StarTokens.SANS);
         setPadding((int) dp(12f), 0, (int) dp(12f), 0);
         setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        setSingleLine(true);
         setImeOptions(EditorInfo.IME_ACTION_DONE);
         setSelectAllOnFocus(false);
         setFocusable(true);
@@ -98,15 +99,18 @@ public final class GlassInput extends EditText {
         int type = InputType.TYPE_CLASS_TEXT;
         if (mask) type |= InputType.TYPE_TEXT_VARIATION_PASSWORD;
         setInputType(type);
+        setSingleLine(true);
         setTypeface(StarTokens.SANS);
     }
 
     public void setEmailInput() {
         setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        setSingleLine(true);
     }
 
     public void setNumberInput() {
         setInputType(InputType.TYPE_CLASS_NUMBER);
+        setSingleLine(true);
     }
 
     public void setMaxLength(int maxLength) {
@@ -193,6 +197,10 @@ public final class GlassInput extends EditText {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = resolveSize((int) dp(180f), widthMeasureSpec);
         int height = resolveSize((int) dp(44f), heightMeasureSpec);
+        // Let TextView build its text/hint layouts at the final field size; skipping super left
+        // the hint layout measured with one character per line until the next relayout.
+        super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
         setMeasuredDimension(width, height);
     }
 

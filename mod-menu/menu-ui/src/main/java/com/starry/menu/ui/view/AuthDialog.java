@@ -390,28 +390,26 @@ public final class AuthDialog extends ViewGroup {
     @Override
     protected void onDraw(Canvas canvas) {
         if (!showing) return;
-        float radius = dp(22f);
+        int accentColor = StarTokens.mix(StarTokens.BRAND, StarTokens.BRAND_PALE, 0.35f);
+        float radius = dp(26f);
         paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFF101B33, 0.96f));
+        paint.setColor(StarTokens.alpha(0xFF121431, 0.94f));
         canvas.drawRoundRect(cardRect, radius, radius, paint);
         paint.setAlpha(255);
         paint.setShader(new LinearGradient(cardRect.left, cardRect.top, cardRect.right, cardRect.bottom,
-                new int[] { StarTokens.alpha(0xFF4E86D6, 0.22f), StarTokens.alpha(0xFF0E1830, 0.20f),
-                        StarTokens.alpha(0xFF080E20, 0.28f) },
-                new float[] { 0f, 0.45f, 1f }, Shader.TileMode.CLAMP));
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f), StarTokens.alpha(accentColor, 0.05f),
+                        StarTokens.alpha(0xFF0A0B22, 0.18f) },
+                new float[] { 0f, 0.42f, 1f }, Shader.TileMode.CLAMP));
         canvas.drawRoundRect(cardRect, radius, radius, paint);
         paint.setShader(null);
         paint.setAlpha(255);
-        StarPaint.drawGlow(canvas, cardRect, radius, 0xFF6FB1F0, 0.85f, glowPaint);
+        StarPaint.drawGlow(canvas, cardRect, radius, accentColor, 0.9f, glowPaint);
         float inset = dp(0.75f);
         borderPaint.setStrokeWidth(dp(1.5f));
-        borderPaint.setShader(new LinearGradient(cardRect.left, cardRect.top, cardRect.right, cardRect.bottom,
-                new int[] { StarTokens.alpha(0xFFD6ECFF, 0.55f), StarTokens.alpha(0xFF9CC8F0, 0.22f),
-                        StarTokens.alpha(0xFFFFFFFF, 0.10f) },
-                null, Shader.TileMode.CLAMP));
+        borderPaint.setShader(null);
+        borderPaint.setColor(StarTokens.alpha(accentColor, 0.62f));
         canvas.drawRoundRect(cardRect.left + inset, cardRect.top + inset,
                 cardRect.right - inset, cardRect.bottom - inset, radius - inset, radius - inset, borderPaint);
-        borderPaint.setShader(null);
         drawHeader(canvas);
     }
 
@@ -440,20 +438,22 @@ public final class AuthDialog extends ViewGroup {
         canvas.drawText(title, textX, titleTop - titlePaint.ascent(), titlePaint);
         float titleHeight = titlePaint.descent() - titlePaint.ascent();
 
-        String badge = context.getString(mode == MODE_REGISTER ? R.string.auth_badge_qq : R.string.auth_badge_official);
-        float badgeH = dp(16f);
-        float badgeW = badgePaint.measureText(badge) + dp(14f);
-        float badgeLeft = textX + titleW + dp(7f);
-        float badgeTop = titleTop + dp(1.5f);
-        badgeRect.set(badgeLeft, badgeTop, badgeLeft + badgeW, badgeTop + badgeH);
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFF4E86D6, 0.22f));
-        canvas.drawRoundRect(badgeRect, badgeH / 2f, badgeH / 2f, paint);
-        borderPaint.setColor(StarTokens.alpha(0xFF9CCBF5, 0.45f));
-        canvas.drawRoundRect(badgeRect, badgeH / 2f, badgeH / 2f, borderPaint);
-        badgePaint.setColor(0xFFE4F2FF);
-        float badgeBaseline = badgeRect.centerY() - (badgePaint.ascent() + badgePaint.descent()) / 2f;
-        canvas.drawText(badge, badgeRect.left + dp(7f), badgeBaseline, badgePaint);
+        if (mode == MODE_REGISTER) {
+            String badge = context.getString(R.string.auth_badge_qq);
+            float badgeH = dp(16f);
+            float badgeW = badgePaint.measureText(badge) + dp(14f);
+            float badgeLeft = textX + titleW + dp(7f);
+            float badgeTop = titleTop + dp(1.5f);
+            badgeRect.set(badgeLeft, badgeTop, badgeLeft + badgeW, badgeTop + badgeH);
+            paint.setShader(null);
+            paint.setColor(StarTokens.alpha(0xFF4E86D6, 0.22f));
+            canvas.drawRoundRect(badgeRect, badgeH / 2f, badgeH / 2f, paint);
+            borderPaint.setColor(StarTokens.alpha(0xFF9CCBF5, 0.45f));
+            canvas.drawRoundRect(badgeRect, badgeH / 2f, badgeH / 2f, borderPaint);
+            badgePaint.setColor(0xFFE4F2FF);
+            float badgeBaseline = badgeRect.centerY() - (badgePaint.ascent() + badgePaint.descent()) / 2f;
+            canvas.drawText(badge, badgeRect.left + dp(7f), badgeBaseline, badgePaint);
+        }
 
         float subTop = titleTop + titleHeight + dp(1f);
         float maxSub = Math.max(dp(40f), cardRect.right - padH - textX);
