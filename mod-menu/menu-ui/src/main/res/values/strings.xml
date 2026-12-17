@@ -18,6 +18,11 @@
     <string name="menu_active_suffix">/ %1$d 项功能已开启</string>
     <string name="menu_unavailable">当前不可用</string>
     <string name="menu_hero_eyebrow_gameplay">CURRENT PROFILE</string>
+    <string name="menu_hero_eyebrow_workshop">CREATIVE WORKSHOP</string>
+    <string name="menu_hero_workshop_title">创意工坊</string>
+    <string name="menu_hero_workshop_meta">按游戏单独设计 · 暂未开放</string>
+    <string name="workshop_placeholder_title">当前游戏暂未开放</string>
+    <string name="workshop_placeholder_desc">创意工坊将按具体游戏单独设计扩展能力，不套用游戏功能清单</string>
     <string name="menu_hero_eyebrow_account">STARLIGHT ACCOUNT</string>
     <string name="menu_hero_eyebrow_preferences">MENU SKIN</string>
     <string name="menu_hero_eyebrow_terms">TERMS &amp; BOUNDARIES</string>

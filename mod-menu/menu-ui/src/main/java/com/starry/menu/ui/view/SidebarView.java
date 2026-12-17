@@ -203,12 +203,12 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         int height = MeasureSpec.getSize(heightMeasureSpec);
         padH = (int) dp(5.5f);
         padTop = (int) dp(12f);
-        padBottom = (int) dp(10f);
-        brandHeight = (int) dp(46f);
-        statusHeight = (int) dp(24f);
-        moreHeight = (int) dp(44f);
-        tabHeight = (int) dp(52f);
-        tabGap = (int) dp(8f);
+        padBottom = (int) dp(8f);
+        brandHeight = (int) dp(44f);
+        statusHeight = (int) dp(22f);
+        moreHeight = (int) dp(40f);
+        tabHeight = (int) dp(46f);
+        tabGap = (int) dp(5f);
         int brandGap = (int) dp(8f);
         int moreGap = (int) dp(8f);
         int tabWidth = Math.max(0, width - padH * 2);
@@ -226,7 +226,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
         int width = getWidth();
         int height = getHeight();
         updateHeaderRects(width);
-        int y = Math.round(statusRect.bottom) + (int) dp(9f);
+        int y = Math.round(statusRect.bottom) + (int) dp(8f);
         for (int i = 0; i < tabViews.size(); i++) {
             SideTabView v = tabViews.get(i);
             int h = v.getMeasuredHeight();
@@ -238,7 +238,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
 
     private void updateHeaderRects(int width) {
         brandBox.set(dp(12f), padTop, width - dp(12f), padTop + brandHeight);
-        float statusTop = brandBox.bottom + dp(5f);
+        float statusTop = brandBox.bottom + dp(4f);
         statusRect.set(dp(12f), statusTop, width - dp(12f), statusTop + statusHeight);
     }
 

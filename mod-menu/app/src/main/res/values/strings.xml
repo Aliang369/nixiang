@@ -8,6 +8,10 @@
     <string name="tab_gameplay_desc">战斗 · 资源</string>
     <string name="tab_gameplay_subtitle">战斗、资源与快捷操作</string>
     <string name="kicker_gameplay">GAMEPLAY</string>
+    <string name="tab_workshop">创意工坊</string>
+    <string name="tab_workshop_desc">游戏专属扩展</string>
+    <string name="tab_workshop_subtitle">按游戏单独设计的扩展能力</string>
+    <string name="kicker_workshop">WORKSHOP</string>
     <string name="tab_account">我的账号</string>
     <string name="tab_account_desc">账号 · 权益</string>
     <string name="tab_account_subtitle">账号信息、权益与设备管理</string>

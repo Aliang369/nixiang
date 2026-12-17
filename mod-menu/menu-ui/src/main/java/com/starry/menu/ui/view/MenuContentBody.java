@@ -67,9 +67,13 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private final TextPaint countPaint;
     private final TextPaint noticeTitlePaint;
     private final TextPaint noticeTextPaint;
+    private final TextPaint placeholderTitlePaint;
+    private final TextPaint placeholderDescPaint;
     private final RectF heroRect = new RectF();
     private final RectF noticeRect = new RectF();
     private final RectF noticeCloseRect = new RectF();
+    private final RectF placeholderRect = new RectF();
+    private final RectF placeholderBorderRect = new RectF();
     private final RectF artRect = new RectF();
     private final RectF iconRect = new RectF();
     private final RectF scratch = new RectF();
@@ -88,6 +92,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private int contentHeight;
     private int paddingH;
     private StaticLayout noticeLayout;
+    private StaticLayout placeholderLayout;
     private float phase = 0.18f;
     private ValueAnimator phaseAnim;
     private boolean noticePressed;
@@ -106,6 +111,8 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         countPaint = textPaint(StarTokens.alpha(StarTokens.INK_2, 0.66f), StarTokens.sp(context, 9.5f), StarTokens.SANS);
         noticeTitlePaint = textPaint(0xFFFFF3F3, StarTokens.sp(context, 11f), StarTokens.MEDIUM);
         noticeTextPaint = textPaint(StarTokens.alpha(0xFFFBD5D5, 0.8f), StarTokens.sp(context, 11f), StarTokens.SANS);
+        placeholderTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15f), StarTokens.BOLD);
+        placeholderDescPaint = textPaint(StarTokens.alpha(0xFFCECCE4, 0.78f), StarTokens.sp(context, 10.5f), StarTokens.SANS);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1f));
     }
@@ -248,6 +255,8 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
         paddingH = (int) dp(20f);
         int innerWidth = width - paddingH * 2;
+        placeholderRect.setEmpty();
+        placeholderLayout = null;
         int y;
         if (tab != null && MenuTabIds.GAMEPLAY.equals(tab.id())) {
             heroRect.setEmpty();
@@ -272,6 +281,15 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             y = (int) noticeRect.bottom + (int) dp(10f);
         } else {
             noticeRect.setEmpty();
+        }
+
+        if (tab != null && MenuTabIds.WORKSHOP.equals(tab.id()) && slots.isEmpty()) {
+            float placeholderHeight = dp(148f);
+            placeholderRect.set(paddingH, y, width - paddingH, y + placeholderHeight);
+            int descWidth = Math.max((int) dp(80f), (int) placeholderRect.width() - (int) dp(40f));
+            placeholderLayout = buildLayout(context.getString(R.string.workshop_placeholder_desc),
+                    placeholderDescPaint, descWidth, 2);
+            y = (int) placeholderRect.bottom + (int) dp(14f);
         }
 
         sectionHeaderTops.clear();
@@ -350,7 +368,66 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         if (controller == null || tab == null) return;
         if (!heroRect.isEmpty()) drawHero(canvas);
         drawNotice(canvas);
+        if (!placeholderRect.isEmpty()) drawPlaceholder(canvas);
         drawSections(canvas);
+    }
+
+    private void drawPlaceholder(Canvas canvas) {
+        float radius = dp(20f);
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(accent.accent, 0.10f));
+        canvas.drawRoundRect(placeholderRect, radius, radius, paint);
+        paint.setAlpha(255);
+        paint.setShader(new LinearGradient(0f, placeholderRect.top, 0f, placeholderRect.top + dp(28f),
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.08f), 0x00FFFFFF },
+                null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(placeholderRect, radius, radius, paint);
+        paint.setShader(null);
+        float stroke = dp(1f);
+        float inset = stroke / 2f;
+        placeholderBorderRect.set(placeholderRect.left + inset, placeholderRect.top + inset,
+                placeholderRect.right - inset, placeholderRect.bottom - inset);
+        borderPaint.setStrokeWidth(stroke);
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.22f));
+        float borderRadius = Math.max(0f, radius - inset);
+        canvas.drawRoundRect(placeholderBorderRect, borderRadius, borderRadius, borderPaint);
+
+        float cx = placeholderRect.centerX();
+        float iconCy = placeholderRect.top + dp(40f);
+        paint.setAlpha(255);
+        paint.setShader(new RadialGradient(cx, iconCy, dp(34f),
+                new int[] { StarTokens.alpha(accent.accent, 0.22f), 0x00FFFFFF },
+                new float[] { 0f, 1f }, Shader.TileMode.CLAMP));
+        canvas.drawCircle(cx, iconCy, dp(34f), paint);
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(accent.accent, 0.18f));
+        canvas.drawCircle(cx, iconCy, dp(20f), paint);
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.36f));
+        canvas.drawCircle(cx, iconCy, dp(20f), borderPaint);
+        float iconSize = dp(20f);
+        iconRect.set(cx - iconSize / 2f, iconCy - iconSize / 2f, cx + iconSize / 2f, iconCy + iconSize / 2f);
+        StarIcons.draw(canvas, "sparkle", iconRect, accent.bright, iconStroke, iconFill);
+
+        placeholderTitlePaint.setAlpha(255);
+        placeholderTitlePaint.setColor(0xFFFBF9FF);
+        CharSequence titleText = TextUtils.ellipsize(context.getString(R.string.workshop_placeholder_title),
+                placeholderTitlePaint, Math.max(dp(40f), placeholderRect.width() - dp(28f)),
+                TextUtils.TruncateAt.END);
+        float titleWidth = placeholderTitlePaint.measureText(titleText, 0, titleText.length());
+        float titleTop = placeholderRect.top + dp(70f);
+        canvas.drawText(titleText, 0, titleText.length(), cx - titleWidth / 2f,
+                titleTop - placeholderTitlePaint.ascent(), placeholderTitlePaint);
+
+        if (placeholderLayout != null) {
+            float descTop = placeholderRect.top + dp(92f);
+            for (int i = 0; i < placeholderLayout.getLineCount(); i++) {
+                CharSequence line = placeholderLayout.getText().subSequence(
+                        placeholderLayout.getLineStart(i), placeholderLayout.getLineEnd(i));
+                float lineWidth = placeholderDescPaint.measureText(line, 0, line.length());
+                canvas.drawText(line, 0, line.length(), cx - lineWidth / 2f,
+                        descTop + placeholderLayout.getLineBaseline(i), placeholderDescPaint);
+            }
+        }
     }
 
     private void drawHero(Canvas canvas) {
@@ -426,6 +503,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
 
         String heroIcon = "star";
         if (MenuTabIds.ACCOUNT.equals(tab.id())) heroIcon = "crown";
+        else if (MenuTabIds.WORKSHOP.equals(tab.id())) heroIcon = "sparkle";
         else if (MenuTabIds.PREFERENCES.equals(tab.id())) heroIcon = "palette";
         else if (MenuTabIds.TERMS.equals(tab.id())) heroIcon = "book";
         float pulse = 1f + 0.05f * (float) Math.sin(phase * Math.PI * 2f);
@@ -457,6 +535,10 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             eyebrow = context.getString(R.string.menu_hero_eyebrow_preferences);
             title = context.getString(R.string.menu_hero_prefs_title);
             meta = context.getString(R.string.menu_hero_prefs_meta);
+        } else if (MenuTabIds.WORKSHOP.equals(tab.id())) {
+            eyebrow = context.getString(R.string.menu_hero_eyebrow_workshop);
+            title = context.getString(R.string.menu_hero_workshop_title);
+            meta = context.getString(R.string.menu_hero_workshop_meta);
         } else if (MenuTabIds.TERMS.equals(tab.id())) {
             eyebrow = context.getString(R.string.menu_hero_eyebrow_terms);
             title = context.getString(R.string.menu_hero_terms_title);

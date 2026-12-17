@@ -13,6 +13,7 @@ import com.starry.menu.model.MenuTabIds;
 import com.starry.menu.model.Risk;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /** Built-in formal menu catalog. Swap this class to change the game without touching the UI. */
@@ -23,6 +24,7 @@ public final class StarlightCatalog {
     public static MenuManifest build(Context context) {
         List<MenuTab> tabs = Arrays.asList(
                 gameplayTab(context),
+                workshopTab(context),
                 accountTab(context),
                 preferencesTab(context),
                 termsTab(context));
@@ -98,6 +100,16 @@ public final class StarlightCatalog {
                 c.getString(R.string.tab_gameplay_desc),
                 c.getString(R.string.tab_gameplay_subtitle),
                 sections);
+    }
+
+    private static MenuTab workshopTab(Context c) {
+        return new MenuTab(MenuTabIds.WORKSHOP,
+                c.getString(R.string.tab_workshop),
+                "sparkle", "mint",
+                c.getString(R.string.kicker_workshop),
+                c.getString(R.string.tab_workshop_desc),
+                c.getString(R.string.tab_workshop_subtitle),
+                Collections.<MenuSection>emptyList());
     }
 
     private static MenuTab accountTab(Context c) {
