@@ -83,6 +83,6 @@
     <string name="settings_hide_desc">同时隐藏菜单与悬浮球，摇一摇手机即可恢复菜单</string>
     <string name="settings_hide_button">隐藏</string>
     <string name="settings_exit_title">退出菜单</string>
-    <string name="settings_exit_desc">关闭菜单程序，并一并撤销已修改的全部功能</string>
+    <string name="settings_exit_desc">关闭菜单程序并撤销已修改的全部功能</string>
     <string name="settings_exit_button">退出</string>
 </resources>
