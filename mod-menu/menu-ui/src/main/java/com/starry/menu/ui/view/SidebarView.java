@@ -17,7 +17,6 @@ import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
 
-import com.starry.menu.model.ConnectionState;
 import com.starry.menu.model.MenuManifest;
 import com.starry.menu.model.MenuTab;
 import com.starry.menu.ui.R;
@@ -62,8 +61,6 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
     private final Bitmap logo;
     private Listener listener;
     private String activeTabId = "";
-    private String connectionLabel = "";
-    private ConnectionState connectionState = ConnectionState.DISCONNECTED;
     private String accountTag = "";
     private boolean motionEnabled = true;
     private float phase = 0.3f;
@@ -111,8 +108,7 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
 
     public void setListener(Listener value) { this.listener = value; }
 
-    public void bind(MenuManifest manifest, String activeTab, String connection, ConnectionState state,
-                     String tag, boolean motion) {
+    public void bind(MenuManifest manifest, String activeTab, String tag, boolean motion) {
         removeAllViews();
         tabViews.clear();
         for (int i = 0; i < manifest.tabs().size(); i++) {
@@ -124,8 +120,6 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
             tabViews.add(view);
         }
         activeTabId = activeTab;
-        connectionLabel = connection == null ? "" : connection;
-        connectionState = state == null ? ConnectionState.DISCONNECTED : state;
         accountTag = tag == null ? "" : tag;
         motionEnabled = motion;
         for (int i = 0; i < tabViews.size(); i++) {
@@ -141,12 +135,6 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
             SideTabView v = tabViews.get(i);
             v.setSelected(v.tab().id().equals(tabId), animate);
         }
-    }
-
-    public void setConnection(String label, ConnectionState state) {
-        connectionLabel = label == null ? "" : label;
-        connectionState = state == null ? ConnectionState.DISCONNECTED : state;
-        invalidate();
     }
 
     public void setAccountTag(String tag) {

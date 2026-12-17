@@ -18,7 +18,8 @@ import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.R;
 import com.starry.menu.ui.theme.GlassTier;
 
-public final class MenuOverlayView extends ViewGroup implements MenuController.Listener, FeatureCardView.Host {
+public final class MenuOverlayView extends ViewGroup implements MenuController.Listener, FeatureCardView.Host,
+        AccountPageView.Listener {
     public interface Listener {
         void onOpenChanged(boolean open);
         void onMotionPreferenceChanged(boolean reduceMotion);
@@ -34,6 +35,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     private final MenuPanelView panel;
     private final ToastHost toastHost;
     private final ConfirmDialog confirmDialog;
+    private final AuthDialog authDialog;
     private int safeLeft, safeTop, safeRight, safeBottom;
     private MenuController controller;
     private Listener listener;
@@ -61,8 +63,10 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         panel = new MenuPanelView(context);
         toastHost = new ToastHost(context);
         confirmDialog = new ConfirmDialog(context);
+        authDialog = new AuthDialog(context);
         design = new DesignCanvas(context);
         design.addView(panel);
+        design.addView(authDialog);
         design.addView(toastHost);
         design.addView(confirmDialog);
         addView(scrim);
@@ -82,7 +86,14 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
             public void onCloseRequested() {
                 close(true);
             }
+        }, this);
+        authDialog.bind(menuController, new AuthDialog.Listener() {
+            @Override
+            public void onToast(String message, boolean success) {
+                toastHost.show(message, success ? MenuController.ToastTone.SUCCESS : MenuController.ToastTone.ERROR);
+            }
         });
+        authDialog.setMotionEnabled(motionEnabled);
         toastHost.setMotionEnabled(motionEnabled);
         confirmDialog.setMotionEnabled(motionEnabled);
         scrim.setMotionEnabled(motionEnabled);
@@ -120,6 +131,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     public void close(boolean animate) {
         if (!open) return;
         if (confirmDialog.isShowing()) confirmDialog.dismiss(false);
+        if (authDialog.isShowing()) authDialog.dismiss(false);
         open = false;
         removeCallbacks(hideTask);
         if (!animate || !motionEnabled) {
@@ -144,6 +156,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     }
 
     public boolean handleBack() {
+        if (authDialog.handleBack()) return true;
         if (confirmDialog.handleBack()) return true;
         if (open) {
             close(true);
@@ -237,6 +250,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         panel.setReduceMotion(reduceMotion);
         toastHost.setMotionEnabled(motionEnabled);
         confirmDialog.setMotionEnabled(motionEnabled);
+        authDialog.setMotionEnabled(motionEnabled);
         scrim.setMotionEnabled(motionEnabled);
         if (listener != null) listener.onMotionPreferenceChanged(reduceMotion);
     }
@@ -244,6 +258,17 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     @Override
     public void onToast(String message, MenuController.ToastTone tone) {
         toastHost.show(message, tone);
+    }
+
+    // AccountPageView.Listener
+    @Override
+    public void onOpenAuth(boolean registerMode) {
+        authDialog.show(registerMode ? AuthDialog.MODE_REGISTER : AuthDialog.MODE_LOGIN);
+    }
+
+    @Override
+    public void onToast(String message, boolean success) {
+        toastHost.show(message, success ? MenuController.ToastTone.SUCCESS : MenuController.ToastTone.ERROR);
     }
 
     // FeatureCardView.Host

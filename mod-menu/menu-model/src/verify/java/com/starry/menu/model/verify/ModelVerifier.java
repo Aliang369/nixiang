@@ -1,11 +1,11 @@
 package com.starry.menu.model.verify;
 
+import com.starry.menu.model.AccountRules;
 import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.model.ActionResult;
 import com.starry.menu.model.ActionTone;
 import com.starry.menu.model.Capabilities;
 import com.starry.menu.model.ConfirmSpec;
-import com.starry.menu.model.ConnectionState;
 import com.starry.menu.model.ErrorCode;
 import com.starry.menu.model.HostInfo;
 import com.starry.menu.model.ItemStatus;
@@ -32,6 +32,7 @@ public final class ModelVerifier {
         verifyManifest();
         verifySliderMath();
         verifyStateMachine();
+        verifyAccountRules();
         System.out.println("MODEL_VERIFY_OK checks=" + checks);
     }
 
@@ -106,6 +107,27 @@ public final class ModelVerifier {
         machine.applyResult(manifest.findItem("t.slider"), 50d, ActionResult.success(
                 MenuState.builder(3).put("t.slider", 50d).build(), "ok"));
         check(Double.valueOf(50d).equals(machine.valueOf(manifest.findItem("t.slider"))), "slider value merged after result");
+    }
+
+    private static void verifyAccountRules() {
+        check(AccountRules.validateUsername("星光玩家") == null, "valid username accepted");
+        check(AccountRules.USERNAME_LENGTH.equals(AccountRules.validateUsername("a")), "short username rejected");
+        check(AccountRules.USERNAME_CHARS.equals(AccountRules.validateUsername("a<b")), "angle bracket rejected");
+        check(AccountRules.USERNAME_EMAIL.equals(AccountRules.validateUsername("12345@qq.com")), "email as username rejected");
+        check(AccountRules.USERNAME_PHONE.equals(AccountRules.validateUsername("13800138000")), "phone as username rejected");
+        check(AccountRules.validateNewPassword("star7player", "Star2026+") == null, "strong password accepted");
+        check(AccountRules.PASSWORD_LENGTH.equals(AccountRules.validateNewPassword("star7player", "Ab1+")), "short password rejected");
+        check(AccountRules.PASSWORD_TYPES.equals(AccountRules.validateNewPassword("star7player", "abcdefgh")), "single kind password rejected");
+        check(AccountRules.PASSWORD_COMMON.equals(AccountRules.validateNewPassword("star7player", "abc12345")), "common password rejected");
+        check(AccountRules.PASSWORD_SAME.equals(AccountRules.validateNewPassword("star2026", "star2026")), "password same as username rejected");
+        check(AccountRules.PASSWORD_SIMILAR.equals(AccountRules.validateNewPassword("star2026", "star2026x")), "password similar to username rejected");
+        check(AccountRules.CONFIRM_MISMATCH.equals(AccountRules.validateConfirm("Star2026+", "Star2027+")), "mismatched confirm rejected");
+        check(AccountRules.validateConfirm("Star2026+", "Star2026+") == null, "matched confirm accepted");
+        check(AccountRules.validateEmail("123456@qq.com") == null, "qq email accepted");
+        check(AccountRules.EMAIL_QQ_ONLY.equals(AccountRules.validateEmail("123456@163.com")), "non-qq email rejected");
+        check(AccountRules.validateCode("123456") == null, "six digit code accepted");
+        check(AccountRules.CODE_FORMAT.equals(AccountRules.validateCode("12345")), "short code rejected");
+        check(AccountRules.ACCOUNT_EMPTY.equals(AccountRules.validateAccount("  ")), "empty account rejected");
     }
 
     private static MenuManifest referenceManifest() {

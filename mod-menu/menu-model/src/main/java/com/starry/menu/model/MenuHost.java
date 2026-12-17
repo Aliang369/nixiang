@@ -6,6 +6,7 @@ public interface MenuHost {
     MenuManifest manifest();
     MenuState initialState();
     AccountSnapshot account();
+    AccountGateway accountGateway();
 
     /** Executes one whitelisted action. The callback is invoked on the main thread. */
     void invoke(MenuAction action, Callback callback);

@@ -48,6 +48,7 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private final MenuMainView main;
     private MenuController controller;
     private FeatureCardView.Host cardHost;
+    private AccountPageView.Listener accountListener;
     private Listener listener;
     private MenuTab activeTab;
     private AccentPalette accent = AccentPalette.VIOLET;
@@ -107,10 +108,12 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     }
 
 
-    public void bind(MenuController menuController, FeatureCardView.Host host, Listener panelListener) {
+    public void bind(MenuController menuController, FeatureCardView.Host host, Listener panelListener,
+                     AccountPageView.Listener pageListener) {
         this.controller = menuController;
         this.cardHost = host;
         this.listener = panelListener;
+        this.accountListener = pageListener;
         MenuManifest manifest = menuController.manifest();
         activeTab = manifest.tabs().isEmpty() ? null : manifest.tabs().get(0);
         for (int i = 0; i < manifest.tabs().size(); i++) {
@@ -124,11 +127,9 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         motionEnabled = !menuController.reduceMotion();
         AccountSnapshot account = menuController.account();
         sidebar.bind(manifest, activeTab == null ? "" : activeTab.id(),
-                account == null ? "" : account.connectionLabel(),
-                account == null ? null : account.connectionState(),
                 account == null ? "" : account.nickname(), motionEnabled);
         if (activeTab != null) {
-            main.bind(menuController, activeTab, accent, motionEnabled, cardHost);
+            main.bind(menuController, activeTab, accent, motionEnabled, cardHost, accountListener);
         }
         requestLayout();
         invalidate();
@@ -137,8 +138,6 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     public void refreshAll() {
         if (controller == null) return;
         AccountSnapshot account = controller.account();
-        sidebar.setConnection(account == null ? "" : account.connectionLabel(),
-                account == null ? null : account.connectionState());
         sidebar.setAccountTag(account == null ? "" : account.nickname());
         main.refresh();
         invalidate();
@@ -440,7 +439,7 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         activeTab = tab;
         accent = AccentPalette.forKey(tab.accentKey());
         sidebar.setActiveTab(tab.id(), true);
-        main.setTab(tab, accent, motionEnabled, cardHost);
+        main.setTab(tab, accent, motionEnabled, cardHost, accountListener);
         requestLayout();
         invalidate();
     }

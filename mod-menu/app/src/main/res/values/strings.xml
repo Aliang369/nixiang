@@ -26,9 +26,6 @@
     <string name="kicker_terms">TERMS</string>
 
     <string name="section_gameplay">全部功能</string>
-    <string name="section_account_info">账号信息</string>
-    <string name="section_account_actions">账号操作</string>
-    <string name="section_account_connection">连接状态</string>
     <string name="section_appearance">玻璃与动效</string>
     <string name="section_local_profile">本地档案</string>
     <string name="section_reset">重置</string>
@@ -52,28 +49,6 @@
     <string name="gameplay_custom_apply_label">应用自定义参数</string>
     <string name="gameplay_custom_apply_desc">将输入框中的内容保存到本地配置</string>
     <string name="gameplay_custom_apply_button">应用</string>
-
-    <string name="account_profile_label">账号昵称</string>
-    <string name="account_profile_desc">当前未登录，登录后将在此显示昵称</string>
-    <string name="account_profile_badge">未登录</string>
-    <string name="account_uid_label">账号 UID</string>
-    <string name="account_uid_desc">未登录</string>
-    <string name="account_uid_badge">未获取</string>
-    <string name="account_membership_label">会员标识</string>
-    <string name="account_membership_desc">当前未开通会员</string>
-    <string name="account_membership_badge">未开通</string>
-    <string name="account_expiry_label">权益与到期时间</string>
-    <string name="account_expiry_desc">登录后查看权益与到期时间</string>
-    <string name="account_expiry_badge">未获取</string>
-    <string name="account_bind_label">设备绑定</string>
-    <string name="account_bind_desc">登录后可绑定当前设备</string>
-    <string name="account_bind_button">绑定</string>
-    <string name="account_unbind_label">解除设备绑定</string>
-    <string name="account_unbind_desc">登录后可解除当前设备绑定</string>
-    <string name="account_unbind_button">解绑</string>
-    <string name="account_logout_label">退出登录</string>
-    <string name="account_logout_desc">当前未登录</string>
-    <string name="account_logout_button">退出</string>
 
     <string name="prefs_glass_label">玻璃质感</string>
     <string name="prefs_glass_desc">调整玻璃面板的模糊和透光程度，只影响菜单外观</string>
@@ -116,7 +91,6 @@
     <string name="host_unavailable_action">当前不可用</string>
     <string name="host_invalid_value">参数无效</string>
     <string name="host_unknown_action">未登记的操作</string>
-    <string name="host_not_logged_in">当前未登录</string>
     <string name="host_profile_empty">档案名称不能为空</string>
     <string name="host_profile_too_long">档案名称不能超过 20 个字符</string>
     <string name="host_profile_applied">配置档案名称已更新为「%1$s」</string>
@@ -130,8 +104,14 @@
     <string name="host_slider_changed">%1$s已设为 %2$s</string>
     <string name="host_choice_changed">%1$s已切换为「%2$s」</string>
     <string name="account_nickname_logged_out">未登录</string>
-    <string name="account_membership_none">未开通</string>
-    <string name="account_benefits_none">登录后查看权益与到期时间</string>
-    <string name="account_device_none">未绑定</string>
-    <string name="account_connection_disconnected">未连接游戏</string>
+    <string name="account_code_sent">验证码已发送至 %1$s（本地模式验证码：%2$s，5 分钟内有效）</string>
+    <string name="account_login_failed">账号或密码错误</string>
+    <string name="account_login_success">登录成功，欢迎回来，%1$s</string>
+    <string name="account_register_success">注册成功，已自动登录</string>
+    <string name="account_logout_success">已退出登录</string>
+    <string name="account_code_not_sent">请先获取邮箱验证码</string>
+    <string name="account_code_wrong">验证码错误</string>
+    <string name="account_code_expired">验证码已过期，请重新获取</string>
+    <string name="account_username_taken">用户名已被注册</string>
+    <string name="account_email_taken">该邮箱已注册</string>
 </resources>

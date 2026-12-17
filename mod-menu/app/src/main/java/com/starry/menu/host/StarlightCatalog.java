@@ -113,64 +113,15 @@ public final class StarlightCatalog {
     }
 
     private static MenuTab accountTab(Context c) {
-        List<MenuSection> sections = Arrays.asList(
-                new MenuSection("profile", c.getString(R.string.section_account_info), Arrays.asList(
-                        MenuItem.builder("account.profile", ItemType.NOTE)
-                                .label(c.getString(R.string.account_profile_label))
-                                .description(c.getString(R.string.account_profile_desc))
-                                .badge(c.getString(R.string.account_profile_badge))
-                                .build(),
-                        MenuItem.builder("account.uid", ItemType.NOTE)
-                                .label(c.getString(R.string.account_uid_label))
-                                .description(c.getString(R.string.account_uid_desc))
-                                .badge(c.getString(R.string.account_uid_badge))
-                                .build(),
-                        MenuItem.builder("account.membership", ItemType.NOTE)
-                                .label(c.getString(R.string.account_membership_label))
-                                .description(c.getString(R.string.account_membership_desc))
-                                .badge(c.getString(R.string.account_membership_badge))
-                                .build(),
-                        MenuItem.builder("account.expiry", ItemType.NOTE)
-                                .label(c.getString(R.string.account_expiry_label))
-                                .description(c.getString(R.string.account_expiry_desc))
-                                .badge(c.getString(R.string.account_expiry_badge))
-                                .build())),
-                new MenuSection("accountActions", c.getString(R.string.section_account_actions), Arrays.asList(
-                        MenuItem.builder("account.bindDevice", ItemType.ACTION)
-                                .actionId("account.bindDevice")
-                                .label(c.getString(R.string.account_bind_label))
-                                .description(c.getString(R.string.account_bind_desc))
-                                .buttonLabel(c.getString(R.string.account_bind_button))
-                                .tone(ActionTone.GHOST)
-                                .requires("account.login")
-                                .unavailableReason(c.getString(R.string.account_bind_desc))
-                                .build(),
-                        MenuItem.builder("account.unbindDevice", ItemType.ACTION)
-                                .actionId("account.unbindDevice")
-                                .label(c.getString(R.string.account_unbind_label))
-                                .description(c.getString(R.string.account_unbind_desc))
-                                .buttonLabel(c.getString(R.string.account_unbind_button))
-                                .tone(ActionTone.GHOST)
-                                .requires("account.login")
-                                .unavailableReason(c.getString(R.string.account_unbind_desc))
-                                .build(),
-                        MenuItem.builder("account.logout", ItemType.ACTION)
-                                .actionId("account.logout")
-                                .label(c.getString(R.string.account_logout_label))
-                                .description(c.getString(R.string.account_logout_desc))
-                                .buttonLabel(c.getString(R.string.account_logout_button))
-                                .tone(ActionTone.GHOST)
-                                .requires("account.login")
-                                .unavailableReason(c.getString(R.string.account_logout_desc))
-                                .build())));
         return new MenuTab(MenuTabIds.ACCOUNT,
                 c.getString(R.string.tab_account),
                 "user", "gold",
                 c.getString(R.string.kicker_account),
                 c.getString(R.string.tab_account_desc),
                 c.getString(R.string.tab_account_subtitle),
-                sections);
+                Collections.<MenuSection>emptyList());
     }
+
 
     private static MenuTab preferencesTab(Context c) {
         List<MenuSection> sections = Arrays.asList(

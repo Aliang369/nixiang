@@ -38,8 +38,8 @@ public final class MenuContentView extends ScrollView {
     }
 
     public void bind(MenuController controller, MenuTab tab, AccentPalette accent, boolean motion,
-                     FeatureCardView.Host host) {
-        body.bind(controller, tab, accent, motion, host);
+                     FeatureCardView.Host host, AccountPageView.Listener accountListener) {
+        body.bind(controller, tab, accent, motion, host, accountListener);
         scrollTo(0, 0);
     }
 

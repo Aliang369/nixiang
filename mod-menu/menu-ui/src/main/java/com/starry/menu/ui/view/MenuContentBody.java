@@ -87,6 +87,8 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private int viewportHeight;
     private boolean noticePressed;
     private boolean portrait;
+    private AccountPageView accountPage;
+    private AccountPageView.Listener accountListener;
 
     MenuContentBody(Context context) {
         super(context);
@@ -125,19 +127,29 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     void bind(MenuController menuController, MenuTab menuTab, AccentPalette palette,
-              boolean motion, FeatureCardView.Host cardHost) {
+              boolean motion, FeatureCardView.Host cardHost, AccountPageView.Listener pageListener) {
         this.controller = menuController;
         this.tab = menuTab;
         this.accent = palette;
         this.motionEnabled = motion;
         this.host = cardHost;
+        this.accountListener = pageListener;
         this.noticePressed = false;
+        this.accountPage = null;
         removeAllViews();
         slots.clear();
         sectionHeaderTops.clear();
         sectionHeaderTitles.clear();
         sectionHeaderCounts.clear();
         sectionItemCounts.clear();
+        if (menuTab != null && MenuTabIds.ACCOUNT.equals(menuTab.id())) {
+            accountPage = new AccountPageView(context);
+            accountPage.bind(menuController, palette, motion, accountListener);
+            addView(accountPage);
+            requestLayout();
+            invalidate();
+            return;
+        }
         Map<String, MenuItem> inputs = new HashMap<String, MenuItem>();
         for (int s = 0; s < menuTab.sections().size(); s++) {
             List<MenuItem> items = menuTab.sections().get(s).items();
@@ -179,6 +191,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     void refresh() {
+        if (accountPage != null) accountPage.refresh();
         for (int i = 0; i < slots.size(); i++) {
             slots.get(i).card.refresh(true);
         }
@@ -197,6 +210,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
 
     void setMotionEnabled(boolean motion) {
         motionEnabled = motion;
+        if (accountPage != null) accountPage.setMotionEnabled(motion);
         for (int i = 0; i < slots.size(); i++) {
             slots.get(i).card.setMotionEnabled(motion);
         }
@@ -219,6 +233,14 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
         paddingH = (int) dp(20f);
         int innerWidth = width - paddingH * 2;
+        if (accountPage != null) {
+            accountPage.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(300f);
+            contentHeight = Math.max(viewport, accountPage.getMeasuredHeight());
+            setMeasuredDimension(width, contentHeight);
+            return;
+        }
         placeholderRect.setEmpty();
         placeholderLayout = null;
         placeholderTip1Layout = null;
@@ -319,6 +341,9 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
 
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        if (accountPage != null) {
+            accountPage.layout(0, 0, getWidth(), getHeight());
+        }
         for (int i = 0; i < slots.size(); i++) {
             Slot slot = slots.get(i);
             slot.card.layout(slot.x, slot.y, slot.x + slot.width, slot.y + slot.height);

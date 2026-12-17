@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.starry.menu.model.AccountGateway;
 import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.model.ActionResult;
 import com.starry.menu.model.Capabilities;
@@ -107,6 +108,7 @@ public final class MenuController {
     public MenuManifest manifest() { return manifest; }
     public HostInfo hostInfo() { return hostInfo; }
     public AccountSnapshot account() { return account; }
+    public AccountGateway accountGateway() { return host.accountGateway(); }
     public MenuStateMachine machine() { return machine; }
 
     public GlassTier currentTier() {

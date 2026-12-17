@@ -63,18 +63,19 @@ public final class MenuMainView extends ViewGroup {
     public void setListener(Listener value) { this.listener = value; }
 
     public void bind(MenuController menuController, MenuTab menuTab, AccentPalette palette,
-                     boolean motion, FeatureCardView.Host host) {
+                     boolean motion, FeatureCardView.Host host, AccountPageView.Listener accountListener) {
         this.controller = menuController;
         this.tab = menuTab;
         this.accent = palette;
         this.motionEnabled = motion;
-        contentView.bind(menuController, menuTab, palette, motion, host);
+        contentView.bind(menuController, menuTab, palette, motion, host, accountListener);
         requestLayout();
         invalidate();
     }
 
-    public void setTab(MenuTab menuTab, AccentPalette palette, boolean motion, FeatureCardView.Host host) {
-        bind(controller, menuTab, palette, motion, host);
+    public void setTab(MenuTab menuTab, AccentPalette palette, boolean motion, FeatureCardView.Host host,
+                       AccountPageView.Listener accountListener) {
+        bind(controller, menuTab, palette, motion, host, accountListener);
     }
 
     public void refresh() {

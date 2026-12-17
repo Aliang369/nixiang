@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.text.Editable;
 import android.text.InputFilter;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -87,6 +88,25 @@ public final class GlassInput extends EditText {
         motionEnabled = value;
         updateFocusPulse();
         invalidate();
+    }
+
+    public void setFieldTextSize(float spValue) {
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, StarTokens.sp(getContext(), spValue));
+    }
+
+    public void setPasswordInput(boolean mask) {
+        int type = InputType.TYPE_CLASS_TEXT;
+        if (mask) type |= InputType.TYPE_TEXT_VARIATION_PASSWORD;
+        setInputType(type);
+        setTypeface(StarTokens.SANS);
+    }
+
+    public void setEmailInput() {
+        setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+    }
+
+    public void setNumberInput() {
+        setInputType(InputType.TYPE_CLASS_NUMBER);
     }
 
     public void setMaxLength(int maxLength) {

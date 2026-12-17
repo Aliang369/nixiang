@@ -5,10 +5,10 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.starry.menu.model.AccountGateway;
 import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.model.ActionResult;
 import com.starry.menu.model.Capabilities;
-import com.starry.menu.model.ConnectionState;
 import com.starry.menu.model.ErrorCode;
 import com.starry.menu.model.HostInfo;
 import com.starry.menu.model.ItemSnapshot;
@@ -41,7 +41,8 @@ public final class LocalMenuHost implements MenuHost {
     private final List<Listener> listeners = new ArrayList<Listener>();
     private final Map<String, Object> values = new LinkedHashMap<String, Object>();
     private final HostInfo hostInfo;
-    private final AccountSnapshot account;
+    private final LocalAccountGateway accountGateway;
+    private AccountSnapshot account;
     private long revision = 1L;
     private boolean closed;
 
@@ -54,17 +55,17 @@ public final class LocalMenuHost implements MenuHost {
                 Capabilities.STATE_EVENTS,
                 Capabilities.ACTION_INVOKE,
                 Capabilities.SETTINGS_PERSIST));
-        this.account = new AccountSnapshot(
-                false,
-                this.context.getString(R.string.account_nickname_logged_out),
-                "—",
-                this.context.getString(R.string.account_membership_none),
-                this.context.getString(R.string.account_benefits_none),
-                "—",
-                false,
-                this.context.getString(R.string.account_device_none),
-                this.context.getString(R.string.account_connection_disconnected),
-                ConnectionState.DISCONNECTED);
+        this.accountGateway = new LocalAccountGateway(this.context, new LocalAccountGateway.Listener() {
+            @Override
+            public void onAccountChanged(AccountSnapshot snapshot) {
+                account = snapshot;
+                List<Listener> copy = new ArrayList<Listener>(listeners);
+                for (int i = 0; i < copy.size(); i++) {
+                    copy.get(i).onAccountChanged(snapshot);
+                }
+            }
+        });
+        this.account = this.accountGateway.currentSnapshot();
         loadValues();
     }
 
@@ -162,6 +163,11 @@ public final class LocalMenuHost implements MenuHost {
     }
 
     @Override
+    public AccountGateway accountGateway() {
+        return accountGateway;
+    }
+
+    @Override
     public void invoke(final MenuAction action, final Callback callback) {
         if (closed) return;
         mainHandler.postDelayed(new Runnable() {
@@ -222,9 +228,6 @@ public final class LocalMenuHost implements MenuHost {
             resetToDefaults();
             message = context.getString(R.string.host_reset_done);
             dirty = true;
-        } else if ("account.bindDevice".equals(actionId) || "account.unbindDevice".equals(actionId)
-                || "account.logout".equals(actionId)) {
-            return ActionResult.failure(ErrorCode.UNAVAILABLE, context.getString(R.string.host_not_logged_in));
         } else if ("prefs.glass".equals(actionId)) {
             String next = action.value() == null ? "" : String.valueOf(action.value());
             MenuOption option = item.option(next);
