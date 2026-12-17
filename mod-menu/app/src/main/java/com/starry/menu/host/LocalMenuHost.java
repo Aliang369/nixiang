@@ -22,8 +22,6 @@ import com.starry.menu.model.MenuOption;
 import com.starry.menu.model.MenuPreferenceKeys;
 import com.starry.menu.model.MenuState;
 import com.starry.menu.model.MenuStateMachine;
-import com.starry.menu.model.MenuTab;
-import com.starry.menu.model.MenuTabIds;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -191,15 +189,7 @@ public final class LocalMenuHost implements MenuHost {
         String message;
         boolean dirty = false;
 
-        if ("gameplay.quick.applyRecommended".equals(actionId)) {
-            applyRecommended();
-            message = context.getString(R.string.host_recommended_applied);
-            dirty = true;
-        } else if ("gameplay.quick.turnOffAll".equals(actionId)) {
-            turnOffAll();
-            message = context.getString(R.string.host_turn_off_applied);
-            dirty = true;
-        } else if ("prefs.applyProfileName".equals(actionId)) {
+        if ("prefs.applyProfileName".equals(actionId)) {
             String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
             if (raw.isEmpty()) {
                 return ActionResult.failure(ErrorCode.INVALID_ARGUMENT, context.getString(R.string.host_profile_empty));
@@ -315,34 +305,6 @@ public final class LocalMenuHost implements MenuHost {
             if (!hostInfo.has(requires.get(i))) return false;
         }
         return true;
-    }
-
-    private void applyRecommended() {
-        for (int i = 0; i < manifest.allItems().size(); i++) {
-            MenuItem item = manifest.allItems().get(i);
-            if ("combat.oneHit".equals(item.id())) values.put(item.id(), Boolean.TRUE);
-            else if ("combat.godMode".equals(item.id())) values.put(item.id(), Boolean.TRUE);
-            else if ("combat.freezeTimer".equals(item.id())) values.put(item.id(), Boolean.FALSE);
-            else if ("combat.damage".equals(item.id())) values.put(item.id(), 25d);
-            else if ("resources.infiniteCoins".equals(item.id())) values.put(item.id(), Boolean.TRUE);
-            else if ("resources.autoCollect".equals(item.id())) values.put(item.id(), Boolean.TRUE);
-        }
-    }
-
-    private void turnOffAll() {
-        for (int t = 0; t < manifest.tabs().size(); t++) {
-            MenuTab tab = manifest.tabs().get(t);
-            if (!MenuTabIds.GAMEPLAY.equals(tab.id())) continue;
-            for (int s = 0; s < tab.sections().size(); s++) {
-                List<MenuItem> items = tab.sections().get(s).items();
-                for (int i = 0; i < items.size(); i++) {
-                    MenuItem item = items.get(i);
-                    if (item.type() == ItemType.TOGGLE) values.put(item.id(), Boolean.FALSE);
-                    else if (item.type() == ItemType.SLIDER) values.put(item.id(), item.min());
-                    else if (item.type() == ItemType.CHOICE) values.put(item.id(), item.defaultValue());
-                }
-            }
-        }
     }
 
     private void resetToDefaults() {

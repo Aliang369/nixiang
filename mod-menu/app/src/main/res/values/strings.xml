@@ -29,15 +29,6 @@
     <string name="section_local_profile">本地档案</string>
     <string name="section_reset">重置</string>
 
-    <string name="quick_recommended_label">应用推荐配置</string>
-    <string name="quick_recommended_desc">一次应用推荐的开关与数值组合</string>
-    <string name="quick_recommended_button">应用</string>
-    <string name="quick_turn_off_label">关闭全部功能</string>
-    <string name="quick_turn_off_desc">只关闭玩法与资源功能，保留外观与档案偏好</string>
-    <string name="quick_turn_off_button">关闭</string>
-    <string name="quick_turn_off_confirm_title">关闭全部功能？</string>
-    <string name="quick_turn_off_confirm_text">所有玩法与资源开关将关闭，数值回到最小值。外观和档案偏好保持不变。</string>
-    <string name="quick_turn_off_confirm_button">全部关闭</string>
 
     <string name="combat_one_hit_label">秒杀</string>
     <string name="combat_one_hit_desc">攻击命中后直接结束战斗结算</string>
@@ -125,8 +116,6 @@
     <string name="host_profile_empty">档案名称不能为空</string>
     <string name="host_profile_too_long">档案名称不能超过 20 个字符</string>
     <string name="host_profile_applied">配置档案名称已更新为「%1$s」</string>
-    <string name="host_recommended_applied">已应用推荐配置</string>
-    <string name="host_turn_off_applied">已关闭全部功能，外观与档案偏好保持不变</string>
     <string name="host_reset_done">已恢复默认设置</string>
     <string name="host_glass_changed">玻璃质感已切换为「%1$s」</string>
     <string name="host_input_empty">输入内容不能为空</string>

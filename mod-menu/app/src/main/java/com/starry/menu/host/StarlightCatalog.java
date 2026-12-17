@@ -36,25 +36,6 @@ public final class StarlightCatalog {
     private static MenuTab gameplayTab(Context c) {
         List<MenuSection> sections = Arrays.asList(
                 new MenuSection("gameplay", c.getString(R.string.section_gameplay), Arrays.asList(
-                        MenuItem.builder("quick.recommended", ItemType.ACTION)
-                                .actionId("gameplay.quick.applyRecommended")
-                                .label(c.getString(R.string.quick_recommended_label))
-                                .description(c.getString(R.string.quick_recommended_desc))
-                                .buttonLabel(c.getString(R.string.quick_recommended_button))
-                                .tone(ActionTone.PRIMARY)
-                                .build(),
-                        MenuItem.builder("quick.turnOff", ItemType.ACTION)
-                                .actionId("gameplay.quick.turnOffAll")
-                                .label(c.getString(R.string.quick_turn_off_label))
-                                .description(c.getString(R.string.quick_turn_off_desc))
-                                .buttonLabel(c.getString(R.string.quick_turn_off_button))
-                                .tone(ActionTone.GHOST)
-                                .confirm(new ConfirmSpec(
-                                        c.getString(R.string.quick_turn_off_confirm_title),
-                                        c.getString(R.string.quick_turn_off_confirm_text),
-                                        c.getString(R.string.quick_turn_off_confirm_button),
-                                        false))
-                                .build(),
                         MenuItem.builder("combat.oneHit", ItemType.TOGGLE)
                                 .actionId("gameplay.combat.oneHit")
                                 .label(c.getString(R.string.combat_one_hit_label))
