@@ -228,7 +228,6 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     void setMotionEnabled(boolean motion) {
         motionEnabled = motion;
         if (accountPage != null) accountPage.setMotionEnabled(motion);
-        if (settingsPage != null) settingsPage.setMotionEnabled(motion);
         for (int i = 0; i < slots.size(); i++) {
             slots.get(i).card.setMotionEnabled(motion);
         }

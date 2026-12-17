@@ -117,8 +117,6 @@ public final class StarIcons {
         if ("link".equals(key)) return new IconSpec()
                 .stroke("M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.8")
                 .stroke("M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3");
-        if ("eyeOff".equals(key)) return new IconSpec()
-                .stroke("M3 3l18 18M10.6 5.4A9.5 9.5 0 0 1 12 5.2c5 0 8.6 3.8 10 6.8a14.6 14.6 0 0 1-3.4 4.3M6.3 6.9A14 14 0 0 0 2 12c1.4 3 5 6.8 10 6.8 1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2");
         if ("logout".equals(key)) return new IconSpec()
                 .stroke("M10 4H6a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6 20h4")
                 .stroke("M14 8l4 4-4 4M18 12H9");
