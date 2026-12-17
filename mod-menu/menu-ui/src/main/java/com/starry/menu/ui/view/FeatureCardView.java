@@ -47,6 +47,7 @@ public final class FeatureCardView extends ViewGroup {
     private final TextPaint statusPaint;
     private final TextPaint pillPaint;
     private final RectF cardRect = new RectF();
+    private final RectF borderRect = new RectF();
     private final RectF pillRect = new RectF();
     private final Path clipPath = new Path();
 
@@ -63,9 +64,7 @@ public final class FeatureCardView extends ViewGroup {
     private boolean busy;
     private boolean pressed;
     private float sweep = 0f;
-    private float pulse = 0f;
     private ValueAnimator sweepAnim;
-    private ValueAnimator pulseAnim;
     private double sliderDisplay;
     private boolean downInside;
 
@@ -186,8 +185,6 @@ public final class FeatureCardView extends ViewGroup {
             if (sweepAnim != null) { sweepAnim.cancel(); sweepAnim = null; }
             sweep = 0f;
             pressed = false;
-            if (pulseAnim != null) { pulseAnim.cancel(); pulseAnim = null; }
-            pulse = 0f;
         }
         invalidate();
     }
@@ -227,37 +224,8 @@ public final class FeatureCardView extends ViewGroup {
             button.setBusy(busy);
             button.setInteractive(available);
         }
-        if (busy && motionEnabled) {
-            startPulse();
-        } else {
-            stopPulse();
-        }
         firstBind = false;
         invalidate();
-    }
-
-    private void startPulse() {
-        if (pulseAnim != null) return;
-        pulseAnim = ValueAnimator.ofFloat(0f, 1f);
-        pulseAnim.setDuration(1100L);
-        pulseAnim.setRepeatCount(ValueAnimator.INFINITE);
-        pulseAnim.setRepeatMode(ValueAnimator.REVERSE);
-        pulseAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator animation) {
-                pulse = (Float) animation.getAnimatedValue();
-                invalidate();
-            }
-        });
-        pulseAnim.start();
-    }
-
-    private void stopPulse() {
-        if (pulseAnim != null) {
-            pulseAnim.cancel();
-            pulseAnim = null;
-        }
-        pulse = 0f;
     }
 
     private double valueAsDouble(Object value) {
@@ -278,7 +246,6 @@ public final class FeatureCardView extends ViewGroup {
 
     private String statusText() {
         if (item == null) return null;
-        if (busy) return context.getString(R.string.menu_waiting_receipt);
         if (controller.statusOf(item.id()) == ItemStatus.ERROR) {
             return context.getString(R.string.menu_retry_error);
         }
@@ -320,10 +287,9 @@ public final class FeatureCardView extends ViewGroup {
     }
 
     private static final float PAD = 14f;
-    private static final float DOT_RADIUS = 3.2f;
 
     private float textLeft() {
-        return dp(PAD) + dp(DOT_RADIUS * 2f) + dp(8f);
+        return dp(PAD);
     }
 
     private int textWidthFor(int width) {
@@ -513,40 +479,18 @@ public final class FeatureCardView extends ViewGroup {
         } else {
             borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.13f));
         }
-        canvas.drawRoundRect(cardRect, radius, radius, borderPaint);
+        float borderStroke = dp(1f);
+        borderPaint.setStrokeWidth(borderStroke);
+        float borderInset = borderStroke / 2f;
+        borderRect.set(cardRect.left + borderInset, cardRect.top + borderInset,
+                cardRect.right - borderInset, cardRect.bottom - borderInset);
+        float borderRadius = Math.max(0f, radius - borderInset);
+        canvas.drawRoundRect(borderRect, borderRadius, borderRadius, borderPaint);
 
         float descHeight = descLayout == null ? 0f : descLayout.getHeight();
         float textHeight = dp(18f) + (descHeight > 0 ? dp(3f) + descHeight : 0f) + statusHeight();
         float textTop = isRowLayout() ? (height - textHeight) / 2f : dp(13f);
 
-        // state dot (no per-feature icon)
-        float dotRadius = dp(DOT_RADIUS);
-        float dotCx = dp(PAD) + dotRadius;
-        float dotCy = textTop + dp(9f);
-        int dotColor;
-        if (error) dotColor = StarTokens.DANGER;
-        else if (busy) dotColor = accent.bright;
-        else if (active) dotColor = accent.bright;
-        else if (!available) dotColor = StarTokens.INK_3;
-        else dotColor = StarTokens.mix(StarTokens.BRAND_SOFT, StarTokens.INK_2, 0.35f);
-        float dotAlpha = busy ? 0.45f + 0.55f * pulse : (available ? 1f : 0.65f);
-        if (active || busy || error) {
-            paint.setShader(null);
-            paint.setColor(StarTokens.alpha(dotColor, 0.20f * dotAlpha));
-            canvas.drawCircle(dotCx, dotCy, dotRadius * 2.4f, paint);
-            paint.setColor(StarTokens.alpha(dotColor, 0.14f * dotAlpha));
-            canvas.drawCircle(dotCx, dotCy, dotRadius * 3.8f, paint);
-        }
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(dotColor, dotAlpha));
-        canvas.drawCircle(dotCx, dotCy, dotRadius, paint);
-        if (!active && !busy && !error) {
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(dp(1f));
-            paint.setColor(StarTokens.alpha(0xFFFFFFFF, available ? 0.25f : 0.15f));
-            canvas.drawCircle(dotCx, dotCy, dotRadius, paint);
-            paint.setStyle(Paint.Style.FILL);
-        }
         paint.setAlpha(255);
         // text block
         float tx = textLeft();
@@ -604,26 +548,14 @@ public final class FeatureCardView extends ViewGroup {
             int color = isStatusError() ? StarTokens.DANGER_STRONG
                     : (isStatusUnavailable() ? StarTokens.INK_3 : accent.bright);
             statusPaint.setColor(color);
-            float sDotRadius = dp(2f);
-            float sDotAlpha = busy ? 0.45f + 0.55f * pulse : 0.9f;
-            paint.setShader(null);
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(StarTokens.alpha(color, sDotAlpha));
-            float sDotCx = tx + sDotRadius;
-            float sDotCy = statusTop + dp(7.5f);
-            canvas.drawCircle(sDotCx, sDotCy, sDotRadius, paint);
-            if (busy) {
-                paint.setColor(StarTokens.alpha(color, 0.25f * (1f - pulse)));
-                canvas.drawCircle(sDotCx, sDotCy, sDotRadius + dp(2f) * pulse, paint);
-            }
-            float maxStatusWidth = width - tx - dp(PAD) - dp(6f);
+            float maxStatusWidth = width - tx - dp(PAD);
             if (isRowLayout() && control != null) {
                 maxStatusWidth -= control.getMeasuredWidth() + dp(10f);
             }
             CharSequence statusText = TextUtils.ellipsize(status, statusPaint, Math.max(dp(20f), maxStatusWidth),
                     TextUtils.TruncateAt.END);
             float statusBaseline = statusTop - statusPaint.ascent();
-            canvas.drawText(statusText, 0, statusText.length(), tx + dp(7f), statusBaseline, statusPaint);
+            canvas.drawText(statusText, 0, statusText.length(), tx, statusBaseline, statusPaint);
         }
 
         // slider value pill
@@ -670,7 +602,6 @@ public final class FeatureCardView extends ViewGroup {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
-        stopPulse();
         if (sweepAnim != null) { sweepAnim.cancel(); sweepAnim = null; }
     }
 

@@ -26,6 +26,7 @@ public final class GlassButton extends View {
     private final Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final RectF rect = new RectF();
+    private final RectF borderRect = new RectF();
     private final float density;
     private String label = "";
     private String processingLabel;
@@ -129,7 +130,11 @@ public final class GlassButton extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         rect.set(0f, 0f, getWidth(), getHeight());
-        float radius = dp(14f);
+        float radius = getHeight() / 2f;
+        float stroke = dp(1f);
+        float inset = stroke / 2f;
+        borderRect.set(inset, inset, getWidth() - inset, getHeight() - inset);
+        float borderRadius = borderRect.height() / 2f;
         float scale = pressed ? 0.965f : 1f;
         canvas.save();
         canvas.scale(scale, scale, getWidth() / 2f, getHeight() / 2f);
@@ -141,21 +146,24 @@ public final class GlassButton extends View {
             canvas.drawRoundRect(rect, radius, radius, paint);
             paint.setShader(null);
             border.setColor(StarTokens.alpha(StarTokens.BRAND_PALE, 0.36f));
-            canvas.drawRoundRect(rect, radius, radius, border);
+            border.setStrokeWidth(stroke);
+            canvas.drawRoundRect(borderRect, borderRadius, borderRadius, border);
             paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.16f));
-            canvas.drawRoundRect(dp(1f), dp(1f), getWidth() - dp(1f), dp(1.5f) + dp(1f), radius, radius, paint);
+            canvas.drawRoundRect(dp(1f), dp(1f), getWidth() - dp(1f), dp(1.5f) + dp(1f), dp(0.75f), dp(0.75f), paint);
             textPaint.setColor(0xFFFFFFFF);
         } else if (tone == ActionTone.DANGER) {
             paint.setColor(StarTokens.alpha(0xFF8D3643, 0.30f));
             canvas.drawRoundRect(rect, radius, radius, paint);
             border.setColor(StarTokens.alpha(StarTokens.DANGER, 0.28f));
-            canvas.drawRoundRect(rect, radius, radius, border);
+            border.setStrokeWidth(stroke);
+            canvas.drawRoundRect(borderRect, borderRadius, borderRadius, border);
             textPaint.setColor(0xFFFFE4E4);
         } else {
             paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.065f));
             canvas.drawRoundRect(rect, radius, radius, paint);
             border.setColor(StarTokens.alpha(0xFFFFFFFF, 0.15f));
-            canvas.drawRoundRect(rect, radius, radius, border);
+            border.setStrokeWidth(stroke);
+            canvas.drawRoundRect(borderRect, borderRadius, borderRadius, border);
             textPaint.setColor(StarTokens.INK_SOFT);
         }
 

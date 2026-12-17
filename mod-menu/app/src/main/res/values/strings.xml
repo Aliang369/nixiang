@@ -21,11 +21,7 @@
     <string name="tab_terms_subtitle">使用范围与安全说明</string>
     <string name="kicker_terms">TERMS</string>
 
-    <string name="section_quick">快速操作</string>
-    <string name="section_combat">战斗增强</string>
-    <string name="section_values">数值调节</string>
-    <string name="section_resources">资源辅助</string>
-    <string name="section_strategy">策略</string>
+    <string name="section_gameplay">全部功能</string>
     <string name="section_account_info">账号信息</string>
     <string name="section_account_actions">账号操作</string>
     <string name="section_account_connection">连接状态</string>
@@ -60,6 +56,12 @@
     <string name="sync_timing_immediate">立即生效</string>
     <string name="sync_timing_next_wave">下一波</string>
     <string name="sync_timing_restart">重新开始</string>
+    <string name="gameplay_custom_input_label">自定义参数</string>
+    <string name="gameplay_custom_input_desc">输入自定义参数，点击下方按钮保存到本地配置</string>
+    <string name="gameplay_custom_input_placeholder">输入参数内容</string>
+    <string name="gameplay_custom_apply_label">应用自定义参数</string>
+    <string name="gameplay_custom_apply_desc">将输入框中的内容保存到本地配置</string>
+    <string name="gameplay_custom_apply_button">应用</string>
 
     <string name="account_profile_label">账号昵称</string>
     <string name="account_profile_desc">当前未登录，登录后将在此显示昵称</string>
@@ -132,10 +134,13 @@
     <string name="host_turn_off_applied">已关闭全部功能，外观与档案偏好保持不变</string>
     <string name="host_reset_done">已恢复默认设置</string>
     <string name="host_glass_changed">玻璃质感已切换为「%1$s」</string>
-    <string name="host_toggle_on">%1$s 已开启 · 已保存到本地配置档案</string>
-    <string name="host_toggle_off">%1$s 已关闭 · 已保存到本地配置档案</string>
-    <string name="host_slider_changed">%1$s 已设为 %2$s · 已保存到本地配置档案</string>
-    <string name="host_choice_changed">%1$s 已切换为「%2$s」 · 已保存到本地配置档案</string>
+    <string name="host_input_empty">输入内容不能为空</string>
+    <string name="host_input_too_long">输入内容不能超过 %1$d 个字符</string>
+    <string name="host_custom_input_applied">自定义参数已更新为「%1$s」</string>
+    <string name="host_toggle_on">%1$s已开启</string>
+    <string name="host_toggle_off">%1$s已关闭</string>
+    <string name="host_slider_changed">%1$s已设为 %2$s</string>
+    <string name="host_choice_changed">%1$s已切换为「%2$s」</string>
     <string name="account_nickname_logged_out">未登录</string>
     <string name="account_membership_none">未开通</string>
     <string name="account_benefits_none">登录后查看权益与到期时间</string>

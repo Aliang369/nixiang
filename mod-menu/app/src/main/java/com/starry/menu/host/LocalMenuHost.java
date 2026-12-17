@@ -212,6 +212,22 @@ public final class LocalMenuHost implements MenuHost {
             persistValue(targetId, raw);
             message = context.getString(R.string.host_profile_applied, raw);
             dirty = true;
+        } else if ("gameplay.custom.apply".equals(actionId)) {
+            String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
+            String targetId = item.inputItemId() == null ? "" : item.inputItemId();
+            MenuItem target = manifest.findItem(targetId);
+            int maxLength = target == null ? 32 : target.maxLength();
+            if (raw.isEmpty()) {
+                return ActionResult.failure(ErrorCode.INVALID_ARGUMENT, context.getString(R.string.host_input_empty));
+            }
+            if (raw.length() > maxLength) {
+                return ActionResult.failure(ErrorCode.INVALID_ARGUMENT,
+                        context.getString(R.string.host_input_too_long, maxLength));
+            }
+            values.put(targetId, raw);
+            persistValue(targetId, raw);
+            message = context.getString(R.string.host_custom_input_applied, raw);
+            dirty = true;
         } else if ("prefs.resetAll".equals(actionId)) {
             resetToDefaults();
             message = context.getString(R.string.host_reset_done);

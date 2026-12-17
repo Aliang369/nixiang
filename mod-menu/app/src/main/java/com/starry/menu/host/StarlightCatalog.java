@@ -35,7 +35,7 @@ public final class StarlightCatalog {
 
     private static MenuTab gameplayTab(Context c) {
         List<MenuSection> sections = Arrays.asList(
-                new MenuSection("quick", c.getString(R.string.section_quick), Arrays.asList(
+                new MenuSection("gameplay", c.getString(R.string.section_gameplay), Arrays.asList(
                         MenuItem.builder("quick.recommended", ItemType.ACTION)
                                 .actionId("gameplay.quick.applyRecommended")
                                 .label(c.getString(R.string.quick_recommended_label))
@@ -54,8 +54,7 @@ public final class StarlightCatalog {
                                         c.getString(R.string.quick_turn_off_confirm_text),
                                         c.getString(R.string.quick_turn_off_confirm_button),
                                         false))
-                                .build())),
-                new MenuSection("combat", c.getString(R.string.section_combat), Arrays.asList(
+                                .build(),
                         MenuItem.builder("combat.oneHit", ItemType.TOGGLE)
                                 .actionId("gameplay.combat.oneHit")
                                 .label(c.getString(R.string.combat_one_hit_label))
@@ -74,8 +73,7 @@ public final class StarlightCatalog {
                                 .label(c.getString(R.string.combat_freeze_timer_label))
                                 .description(c.getString(R.string.combat_freeze_timer_desc))
                                 .defaultValue(Boolean.FALSE)
-                                .build())),
-                new MenuSection("values", c.getString(R.string.section_values), Arrays.asList(
+                                .build(),
                         MenuItem.builder("combat.damage", ItemType.SLIDER)
                                 .actionId("gameplay.combat.damage")
                                 .label(c.getString(R.string.combat_damage_label))
@@ -84,8 +82,7 @@ public final class StarlightCatalog {
                                 .unit("x")
                                 .decimals(0)
                                 .defaultValue(25d)
-                                .build())),
-                new MenuSection("resources", c.getString(R.string.section_resources), Arrays.asList(
+                                .build(),
                         MenuItem.builder("resources.infiniteCoins", ItemType.TOGGLE)
                                 .actionId("gameplay.resources.infiniteCoins")
                                 .label(c.getString(R.string.resources_infinite_coins_label))
@@ -97,8 +94,7 @@ public final class StarlightCatalog {
                                 .label(c.getString(R.string.resources_auto_collect_label))
                                 .description(c.getString(R.string.resources_auto_collect_desc))
                                 .defaultValue(Boolean.FALSE)
-                                .build())),
-                new MenuSection("strategy", c.getString(R.string.section_strategy), Arrays.asList(
+                                .build(),
                         MenuItem.builder("resources.syncTiming", ItemType.CHOICE)
                                 .actionId("gameplay.resources.syncTiming")
                                 .label(c.getString(R.string.resources_sync_timing_label))
@@ -107,6 +103,21 @@ public final class StarlightCatalog {
                                 .option("nextWave", c.getString(R.string.sync_timing_next_wave))
                                 .option("restart", c.getString(R.string.sync_timing_restart))
                                 .defaultValue("immediate")
+                                .build(),
+                        MenuItem.builder("gameplay.customInput", ItemType.INPUT)
+                                .label(c.getString(R.string.gameplay_custom_input_label))
+                                .description(c.getString(R.string.gameplay_custom_input_desc))
+                                .defaultValue("")
+                                .placeholder(c.getString(R.string.gameplay_custom_input_placeholder))
+                                .maxLength(32)
+                                .build(),
+                        MenuItem.builder("gameplay.customApply", ItemType.ACTION)
+                                .actionId("gameplay.custom.apply")
+                                .label(c.getString(R.string.gameplay_custom_apply_label))
+                                .description(c.getString(R.string.gameplay_custom_apply_desc))
+                                .buttonLabel(c.getString(R.string.gameplay_custom_apply_button))
+                                .tone(ActionTone.PRIMARY)
+                                .inputItemId("gameplay.customInput")
                                 .build())));
         return new MenuTab(MenuTabIds.GAMEPLAY,
                 c.getString(R.string.tab_gameplay),

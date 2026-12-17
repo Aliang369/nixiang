@@ -248,13 +248,18 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         int index = 0;
         int gap = (int) dp(12f);
         int cardWidth = (innerWidth - gap) / 2;
+        boolean showSectionHeaders = tab != null && !MenuTabIds.GAMEPLAY.equals(tab.id());
         for (int s = 0; s < tab.sections().size(); s++) {
             MenuSection section = tab.sections().get(s);
-            y += (s == 0 ? 0 : (int) dp(6f));
-            sectionHeaderTops.add((float) y);
-            sectionHeaderTitles.add(section.title());
-            sectionHeaderCounts.add(section.items().size());
-            y += (int) dp(26f);
+            if (showSectionHeaders) {
+                y += (s == 0 ? 0 : (int) dp(6f));
+                sectionHeaderTops.add((float) y);
+                sectionHeaderTitles.add(section.title());
+                sectionHeaderCounts.add(section.items().size());
+                y += (int) dp(26f);
+            } else if (s > 0) {
+                y += gap;
+            }
             int rowStart = index;
             int itemCount = section.items().size();
             if (portrait || itemCount == 1) {
