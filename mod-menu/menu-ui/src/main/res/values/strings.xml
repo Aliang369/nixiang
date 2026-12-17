@@ -15,8 +15,13 @@
     <string name="menu_open">打开星光菜单</string>
     <string name="menu_item_count">%1$d 项</string>
     <string name="menu_unavailable">当前不可用</string>
-    <string name="workshop_placeholder_title">当前游戏暂未开放</string>
-    <string name="workshop_placeholder_desc">创意工坊将按具体游戏单独设计扩展能力，不套用游戏功能清单</string>
+    <string name="workshop_placeholder_badge">创意工坊 · 暂未开放</string>
+    <string name="workshop_placeholder_title">这里暂时没有什么功能</string>
+    <string name="workshop_placeholder_desc">当前游戏尚未配置创意工坊内容，可用修改项已集中在「游戏功能」中</string>
+    <string name="workshop_tip_main_title">核心功能统一在「游戏功能」</string>
+    <string name="workshop_tip_main_desc">已接入的开关、滑块与输入项均在游戏功能页按顺序控制</string>
+    <string name="workshop_tip_extend_title">按游戏单独扩展</string>
+    <string name="workshop_tip_extend_desc">后续需要创意工坊的游戏会在此展示专属内容</string>
     <string name="menu_notice_close">关闭错误提示</string>
     <string name="menu_confirm_default_title">请确认</string>
     <string name="menu_confirm_default_button">确认</string>

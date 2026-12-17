@@ -33,6 +33,7 @@ public final class MenuContentView extends ScrollView {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         body.setPortrait(portrait);
+        body.setViewportHeight(MeasureSpec.getSize(heightMeasureSpec));
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 

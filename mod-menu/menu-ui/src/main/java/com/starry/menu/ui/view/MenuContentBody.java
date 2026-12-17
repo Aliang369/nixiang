@@ -57,12 +57,15 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private final TextPaint countPaint;
     private final TextPaint noticeTitlePaint;
     private final TextPaint noticeTextPaint;
+    private final TextPaint placeholderBadgePaint;
     private final TextPaint placeholderTitlePaint;
     private final TextPaint placeholderDescPaint;
+    private final TextPaint placeholderTipTitlePaint;
+    private final TextPaint placeholderTipDescPaint;
     private final RectF noticeRect = new RectF();
     private final RectF noticeCloseRect = new RectF();
     private final RectF placeholderRect = new RectF();
-    private final RectF placeholderBorderRect = new RectF();
+    private final RectF placeholderBadgeRect = new RectF();
     private final RectF iconRect = new RectF();
     private final List<Slot> slots = new ArrayList<Slot>();
     private final List<Float> sectionHeaderTops = new ArrayList<Float>();
@@ -79,6 +82,9 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private int paddingH;
     private StaticLayout noticeLayout;
     private StaticLayout placeholderLayout;
+    private StaticLayout placeholderTip1Layout;
+    private StaticLayout placeholderTip2Layout;
+    private int viewportHeight;
     private boolean noticePressed;
     private boolean portrait;
 
@@ -91,8 +97,11 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         countPaint = textPaint(StarTokens.alpha(StarTokens.INK_2, 0.66f), StarTokens.sp(context, 9.5f), StarTokens.SANS);
         noticeTitlePaint = textPaint(0xFFFFF3F3, StarTokens.sp(context, 11f), StarTokens.MEDIUM);
         noticeTextPaint = textPaint(StarTokens.alpha(0xFFFBD5D5, 0.8f), StarTokens.sp(context, 11f), StarTokens.SANS);
-        placeholderTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15f), StarTokens.BOLD);
-        placeholderDescPaint = textPaint(StarTokens.alpha(0xFFCECCE4, 0.78f), StarTokens.sp(context, 10.5f), StarTokens.SANS);
+        placeholderBadgePaint = textPaint(0xFFF1FFF9, StarTokens.sp(context, 10f), StarTokens.MEDIUM);
+        placeholderTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 20f), StarTokens.BOLD);
+        placeholderDescPaint = textPaint(StarTokens.alpha(0xFFCECCE4, 0.78f), StarTokens.sp(context, 11f), StarTokens.SANS);
+        placeholderTipTitlePaint = textPaint(StarTokens.alpha(0xFFF4F0FF, 0.95f), StarTokens.sp(context, 12f), StarTokens.MEDIUM);
+        placeholderTipDescPaint = textPaint(StarTokens.alpha(0xFFCECCE4, 0.66f), StarTokens.sp(context, 10f), StarTokens.SANS);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1f));
     }
@@ -108,6 +117,12 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private float dp(float v) { return v * density; }
 
     void setPortrait(boolean value) { portrait = value; }
+
+    void setViewportHeight(int value) {
+        if (viewportHeight == value) return;
+        viewportHeight = value;
+        requestLayout();
+    }
 
     void bind(MenuController menuController, MenuTab menuTab, AccentPalette palette,
               boolean motion, FeatureCardView.Host cardHost) {
@@ -206,6 +221,8 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         int innerWidth = width - paddingH * 2;
         placeholderRect.setEmpty();
         placeholderLayout = null;
+        placeholderTip1Layout = null;
+        placeholderTip2Layout = null;
         int y = (int) dp(14f);
 
         noticeLayout = null;
@@ -224,12 +241,21 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         }
 
         if (tab != null && MenuTabIds.WORKSHOP.equals(tab.id()) && slots.isEmpty()) {
-            float placeholderHeight = dp(148f);
-            placeholderRect.set(paddingH, y, width - paddingH, y + placeholderHeight);
-            int descWidth = Math.max((int) dp(80f), (int) placeholderRect.width() - (int) dp(40f));
+            int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(320f);
+            int top = noticeRect.isEmpty() ? 0 : (int) Math.ceil(noticeRect.bottom + dp(10f));
+            int height = Math.max(viewport, top + (int) dp(270f));
+            placeholderRect.set(0f, top, width, height);
+            int contentWidth = Math.min((int) (width - dp(40f)), (int) dp(430f));
+            contentWidth = Math.max((int) dp(120f), contentWidth);
             placeholderLayout = buildLayout(context.getString(R.string.workshop_placeholder_desc),
-                    placeholderDescPaint, descWidth, 2);
-            y = (int) placeholderRect.bottom + (int) dp(14f);
+                    placeholderDescPaint, contentWidth, 2);
+            placeholderTip1Layout = buildLayout(context.getString(R.string.workshop_tip_main_desc),
+                    placeholderTipDescPaint, contentWidth, 2);
+            placeholderTip2Layout = buildLayout(context.getString(R.string.workshop_tip_extend_desc),
+                    placeholderTipDescPaint, contentWidth, 2);
+            contentHeight = height;
+            setMeasuredDimension(width, contentHeight);
+            return;
         }
 
         sectionHeaderTops.clear();
@@ -312,60 +338,94 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     private void drawPlaceholder(Canvas canvas) {
-        float radius = dp(20f);
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(accent.accent, 0.10f));
-        canvas.drawRoundRect(placeholderRect, radius, radius, paint);
-        paint.setAlpha(255);
-        paint.setShader(new LinearGradient(0f, placeholderRect.top, 0f, placeholderRect.top + dp(28f),
-                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.08f), 0x00FFFFFF },
-                null, Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(placeholderRect, radius, radius, paint);
-        paint.setShader(null);
-        float stroke = dp(1f);
-        float inset = stroke / 2f;
-        placeholderBorderRect.set(placeholderRect.left + inset, placeholderRect.top + inset,
-                placeholderRect.right - inset, placeholderRect.bottom - inset);
-        borderPaint.setStrokeWidth(stroke);
-        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.22f));
-        float borderRadius = Math.max(0f, radius - inset);
-        canvas.drawRoundRect(placeholderBorderRect, borderRadius, borderRadius, borderPaint);
-
         float cx = placeholderRect.centerX();
-        float iconCy = placeholderRect.top + dp(40f);
+        float contentWidth = Math.max(dp(80f), Math.min(placeholderRect.width() - dp(40f), dp(430f)));
+        float iconR = dp(21f);
+        float badgeH = dp(22f);
+        float descH = placeholderLayout == null ? 0f : placeholderLayout.getHeight();
+        float titleH = placeholderTitlePaint.descent() - placeholderTitlePaint.ascent();
+        float tipTitleH = placeholderTipTitlePaint.descent() - placeholderTipTitlePaint.ascent();
+        float tip1H = placeholderTip1Layout == null ? 0f : placeholderTip1Layout.getHeight();
+        float tip2H = placeholderTip2Layout == null ? 0f : placeholderTip2Layout.getHeight();
+        float total = iconR * 2f + dp(12f) + badgeH + dp(10f) + titleH
+                + (descH > 0f ? dp(6f) + descH : 0f) + dp(18f)
+                + tipTitleH + (tip1H > 0f ? dp(3f) + tip1H : 0f) + dp(14f)
+                + tipTitleH + (tip2H > 0f ? dp(3f) + tip2H : 0f);
+        float top = placeholderRect.centerY() - total / 2f;
+
+        float iconCy = top + iconR;
         paint.setAlpha(255);
-        paint.setShader(new RadialGradient(cx, iconCy, dp(34f),
-                new int[] { StarTokens.alpha(accent.accent, 0.22f), 0x00FFFFFF },
+        paint.setShader(new RadialGradient(cx, iconCy, iconR + dp(16f),
+                new int[] { StarTokens.alpha(accent.accent, 0.20f), 0x00FFFFFF },
                 new float[] { 0f, 1f }, Shader.TileMode.CLAMP));
-        canvas.drawCircle(cx, iconCy, dp(34f), paint);
+        canvas.drawCircle(cx, iconCy, iconR + dp(16f), paint);
         paint.setShader(null);
-        paint.setColor(StarTokens.alpha(accent.accent, 0.18f));
-        canvas.drawCircle(cx, iconCy, dp(20f), paint);
-        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.36f));
-        canvas.drawCircle(cx, iconCy, dp(20f), borderPaint);
+        paint.setColor(StarTokens.alpha(accent.accent, 0.16f));
+        canvas.drawCircle(cx, iconCy, iconR, paint);
+        borderPaint.setStrokeWidth(dp(1f));
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.40f));
+        canvas.drawCircle(cx, iconCy, iconR, borderPaint);
         float iconSize = dp(20f);
         iconRect.set(cx - iconSize / 2f, iconCy - iconSize / 2f, cx + iconSize / 2f, iconCy + iconSize / 2f);
         StarIcons.draw(canvas, "sparkle", iconRect, accent.bright, iconStroke, iconFill);
+        paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.85f));
+        canvas.drawCircle(cx + iconR * 0.72f, iconCy - iconR * 0.72f, dp(1.6f), paint);
 
-        placeholderTitlePaint.setAlpha(255);
-        placeholderTitlePaint.setColor(0xFFFBF9FF);
-        CharSequence titleText = TextUtils.ellipsize(context.getString(R.string.workshop_placeholder_title),
-                placeholderTitlePaint, Math.max(dp(40f), placeholderRect.width() - dp(28f)),
-                TextUtils.TruncateAt.END);
-        float titleWidth = placeholderTitlePaint.measureText(titleText, 0, titleText.length());
-        float titleTop = placeholderRect.top + dp(70f);
-        canvas.drawText(titleText, 0, titleText.length(), cx - titleWidth / 2f,
+        float badgeTop = top + iconR * 2f + dp(12f);
+        String badge = context.getString(R.string.workshop_placeholder_badge);
+        placeholderBadgePaint.setColor(0xFFF1FFF9);
+        float dotR = dp(2.2f);
+        float dotGap = dp(5f);
+        float badgePad = dp(11f);
+        float badgeTextW = placeholderBadgePaint.measureText(badge);
+        float badgeW = dotR * 2f + dotGap + badgeTextW + badgePad * 2f;
+        float badgeLeft = cx - badgeW / 2f;
+        placeholderBadgeRect.set(badgeLeft, badgeTop, badgeLeft + badgeW, badgeTop + badgeH);
+        paint.setColor(StarTokens.alpha(accent.accent, 0.16f));
+        canvas.drawRoundRect(placeholderBadgeRect, badgeH / 2f, badgeH / 2f, paint);
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.28f));
+        canvas.drawRoundRect(placeholderBadgeRect, badgeH / 2f, badgeH / 2f, borderPaint);
+        float badgeCy = placeholderBadgeRect.centerY();
+        paint.setColor(accent.bright);
+        canvas.drawCircle(badgeLeft + badgePad + dotR, badgeCy, dotR, paint);
+        float badgeBaseline = badgeCy - (placeholderBadgePaint.ascent() + placeholderBadgePaint.descent()) / 2f;
+        canvas.drawText(badge, 0, badge.length(), badgeLeft + badgePad + dotR * 2f + dotGap,
+                badgeBaseline, placeholderBadgePaint);
+
+        float titleTop = badgeTop + badgeH + dp(10f);
+        placeholderTitlePaint.setColor(0xFFFFFFFF);
+        CharSequence title = TextUtils.ellipsize(context.getString(R.string.workshop_placeholder_title),
+                placeholderTitlePaint, contentWidth, TextUtils.TruncateAt.END);
+        float titleW = placeholderTitlePaint.measureText(title, 0, title.length());
+        canvas.drawText(title, 0, title.length(), cx - titleW / 2f,
                 titleTop - placeholderTitlePaint.ascent(), placeholderTitlePaint);
+        float descTop = titleTop + titleH + dp(6f);
+        drawCenteredLayout(canvas, placeholderLayout, placeholderDescPaint, cx, descTop);
 
-        if (placeholderLayout != null) {
-            float descTop = placeholderRect.top + dp(92f);
-            for (int i = 0; i < placeholderLayout.getLineCount(); i++) {
-                CharSequence line = placeholderLayout.getText().subSequence(
-                        placeholderLayout.getLineStart(i), placeholderLayout.getLineEnd(i));
-                float lineWidth = placeholderDescPaint.measureText(line, 0, line.length());
-                canvas.drawText(line, 0, line.length(), cx - lineWidth / 2f,
-                        descTop + placeholderLayout.getLineBaseline(i), placeholderDescPaint);
-            }
+        float tipTop = descTop + descH + dp(18f);
+        drawCenteredLine(canvas, context.getString(R.string.workshop_tip_main_title),
+                placeholderTipTitlePaint, cx, tipTop, contentWidth);
+        float tip1Top = tipTop + tipTitleH + dp(3f);
+        drawCenteredLayout(canvas, placeholderTip1Layout, placeholderTipDescPaint, cx, tip1Top);
+        float tip2Top = tip1Top + tip1H + dp(14f);
+        drawCenteredLine(canvas, context.getString(R.string.workshop_tip_extend_title),
+                placeholderTipTitlePaint, cx, tip2Top, contentWidth);
+        float tip2DescTop = tip2Top + tipTitleH + dp(3f);
+        drawCenteredLayout(canvas, placeholderTip2Layout, placeholderTipDescPaint, cx, tip2DescTop);
+    }
+
+    private void drawCenteredLine(Canvas canvas, CharSequence text, TextPaint tp, float cx, float top, float maxWidth) {
+        CharSequence line = TextUtils.ellipsize(text, tp, Math.max(dp(20f), maxWidth), TextUtils.TruncateAt.END);
+        float w = tp.measureText(line, 0, line.length());
+        canvas.drawText(line, 0, line.length(), cx - w / 2f, top - tp.ascent(), tp);
+    }
+
+    private void drawCenteredLayout(Canvas canvas, StaticLayout layout, TextPaint tp, float cx, float top) {
+        if (layout == null) return;
+        for (int i = 0; i < layout.getLineCount(); i++) {
+            CharSequence line = layout.getText().subSequence(layout.getLineStart(i), layout.getLineEnd(i));
+            float w = tp.measureText(line, 0, line.length());
+            canvas.drawText(line, 0, line.length(), cx - w / 2f, top + layout.getLineBaseline(i), tp);
         }
     }
 
