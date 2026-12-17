@@ -17,10 +17,8 @@ import com.starry.menu.model.MenuAction;
 import com.starry.menu.model.MenuHost;
 import com.starry.menu.model.MenuItem;
 import com.starry.menu.model.MenuManifest;
-import com.starry.menu.model.MenuPreferenceKeys;
 import com.starry.menu.model.MenuState;
 import com.starry.menu.model.MenuStateMachine;
-import com.starry.menu.ui.theme.GlassTier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +33,6 @@ public final class MenuController {
         void onMenuDataChanged();
         void onItemStateChanged(String itemId);
         void onNoticeChanged();
-        void onPreferencesChanged(GlassTier tier, boolean reduceMotion);
         void onToast(String message, ToastTone tone);
     }
 
@@ -66,12 +63,9 @@ public final class MenuController {
                 @Override
                 public void run() {
                     if (closed) return;
-                    GlassTier beforeTier = currentTier();
-                    boolean beforeMotion = reduceMotion();
                     if (machine.applyState(state)) {
                         syncDraftsFromState();
                         dispatchDataChanged();
-                        dispatchPreferencesIfChanged(beforeTier, beforeMotion);
                     }
                 }
             });
@@ -110,26 +104,6 @@ public final class MenuController {
     public AccountSnapshot account() { return account; }
     public AccountGateway accountGateway() { return host.accountGateway(); }
     public MenuStateMachine machine() { return machine; }
-
-    public GlassTier currentTier() {
-        MenuItem item = manifest.findItem(MenuPreferenceKeys.GLASS_TIER);
-        Object value = item == null ? null : machine.valueOf(item);
-        return GlassTier.fromKey(value == null ? MenuPreferenceKeys.GLASS_STANDARD : String.valueOf(value));
-    }
-
-    public boolean reduceMotion() {
-        MenuItem item = manifest.findItem(MenuPreferenceKeys.REDUCE_MOTION);
-        return item != null && Boolean.TRUE.equals(machine.valueOf(item));
-    }
-
-    public String profileName() {
-        MenuItem item = manifest.findItem(MenuPreferenceKeys.PROFILE_NAME);
-        if (item == null) return "";
-        String draft = drafts.get(item.id());
-        if (draft != null && !draft.trim().isEmpty()) return draft.trim();
-        Object value = machine.valueOf(item);
-        return value == null ? "" : String.valueOf(value);
-    }
 
     public boolean isAvailable(MenuItem item) {
         return machine.isAvailable(item, hostInfo.capabilities());
@@ -261,8 +235,6 @@ public final class MenuController {
         if (gen != generationOf(item.id()) || !machine.isInFlight(item.id())) return;
         Runnable pending = timeoutTasks.remove(item.id());
         if (pending != null) mainHandler.removeCallbacks(pending);
-        GlassTier beforeTier = currentTier();
-        boolean beforeMotion = reduceMotion();
         ActionResult applied = machine.applyResult(item, submitted, result);
         syncDraftsFromState();
         account = host.account();
@@ -275,7 +247,6 @@ public final class MenuController {
                 message = context.getString(R.string.menu_toast_applied);
             }
             dispatchDataChanged();
-            dispatchPreferencesIfChanged(beforeTier, beforeMotion);
             if (listener != null) {
                 listener.onNoticeChanged();
                 listener.onToast(message, ToastTone.SUCCESS);
@@ -309,14 +280,6 @@ public final class MenuController {
 
     private void dispatchDataChanged() {
         if (listener != null) listener.onMenuDataChanged();
-    }
-
-    private void dispatchPreferencesIfChanged(GlassTier beforeTier, boolean beforeMotion) {
-        GlassTier tier = currentTier();
-        boolean motion = reduceMotion();
-        if (tier != beforeTier || motion != beforeMotion) {
-            if (listener != null) listener.onPreferencesChanged(tier, motion);
-        }
     }
 
     private int nextGeneration(String itemId) {

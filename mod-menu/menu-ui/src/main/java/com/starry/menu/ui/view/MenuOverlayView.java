@@ -16,13 +16,13 @@ import com.starry.menu.model.MenuItem;
 import com.starry.menu.ui.draw.BackdropSource;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.R;
-import com.starry.menu.ui.theme.GlassTier;
 
 public final class MenuOverlayView extends ViewGroup implements MenuController.Listener, FeatureCardView.Host,
-        AccountPageView.Listener {
+        AccountPageView.Listener, SettingsPageView.Listener {
     public interface Listener {
         void onOpenChanged(boolean open);
-        void onMotionPreferenceChanged(boolean reduceMotion);
+        void onHideRequested();
+        void onExitRequested();
     }
 
     static final int LANDSCAPE_WIDTH = 2400;
@@ -77,16 +77,14 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     public void bind(MenuController menuController, BackdropSource backdropSource, Listener overlayListener) {
         this.controller = menuController;
         this.listener = overlayListener;
-        motionEnabled = !menuController.reduceMotion();
+        motionEnabled = true;
         panel.setBackdropSource(backdropSource);
-        panel.setReduceMotion(!motionEnabled);
-        panel.setTier(menuController.currentTier());
         panel.bind(menuController, this, new MenuPanelView.Listener() {
             @Override
             public void onCloseRequested() {
                 close(true);
             }
-        }, this);
+        }, this, this);
         authDialog.bind(menuController, new AuthDialog.Listener() {
             @Override
             public void onToast(String message, boolean success) {
@@ -244,18 +242,6 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     }
 
     @Override
-    public void onPreferencesChanged(GlassTier tier, boolean reduceMotion) {
-        motionEnabled = !reduceMotion;
-        panel.setTier(tier);
-        panel.setReduceMotion(reduceMotion);
-        toastHost.setMotionEnabled(motionEnabled);
-        confirmDialog.setMotionEnabled(motionEnabled);
-        authDialog.setMotionEnabled(motionEnabled);
-        scrim.setMotionEnabled(motionEnabled);
-        if (listener != null) listener.onMotionPreferenceChanged(reduceMotion);
-    }
-
-    @Override
     public void onToast(String message, MenuController.ToastTone tone) {
         toastHost.show(message, tone);
     }
@@ -269,6 +255,17 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     @Override
     public void onToast(String message, boolean success) {
         toastHost.show(message, success ? MenuController.ToastTone.SUCCESS : MenuController.ToastTone.ERROR);
+    }
+
+    // SettingsPageView.Listener
+    @Override
+    public void onHideRequested() {
+        if (listener != null) listener.onHideRequested();
+    }
+
+    @Override
+    public void onExitRequested() {
+        if (listener != null) listener.onExitRequested();
     }
 
     // FeatureCardView.Host

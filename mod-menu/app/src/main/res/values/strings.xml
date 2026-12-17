@@ -13,12 +13,12 @@
     <string name="tab_workshop_subtitle">按游戏单独设计的扩展能力</string>
     <string name="kicker_workshop">WORKSHOP</string>
     <string name="tab_account">我的账号</string>
-    <string name="tab_account_desc">账号 · 权益</string>
-    <string name="tab_account_subtitle">账号信息、权益与设备管理</string>
+    <string name="tab_account_desc">登录 · 注册</string>
+    <string name="tab_account_subtitle">星光账号登录与注册</string>
     <string name="kicker_account">ACCOUNT</string>
     <string name="tab_preferences">菜单设置</string>
-    <string name="tab_preferences_desc">外观 · 动效</string>
-    <string name="tab_preferences_subtitle">玻璃质感、动效与本地档案</string>
+    <string name="tab_preferences_desc">隐藏 · 退出</string>
+    <string name="tab_preferences_subtitle">隐藏菜单与退出菜单程序</string>
     <string name="kicker_preferences">PREFERENCES</string>
     <string name="tab_terms">使用条款</string>
     <string name="tab_terms_desc">使用边界</string>
@@ -26,9 +26,6 @@
     <string name="kicker_terms">TERMS</string>
 
     <string name="section_gameplay">全部功能</string>
-    <string name="section_appearance">玻璃与动效</string>
-    <string name="section_local_profile">本地档案</string>
-    <string name="section_reset">重置</string>
 
 
     <string name="combat_one_hit_label">秒杀</string>
@@ -50,27 +47,6 @@
     <string name="gameplay_custom_apply_desc">将输入框中的内容保存到本地配置</string>
     <string name="gameplay_custom_apply_button">应用</string>
 
-    <string name="prefs_glass_label">玻璃质感</string>
-    <string name="prefs_glass_desc">调整玻璃面板的模糊和透光程度，只影响菜单外观</string>
-    <string name="glass_clear">清透</string>
-    <string name="glass_standard">标准</string>
-    <string name="glass_rich">浓郁</string>
-    <string name="prefs_reduce_motion_label">减少动效</string>
-    <string name="prefs_reduce_motion_desc">关闭极光、流光、星点闪烁与过渡动画</string>
-    <string name="prefs_profile_name_label">配置档案名称</string>
-    <string name="prefs_profile_name_desc">输入一个本机名称，点击右上角按钮后应用；不会写入游戏</string>
-    <string name="prefs_profile_name_default">默认配置</string>
-    <string name="prefs_profile_name_placeholder">输入配置档案名称</string>
-    <string name="prefs_apply_name_label">应用档案名称</string>
-    <string name="prefs_apply_name_desc">把输入框中的名称用于当前配置档案</string>
-    <string name="prefs_apply_name_button">应用</string>
-    <string name="prefs_reset_label">恢复默认设置</string>
-    <string name="prefs_reset_desc">清空本地配置并恢复初始值</string>
-    <string name="prefs_reset_button">恢复</string>
-    <string name="prefs_reset_confirm_title">恢复默认设置？</string>
-    <string name="prefs_reset_confirm_text">功能开关、数值、档案名称、玻璃质感与动效偏好都将恢复初始值。</string>
-    <string name="prefs_reset_confirm_button">恢复默认</string>
-
     <string name="section_terms_docs">使用条款</string>
     <string name="terms_scope_label">使用范围</string>
     <string name="terms_scope_desc">本菜单仅用于已获授权的设备与游戏环境，提供界面与配置管理；具体功能是否可用取决于对应游戏适配层的接入情况。</string>
@@ -79,10 +55,10 @@
     <string name="terms_disclaimer_desc">使用本菜单产生的任何后果由使用者自行承担；请遵守游戏用户协议与当地法律法规，因使用本菜单导致的账号风险由使用者自行评估。</string>
     <string name="terms_disclaimer_badge">重要</string>
     <string name="terms_data_label">数据与隐私</string>
-    <string name="terms_data_desc">菜单不收集、不上传个人信息；配置档案与界面偏好仅保存在本机。</string>
+    <string name="terms_data_desc">菜单不收集、不上传个人信息；账号与配置仅保存在本机，密码以加盐哈希保存。</string>
     <string name="terms_data_badge">本地</string>
     <string name="terms_safety_label">高危操作确认</string>
-    <string name="terms_safety_desc">批量关闭、恢复默认等操作会进行二次确认，执行结果以适配层回执为准。</string>
+    <string name="terms_safety_desc">隐藏菜单会同时隐藏菜单与悬浮球，可通过摇一摇恢复；退出菜单会关闭菜单程序并一并撤销已修改的功能。</string>
     <string name="terms_safety_badge">安全</string>
     <string name="terms_service_label">服务说明</string>
     <string name="terms_service_desc">菜单功能与兼容性随游戏版本更新而变化；未连接适配层时仅提供本地配置与界面设置。</string>
@@ -91,11 +67,6 @@
     <string name="host_unavailable_action">当前不可用</string>
     <string name="host_invalid_value">参数无效</string>
     <string name="host_unknown_action">未登记的操作</string>
-    <string name="host_profile_empty">档案名称不能为空</string>
-    <string name="host_profile_too_long">档案名称不能超过 20 个字符</string>
-    <string name="host_profile_applied">配置档案名称已更新为「%1$s」</string>
-    <string name="host_reset_done">已恢复默认设置</string>
-    <string name="host_glass_changed">玻璃质感已切换为「%1$s」</string>
     <string name="host_input_empty">输入内容不能为空</string>
     <string name="host_input_too_long">输入内容不能超过 %1$d 个字符</string>
     <string name="host_custom_input_applied">自定义参数已更新为「%1$s」</string>

@@ -124,60 +124,15 @@ public final class StarlightCatalog {
 
 
     private static MenuTab preferencesTab(Context c) {
-        List<MenuSection> sections = Arrays.asList(
-                new MenuSection("appearance", c.getString(R.string.section_appearance), Arrays.asList(
-                        MenuItem.builder("prefs.glass", ItemType.CHOICE)
-                                .actionId("prefs.glass")
-                                .label(c.getString(R.string.prefs_glass_label))
-                                .description(c.getString(R.string.prefs_glass_desc))
-                                .option("clear", c.getString(R.string.glass_clear))
-                                .option("standard", c.getString(R.string.glass_standard))
-                                .option("rich", c.getString(R.string.glass_rich))
-                                .defaultValue("standard")
-                                .build(),
-                        MenuItem.builder("prefs.reduceMotion", ItemType.TOGGLE)
-                                .actionId("prefs.reduceMotion")
-                                .label(c.getString(R.string.prefs_reduce_motion_label))
-                                .description(c.getString(R.string.prefs_reduce_motion_desc))
-                                .defaultValue(Boolean.FALSE)
-                                .build())),
-                new MenuSection("localProfile", c.getString(R.string.section_local_profile), Arrays.asList(
-                        MenuItem.builder("prefs.profileName", ItemType.INPUT)
-                                .label(c.getString(R.string.prefs_profile_name_label))
-                                .description(c.getString(R.string.prefs_profile_name_desc))
-                                .defaultValue(c.getString(R.string.prefs_profile_name_default))
-                                .placeholder(c.getString(R.string.prefs_profile_name_placeholder))
-                                .maxLength(20)
-                                .build(),
-                        MenuItem.builder("prefs.applyProfileName", ItemType.ACTION)
-                                .actionId("prefs.applyProfileName")
-                                .label(c.getString(R.string.prefs_apply_name_label))
-                                .description(c.getString(R.string.prefs_apply_name_desc))
-                                .buttonLabel(c.getString(R.string.prefs_apply_name_button))
-                                .tone(ActionTone.PRIMARY)
-                                .inputItemId("prefs.profileName")
-                                .build())),
-                new MenuSection("reset", c.getString(R.string.section_reset), Arrays.asList(
-                        MenuItem.builder("prefs.resetAll", ItemType.ACTION)
-                                .actionId("prefs.resetAll")
-                                .label(c.getString(R.string.prefs_reset_label))
-                                .description(c.getString(R.string.prefs_reset_desc))
-                                .buttonLabel(c.getString(R.string.prefs_reset_button))
-                                .tone(ActionTone.DANGER)
-                                .confirm(new ConfirmSpec(
-                                        c.getString(R.string.prefs_reset_confirm_title),
-                                        c.getString(R.string.prefs_reset_confirm_text),
-                                        c.getString(R.string.prefs_reset_confirm_button),
-                                        true))
-                                .build())));
         return new MenuTab(MenuTabIds.PREFERENCES,
                 c.getString(R.string.tab_preferences),
                 "sliders", "cyan",
                 c.getString(R.string.kicker_preferences),
                 c.getString(R.string.tab_preferences_desc),
                 c.getString(R.string.tab_preferences_subtitle),
-                sections);
+                Collections.<MenuSection>emptyList());
     }
+
 
     private static MenuTab termsTab(Context c) {
         List<MenuSection> sections = Arrays.asList(

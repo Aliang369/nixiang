@@ -89,6 +89,8 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private boolean portrait;
     private AccountPageView accountPage;
     private AccountPageView.Listener accountListener;
+    private SettingsPageView settingsPage;
+    private SettingsPageView.Listener settingsListener;
 
     MenuContentBody(Context context) {
         super(context);
@@ -127,15 +129,18 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     void bind(MenuController menuController, MenuTab menuTab, AccentPalette palette,
-              boolean motion, FeatureCardView.Host cardHost, AccountPageView.Listener pageListener) {
+              boolean motion, FeatureCardView.Host cardHost, AccountPageView.Listener pageListener,
+              SettingsPageView.Listener settingsPageListener) {
         this.controller = menuController;
         this.tab = menuTab;
         this.accent = palette;
         this.motionEnabled = motion;
         this.host = cardHost;
         this.accountListener = pageListener;
+        this.settingsListener = settingsPageListener;
         this.noticePressed = false;
         this.accountPage = null;
+        this.settingsPage = null;
         removeAllViews();
         slots.clear();
         sectionHeaderTops.clear();
@@ -150,6 +155,14 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             accountPage = new AccountPageView(context);
             accountPage.bind(menuController, palette, motion, accountListener);
             addView(accountPage);
+            requestLayout();
+            invalidate();
+            return;
+        }
+        if (menuTab != null && MenuTabIds.PREFERENCES.equals(menuTab.id())) {
+            settingsPage = new SettingsPageView(context);
+            settingsPage.bind(palette, motion, settingsListener);
+            addView(settingsPage);
             requestLayout();
             invalidate();
             return;
@@ -215,6 +228,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     void setMotionEnabled(boolean motion) {
         motionEnabled = motion;
         if (accountPage != null) accountPage.setMotionEnabled(motion);
+        if (settingsPage != null) settingsPage.setMotionEnabled(motion);
         for (int i = 0; i < slots.size(); i++) {
             slots.get(i).card.setMotionEnabled(motion);
         }
@@ -249,6 +263,17 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(300f);
             contentHeight = Math.max(viewport, accountPage.getMeasuredHeight());
+            setMeasuredDimension(width, contentHeight);
+            return;
+        }
+        if (settingsPage != null) {
+            noticeLayout = null;
+            noticeRect.setEmpty();
+            noticeCloseRect.setEmpty();
+            settingsPage.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(300f);
+            contentHeight = Math.max(viewport, settingsPage.getMeasuredHeight());
             setMeasuredDimension(width, contentHeight);
             return;
         }
@@ -350,6 +375,9 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         if (accountPage != null) {
             accountPage.layout(0, 0, getWidth(), getHeight());
+        }
+        if (settingsPage != null) {
+            settingsPage.layout(0, 0, getWidth(), getHeight());
         }
         for (int i = 0; i < slots.size(); i++) {
             Slot slot = slots.get(i);

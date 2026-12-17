@@ -19,7 +19,6 @@ import com.starry.menu.model.MenuHost;
 import com.starry.menu.model.MenuItem;
 import com.starry.menu.model.MenuManifest;
 import com.starry.menu.model.MenuOption;
-import com.starry.menu.model.MenuPreferenceKeys;
 import com.starry.menu.model.MenuState;
 import com.starry.menu.model.MenuStateMachine;
 
@@ -195,20 +194,7 @@ public final class LocalMenuHost implements MenuHost {
         String message;
         boolean dirty = false;
 
-        if ("prefs.applyProfileName".equals(actionId)) {
-            String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
-            if (raw.isEmpty()) {
-                return ActionResult.failure(ErrorCode.INVALID_ARGUMENT, context.getString(R.string.host_profile_empty));
-            }
-            if (raw.length() > item.maxLength()) {
-                return ActionResult.failure(ErrorCode.INVALID_ARGUMENT, context.getString(R.string.host_profile_too_long));
-            }
-            String targetId = item.inputItemId() == null ? MenuPreferenceKeys.PROFILE_NAME : item.inputItemId();
-            values.put(targetId, raw);
-            persistValue(targetId, raw);
-            message = context.getString(R.string.host_profile_applied, raw);
-            dirty = true;
-        } else if ("gameplay.custom.apply".equals(actionId)) {
+        if ("gameplay.custom.apply".equals(actionId)) {
             String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
             String targetId = item.inputItemId() == null ? "" : item.inputItemId();
             MenuItem target = manifest.findItem(targetId);
@@ -223,29 +209,6 @@ public final class LocalMenuHost implements MenuHost {
             values.put(targetId, raw);
             persistValue(targetId, raw);
             message = context.getString(R.string.host_custom_input_applied, raw);
-            dirty = true;
-        } else if ("prefs.resetAll".equals(actionId)) {
-            resetToDefaults();
-            message = context.getString(R.string.host_reset_done);
-            dirty = true;
-        } else if ("prefs.glass".equals(actionId)) {
-            String next = action.value() == null ? "" : String.valueOf(action.value());
-            MenuOption option = item.option(next);
-            if (option == null) {
-                return ActionResult.failure(ErrorCode.INVALID_ARGUMENT, context.getString(R.string.host_invalid_value));
-            }
-            values.put(item.id(), next);
-            persistValue(item.id(), next);
-            message = context.getString(R.string.host_glass_changed, option.label());
-            dirty = true;
-        } else if ("prefs.reduceMotion".equals(actionId)) {
-            if (!(action.value() instanceof Boolean)) {
-                return ActionResult.failure(ErrorCode.INVALID_ARGUMENT, context.getString(R.string.host_invalid_value));
-            }
-            boolean on = (Boolean) action.value();
-            values.put(item.id(), on);
-            persistValue(item.id(), on);
-            message = context.getString(on ? R.string.host_toggle_on : R.string.host_toggle_off, item.label());
             dirty = true;
         } else {
             return applyValueAction(item, action.value());
@@ -308,19 +271,6 @@ public final class LocalMenuHost implements MenuHost {
             if (!hostInfo.has(requires.get(i))) return false;
         }
         return true;
-    }
-
-    private void resetToDefaults() {
-        values.clear();
-        prefs.edit().clear().apply();
-        List<MenuItem> items = manifest.allItems();
-        for (int i = 0; i < items.size(); i++) {
-            MenuItem item = items.get(i);
-            if (item.type() == ItemType.TOGGLE || item.type() == ItemType.SLIDER
-                    || item.type() == ItemType.CHOICE || item.type() == ItemType.INPUT) {
-                values.put(item.id(), item.defaultValue());
-            }
-        }
     }
 
     @Override

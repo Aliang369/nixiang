@@ -26,7 +26,6 @@ import com.starry.menu.ui.draw.BackdropSource;
 import com.starry.menu.ui.draw.BlurEngine;
 import com.starry.menu.ui.draw.StarPaint;
 import com.starry.menu.ui.theme.AccentPalette;
-import com.starry.menu.ui.theme.GlassTier;
 import com.starry.menu.ui.theme.StarTokens;
 
 /** Full menu panel: one frosted-glass surface cut by divider lines, with a continuous border. */
@@ -49,10 +48,15 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private MenuController controller;
     private FeatureCardView.Host cardHost;
     private AccountPageView.Listener accountListener;
+    private SettingsPageView.Listener settingsListener;
     private Listener listener;
     private MenuTab activeTab;
     private AccentPalette accent = AccentPalette.VIOLET;
-    private GlassTier tier = GlassTier.STANDARD;
+    private static final int SURFACE_COLOR = 0xFF121431;
+    private static final float SURFACE_ALPHA = 0.80f;
+    private static final float BLUR_RADIUS_DP = 18f;
+    private static final float BLUR_DOWNSCALE = 8f;
+    private static final float HIGHLIGHT_SCALE = 1.0f;
     private boolean motionEnabled = true;
     private ValueAnimator openAnim;
     private ValueAnimator borderFlowAnim;
@@ -109,11 +113,12 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
 
 
     public void bind(MenuController menuController, FeatureCardView.Host host, Listener panelListener,
-                     AccountPageView.Listener pageListener) {
+                     AccountPageView.Listener pageListener, SettingsPageView.Listener settingsPageListener) {
         this.controller = menuController;
         this.cardHost = host;
         this.listener = panelListener;
         this.accountListener = pageListener;
+        this.settingsListener = settingsPageListener;
         MenuManifest manifest = menuController.manifest();
         activeTab = manifest.tabs().isEmpty() ? null : manifest.tabs().get(0);
         for (int i = 0; i < manifest.tabs().size(); i++) {
@@ -123,13 +128,12 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
             }
         }
         if (activeTab != null) accent = AccentPalette.forKey(activeTab.accentKey());
-        tier = menuController.currentTier();
-        motionEnabled = !menuController.reduceMotion();
+        motionEnabled = true;
         AccountSnapshot account = menuController.account();
         sidebar.bind(manifest, activeTab == null ? "" : activeTab.id(),
                 account == null ? "" : account.nickname(), motionEnabled);
         if (activeTab != null) {
-            main.bind(menuController, activeTab, accent, motionEnabled, cardHost, accountListener);
+            main.bind(menuController, activeTab, accent, motionEnabled, cardHost, accountListener, settingsListener);
         }
         requestLayout();
         invalidate();
@@ -150,24 +154,6 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     public void refreshNotice() {
         main.refreshNotice();
         requestLayout();
-        invalidate();
-    }
-
-    public void setTier(GlassTier value) {
-        if (tier == value) return;
-        tier = value;
-        scheduleBlurCapture();
-        invalidate();
-    }
-
-    public void setReduceMotion(boolean reduce) {
-        boolean motion = !reduce;
-        if (motionEnabled == motion) return;
-        motionEnabled = motion;
-        sidebar.setMotionEnabled(motion);
-        main.setMotionEnabled(motion);
-        if (!motion) stopBorderFlow();
-        else if (panelOpen) startBorderFlow();
         invalidate();
     }
 
@@ -285,15 +271,15 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
 
     private void captureBackdrop() {
         if (backdropSource == null || panelRect.width() < 2f || panelRect.height() < 2f) return;
-        int tw = Math.max(8, Math.round(panelRect.width() / tier.blurDownscale));
-        int th = Math.max(8, Math.round(panelRect.height() / tier.blurDownscale));
+        int tw = Math.max(8, Math.round(panelRect.width() / BLUR_DOWNSCALE));
+        int th = Math.max(8, Math.round(panelRect.height() / BLUR_DOWNSCALE));
         Bitmap raw = backdropSource.capture(tw, th);
         if (raw == null) {
             blurBitmap = null;
             invalidate();
             return;
         }
-        int radius = Math.max(1, Math.round(tier.blurRadiusDp / tier.blurDownscale * 1.5f));
+        int radius = Math.max(1, Math.round(BLUR_RADIUS_DP / BLUR_DOWNSCALE * 1.5f));
         blurBitmap = BlurEngine.blur(raw, radius);
         blurTargetW = tw;
         blurTargetH = th;
@@ -330,8 +316,8 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         sidebar.layout(left, top, left + sidebarWidthPx, bottom);
         main.layout(left + sidebarWidthPx, top, right, bottom);
         if (attached && (blurBitmap == null
-                || blurTargetW != Math.max(8, Math.round(panelRect.width() / tier.blurDownscale))
-                || blurTargetH != Math.max(8, Math.round(panelRect.height() / tier.blurDownscale)))) {
+                || blurTargetW != Math.max(8, Math.round(panelRect.width() / BLUR_DOWNSCALE))
+                || blurTargetH != Math.max(8, Math.round(panelRect.height() / BLUR_DOWNSCALE)))) {
             scheduleBlurCapture();
         }
     }
@@ -348,13 +334,13 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
             bitmapPaint.setAlpha(255);
             canvas.drawBitmap(blurBitmap, null, panelRect, bitmapPaint);
         }
-        float alpha = tier.surfaceAlpha;
+        float alpha = SURFACE_ALPHA;
         fillPaint.setShader(null);
-        fillPaint.setColor(StarTokens.alpha(tier.surface, alpha));
+        fillPaint.setColor(StarTokens.alpha(SURFACE_COLOR, alpha));
         canvas.drawRect(panelRect, fillPaint);
         fillPaint.setAlpha(255);
         fillPaint.setShader(new LinearGradient(panelRect.left, panelRect.top, panelRect.right, panelRect.bottom,
-                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f * tier.highlightScale),
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.10f * HIGHLIGHT_SCALE),
                         StarTokens.alpha(accent.accent, 0.05f),
                         StarTokens.alpha(0xFF0A0B22, 0.18f) },
                 new float[] { 0f, 0.42f, 1f }, Shader.TileMode.CLAMP));
@@ -378,11 +364,11 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
 
         int accentColor = StarTokens.mix(StarTokens.BRAND, StarTokens.BRAND_PALE, 0.35f);
         StarPaint.drawGlow(canvas, panelRect, panelRadiusPx, accentColor,
-                0.9f * Math.min(1.15f, tier.highlightScale), glowPaint);
+                0.9f * Math.min(1.15f, HIGHLIGHT_SCALE), glowPaint);
         float inset = dp(0.75f);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1.5f));
-        float borderAlpha = Math.min(1f, 0.62f * tier.highlightScale);
+        float borderAlpha = Math.min(1f, 0.62f * HIGHLIGHT_SCALE);
         if (motionEnabled && borderFlowAnim != null) {
             int bright = StarTokens.mix(accentColor, 0xFFFFFFFF, 0.42f);
             int cyan = StarTokens.mix(accentColor, StarTokens.AURORA_CYAN, 0.55f);
@@ -439,7 +425,7 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         activeTab = tab;
         accent = AccentPalette.forKey(tab.accentKey());
         sidebar.setActiveTab(tab.id(), true);
-        main.setTab(tab, accent, motionEnabled, cardHost, accountListener);
+        main.setTab(tab, accent, motionEnabled, cardHost, accountListener, settingsListener);
         requestLayout();
         invalidate();
     }
