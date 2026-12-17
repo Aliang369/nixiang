@@ -2,10 +2,12 @@ package com.starry.menu.ui.view;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
+import android.net.Uri;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,6 +38,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     private final ToastHost toastHost;
     private final ConfirmDialog confirmDialog;
     private final AuthDialog authDialog;
+    private final TermsDialog termsDialog;
     private int safeLeft, safeTop, safeRight, safeBottom;
     private MenuController controller;
     private Listener listener;
@@ -64,9 +67,11 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         toastHost = new ToastHost(context);
         confirmDialog = new ConfirmDialog(context);
         authDialog = new AuthDialog(context);
+        termsDialog = new TermsDialog(context);
         design = new DesignCanvas(context);
         design.addView(panel);
         design.addView(authDialog);
+        design.addView(termsDialog);
         design.addView(toastHost);
         design.addView(confirmDialog);
         addView(scrim);
@@ -84,7 +89,29 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
             public void onCloseRequested() {
                 close(true);
             }
+
+            @Override
+            public void onTermsRequested() {
+                termsDialog.show();
+            }
         }, this, this);
+        termsDialog.bind(new TermsDialog.Listener() {
+            @Override
+            public void onAgree() {
+                toastHost.show(context.getString(R.string.terms_agreed_toast), MenuController.ToastTone.SUCCESS);
+            }
+
+            @Override
+            public void onRefuse() {
+                if (listener != null) listener.onExitRequested();
+            }
+
+            @Override
+            public void onOpenMoreGames() {
+                openMoreGames();
+            }
+        });
+        termsDialog.setMotionEnabled(motionEnabled);
         authDialog.bind(menuController, new AuthDialog.Listener() {
             @Override
             public void onToast(String message, boolean success) {
@@ -130,6 +157,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         if (!open) return;
         if (confirmDialog.isShowing()) confirmDialog.dismiss(false);
         if (authDialog.isShowing()) authDialog.dismiss(false);
+        if (termsDialog.isShowing()) termsDialog.dismiss(false);
         open = false;
         removeCallbacks(hideTask);
         if (!animate || !motionEnabled) {
@@ -154,6 +182,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     }
 
     public boolean handleBack() {
+        if (termsDialog.handleBack()) return true;
         if (authDialog.handleBack()) return true;
         if (confirmDialog.handleBack()) return true;
         if (open) {
@@ -255,6 +284,15 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     @Override
     public void onToast(String message, boolean success) {
         toastHost.show(message, success ? MenuController.ToastTone.SUCCESS : MenuController.ToastTone.ERROR);
+    }
+
+    private void openMoreGames() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://xgmfyx.cn/"));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Throwable ignored) {
+        }
     }
 
     // SettingsPageView.Listener

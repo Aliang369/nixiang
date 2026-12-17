@@ -19,6 +19,7 @@ import android.view.ViewGroup;
 
 import com.starry.menu.model.MenuManifest;
 import com.starry.menu.model.MenuTab;
+import com.starry.menu.model.MenuTabIds;
 import com.starry.menu.ui.R;
 import com.starry.menu.ui.draw.StarIcons;
 import com.starry.menu.ui.theme.AccentPalette;
@@ -31,6 +32,7 @@ import java.util.List;
 public final class SidebarView extends ViewGroup implements SideTabView.Listener {
     public interface Listener {
         void onTabSelected(MenuTab tab);
+        void onTermsRequested();
     }
 
     private static final String MORE_GAMES_URL = "https://xgmfyx.cn/";
@@ -180,6 +182,10 @@ public final class SidebarView extends ViewGroup implements SideTabView.Listener
 
     @Override
     public void onTabSelected(MenuTab tab) {
+        if (MenuTabIds.TERMS.equals(tab.id())) {
+            if (listener != null) listener.onTermsRequested();
+            return;
+        }
         if (tab.id().equals(activeTabId)) return;
         setActiveTab(tab.id(), true);
         if (listener != null) listener.onTabSelected(tab);

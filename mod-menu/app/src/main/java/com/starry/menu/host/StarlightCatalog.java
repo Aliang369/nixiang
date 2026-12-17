@@ -3,7 +3,6 @@ package com.starry.menu.host;
 import android.content.Context;
 
 import com.starry.menu.model.ActionTone;
-import com.starry.menu.model.ConfirmSpec;
 import com.starry.menu.model.ItemType;
 import com.starry.menu.model.MenuItem;
 import com.starry.menu.model.MenuManifest;
@@ -135,39 +134,12 @@ public final class StarlightCatalog {
 
 
     private static MenuTab termsTab(Context c) {
-        List<MenuSection> sections = Arrays.asList(
-                new MenuSection("termsDocs", c.getString(R.string.section_terms_docs), Arrays.asList(
-                        MenuItem.builder("terms.scope", ItemType.NOTE)
-                                .label(c.getString(R.string.terms_scope_label))
-                                .description(c.getString(R.string.terms_scope_desc))
-                                .badge(c.getString(R.string.terms_scope_badge))
-                                .build(),
-                        MenuItem.builder("terms.disclaimer", ItemType.NOTE)
-                                .label(c.getString(R.string.terms_disclaimer_label))
-                                .description(c.getString(R.string.terms_disclaimer_desc))
-                                .badge(c.getString(R.string.terms_disclaimer_badge))
-                                .build(),
-                        MenuItem.builder("terms.data", ItemType.NOTE)
-                                .label(c.getString(R.string.terms_data_label))
-                                .description(c.getString(R.string.terms_data_desc))
-                                .badge(c.getString(R.string.terms_data_badge))
-                                .build(),
-                        MenuItem.builder("terms.safety", ItemType.NOTE)
-                                .label(c.getString(R.string.terms_safety_label))
-                                .description(c.getString(R.string.terms_safety_desc))
-                                .badge(c.getString(R.string.terms_safety_badge))
-                                .build(),
-                        MenuItem.builder("terms.service", ItemType.NOTE)
-                                .label(c.getString(R.string.terms_service_label))
-                                .description(c.getString(R.string.terms_service_desc))
-                                .badge(c.getString(R.string.terms_service_badge))
-                                .build())));
         return new MenuTab(MenuTabIds.TERMS,
                 c.getString(R.string.tab_terms),
-                "book", "pink",
+                "shield", "pink",
                 c.getString(R.string.kicker_terms),
                 c.getString(R.string.tab_terms_desc),
                 c.getString(R.string.tab_terms_subtitle),
-                sections);
+                Collections.<MenuSection>emptyList());
     }
 }

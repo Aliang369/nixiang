@@ -85,4 +85,21 @@
     <string name="settings_exit_title">退出菜单</string>
     <string name="settings_exit_desc">关闭菜单程序并撤销已修改的全部功能</string>
     <string name="settings_exit_button">退出</string>
+    <string name="terms_dialog_title">星光游戏社区-条款</string>
+    <string name="terms_dialog_subtitle">请勿破坏游戏平衡-仅供内部测试-违规后果自负</string>
+    <string name="terms_panel_title">使用条款</string>
+    <string name="terms_panel_badge">安全说明</string>
+    <string name="terms_line_highlight">此程序仅供交流学习</string>
+    <string name="terms_line_1">请不要拿此程序做一些违法的事情</string>
+    <string name="terms_line_2">包括但不限于，如贩卖，非法传播等</string>
+    <string name="terms_line_3">否则与作者和星光游戏社区无关，后果自行负责</string>
+    <string name="terms_line_4">如游戏官方想要游戏BUG</string>
+    <string name="terms_line_5">免费拿到修复方案请联系我们</string>
+    <string name="terms_line_email">联系邮箱：9484571@qq.com</string>
+    <string name="terms_agree">同意条款</string>
+    <string name="terms_refuse">拒绝条款</string>
+    <string name="terms_more_title">更多游戏</string>
+    <string name="terms_more_badge">精品合集</string>
+    <string name="terms_more_direct">直达</string>
+    <string name="terms_agreed_toast">已同意使用条款</string>
 </resources>

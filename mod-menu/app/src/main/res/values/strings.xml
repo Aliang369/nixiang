@@ -47,23 +47,6 @@
     <string name="gameplay_custom_apply_desc">将输入框中的内容保存到本地配置</string>
     <string name="gameplay_custom_apply_button">应用</string>
 
-    <string name="section_terms_docs">使用条款</string>
-    <string name="terms_scope_label">使用范围</string>
-    <string name="terms_scope_desc">本菜单仅用于已获授权的设备与游戏环境，提供界面与配置管理；具体功能是否可用取决于对应游戏适配层的接入情况。</string>
-    <string name="terms_scope_badge">必读</string>
-    <string name="terms_disclaimer_label">免责声明</string>
-    <string name="terms_disclaimer_desc">使用本菜单产生的任何后果由使用者自行承担；请遵守游戏用户协议与当地法律法规，因使用本菜单导致的账号风险由使用者自行评估。</string>
-    <string name="terms_disclaimer_badge">重要</string>
-    <string name="terms_data_label">数据与隐私</string>
-    <string name="terms_data_desc">菜单不收集、不上传个人信息；账号与配置仅保存在本机，密码以加盐哈希保存。</string>
-    <string name="terms_data_badge">本地</string>
-    <string name="terms_safety_label">高危操作确认</string>
-    <string name="terms_safety_desc">隐藏菜单会同时隐藏菜单与悬浮球，可通过摇一摇恢复；退出菜单会关闭菜单程序并一并撤销已修改的功能。</string>
-    <string name="terms_safety_badge">安全</string>
-    <string name="terms_service_label">服务说明</string>
-    <string name="terms_service_desc">菜单功能与兼容性随游戏版本更新而变化；未连接适配层时仅提供本地配置与界面设置。</string>
-    <string name="terms_service_badge">说明</string>
-
     <string name="host_unavailable_action">当前不可用</string>
     <string name="host_invalid_value">参数无效</string>
     <string name="host_unknown_action">未登记的操作</string>

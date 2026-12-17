@@ -32,6 +32,7 @@ import com.starry.menu.ui.theme.StarTokens;
 public final class MenuPanelView extends ViewGroup implements SidebarView.Listener, MenuMainView.Listener {
     public interface Listener {
         void onCloseRequested();
+        void onTermsRequested();
     }
 
     private final Context context;
@@ -420,8 +421,17 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     }
 
     @Override
+    public void onTermsRequested() {
+        if (listener != null) listener.onTermsRequested();
+    }
+
+    @Override
     public void onTabSelected(MenuTab tab) {
         if (controller == null || tab == null) return;
+        if (MenuTabIds.TERMS.equals(tab.id())) {
+            if (listener != null) listener.onTermsRequested();
+            return;
+        }
         activeTab = tab;
         accent = AccentPalette.forKey(tab.accentKey());
         sidebar.setActiveTab(tab.id(), true);
