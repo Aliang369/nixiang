@@ -142,6 +142,10 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         sectionHeaderTitles.clear();
         sectionHeaderCounts.clear();
         sectionItemCounts.clear();
+        placeholderRect.setEmpty();
+        placeholderLayout = null;
+        placeholderTip1Layout = null;
+        placeholderTip2Layout = null;
         if (menuTab != null && MenuTabIds.ACCOUNT.equals(menuTab.id())) {
             accountPage = new AccountPageView(context);
             accountPage.bind(menuController, palette, motion, accountListener);
@@ -233,7 +237,14 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
         paddingH = (int) dp(20f);
         int innerWidth = width - paddingH * 2;
+        placeholderRect.setEmpty();
+        placeholderLayout = null;
+        placeholderTip1Layout = null;
+        placeholderTip2Layout = null;
         if (accountPage != null) {
+            noticeLayout = null;
+            noticeRect.setEmpty();
+            noticeCloseRect.setEmpty();
             accountPage.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(300f);
@@ -241,10 +252,6 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             setMeasuredDimension(width, contentHeight);
             return;
         }
-        placeholderRect.setEmpty();
-        placeholderLayout = null;
-        placeholderTip1Layout = null;
-        placeholderTip2Layout = null;
         int y = (int) dp(14f);
 
         noticeLayout = null;
