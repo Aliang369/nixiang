@@ -16,6 +16,9 @@ import com.starry.menu.model.MenuStateMachine;
 import com.starry.menu.ui.theme.StarTokens;
 
 public final class GlassSlider extends View {
+    private static final float TRACK_INSET = 12f;
+    private static final float THUMB_INSET = 18f;
+
     public interface Listener {
         void onValueChanging(GlassSlider view, double value);
         void onValueCommitted(GlassSlider view, double value);
@@ -93,8 +96,8 @@ public final class GlassSlider extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         if (item == null) return;
-        float left = dp(12f);
-        float right = getWidth() - dp(12f);
+        float left = dp(TRACK_INSET);
+        float right = getWidth() - dp(TRACK_INSET);
         float cy = getHeight() / 2f;
         float trackH = dp(8f);
         float top = cy - trackH / 2f;
@@ -116,7 +119,9 @@ public final class GlassSlider extends View {
             paint.setShader(null);
         }
 
-        float cx = left + (right - left) * p;
+        float thumbLeft = Math.min(dp(THUMB_INSET), getWidth() / 2f);
+        float thumbRight = Math.max(thumbLeft, getWidth() - dp(THUMB_INSET));
+        float cx = thumbLeft + (thumbRight - thumbLeft) * p;
         float thumbRadius = dp(12f);
         paint.setColor(StarTokens.alpha(accent, 0.16f));
         canvas.drawCircle(cx, cy, thumbRadius + dp(4f), paint);
@@ -169,8 +174,8 @@ public final class GlassSlider extends View {
     }
 
     private void updateFromX(float x) {
-        float left = dp(12f);
-        float right = getWidth() - dp(12f);
+        float left = Math.min(dp(THUMB_INSET), getWidth() / 2f);
+        float right = Math.max(left, getWidth() - dp(THUMB_INSET));
         float t = (x - left) / Math.max(1f, right - left);
         t = Math.max(0f, Math.min(1f, t));
         double raw = item.min() + t * (item.max() - item.min());
