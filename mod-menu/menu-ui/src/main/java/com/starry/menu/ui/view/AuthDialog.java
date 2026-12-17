@@ -39,6 +39,7 @@ import java.util.Arrays;
 public final class AuthDialog extends ViewGroup {
     public interface Listener {
         void onToast(String message, boolean success);
+        void onClosed();
     }
 
     public static final int MODE_LOGIN = 0;
@@ -214,6 +215,7 @@ public final class AuthDialog extends ViewGroup {
         showing = false;
         hideKeyboard();
         form.reset();
+        if (listener != null) listener.onClosed();
         if (!animated || !motionEnabled) {
             if (anim != null) { anim.cancel(); anim = null; }
             setAlpha(1f);
@@ -388,9 +390,6 @@ public final class AuthDialog extends ViewGroup {
     @Override
     protected void onDraw(Canvas canvas) {
         if (!showing) return;
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(0xFF030612, 0.66f));
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
         float radius = dp(22f);
         paint.setShader(null);
         paint.setColor(StarTokens.alpha(0xFF101B33, 0.96f));

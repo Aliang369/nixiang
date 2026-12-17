@@ -30,6 +30,7 @@ public final class TermsDialog extends ViewGroup {
         void onAgree();
         void onRefuse();
         void onOpenMoreGames();
+        void onClosed();
     }
 
     private static final int NONE = 0;
@@ -251,9 +252,16 @@ public final class TermsDialog extends ViewGroup {
         anim.start();
     }
 
+    public void dismissByUser() {
+        if (!showing) return;
+        dismiss(true);
+        if (listener != null) listener.onClosed();
+    }
+
     public boolean handleBack() {
         if (!showing) return false;
         dismiss(false);
+        if (listener != null) listener.onClosed();
         return true;
     }
 
@@ -689,7 +697,7 @@ public final class TermsDialog extends ViewGroup {
                     invalidate();
                     if (closeTouch.contains(x, y)) {
                         performClick();
-                        dismiss(true);
+                        dismissByUser();
                     }
                     return true;
                 }
@@ -706,7 +714,7 @@ public final class TermsDialog extends ViewGroup {
                 }
                 if (downOutside && !windowRect.contains(x, y)) {
                     downOutside = false;
-                    dismiss(true);
+                    dismissByUser();
                     return true;
                 }
                 downOutside = false;

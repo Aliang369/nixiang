@@ -27,6 +27,10 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         void onExitRequested();
     }
 
+    private static final int WINDOW_MAIN = 0;
+    private static final int WINDOW_TERMS = 1;
+    private static final int WINDOW_AUTH = 2;
+
     static final int LANDSCAPE_WIDTH = 2400;
     static final int LANDSCAPE_HEIGHT = 1080;
     static final int PORTRAIT_WIDTH = 1080;
@@ -43,6 +47,9 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     private MenuController controller;
     private Listener listener;
     private boolean open;
+    private int window = WINDOW_MAIN;
+    private boolean termsAccepted;
+    private boolean termsGate;
     private boolean motionEnabled = true;
     private ValueAnimator scrimAnim;
     private final Runnable hideTask = new Runnable() {
@@ -60,7 +67,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         scrim.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                close(true);
+                handleBackdropClick();
             }
         });
         panel = new MenuPanelView(context);
@@ -92,13 +99,13 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
 
             @Override
             public void onTermsRequested() {
-                termsDialog.show();
+                showTermsFromMenu();
             }
         }, this, this);
         termsDialog.bind(new TermsDialog.Listener() {
             @Override
             public void onAgree() {
-                toastHost.show(context.getString(R.string.terms_agreed_toast), MenuController.ToastTone.SUCCESS);
+                onTermsAgreed();
             }
 
             @Override
@@ -110,12 +117,22 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
             public void onOpenMoreGames() {
                 openMoreGames();
             }
+
+            @Override
+            public void onClosed() {
+                onTermsClosed();
+            }
         });
         termsDialog.setMotionEnabled(motionEnabled);
         authDialog.bind(menuController, new AuthDialog.Listener() {
             @Override
             public void onToast(String message, boolean success) {
                 toastHost.show(message, success ? MenuController.ToastTone.SUCCESS : MenuController.ToastTone.ERROR);
+            }
+
+            @Override
+            public void onClosed() {
+                onAuthClosed();
             }
         });
         authDialog.setMotionEnabled(motionEnabled);
@@ -131,34 +148,47 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         if (open) return;
         removeCallbacks(hideTask);
         open = true;
+        boolean gate = !termsAccepted;
+        termsGate = gate;
+        window = gate ? WINDOW_TERMS : WINDOW_MAIN;
         setVisibility(VISIBLE);
+        panel.setOpen(false, false);
         if (!animate || !motionEnabled) {
             scrim.setAlpha(1f);
-            panel.setOpen(true, false);
         } else {
-            scrim.setAlpha(0f);
-            if (scrimAnim != null) { scrimAnim.cancel(); scrimAnim = null; }
-            scrimAnim = ValueAnimator.ofFloat(0f, 1f);
-            scrimAnim.setDuration(320L);
-            scrimAnim.setInterpolator(new DecelerateInterpolator(1.4f));
-            scrimAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-                @Override
-                public void onAnimationUpdate(ValueAnimator animation) {
-                    scrim.setAlpha((Float) animation.getAnimatedValue());
-                }
-            });
-            scrimAnim.start();
-            panel.setOpen(true, true);
+            startScrimFadeIn();
+        }
+        if (gate) {
+            termsDialog.show();
+        } else {
+            panel.setOpen(true, animate);
         }
         if (listener != null) listener.onOpenChanged(true);
     }
 
+    private void startScrimFadeIn() {
+        scrim.setAlpha(0f);
+        if (scrimAnim != null) { scrimAnim.cancel(); scrimAnim = null; }
+        scrimAnim = ValueAnimator.ofFloat(0f, 1f);
+        scrimAnim.setDuration(320L);
+        scrimAnim.setInterpolator(new DecelerateInterpolator(1.4f));
+        scrimAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                scrim.setAlpha((Float) animation.getAnimatedValue());
+            }
+        });
+        scrimAnim.start();
+    }
+
     public void close(boolean animate) {
         if (!open) return;
+        open = false;
+        window = WINDOW_MAIN;
+        termsGate = false;
         if (confirmDialog.isShowing()) confirmDialog.dismiss(false);
         if (authDialog.isShowing()) authDialog.dismiss(false);
         if (termsDialog.isShowing()) termsDialog.dismiss(false);
-        open = false;
         removeCallbacks(hideTask);
         if (!animate || !motionEnabled) {
             scrim.setAlpha(0f);
@@ -179,6 +209,59 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
             postDelayed(hideTask, 300L);
         }
         if (listener != null) listener.onOpenChanged(false);
+    }
+
+    private void showTermsFromMenu() {
+        if (!open || window != WINDOW_MAIN) return;
+        termsGate = false;
+        window = WINDOW_TERMS;
+        panel.setOpen(false, false);
+        termsDialog.show();
+    }
+
+    private void onTermsAgreed() {
+        termsAccepted = true;
+        termsGate = false;
+        toastHost.show(context.getString(R.string.terms_agreed_toast), MenuController.ToastTone.SUCCESS);
+        restoreMainWindow();
+    }
+
+    private void onTermsClosed() {
+        if (!open || window != WINDOW_TERMS) return;
+        if (termsGate) {
+            termsGate = false;
+            close(true);
+        } else {
+            restoreMainWindow();
+        }
+    }
+
+    private void onAuthClosed() {
+        if (!open || window != WINDOW_AUTH) return;
+        restoreMainWindow();
+    }
+
+    private void restoreMainWindow() {
+        if (!open) return;
+        window = WINDOW_MAIN;
+        termsGate = false;
+        panel.setOpen(true, true);
+    }
+
+    private void handleBackdropClick() {
+        if (termsDialog.isShowing()) {
+            termsDialog.dismissByUser();
+            return;
+        }
+        if (authDialog.isShowing()) {
+            authDialog.dismiss(true);
+            return;
+        }
+        if (confirmDialog.isShowing()) {
+            confirmDialog.dismiss(false);
+            return;
+        }
+        close(true);
     }
 
     public boolean handleBack() {
@@ -278,6 +361,9 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     // AccountPageView.Listener
     @Override
     public void onOpenAuth(boolean registerMode) {
+        if (!open || window != WINDOW_MAIN) return;
+        window = WINDOW_AUTH;
+        panel.setOpen(false, false);
         authDialog.show(registerMode ? AuthDialog.MODE_REGISTER : AuthDialog.MODE_LOGIN);
     }
 
