@@ -19,8 +19,6 @@ import com.starry.menu.model.MenuManifest;
 import com.starry.menu.model.MenuPreferenceKeys;
 import com.starry.menu.model.MenuState;
 import com.starry.menu.model.MenuStateMachine;
-import com.starry.menu.model.MenuTab;
-import com.starry.menu.model.MenuTabIds;
 import com.starry.menu.ui.theme.GlassTier;
 
 import java.util.ArrayList;
@@ -219,41 +217,6 @@ public final class MenuController {
             value = draftValue(input);
         }
         invoke(item, value, item.actionId());
-    }
-
-    public int activeFeatureCount() {
-        int active = 0;
-        for (int t = 0; t < manifest.tabs().size(); t++) {
-            MenuTab tab = manifest.tabs().get(t);
-            if (!MenuTabIds.GAMEPLAY.equals(tab.id())) continue;
-            for (int s = 0; s < tab.sections().size(); s++) {
-                List<MenuItem> items = tab.sections().get(s).items();
-                for (int i = 0; i < items.size(); i++) {
-                    MenuItem item = items.get(i);
-                    Object v = machine.valueOf(item);
-                    if (item.type() == ItemType.TOGGLE && Boolean.TRUE.equals(v)) active++;
-                    if (item.type() == ItemType.SLIDER && v instanceof Number
-                            && ((Number) v).doubleValue() > item.min()) active++;
-                }
-            }
-        }
-        return active;
-    }
-
-    public int totalFeatureCount() {
-        int total = 0;
-        for (int t = 0; t < manifest.tabs().size(); t++) {
-            MenuTab tab = manifest.tabs().get(t);
-            if (!MenuTabIds.GAMEPLAY.equals(tab.id())) continue;
-            for (int s = 0; s < tab.sections().size(); s++) {
-                List<MenuItem> items = tab.sections().get(s).items();
-                for (int i = 0; i < items.size(); i++) {
-                    ItemType type = items.get(i).type();
-                    if (type == ItemType.TOGGLE || type == ItemType.SLIDER) total++;
-                }
-            }
-        }
-        return total;
     }
 
     private void invoke(final MenuItem item, final Object value, final String actionId) {

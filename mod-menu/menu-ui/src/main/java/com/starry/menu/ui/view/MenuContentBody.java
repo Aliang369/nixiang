@@ -1,16 +1,12 @@
 package com.starry.menu.ui.view;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.os.Build;
-import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -18,7 +14,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.model.ItemType;
 import com.starry.menu.model.MenuItem;
 import com.starry.menu.model.MenuSection;
@@ -27,7 +22,6 @@ import com.starry.menu.model.MenuTabIds;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.R;
 import com.starry.menu.ui.draw.StarIcons;
-import com.starry.menu.ui.draw.StarPaint;
 import com.starry.menu.ui.draw.TextLayouts;
 import com.starry.menu.ui.theme.AccentPalette;
 import com.starry.menu.ui.theme.StarTokens;
@@ -59,25 +53,17 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint eyebrowPaint;
-    private final TextPaint heroTitlePaint;
-    private final TextPaint heroMetaPaint;
-    private final TextPaint heroStrongPaint;
     private final TextPaint sectionPaint;
     private final TextPaint countPaint;
     private final TextPaint noticeTitlePaint;
     private final TextPaint noticeTextPaint;
     private final TextPaint placeholderTitlePaint;
     private final TextPaint placeholderDescPaint;
-    private final RectF heroRect = new RectF();
     private final RectF noticeRect = new RectF();
     private final RectF noticeCloseRect = new RectF();
     private final RectF placeholderRect = new RectF();
     private final RectF placeholderBorderRect = new RectF();
-    private final RectF artRect = new RectF();
     private final RectF iconRect = new RectF();
-    private final RectF scratch = new RectF();
-    private final Path clipPath = new Path();
     private final List<Slot> slots = new ArrayList<Slot>();
     private final List<Float> sectionHeaderTops = new ArrayList<Float>();
     private final List<String> sectionHeaderTitles = new ArrayList<String>();
@@ -93,8 +79,6 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private int paddingH;
     private StaticLayout noticeLayout;
     private StaticLayout placeholderLayout;
-    private float phase = 0.18f;
-    private ValueAnimator phaseAnim;
     private boolean noticePressed;
     private boolean portrait;
 
@@ -103,10 +87,6 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         this.context = context;
         density = com.starry.menu.ui.theme.StarTokens.DESIGN_DENSITY;
         setWillNotDraw(false);
-        eyebrowPaint = textPaint(StarTokens.alpha(0xFFDDD6FE, 0.72f), StarTokens.sp(context, 9.5f), StarTokens.MEDIUM);
-        heroTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 20f), StarTokens.BOLD);
-        heroMetaPaint = textPaint(StarTokens.INK_2, StarTokens.sp(context, 11f), StarTokens.SANS);
-        heroStrongPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 15f), StarTokens.BOLD);
         sectionPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 11f), StarTokens.MEDIUM);
         countPaint = textPaint(StarTokens.alpha(StarTokens.INK_2, 0.66f), StarTokens.sp(context, 9.5f), StarTokens.SANS);
         noticeTitlePaint = textPaint(0xFFFFF3F3, StarTokens.sp(context, 11f), StarTokens.MEDIUM);
@@ -179,7 +159,6 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             }
             sectionItemCounts.add(visibleCount);
         }
-        if (motion) startPhase(); else stopPhase();
         requestLayout();
         invalidate();
     }
@@ -206,37 +185,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         for (int i = 0; i < slots.size(); i++) {
             slots.get(i).card.setMotionEnabled(motion);
         }
-        if (motion) startPhase(); else stopPhase();
         invalidate();
-    }
-
-    private void startPhase() {
-        if (phaseAnim != null) return;
-        phaseAnim = ValueAnimator.ofFloat(0f, 1f);
-        phaseAnim.setDuration(9000L);
-        phaseAnim.setRepeatCount(ValueAnimator.INFINITE);
-        phaseAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator animation) {
-                phase = (Float) animation.getAnimatedValue();
-                invalidate();
-            }
-        });
-        phaseAnim.start();
-    }
-
-    private void stopPhase() {
-        if (phaseAnim != null) {
-            phaseAnim.cancel();
-            phaseAnim = null;
-        }
-        phase = 0.18f;
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        super.onDetachedFromWindow();
-        stopPhase();
     }
 
     @Override
@@ -257,16 +206,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         int innerWidth = width - paddingH * 2;
         placeholderRect.setEmpty();
         placeholderLayout = null;
-        int y;
-        if (tab != null && MenuTabIds.GAMEPLAY.equals(tab.id())) {
-            heroRect.setEmpty();
-            y = (int) dp(14f);
-        } else {
-            y = (int) dp(3f);
-            float heroHeight = dp(122f);
-            heroRect.set(paddingH, y, width - paddingH, y + heroHeight);
-            y = (int) heroRect.bottom + (int) dp(14f);
-        }
+        int y = (int) dp(14f);
 
         noticeLayout = null;
         noticeCloseRect.setEmpty();
@@ -366,7 +306,6 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     @Override
     protected void onDraw(Canvas canvas) {
         if (controller == null || tab == null) return;
-        if (!heroRect.isEmpty()) drawHero(canvas);
         drawNotice(canvas);
         if (!placeholderRect.isEmpty()) drawPlaceholder(canvas);
         drawSections(canvas);
@@ -427,150 +366,6 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
                 canvas.drawText(line, 0, line.length(), cx - lineWidth / 2f,
                         descTop + placeholderLayout.getLineBaseline(i), placeholderDescPaint);
             }
-        }
-    }
-
-    private void drawHero(Canvas canvas) {
-        float radius = dp(28f);
-        canvas.save();
-        clipPath.reset();
-        clipPath.addRoundRect(heroRect, radius, radius, Path.Direction.CW);
-        canvas.clipPath(clipPath);
-        paint.setShader(null);
-        paint.setColor(StarTokens.alpha(accent.accent, 0.16f));
-        canvas.drawRect(heroRect, paint);
-        paint.setAlpha(255);
-        paint.setShader(new LinearGradient(heroRect.left, heroRect.top, heroRect.right, heroRect.bottom,
-                new int[] { StarTokens.alpha(accent.accent, 0.30f),
-                        StarTokens.alpha(StarTokens.AURORA_CYAN, 0.12f),
-                        StarTokens.alpha(StarTokens.AURORA_PINK, 0.10f),
-                        StarTokens.alpha(StarTokens.AURORA_GOLD, 0.06f) },
-                new float[] { 0f, 0.42f, 0.72f, 1f }, Shader.TileMode.CLAMP));
-        canvas.drawRect(heroRect, paint);
-        paint.setShader(null);
-        float drift = (float) Math.sin(phase * Math.PI * 2f) * dp(8f);
-        float glowR = dp(96f);
-        float glowCx = heroRect.right - dp(48f) + drift;
-        float glowCy = heroRect.top + dp(10f);
-        paint.setAlpha(255);
-        paint.setShader(new RadialGradient(glowCx, glowCy, glowR,
-                new int[] { StarTokens.alpha(accent.bright, 0.22f), 0x00FFFFFF },
-                new float[] { 0f, 1f }, Shader.TileMode.CLAMP));
-        canvas.drawCircle(glowCx, glowCy, glowR, paint);
-        paint.setShader(null);
-        float bandX = heroRect.left - heroRect.width() * 0.45f + phase * heroRect.width() * 1.9f;
-        float bandW = heroRect.width() * 0.36f;
-        int sweepAlpha = (int) (Math.sin(phase * Math.PI) * 34f);
-        paint.setAlpha(255);
-        paint.setShader(new LinearGradient(bandX, heroRect.top, bandX + bandW, heroRect.bottom,
-                new int[] { 0x00FFFFFF, StarTokens.alpha(0xFFFFFFFF, sweepAlpha / 255f), 0x00FFFFFF },
-                new float[] { 0f, 0.5f, 1f }, Shader.TileMode.CLAMP));
-        canvas.drawRect(heroRect, paint);
-        paint.setShader(null);
-        canvas.restore();
-        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.45f));
-        canvas.drawRoundRect(heroRect, radius, radius, borderPaint);
-        float artRadius = dp(34f);
-        float artCx = heroRect.right - dp(46f);
-        float artCy = heroRect.centerY() - dp(1f);
-        artRect.set(artCx - artRadius, artCy - artRadius, artCx + artRadius, artCy + artRadius);
-        paint.setAlpha(255);
-        paint.setShader(new RadialGradient(artCx - artRadius * 0.25f, artCy - artRadius * 0.3f, artRadius * 1.5f,
-                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.26f), StarTokens.alpha(accent.bright, 0.13f),
-                        StarTokens.alpha(accent.accent, 0.05f) },
-                new float[] { 0f, 0.42f, 0.78f }, Shader.TileMode.CLAMP));
-        canvas.drawCircle(artCx, artCy, artRadius, paint);
-        paint.setShader(null);
-        borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.15f));
-        canvas.drawCircle(artCx, artCy, artRadius, borderPaint);
-
-        float ringScale = 1f;
-        float angle = phase * 360f;
-        canvas.save();
-        canvas.rotate(angle, artCx, artCy);
-        scratch.set(artCx - dp(34f) * ringScale, artCy - dp(13.5f) * ringScale,
-                artCx + dp(34f) * ringScale, artCy + dp(13.5f) * ringScale);
-        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.55f));
-        canvas.drawOval(scratch, borderPaint);
-        canvas.restore();
-        canvas.save();
-        canvas.rotate(-angle * 0.7f + 44f, artCx, artCy);
-        scratch.set(artCx - dp(28.5f) * ringScale, artCy - dp(11f) * ringScale,
-                artCx + dp(28.5f) * ringScale, artCy + dp(11f) * ringScale);
-        borderPaint.setColor(StarTokens.alpha(StarTokens.AURORA_CYAN, 0.38f));
-        canvas.drawOval(scratch, borderPaint);
-        canvas.restore();
-
-        String heroIcon = "star";
-        if (MenuTabIds.ACCOUNT.equals(tab.id())) heroIcon = "crown";
-        else if (MenuTabIds.WORKSHOP.equals(tab.id())) heroIcon = "sparkle";
-        else if (MenuTabIds.PREFERENCES.equals(tab.id())) heroIcon = "palette";
-        else if (MenuTabIds.TERMS.equals(tab.id())) heroIcon = "book";
-        float pulse = 1f + 0.05f * (float) Math.sin(phase * Math.PI * 2f);
-        float iconSize = dp(34f) * pulse;
-        iconRect.set(artCx - iconSize / 2f, artCy - iconSize / 2f, artCx + iconSize / 2f, artCy + iconSize / 2f);
-        StarIcons.draw(canvas, heroIcon, iconRect, 0xFFFFFFFF, iconStroke, iconFill);
-        paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.85f));
-        canvas.drawCircle(artCx + dp(20f), artCy - dp(22f), dp(2f), paint);
-
-        eyebrowPaint.setTextSize(StarTokens.sp(context, 9.5f));
-        heroTitlePaint.setTextSize(StarTokens.sp(context, 20f));
-        heroMetaPaint.setTextSize(StarTokens.sp(context, 11f));
-        heroStrongPaint.setTextSize(StarTokens.sp(context, 15f));
-
-        float left = heroRect.left + dp(17f);
-        float textRight = artRect.left - dp(8f);
-        String eyebrow;
-        String title;
-        String meta;
-        int active = 0;
-        int total = 0;
-        if (MenuTabIds.ACCOUNT.equals(tab.id())) {
-            eyebrow = context.getString(R.string.menu_hero_eyebrow_account);
-            AccountSnapshot account = controller.account();
-            title = account == null ? "" : account.nickname();
-            meta = context.getString(R.string.menu_hero_account_meta,
-                    account == null ? "—" : account.uid());
-        } else if (MenuTabIds.PREFERENCES.equals(tab.id())) {
-            eyebrow = context.getString(R.string.menu_hero_eyebrow_preferences);
-            title = context.getString(R.string.menu_hero_prefs_title);
-            meta = context.getString(R.string.menu_hero_prefs_meta);
-        } else if (MenuTabIds.WORKSHOP.equals(tab.id())) {
-            eyebrow = context.getString(R.string.menu_hero_eyebrow_workshop);
-            title = context.getString(R.string.menu_hero_workshop_title);
-            meta = context.getString(R.string.menu_hero_workshop_meta);
-        } else if (MenuTabIds.TERMS.equals(tab.id())) {
-            eyebrow = context.getString(R.string.menu_hero_eyebrow_terms);
-            title = context.getString(R.string.menu_hero_terms_title);
-            meta = context.getString(R.string.menu_hero_terms_meta);
-        } else {
-            eyebrow = context.getString(R.string.menu_hero_eyebrow_gameplay);
-            title = controller.profileName();
-            if (title == null || title.trim().isEmpty()) title = tab.label();
-            active = controller.activeFeatureCount();
-            total = controller.totalFeatureCount();
-            meta = context.getString(R.string.menu_active_count, active, total);
-        }
-        float eyebrowTop = heroRect.top + dp(24f);
-        canvas.drawText(eyebrow, left, eyebrowTop - eyebrowPaint.ascent(), eyebrowPaint);
-        float titleTop = eyebrowTop + dp(16f);
-        float maxTitle = Math.max(dp(40f), textRight - left);
-        CharSequence titleText = TextUtils.ellipsize(title, heroTitlePaint, maxTitle, TextUtils.TruncateAt.END);
-        canvas.drawText(titleText, 0, titleText.length(), left, titleTop - heroTitlePaint.ascent(), heroTitlePaint);
-        float metaTop = titleTop + dp(28f);
-        if (MenuTabIds.GAMEPLAY.equals(tab.id()) && total > 0) {
-            String strong = String.valueOf(active);
-            float strongWidth = heroStrongPaint.measureText(strong);
-            float strongBaseline = metaTop - heroStrongPaint.ascent();
-            canvas.drawText(strong, left, strongBaseline, heroStrongPaint);
-            String rest = context.getString(R.string.menu_active_suffix, total);
-            CharSequence restText = TextUtils.ellipsize(rest, heroMetaPaint,
-                    Math.max(dp(20f), maxTitle - strongWidth - dp(4f)), TextUtils.TruncateAt.END);
-            canvas.drawText(restText, 0, restText.length(), left + strongWidth + dp(4f),
-                    metaTop - heroMetaPaint.ascent(), heroMetaPaint);
-        } else {
-            CharSequence metaText = TextUtils.ellipsize(meta, heroMetaPaint, maxTitle, TextUtils.TruncateAt.END);
-            canvas.drawText(metaText, 0, metaText.length(), left, metaTop - heroMetaPaint.ascent(), heroMetaPaint);
         }
     }
 
