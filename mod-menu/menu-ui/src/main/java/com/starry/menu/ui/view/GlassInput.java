@@ -1,5 +1,6 @@
 package com.starry.menu.ui.view;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -8,7 +9,9 @@ import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.EditText;
 
 import com.starry.menu.ui.theme.StarTokens;
@@ -25,8 +28,11 @@ public final class GlassInput extends EditText {
     private final float density;
     private int accent = StarTokens.BRAND;
     private boolean interactive = true;
+    private boolean motionEnabled = true;
     private boolean internalChange;
     private Listener listener;
+    private float focusPulse = 0f;
+    private ValueAnimator focusPulseAnim;
 
     public GlassInput(Context context) {
         super(context);
@@ -61,6 +67,7 @@ public final class GlassInput extends EditText {
             @Override
             public void onFocusChange(android.view.View v, boolean hasFocus) {
                 invalidate();
+                updateFocusPulse();
                 if (listener != null) listener.onFocusChanged(GlassInput.this, hasFocus);
             }
         });
@@ -72,6 +79,13 @@ public final class GlassInput extends EditText {
 
     public void setAccent(int value) {
         accent = value;
+        invalidate();
+    }
+
+    public void setMotionEnabled(boolean value) {
+        if (motionEnabled == value) return;
+        motionEnabled = value;
+        updateFocusPulse();
         invalidate();
     }
 
@@ -96,7 +110,63 @@ public final class GlassInput extends EditText {
         setFocusable(value);
         setFocusableInTouchMode(value);
         setAlpha(value ? 1f : 0.55f);
+        updateFocusPulse();
         invalidate();
+    }
+
+    private void updateFocusPulse() {
+        boolean should = motionEnabled && interactive && isAttachedToWindow() && isShown()
+                && getWindowVisibility() == VISIBLE && isFocused();
+        if (should) startFocusPulse(); else stopFocusPulse();
+    }
+
+    private void startFocusPulse() {
+        if (focusPulseAnim != null) return;
+        focusPulseAnim = ValueAnimator.ofFloat(0f, 1f);
+        focusPulseAnim.setDuration(1800L);
+        focusPulseAnim.setRepeatCount(ValueAnimator.INFINITE);
+        focusPulseAnim.setRepeatMode(ValueAnimator.REVERSE);
+        focusPulseAnim.setInterpolator(new AccelerateDecelerateInterpolator());
+        focusPulseAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                focusPulse = (Float) animation.getAnimatedValue();
+                invalidate();
+            }
+        });
+        focusPulseAnim.start();
+    }
+
+    private void stopFocusPulse() {
+        if (focusPulseAnim != null) {
+            focusPulseAnim.cancel();
+            focusPulseAnim = null;
+        }
+        focusPulse = 0f;
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        updateFocusPulse();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        stopFocusPulse();
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        updateFocusPulse();
+    }
+
+    @Override
+    public void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        updateFocusPulse();
     }
 
     @Override
@@ -115,11 +185,12 @@ public final class GlassInput extends EditText {
         paint.setColor(isFocused() ? StarTokens.alpha(0xFF0B0C28, 0.44f) : StarTokens.alpha(0xFF07091D, 0.28f));
         canvas.drawRoundRect(rect, radius, radius, paint);
         if (isFocused()) {
+            float pulse = focusPulseAnim != null ? focusPulse : 0f;
             border.setStrokeWidth(dp(3f));
-            border.setColor(StarTokens.alpha(accent, 0.13f));
+            border.setColor(StarTokens.alpha(accent, 0.13f + 0.12f * pulse));
             canvas.drawRoundRect(rect, radius, radius, border);
             border.setStrokeWidth(dp(1f));
-            border.setColor(StarTokens.alpha(accent, 0.55f));
+            border.setColor(StarTokens.alpha(accent, 0.55f + 0.35f * pulse));
         } else {
             border.setStrokeWidth(dp(1f));
             border.setColor(StarTokens.alpha(0xFFFFFFFF, 0.13f));

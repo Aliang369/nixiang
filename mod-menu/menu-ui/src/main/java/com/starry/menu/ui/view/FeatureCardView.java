@@ -16,6 +16,7 @@ import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 
 import com.starry.menu.model.ItemStatus;
@@ -67,6 +68,8 @@ public final class FeatureCardView extends ViewGroup {
     private boolean pressed;
     private float sweep = 0f;
     private ValueAnimator sweepAnim;
+    private float activePulse = 0f;
+    private ValueAnimator activePulseAnim;
     private double sliderDisplay;
     private boolean downInside;
 
@@ -143,6 +146,7 @@ public final class FeatureCardView extends ViewGroup {
         } else if (type == ItemType.INPUT) {
             GlassInput input = new GlassInput(context);
             input.setAccent(accent.accent);
+            input.setMotionEnabled(motion);
             input.setHint(menuItem.placeholder());
             input.setMaxLength(menuItem.maxLength());
             input.setFieldValue(controller.draftValue(menuItem));
@@ -205,11 +209,13 @@ public final class FeatureCardView extends ViewGroup {
         motionEnabled = value;
         if (control instanceof GlassSwitch) ((GlassSwitch) control).setMotionEnabled(value);
         if (control instanceof SegmentedControl) ((SegmentedControl) control).setMotionEnabled(value);
+        if (control instanceof GlassInput) ((GlassInput) control).setMotionEnabled(value);
         if (!value) {
             if (sweepAnim != null) { sweepAnim.cancel(); sweepAnim = null; }
             sweep = 0f;
             pressed = false;
         }
+        updateActivePulse();
         invalidate();
     }
 
@@ -252,8 +258,40 @@ public final class FeatureCardView extends ViewGroup {
             inputActionButton.setBusy(controller.isBusy(inputAction.id()));
             inputActionButton.setInteractive(controller.isAvailable(inputAction));
         }
+        updateActivePulse();
         firstBind = false;
         invalidate();
+    }
+
+    private void updateActivePulse() {
+        boolean should = motionEnabled && isAttachedToWindow() && isShown()
+                && available && !busy && !isStatusError() && isActive();
+        if (should) startActivePulse(); else stopActivePulse();
+    }
+
+    private void startActivePulse() {
+        if (activePulseAnim != null) return;
+        activePulseAnim = ValueAnimator.ofFloat(0f, 1f);
+        activePulseAnim.setDuration(1800L);
+        activePulseAnim.setRepeatCount(ValueAnimator.INFINITE);
+        activePulseAnim.setRepeatMode(ValueAnimator.REVERSE);
+        activePulseAnim.setInterpolator(new AccelerateDecelerateInterpolator());
+        activePulseAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                activePulse = (Float) animation.getAnimatedValue();
+                invalidate();
+            }
+        });
+        activePulseAnim.start();
+    }
+
+    private void stopActivePulse() {
+        if (activePulseAnim != null) {
+            activePulseAnim.cancel();
+            activePulseAnim = null;
+        }
+        activePulse = 0f;
     }
 
     private double valueAsDouble(Object value) {
@@ -518,7 +556,10 @@ public final class FeatureCardView extends ViewGroup {
 
         if (error) {
             borderPaint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.60f));
-        } else if (active || busy) {
+        } else if (active) {
+            float alpha = activePulseAnim != null ? 0.46f + 0.28f * activePulse : 0.58f;
+            borderPaint.setColor(StarTokens.alpha(accent.bright, alpha));
+        } else if (busy) {
             borderPaint.setColor(StarTokens.alpha(accent.bright, 0.58f));
         } else {
             borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.13f));
@@ -650,9 +691,22 @@ public final class FeatureCardView extends ViewGroup {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        updateActivePulse();
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        stopActivePulse();
         if (sweepAnim != null) { sweepAnim.cancel(); sweepAnim = null; }
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        updateActivePulse();
     }
 
     private static final class StarTokensText {

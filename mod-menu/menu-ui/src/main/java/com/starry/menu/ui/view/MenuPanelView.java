@@ -5,13 +5,17 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.SweepGradient;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.LinearInterpolator;
 
 import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.model.MenuManifest;
@@ -39,6 +43,7 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF panelRect = new RectF();
     private final Path clipPath = new Path();
+    private final Matrix borderMatrix = new Matrix();
     private final SidebarView sidebar;
     private final MenuMainView main;
     private MenuController controller;
@@ -49,6 +54,16 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
     private GlassTier tier = GlassTier.STANDARD;
     private boolean motionEnabled = true;
     private ValueAnimator openAnim;
+    private ValueAnimator borderFlowAnim;
+    private SweepGradient borderFlowShader;
+    private int flowColor0;
+    private int flowColor1;
+    private int flowColor2;
+    private int flowColor3;
+    private int flowCenterX;
+    private int flowCenterY;
+    private float borderPhase = 0f;
+    private boolean panelOpen = false;
     private float openT = 1f;
     private int panelRadiusPx;
     private int sidebarWidthPx;
@@ -152,6 +167,8 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         motionEnabled = motion;
         sidebar.setMotionEnabled(motion);
         main.setMotionEnabled(motion);
+        if (!motion) stopBorderFlow();
+        else if (panelOpen) startBorderFlow();
         invalidate();
     }
 
@@ -161,7 +178,13 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
 
     public void setOpen(boolean open, boolean animate) {
         if (openAnim != null) { openAnim.cancel(); openAnim = null; }
-        if (open) setVisibility(VISIBLE);
+        panelOpen = open;
+        if (open) {
+            setVisibility(VISIBLE);
+            startBorderFlow();
+        } else {
+            stopBorderFlow();
+        }
         if (!animate || !motionEnabled) {
             openT = open ? 1f : 0f;
             applyOpenTransform();
@@ -203,6 +226,7 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         super.onAttachedToWindow();
         attached = true;
         scheduleBlurCapture();
+        if (panelOpen) startBorderFlow();
     }
 
     @Override
@@ -211,6 +235,46 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         attached = false;
         removeCallbacks(captureTask);
         if (openAnim != null) { openAnim.cancel(); openAnim = null; }
+        stopBorderFlow();
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        if (visibility == VISIBLE && panelOpen) startBorderFlow();
+        else stopBorderFlow();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE && panelOpen) startBorderFlow();
+        else stopBorderFlow();
+    }
+
+    private void startBorderFlow() {
+        if (!motionEnabled || !panelOpen || !attached || !isShown()) return;
+        if (borderFlowAnim != null) return;
+        borderFlowAnim = ValueAnimator.ofFloat(0f, 1f);
+        borderFlowAnim.setDuration(12000L);
+        borderFlowAnim.setRepeatCount(ValueAnimator.INFINITE);
+        borderFlowAnim.setInterpolator(new LinearInterpolator());
+        borderFlowAnim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                borderPhase = (Float) animation.getAnimatedValue();
+                invalidate();
+            }
+        });
+        borderFlowAnim.start();
+    }
+
+    private void stopBorderFlow() {
+        if (borderFlowAnim != null) {
+            borderFlowAnim.cancel();
+            borderFlowAnim = null;
+        }
+        borderPhase = 0f;
     }
 
     private void scheduleBlurCapture() {
@@ -319,10 +383,40 @@ public final class MenuPanelView extends ViewGroup implements SidebarView.Listen
         float inset = dp(0.75f);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1.5f));
-        borderPaint.setColor(StarTokens.alpha(accentColor, Math.min(1f, 0.62f * tier.highlightScale)));
+        float borderAlpha = Math.min(1f, 0.62f * tier.highlightScale);
+        if (motionEnabled && borderFlowAnim != null) {
+            int bright = StarTokens.mix(accentColor, 0xFFFFFFFF, 0.42f);
+            int cyan = StarTokens.mix(accentColor, StarTokens.AURORA_CYAN, 0.55f);
+            int pink = StarTokens.mix(accentColor, StarTokens.AURORA_PINK, 0.38f);
+            int c0 = StarTokens.alpha(accentColor, borderAlpha);
+            int c1 = StarTokens.alpha(bright, Math.min(1f, borderAlpha + 0.12f));
+            int c2 = StarTokens.alpha(cyan, Math.min(1f, borderAlpha + 0.04f));
+            int c3 = StarTokens.alpha(pink, Math.max(0.16f, borderAlpha - 0.08f));
+            int cx = Math.round(panelRect.centerX());
+            int cy = Math.round(panelRect.centerY());
+            if (borderFlowShader == null || flowColor0 != c0 || flowColor1 != c1
+                    || flowColor2 != c2 || flowColor3 != c3 || flowCenterX != cx || flowCenterY != cy) {
+                borderFlowShader = new SweepGradient(cx, cy,
+                        new int[] { c0, c1, c2, c3, c0 },
+                        new float[] { 0f, 0.28f, 0.50f, 0.76f, 1f });
+                flowColor0 = c0;
+                flowColor1 = c1;
+                flowColor2 = c2;
+                flowColor3 = c3;
+                flowCenterX = cx;
+                flowCenterY = cy;
+            }
+            borderMatrix.setRotate(borderPhase * 360f, cx, cy);
+            borderFlowShader.setLocalMatrix(borderMatrix);
+            borderPaint.setShader(borderFlowShader);
+        } else {
+            borderPaint.setShader(null);
+            borderPaint.setColor(StarTokens.alpha(accentColor, borderAlpha));
+        }
         canvas.drawRoundRect(panelRect.left + inset, panelRect.top + inset,
                 panelRect.right - inset, panelRect.bottom - inset,
                 panelRadiusPx - inset, panelRadiusPx - inset, borderPaint);
+        borderPaint.setShader(null);
     }
 
     @Override
