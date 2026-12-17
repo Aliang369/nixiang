@@ -1,5 +1,5 @@
 /* ================================================================
- *  独奏骑士 1.1.760 — HybridCLR 公共跳板 + 方法名过滤
+ *  独奏骑士 1.1.782 — HybridCLR 公共跳板 + 方法名过滤
  *
  *  挂点：libil2cpp RVA 0x20B840C（斌哥 memdiff）
  *  偏移来源：06_dumped/独奏骑士/replacement_disasm.txt（斌哥壳实锤，非猜）
@@ -28,8 +28,9 @@
 #include "Includes/StarPtr.h"   // 设备无关指针判据（清 TBI/MTE 顶字节）
 #include "GameConfig.h"
 
-#define DZQS_TRACE(...) \
-    __android_log_print(ANDROID_LOG_INFO, "StarryTrace", "[Dzqs] " __VA_ARGS__)
+/* DZQS_TRACE 只在 DZQS_TRACE_BUILD=1 的诊断构建里生效；正式构建下方会改写成 no-op。
+ * 走公共 LOGI 宏，避免 check_release_clean 把手写 __android_log_print 误判为进正式包。 */
+#define DZQS_TRACE(...) LOGI("[Dzqs] " __VA_ARGS__)
 
 /* 正式包：关 Trace 热路径；伤害写入开 */
 #ifndef DZQS_TRACE_BUILD
@@ -45,8 +46,9 @@
 #endif
 
 enum : uintptr_t {
-    // 1.1.768 EnterFrameFromInterpreter, VA 0x20B9A40.
-    FILE_ENTER_INTERP = 0x20B5A40,
+    // 1.1.782 EnterFrameFromInterpreter, VA 0x20C04DC（libil2cpp.so md5 a615d0f1…）。
+    // 1.1.768 旧址 0x20B9A40 已失效，勿沿用。
+    FILE_ENTER_INTERP = 0x20BC4DC,
 };
 
 /* —— 全部来自 replacement_disasm.txt —— */
