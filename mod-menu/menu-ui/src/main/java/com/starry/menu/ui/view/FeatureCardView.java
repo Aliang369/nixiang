@@ -342,7 +342,7 @@ public final class FeatureCardView extends ViewGroup {
             descLayout = null;
             return;
         }
-        descLayout = TextLayouts.build(text, descPaint, textWidth, 2, 1.18f);
+        descLayout = TextLayouts.build(text, descPaint, textWidth, 1, 1.18f);
     }
 
     private float statusHeight() {

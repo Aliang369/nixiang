@@ -95,15 +95,6 @@ public final class StarlightCatalog {
                                 .description(c.getString(R.string.resources_auto_collect_desc))
                                 .defaultValue(Boolean.FALSE)
                                 .build(),
-                        MenuItem.builder("resources.syncTiming", ItemType.CHOICE)
-                                .actionId("gameplay.resources.syncTiming")
-                                .label(c.getString(R.string.resources_sync_timing_label))
-                                .description(c.getString(R.string.resources_sync_timing_desc))
-                                .option("immediate", c.getString(R.string.sync_timing_immediate))
-                                .option("nextWave", c.getString(R.string.sync_timing_next_wave))
-                                .option("restart", c.getString(R.string.sync_timing_restart))
-                                .defaultValue("immediate")
-                                .build(),
                         MenuItem.builder("gameplay.customInput", ItemType.INPUT)
                                 .label(c.getString(R.string.gameplay_custom_input_label))
                                 .description(c.getString(R.string.gameplay_custom_input_desc))

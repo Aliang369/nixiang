@@ -51,11 +51,6 @@
     <string name="resources_infinite_coins_desc">消费后不会扣减金币数量</string>
     <string name="resources_auto_collect_label">自动拾取</string>
     <string name="resources_auto_collect_desc">自动收集地图上的掉落物</string>
-    <string name="resources_sync_timing_label">生效时机</string>
-    <string name="resources_sync_timing_desc">功能变更从哪一刻开始生效</string>
-    <string name="sync_timing_immediate">立即生效</string>
-    <string name="sync_timing_next_wave">下一波</string>
-    <string name="sync_timing_restart">重新开始</string>
     <string name="gameplay_custom_input_label">自定义参数</string>
     <string name="gameplay_custom_input_desc">输入自定义参数，点击右上角按钮保存到本地配置</string>
     <string name="gameplay_custom_input_placeholder">输入参数内容</string>
