@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-18T19:15:40+00:00",
+  "game": "光阴之外",
+  "version": "1.0.5",
+  "package": "com.shbq.gyzw.ppyx",
+  "pipeline_state": "04_scripts/光阴之外/pipeline.json",
+  "pipeline_status": {
+    "check_apk": "done",
+    "guard_core": "done",
+    "build_bootstrap": "done",
+    "build_payload": "done",
+    "pack_payload": "done",
+    "assemble": "done",
+    "device_ready": "done",
+    "install": "done",
+    "archive": "done"
+  },
+  "source_commit": "3c40232d2868e7ce3cccb0a2a467b51f50b0658e",
+  "source_tree": "58fb8c5e2dad0493f4aaa18447855a3833930b77",
+  "apk": {
+    "path": "08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk",
+    "available": true,
+    "size": 587036197,
+    "md5": "cf7eadc6437ac74a3a7c94fa5a36494d",
+    "sha256": "543e1d57e6c3ed6d2269d93dbe2dd9546fef79af0bddf4ee98bb6cca63a3258e"
+  },
+  "artifacts": [
+    {
+      "stage": "guard_core",
+      "path": "mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json",
+      "recorded_md5": "7dffc4b08574f204748f78bfbc9c2077",
+      "available": true,
+      "current_md5": "7dffc4b08574f204748f78bfbc9c2077",
+      "current_sha256": "e5c6ac7d4d4f8ca59908feb91653643acf991b373017fe51b3420a40ecf85ffd",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "guard_core",
+      "path": "mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h",
+      "recorded_md5": "d83f16a49c9d24b7d36c289a561cef3b",
+      "available": true,
+      "current_md5": "d83f16a49c9d24b7d36c289a561cef3b",
+      "current_sha256": "676c59f17aa87b10ae8bd926a99858b69a67644e1e81f5e8c9fd3542a7030f43",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_bootstrap",
+      "path": "mod-menu/mod-menu-games/gyzw/build/bootstrap/classes5.dex",
+      "recorded_md5": "98bac691dfd3c940b43161c8b39f9532",
+      "available": true,
+      "current_md5": "98bac691dfd3c940b43161c8b39f9532",
+      "current_sha256": "4cbe3e885b900e209e32a5c523dc0d18c6cc84270d6ae7c9a01b8231abcdbc94",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/payload/menu.apk",
+      "recorded_md5": "6409da624824dcf21d192ca9fbc4ee6d",
+      "available": true,
+      "current_md5": "6409da624824dcf21d192ca9fbc4ee6d",
+      "current_sha256": "44d5fa04290addc8169d66d50470be1b157749a5860198c13e6898fd86c10a7b",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so",
+      "recorded_md5": "26e4f4761e9cf7d30a064009f301242b",
+      "available": true,
+      "current_md5": "26e4f4761e9cf7d30a064009f301242b",
+      "current_sha256": "87da8018baec5c31ab2bb2e575f2914122bf0f9e7e9e9c901193eb6350621307",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so",
+      "recorded_md5": "3890162eab68d18eec2b2f0fa2ca31be",
+      "available": true,
+      "current_md5": "3890162eab68d18eec2b2f0fa2ca31be",
+      "current_sha256": "8259db97350231844bb5416aea4e3eb36588a5d75c834fb1dd6807f43a6b5e71",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "pack_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin",
+      "recorded_md5": "89cd0a3906e49607258eae64210acbac",
+      "available": true,
+      "current_md5": "89cd0a3906e49607258eae64210acbac",
+      "current_sha256": "bd5f28b326669f4019947abadf868b573807a2eacde2d279310cf3f45c58d2c7",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "assemble",
+      "path": "08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk",
+      "recorded_md5": "cf7eadc6437ac74a3a7c94fa5a36494d",
+      "available": true,
+      "current_md5": "cf7eadc6437ac74a3a7c94fa5a36494d",
+      "current_sha256": "543e1d57e6c3ed6d2269d93dbe2dd9546fef79af0bddf4ee98bb6cca63a3258e",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "device_ready",
+      "path": "04_scripts/光阴之外/.device_serial",
+      "recorded_md5": "3e4571c14722b029184fcec22c987b65",
+      "available": true,
+      "current_md5": "3e4571c14722b029184fcec22c987b65",
+      "current_sha256": "0115c661660f4cd9f62719a1c0f968c833c3295da9713cc8b6d915f739be272e",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "04_scripts/光阴之外/.install_ok",
+      "recorded_md5": "6590392ace6a4bc058bb4a049013f9cf",
+      "available": true,
+      "current_md5": "6590392ace6a4bc058bb4a049013f9cf",
+      "current_sha256": "07fb9ebbf448c5744bcd62e88c3ca6546bbb418642c50a20f9623d9341cfefde",
+      "matches_recorded_md5": true
+    }
+  ],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
