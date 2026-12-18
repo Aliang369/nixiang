@@ -1,0 +1,33 @@
+{
+  "captured_at": "2026-12-18",
+  "source": "emulator-5554 /data/data/com.shbq.gyzw.ppyx/files/remotePath (tar, unmodified)",
+  "version": "0.0.0.37",
+  "files": 4918,
+  "bytes": 123075070,
+  "manifest": {
+    "file": "project.manifest",
+    "size": 4227840,
+    "md5": "84f54af57821ff38fa6c419e30741af9",
+    "sha256": "22efa34815c1440e8218a74afb376dc9a31aad6cd524b1cb5b0dada9f14faec5",
+    "assets": 24068,
+    "downloadState2": 4916,
+    "downloadState2_verify": "all md5+size match"
+  },
+  "key_files": {
+    "assets/script/index.jsc": {
+      "size": 2139688,
+      "md5": "b5058d823507f3a82e1a67d383088088"
+    },
+    "src/cocos2d-jsb.jsc": {
+      "size": 293308,
+      "md5": "19798babe961f980ec3b114fbde96441"
+    },
+    "src/assets/script/core/framework/proto/autogen/protobufGame.jsc": {
+      "size": 77252,
+      "md5": "91a35ae7f319cae69f453f87354436e9"
+    }
+  },
+  "cdn_version_manifest_same_version": true,
+  "cdn_project_manifest_same_assets": true,
+  "apk_embedded_manifest_version": "0.0.0.24"
+}
