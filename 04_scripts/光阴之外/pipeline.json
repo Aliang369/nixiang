@@ -97,10 +97,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:09:06",
+      "done_at": "2026-12-19 03:19:44",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk": {
-          "md5": "6409da624824dcf21d192ca9fbc4ee6d"
+          "md5": "5797de574a952f5bdb2581f6af2a7367"
         },
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so": {
           "md5": "26e4f4761e9cf7d30a064009f301242b"
@@ -124,14 +124,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:09:09",
+      "done_at": "2026-12-19 03:19:46",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin": {
-          "md5": "89cd0a3906e49607258eae64210acbac"
+          "md5": "a3c208f321626f327a40deae41e90e12"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk": "6409da624824dcf21d192ca9fbc4ee6d",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk": "5797de574a952f5bdb2581f6af2a7367",
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so": "26e4f4761e9cf7d30a064009f301242b",
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so": "3890162eab68d18eec2b2f0fa2ca31be"
       }
@@ -151,15 +151,15 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:10:12",
+      "done_at": "2026-12-19 03:20:47",
       "artifacts": {
         "E:/nixiang/08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk": {
-          "md5": "cf7eadc6437ac74a3a7c94fa5a36494d"
+          "md5": "7525ca4e67da0a6ec1133bc2490db4d9"
         }
       },
       "inputs": {
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/bootstrap/classes5.dex": "98bac691dfd3c940b43161c8b39f9532",
-        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin": "89cd0a3906e49607258eae64210acbac"
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin": "a3c208f321626f327a40deae41e90e12"
       }
     },
     {
@@ -196,14 +196,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:10:26",
+      "done_at": "2026-12-19 03:20:59",
       "artifacts": {
         "E:/nixiang/04_scripts/光阴之外/.install_ok": {
-          "md5": "6590392ace6a4bc058bb4a049013f9cf"
+          "md5": "5c6f2d27be1a8a86cc96e674297d9794"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk": "cf7eadc6437ac74a3a7c94fa5a36494d",
+        "E:/nixiang/08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk": "7525ca4e67da0a6ec1133bc2490db4d9",
         "E:/nixiang/04_scripts/光阴之外/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },
@@ -215,12 +215,7 @@
       ],
       "command": "true",
       "verify": [],
-      "status": "done",
-      "done_at": "2026-12-19 03:15:18",
-      "artifacts": {},
-      "inputs": {
-        "E:/nixiang/04_scripts/光阴之外/.install_ok": "6590392ace6a4bc058bb4a049013f9cf"
-      }
+      "status": "pending"
     }
   ]
 }

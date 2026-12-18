@@ -37,6 +37,7 @@ from ..models import (
     ToastMessage,
     game_auth_mode,
 )
+from ..native_menu_models import NativeMenuGame
 from ..security import add_duration, utcnow
 from ..security_guard import client_ip
 from .grant_service import (GrantSigningError, compute_feat_mask,
@@ -572,6 +573,19 @@ def _revoke_account_sessions(db: Session, wp_user_id: int) -> int:
     )
 
 
+def _native_menu_game(db: Session, game_id: str) -> NativeMenuGame | None:
+    return db.query(NativeMenuGame).filter(NativeMenuGame.game_id == game_id).first()
+
+
+def _account_login_allowed(db: Session, game_id: str) -> bool:
+    """新原生菜单游戏优先按 native_menu_games 校验；无新记录时回退旧 games 表。"""
+    native = _native_menu_game(db, game_id)
+    if native is not None:
+        return bool(native.enabled) and (native.auth_mode or "").strip().lower() == "account"
+    game = db.query(Game).filter(Game.game_id == game_id).first()
+    return game is not None and bool(game.enabled) and game_auth_mode(game) == "account"
+
+
 def login_account(
     db: Session,
     username: str,
@@ -594,9 +608,8 @@ def login_account(
         raise HTTPException(400, "设备标识无效")
     _require_signing_ready()
 
-    game = db.query(Game).filter(Game.game_id == game_id).first()
-    if game is None or not bool(game.enabled) or game_auth_mode(game) != "account":
-        # 未注册 / 未启用 / 不是账号模式：一律按「该游戏未开启账号登录」拒绝
+    if not _account_login_allowed(db, game_id):
+        # 新游戏列表与旧 games 均未启用账号模式：按「该游戏未开启账号登录」拒绝
         record_auth_event(
             db,
             "login_fail",
@@ -703,8 +716,7 @@ def _heartbeat_account(
 ) -> dict[str, Any]:
     """账号会话的心跳：重新读 VIP（过期即降级），不涉及卡密与设备绑定。"""
     settings = get_settings()
-    game = db.query(Game).filter(Game.game_id == session.game_id).first()
-    if game is None or game_auth_mode(game) != "account":
+    if not _account_login_allowed(db, session.game_id):
         session.revoked = True
         db.commit()
         raise HTTPException(403, ACCOUNT_AUTH_DISABLED)
@@ -824,11 +836,10 @@ def validate_register_code(raw: Any) -> Optional[str]:
     return None
 
 
-def _require_account_game(db: Session, game_id: str) -> Game:
-    game = db.query(Game).filter(Game.game_id == game_id).first()
-    if game is None or not bool(game.enabled) or game_auth_mode(game) != "account":
+def _require_account_game(db: Session, game_id: str) -> Any:
+    if not _account_login_allowed(db, game_id):
         raise HTTPException(403, ACCOUNT_AUTH_DISABLED)
-    return game
+    return True
 
 
 def send_register_code(db: Session, email_raw: str, request: Any = None) -> dict[str, Any]:

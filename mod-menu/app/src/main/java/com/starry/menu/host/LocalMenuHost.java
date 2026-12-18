@@ -70,6 +70,10 @@ public final class LocalMenuHost implements MenuHost {
     public LocalMenuHost(Context context) {
         this.context = context.getApplicationContext();
         this.manifest = StarlightCatalog.build(this.context);
+        // 账号会话按 game_id 隔离：登录/账号接口必须与菜单清单使用同一个 gameId，
+        // 否则登录成功后 account-access 会因 game_id 不匹配返回 401，被误判为“其他设备登录”。
+        this.context.getSharedPreferences("starlight_account", Context.MODE_PRIVATE)
+                .edit().putString("auth.game_id", this.manifest.gameId()).commit();
         this.prefs = this.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         this.hostInfo = new HostInfo("local", Arrays.asList(
                 Capabilities.STATE_READ,

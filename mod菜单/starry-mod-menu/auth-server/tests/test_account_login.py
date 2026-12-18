@@ -40,6 +40,7 @@ from sqlalchemy import create_engine, text  # noqa: E402
 
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.models import AuthEvent, CardKey, FeatureFlag, Game, OnlinePresence, SessionToken  # noqa: E402
+from app.native_menu_models import NativeMenuGame  # noqa: E402
 from app.routers import admin as admin_router  # noqa: E402
 from app.routers import client as client_router  # noqa: E402
 from app.schemas import PresenceRequest  # noqa: E402
@@ -268,6 +269,43 @@ class AccountLoginTest(unittest.TestCase):
                 self._login(game_id=gid)
             self.assertEqual(ctx.exception.status_code, 403)
             self.assertEqual(str(ctx.exception.detail), auth_service.ACCOUNT_AUTH_DISABLED)
+
+    def test_native_menu_game_without_old_game_row_can_login(self):
+        """新 mod 菜单游戏只登记 native_menu_games，不应依赖旧 games 表。"""
+        gid = "native_%d" % id(self)
+        self.db.add(NativeMenuGame(game_id=gid, name="新菜单游戏", enabled=True, auth_mode="account"))
+        self.db.commit()
+        out = self._login(game_id=gid)
+        self.assertTrue(out["token"])
+        sess = self.db.query(SessionToken).filter(SessionToken.token == out["token"]).one()
+        self.assertEqual(sess.game_id, gid)
+        hb = auth_service.heartbeat(self.db, out["token"], gid, DEV_A)
+        self.assertEqual(hb["account"]["wp_user_id"], WP_USER_ID)
+        # 关闭新游戏列表的账号模式后：新登录拒绝、旧会话心跳撤销
+        ng = self.db.query(NativeMenuGame).filter(NativeMenuGame.game_id == gid).one()
+        ng.auth_mode = "off"
+        self.db.commit()
+        with self.assertRaises(HTTPException) as ctx:
+            self._login(game_id=gid)
+        self.assertEqual(ctx.exception.status_code, 403)
+        # 心跳使用上面已签发 token；被 off 拒绝并撤销
+        with self.assertRaises(HTTPException) as hb_err:
+            auth_service.heartbeat(self.db, out["token"], gid, DEV_A)
+        self.assertEqual(hb_err.exception.status_code, 403)
+        sess = self.db.query(SessionToken).filter(SessionToken.token == out["token"]).one()
+        self.assertTrue(sess.revoked)
+
+    def test_native_menu_register_gate_uses_new_game_list(self):
+        gid = "native_reg_%d" % id(self)
+        ng = NativeMenuGame(game_id=gid, name="新菜单注册", enabled=True, auth_mode="account")
+        self.db.add(ng)
+        self.db.commit()
+        self.assertTrue(auth_service._require_account_game(self.db, gid))  # noqa: SLF001
+        ng.auth_mode = "off"
+        self.db.commit()
+        with self.assertRaises(HTTPException) as ctx:
+            auth_service._require_account_game(self.db, gid)  # noqa: SLF001
+        self.assertEqual(ctx.exception.status_code, 403)
 
     def test_second_login_revokes_first(self):
         first = self._login(device_id=DEV_A)
