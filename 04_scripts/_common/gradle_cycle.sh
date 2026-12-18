@@ -191,7 +191,8 @@ if [ "$DO_INSTALL" = "1" ]; then
       echo "   （dry-run：只报不拦；真装机时会以退出码 4 拒绝）" >&2
     else
       echo "   ⇒ 拒绝装机（退出码 4）。这是 P10 闸门不是 bug。补跑：" >&2
-      echo "     bash 04_scripts/_common/session_start.sh $GAME ${SERIAL:+--serial $SERIAL} --pkg <目标包名>" >&2
+      printf '     bash 04_scripts/_common/session_start.sh %q --prepare\n' "$GAME" >&2
+      echo "     已授权设备检查时另加 --serial S --pkg P" >&2
       echo "     确需绕过：--allow-stale-preflight \"理由\"（会记入门禁台账）" >&2
       sleep 0.3   # 等 tee 子进程把日志落盘（进程替换是异步的）
       exit 4

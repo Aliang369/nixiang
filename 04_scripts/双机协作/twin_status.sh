@@ -2,10 +2,10 @@
 # ============================================================================
 # twin_status.sh - 双机协作一键体检 (mac / win 通用, bash 3.2 兼容)
 #
-# 用法:  bash 04_scripts/双机协作/twin_status.sh [--require-device]
+# 用法:  bash 04_scripts/双机协作/twin_status.sh [--read-only | --require-device]
 # 退出码: 0 = 全绿 / 1 = 有 FAIL / 2 = 仅 WARN
-#        --require-device（或 NIXIANG_REQUIRE_DEVICE=1）：要做设备任务时才加 ——
-#        钉定的 ANDROID_SERIAL 不可达将从 WARN 升级为 FAIL（2026-10-27 用户口径）
+#        --read-only：仅检查本地 Git/入口，不写心跳、不探测服务或设备
+#        --require-device（或 NIXIANG_REQUIRE_DEVICE=1）：仅已授权设备任务启用
 #
 # 覆盖: 仓库定位与兼容路径 / git 状态与远端 / 换行符白名单 / mac 命令垫片
 #       env.sh 六项 / python / adb 设备 / SMB 共享 / Syncthing 进程与 GUI
@@ -28,13 +28,14 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 
-# 2026-10-27 用户口径（原话「这种测试不应该是等我游戏需要的时候才测试吗？为什么下载乃
-# 就检查 mumu 连接？」）：设备(adb)是**真要做游戏任务时**才需要的条件项，不该在文档/
-# 规范/同步会话里拦开工。默认「钉定 serial 不可达」只记 WARN；确实要用设备时加
-# --require-device 或 NIXIANG_REQUIRE_DEVICE=1，才升级为 FAIL。
 REQUIRE_DEVICE="${NIXIANG_REQUIRE_DEVICE:-0}"
+READ_ONLY=0
 for _a in "$@"; do
-  [ "$_a" = "--require-device" ] && REQUIRE_DEVICE=1
+  case "$_a" in
+    --require-device) REQUIRE_DEVICE=1 ;;
+    --read-only) READ_ONLY=1 ;;
+    *) fail "未知参数: $_a"; exit 1 ;;
+  esac
 done
 unset _a
 
@@ -53,6 +54,19 @@ esac
 ROOT="${NIXIANG_ROOT:-}"
 if [ -z "$ROOT" ]; then
   ROOT="$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd -P)"
+fi
+
+if [ "$READ_ONLY" = 1 ]; then
+  for arg in "$@"; do
+    if [ "$arg" = --require-device ]; then fail "只读评估与设备体检不能同时指定"; exit 1; fi
+  done
+  # 不刷新索引，不查询远端；只报告本地已有的跟踪分支状态。
+  [ -f "$ROOT/AGENTS.md" ] && grep -q 'twin_status' "$ROOT/AGENTS.md" || {
+    fail "仓库入口缺失或没有开工指针"; exit 1
+  }
+  git --no-optional-locks -C "$ROOT" status -sb --untracked-files=no || exit 1
+  pass "本地只读快照（未同步远端、未更新心跳）"
+  exit 0
 fi
 
 # 环境自愈（与 env.sh 同源，2026-12-01 实测）：体检脚本自己不能依赖被检对象 ——
@@ -206,7 +220,9 @@ sect "5b. win 兼容写死 (mac 专有写法)"
 if [ "$HOST" = win ]; then
   wc_out="$(bash "$ROOT/04_scripts/_common/check_win_compat.sh" --all 2>&1 || true)"
   wc_n="$(echo "$wc_out" | grep 'win-compat-hits=' | sed 's/.*win-compat-hits=//' | tail -1)"
-  if [ -n "$wc_n" ] && [ "$wc_n" -gt 0 ]; then
+  if [ -z "$wc_n" ]; then
+    fail "win 兼容检查未完成：$wc_out"
+  elif [ "$wc_n" -gt 0 ]; then
     warn "win 不兼容写死 $wc_n 处 (mac 专有路径/命令/BSD sed，改到再修):"
     echo "$wc_out" | grep -v 'win-compat-hits=' | head -5 | sed 's/^/       /'
     [ "$wc_n" -gt 5 ] && info "       …(共 $wc_n 处；改脚本前可先 bash check_win_compat.sh <该脚本> 自查)"
@@ -219,25 +235,22 @@ fi
 
 # --------------------------------------------------------------------------
 sect "6. 设备 (adb)"
-if command -v adb >/dev/null 2>&1; then
+if [ "$REQUIRE_DEVICE" != 1 ]; then
+  info "未指定设备任务，跳过设备检查"
+elif command -v adb >/dev/null 2>&1; then
   info "ANDROID_SERIAL=${ANDROID_SERIAL:-<未设置>}"
   devs="$(adb devices 2>/dev/null | awk 'NR>1 && NF {printf "%s(%s) ", $1, $2}')"
   if [ -n "$devs" ]; then
-    pass "adb 设备: $devs"
-    if [ -n "${ANDROID_SERIAL:-}" ]; then
-      if (adb -s "$ANDROID_SERIAL" get-state >/dev/null 2>&1); then
-        pass "ANDROID_SERIAL=$ANDROID_SERIAL 可达"
-      elif [ "$REQUIRE_DEVICE" = "1" ]; then
-        fail "ANDROID_SERIAL=$ANDROID_SERIAL 不可达 (要做设备任务，先 adb connect / 开模拟器)"
-      else
-        warn "ANDROID_SERIAL=$ANDROID_SERIAL 当前不可达（未做设备任务，不阻断开工；要做游戏任务时加 --require-device 复检）"
-      fi
+    if [ "$(adb get-state 2>/dev/null)" = device ]; then
+      pass "目标设备在线：${ANDROID_SERIAL:-唯一设备}"
+    else
+      fail "目标设备不可达或不唯一，请核对 ANDROID_SERIAL"
     fi
   else
-    warn "adb 没有列出设备 (模拟器没开 / 手机没插 / 要先 adb connect 127.0.0.1:16384)"
+    fail "未发现设备"
   fi
 else
-  warn "adb 不在 PATH"
+  fail "adb 不在 PATH"
 fi
 
 # --------------------------------------------------------------------------

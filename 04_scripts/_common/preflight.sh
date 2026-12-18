@@ -27,7 +27,7 @@
 #    .sh   → bash -n + bash 3.2 兼容门禁（macOS 自带 bash 就是 3.2；见下 "bash 3.2 门禁"）
 #            + shell 环境坑位 lint（lint_shell_traps.py：rg 不存在 / 设备侧 $((0x…)) /
 #              BRE 方括号 grep / 大包直接哈希 / timeout / grep -c 进 &&；ERROR 级挡关）
-#            + win 兼容提示（check_win_compat.sh，mac 专有写法计 REMIND）
+#            + win 兼容检查（默认 REMIND；--strict-win 指定的 .sh 命中即 FAIL）
 #  bash 3.2 门禁（2026-09-30 起，伊莫复盘 P1-3）：本仓库一律在 macOS bash 3.2 下运行，
 #    bash 4+ 的语法会**整套脚本直接跑不起来**，`set -u` + 空数组/多字节变量名会**静默少做事**。
 #    检查项：① `$VAR` 紧跟非 ASCII 字符（bash 会把中文并进变量名 ⇒ unbound variable；
@@ -102,15 +102,24 @@ check_one() {
           remind=$((remind+1))
         fi
       fi
-      # ---- win 兼容提示（2026-12-14：三连自检并入 preflight）----
+      # 普通跨平台脚本可能有系统分支；Windows 适配要求零命中。
       if [ -f "$SCRIPT_DIR/check_win_compat.sh" ]; then
         if _wc_out=$(bash "$SCRIPT_DIR/check_win_compat.sh" "$f" 2>&1); then
-          :
+          if [ "$STRICT_WIN" = 1 ]; then
+            echo "✓ PASS  [win兼容] $f 零命中"; pass=$((pass+1))
+          fi
         else
-          echo "⚠ REMIND [win兼容] ${f} 含 mac 专有写法（多平台回退可忽略；Windows 适配脚本需改为 0 命中）："
+          _wc_rc=$?
+          if [ "$STRICT_WIN" = 1 ] || [ "$_wc_rc" != 1 ]; then
+            echo "✗ FAIL  [win兼容] $f 未通过（rc=${_wc_rc}）"; fail=$((fail+1))
+          else
+            echo "⚠ REMIND [win兼容] ${f} 含 mac 专有写法，请核对平台分支"
+            remind=$((remind+1))
+          fi
           printf '%s\n' "$_wc_out" | sed 's/^/       /' | head -5
-          remind=$((remind+1))
         fi
+      elif [ "$STRICT_WIN" = 1 ]; then
+        echo "✗ FAIL  [win兼容] 缺少 check_win_compat.sh"; fail=$((fail+1))
       fi
       ;;
     py)
@@ -324,17 +333,24 @@ check_legacy_layout() {
 ENV_CHECK=0
 ENV_QUICK_OFF=0   # --no-env-quick：临时跳过自动工具链体检（本机没装也不耽误改文档）
 SWEEP_CHECK=0
+STRICT_WIN=0
+WIN_FILES=0
 FILE_ARGS=0
 for _a in "$@"; do
   case "$_a" in
     --env)      ENV_CHECK=1 ;;
     --no-env-quick) ENV_QUICK_OFF=1 ;;
     --sweep)    SWEEP_CHECK=1 ;;
-    -h|--help)  echo "用法: bash 04_scripts/_common/preflight.sh [--sweep] [--env] [--no-env-quick] <文件...>（不给文件 = 全仓 bash 3.2 扫描）"; exit 0 ;;
+    --strict-win) STRICT_WIN=1 ;;
+    -h|--help)  echo "用法: bash 04_scripts/_common/preflight.sh [--sweep] [--env] [--no-env-quick] [--strict-win] <文件...>（严格模式须显式传 .sh 文件）"; exit 0 ;;
     --*)        echo "✗ FAIL  [参数] 未知选项 $_a"; exit 2 ;;
+    *.sh)       FILE_ARGS=$((FILE_ARGS+1)); WIN_FILES=$((WIN_FILES+1)) ;;
     *)          FILE_ARGS=$((FILE_ARGS+1)) ;;
   esac
 done
+if [ "$STRICT_WIN" = 1 ] && [ "$WIN_FILES" = 0 ]; then
+  echo "✗ FAIL  [参数] --strict-win 需要显式传入待检 .sh 文件"; exit 2
+fi
 # 无文件、也无 --env ⇒ 默认做全仓扫描（而不是打 usage 退出：2026-10-12 复盘 P8 收尾）
 if [ "$ENV_CHECK" = "0" ] && [ "$FILE_ARGS" -lt 1 ]; then
   SWEEP_CHECK=1

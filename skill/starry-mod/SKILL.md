@@ -282,7 +282,7 @@ bash 04_scripts/_common/starry_prefs_edit.sh --seed-features 5,7,8,9,10,11,12 [-
 
 护栏：写前 `am force-stop` 且 pid 必须为空（否则 rc=4）；XML 不合法拒写（rc=3）；写后复核大小与关键键（rc=5）。
 
-**编辑纪律**：同一文件在同一轮内**要么全用 bash 改写、要么 `read` 后再 `edit`**，禁混用 —— 混用会报 `file changed since it was read`（P23「编辑一把刀」）；同一文件写后要再 `edit`，先重新 `read`。
+**编辑纪律**：见 `AGENTS.md` §5「同文件写入」；文件发生变化先重读再继续。
 
 ---
 

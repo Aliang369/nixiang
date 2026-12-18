@@ -170,13 +170,13 @@ bash 04_scripts/_common/pre_install_gate.sh --apk <成品APK> --menu-dex <成品
 - **禁止**把构建目录放到工作区外（如 `E:\nx_build`）：不在清理/交付范围，收尾必漏。
 - gradle 的 `sdk.dir` 坑：仓库里的 `mod菜单/starry-mod-menu/local.properties` 是 mac 路径且被 git 跟踪 ⇒ 脚本应「移走该文件 + 设 `ANDROID_HOME`」，跑完移回；**不要手写 `sdk.dir`**（转义易错，实测写成空值会让 gradle 直接 FAIL）。
 
-### ③ 三条自检（按顺序，任一不过就别往下走）
+### ③ Windows 适配自检（统一入口）
 
 ```bash
-bash -n <脚本>                                    # 语法
-bash 04_scripts/_common/check_win_compat.sh <文件...>  # mac 专有写法
-bash 04_scripts/_common/preflight.sh <文件...>         # 机器关
+bash 04_scripts/_common/preflight.sh --strict-win <本次改动的脚本.sh> <其他文件...>
 ```
+
+显式列出适配脚本。语法、bash 3.2、坑位和 `check_win_compat.sh` 一并检查；严格模式缺检查器、兼容检查出错或命中均阻断，未传 `.sh` 返回用法错。一般脚本仍按普通 preflight 对平台分支给 REMIND；`--sweep` 不代替指定文件。
 
 ## 标准阶段表（新游戏从模板生成后按此裁剪）
 
@@ -476,9 +476,10 @@ native 自读）、热重载做法、四条验收与可 grep 的日志锚点都�
 
 ## 会话交接与协作节奏（2026-12-14 起）
 
-- **会话交接**：上下文/成本接近承受边界、或交接后更可靠时，把「已确认事实 / 未决问题 / 下一步 / 证据落点」写状态文件（`_state/games/{游戏}.md`）再交接。
+- **开工检查**：按 `AGENTS.md` §2–§3 分流。`session_start.sh <游戏> [--quiet]` 默认只读，缺必需材料返回 1，不生成文件、不访问设备。`--quiet` 只控制输出。需要开工凭证时，认领后运行 `bash 04_scripts/_common/session_start.sh <游戏> --prepare`，缺档建骨架仍返回 1；核实并补齐后重跑。仅已授权设备检查才加 `--serial S [--pkg P]`，不修改日志设置。`gradle_cycle.sh --install` 仍核对凭证时效（12h）及硬约束指纹；凭证不授予设备权限。
+- **会话交接**：按 `AGENTS.md` §6 记录四项；复盘深度按 `10_docs/_templates/会话复盘模板.md` 选取。
 - **并行与批次**：独立的只读/无依赖调用并发，依赖链串行；不为凑指标拆并调用。
-- **子代理**：可派独立只读盘点/统计/找文件/核验/落盘探查，给足路径/范围/停止条件；需要继承上下文时用支持 fork 的入口或把上下文写进 brief；回报给「结论＋关键证据（file:line/命令/判据）＋落盘路径＋未闭环项」，主代理复核关键证据并做合并决策。
+- **子代理**：在平台允许且已获授权时，可分派独立只读盘点或模块审查。明确路径、范围、停止条件和禁止写入项；回报结论、关键证据和缺口，由主代理复核合并。
 
 ## 入口 §5/§6 细则正文（2026-11-10 从 `AGENTS.md` 下移；2026-12-14 精简）
 

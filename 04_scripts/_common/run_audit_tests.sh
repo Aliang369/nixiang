@@ -30,7 +30,7 @@ command -v python3 >/dev/null 2>&1 || { echo "FAIL 找不到 python3"; exit 2; }
 rc=0
 
 echo "== 1/7 单元测试（硬约束 / 经验卡 / 双机脚本） =="
-python3 -B -m unittest test_audit_workspace_docs test_audit_experience_registry || rc=1
+python3 -B -m unittest test_audit_workspace_docs test_audit_experience_registry test_startup_modes || rc=1
 python3 -B -m unittest discover -s "$ROOT/04_scripts/双机协作" -p 'test_*.py' || rc=1
 
 echo

@@ -85,13 +85,7 @@
 3. 敌我判定参考 `damage-pattern.md` 中的通用法
 4. 游戏更新后功能失效（`hits=0`）→ 按 [`version-update-relocate.md`](version-update-relocate.md) 重定位，禁止沿用旧 offset 或叠猜
 
-**大源文件编辑通道（A2，2026-10-14 定；专治 `Games/DkzjMod.cpp` 这类 60 KB+ 文件）**——实测两会话把它触达 147 / 158 次，是单点最大编辑成本：
-
-1. 改前先用 `read` 的 `offset`/`limit` 锁定目标行号（或用 `04_scripts/_common/code_locate.sh` 定位），**禁整份复读**；
-2. `edit` 的 `old_string` 只取**锚点行 ±1 行**，不搬整段函数——上下文越长越容易因空白/缩进差异失败；
-3. 编译报错 → 按报错行号**反查该区间**再局部 `read`，不要整份重读；
-4. 同一文件多处改动先读全，再用一次 `apply_patch`/原子写入（**不并行 Edit**）；不同文件可并行；不要编辑与 bash 改写混用（P23「编辑一把刀」）。
-5. 按需定位＋够用即止，不以触达次数作为标准；需要诊断仅看 `04_scripts/_common/session_metrics.py` 的只读信息，不用它凑指标。
+**大源文件编辑**：按 `AGENTS.md` §5 和 `hook-rules.md` §32 定位相关段落。编译报错按报错行回查直接影响面；仓内可用 `04_scripts/_common/code_locate.sh` 定位。
 
 ### 第五步：封号风险评估（功能写完后、装机前）
 
