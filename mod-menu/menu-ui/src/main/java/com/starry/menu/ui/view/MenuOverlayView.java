@@ -14,10 +14,17 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.animation.DecelerateInterpolator;
 
+import com.starry.menu.model.ConfirmSpec;
+import com.starry.menu.model.Announcement;
+import com.starry.menu.model.FeatureRule;
+import com.starry.menu.model.FeatureUnlockResult;
+import com.starry.menu.model.MenuHost;
 import com.starry.menu.model.MenuItem;
 import com.starry.menu.ui.draw.BackdropSource;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.R;
+
+import java.util.List;
 
 public final class MenuOverlayView extends ViewGroup implements MenuController.Listener, FeatureCardView.Host,
         AccountPageView.Listener, SettingsPageView.Listener {
@@ -43,6 +50,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     private final ConfirmDialog confirmDialog;
     private final AuthDialog authDialog;
     private final TermsDialog termsDialog;
+    private final AnnouncementDialog announcementDialog;
     private int safeLeft, safeTop, safeRight, safeBottom;
     private MenuController controller;
     private Listener listener;
@@ -50,6 +58,8 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     private int window = WINDOW_MAIN;
     private boolean termsAccepted;
     private boolean termsGate;
+    private boolean announcementsTriggered;
+    private boolean waitingForAnnouncements;
     private boolean motionEnabled = true;
     private ValueAnimator scrimAnim;
     private final Runnable hideTask = new Runnable() {
@@ -75,8 +85,10 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         confirmDialog = new ConfirmDialog(context);
         authDialog = new AuthDialog(context);
         termsDialog = new TermsDialog(context);
+        announcementDialog = new AnnouncementDialog(context);
         design = new DesignCanvas(context);
         design.addView(panel);
+        design.addView(announcementDialog);
         design.addView(authDialog);
         design.addView(termsDialog);
         design.addView(toastHost);
@@ -126,6 +138,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
             }
         });
         termsDialog.setMotionEnabled(motionEnabled);
+        announcementDialog.setMotionEnabled(motionEnabled);
         authDialog.bind(menuController, new AuthDialog.Listener() {
             @Override
             public void onToast(String message, boolean success) {
@@ -142,9 +155,16 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         confirmDialog.setMotionEnabled(motionEnabled);
         scrim.setMotionEnabled(motionEnabled);
         menuController.setListener(this);
+        menuController.setAnnouncementListener(new MenuHost.AnnouncementListener() {
+            @Override
+            public void onAnnouncementsChanged() {
+                onAnnouncementsArrived();
+            }
+        });
     }
 
     public boolean isOpen() { return open; }
+
 
     public void open(boolean animate) {
         if (open) return;
@@ -188,6 +208,8 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
         open = false;
         window = WINDOW_MAIN;
         termsGate = false;
+        waitingForAnnouncements = false;
+        announcementDialog.dismissSilently();
         if (confirmDialog.isShowing()) confirmDialog.dismiss(false);
         if (authDialog.isShowing()) authDialog.dismiss(false);
         if (termsDialog.isShowing()) termsDialog.dismiss(false);
@@ -222,10 +244,47 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     }
 
     private void onTermsAgreed() {
+        boolean firstGate = termsGate;
         termsAccepted = true;
         termsGate = false;
         toastHost.show(context.getString(R.string.terms_agreed_toast), MenuController.ToastTone.SUCCESS);
         restoreMainWindow();
+        if (firstGate) triggerAnnouncementsOnce();
+    }
+
+    /** 仅本进程首次同意条款（条款门）后触发一次远程公告；从侧栏再同意不触发。 */
+    private void triggerAnnouncementsOnce() {
+        if (announcementsTriggered) return;
+        announcementsTriggered = true;
+        if (controller == null) return;
+        if (!controller.areAnnouncementsLoaded()) {
+            waitingForAnnouncements = true;
+            return;
+        }
+        showPendingAnnouncements();
+    }
+
+    private void onAnnouncementsArrived() {
+        if (!waitingForAnnouncements || !open || window != WINDOW_MAIN || controller == null) return;
+        if (!controller.areAnnouncementsLoaded()) return;
+        waitingForAnnouncements = false;
+        showPendingAnnouncements();
+    }
+
+    private void showPendingAnnouncements() {
+        if (controller == null) return;
+        List<Announcement> pending = controller.pendingAnnouncements();
+        if (pending == null || pending.isEmpty()) return;
+        announcementDialog.show(pending, new AnnouncementDialog.Listener() {
+            @Override
+            public void onAnnouncementDismissed(Announcement announcement) {
+                if (controller != null) controller.markAnnouncementSeen(announcement);
+            }
+
+            @Override
+            public void onAllDismissed() {
+            }
+        });
     }
 
     private void onTermsClosed() {
@@ -251,6 +310,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     }
 
     private void handleBackdropClick() {
+        if (announcementDialog.isShowing()) return;
         if (termsDialog.isShowing()) {
             termsDialog.dismissByUser();
             return;
@@ -267,6 +327,7 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     }
 
     public boolean handleBack() {
+        if (announcementDialog.handleBack()) return true;
         if (termsDialog.handleBack()) return true;
         if (authDialog.handleBack()) return true;
         if (confirmDialog.handleBack()) return true;
@@ -416,6 +477,65 @@ public final class MenuOverlayView extends ViewGroup implements MenuController.L
     @Override
     public void onCardFocus(FeatureCardView card, MenuItem item, boolean focused) {
         if (focused) panel.ensureCardVisible(card);
+    }
+
+    @Override
+    public void onLoginRequested() {
+        onOpenAuth(false);
+    }
+
+    @Override
+    public void onRuleHintRequested(FeatureCardView card, MenuItem item) {
+        if (controller == null || item == null) return;
+        FeatureRule rule = controller.featureRule(item);
+        if (rule.isVip()) {
+            toastHost.show(context.getString(R.string.menu_vip_required_toast),
+                    MenuController.ToastTone.INFO);
+        } else if (rule.isCustom()) {
+            toastHost.show(context.getString(R.string.menu_custom_required_toast),
+                    MenuController.ToastTone.INFO);
+        }
+    }
+
+    @Override
+    public void onPointsUnlockRequested(FeatureCardView card, final MenuItem item) {
+        if (controller == null || item == null) return;
+        final FeatureRule rule = controller.featureRule(item);
+        if (!rule.isPoints()) return;
+        String modeText = rule.isPermanent()
+                ? context.getString(R.string.menu_points_mode_permanent)
+                : context.getString(R.string.menu_points_mode_day);
+        String text = context.getString(R.string.menu_points_confirm_text,
+                rule.pointsCost(), modeText, controller.currentPoints());
+        ConfirmSpec spec = new ConfirmSpec(
+                context.getString(R.string.menu_points_confirm_title),
+                text,
+                context.getString(R.string.menu_points_confirm_action),
+                false);
+        confirmDialog.show(spec,
+                context.getString(R.string.menu_points_confirm_title),
+                context.getString(R.string.menu_points_confirm_action),
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        controller.requestPointsUnlock(item, new MenuHost.FeatureUnlockCallback() {
+                            @Override
+                            public void onResult(FeatureUnlockResult result) {
+                                if (result != null && result.ok()) {
+                                    if (result.message() != null && !result.message().isEmpty()) {
+                                        toastHost.show(result.message(), MenuController.ToastTone.SUCCESS);
+                                    }
+                                } else {
+                                    String msg = result == null ? "" : result.message();
+                                    if (msg == null || msg.isEmpty()) {
+                                        msg = context.getString(R.string.menu_points_unlock_failed);
+                                    }
+                                    toastHost.show(msg, MenuController.ToastTone.ERROR);
+                                }
+                            }
+                        });
+                    }
+                });
     }
 
     /** Fixed design canvas: every menu child is laid out at 2400x1080 design pixels and scaled uniformly. */

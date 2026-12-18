@@ -4,12 +4,17 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Toast;
 
+import com.starry.menu.model.AccountAccess;
 import com.starry.menu.model.AccountGateway;
 import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.model.ActionResult;
+import com.starry.menu.model.Announcement;
 import com.starry.menu.model.Capabilities;
 import com.starry.menu.model.ErrorCode;
+import com.starry.menu.model.FeatureRule;
+import com.starry.menu.model.FeatureUnlockResult;
 import com.starry.menu.model.HostInfo;
 import com.starry.menu.model.ItemSnapshot;
 import com.starry.menu.model.ItemStatus;
@@ -21,29 +26,46 @@ import com.starry.menu.model.MenuManifest;
 import com.starry.menu.model.MenuOption;
 import com.starry.menu.model.MenuState;
 import com.starry.menu.model.MenuStateMachine;
+import com.starry.menu.host.guard.GuardCacheStore;
+
+import org.json.JSONArray;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Local host that persists configuration and UI preferences; reports the game link honestly. */
 public final class LocalMenuHost implements MenuHost {
+    public interface StartupToastListener {
+        void onStartupToasts(List<String> toasts);
+    }
+
     private static final String PREFS_NAME = "starlight_menu_state";
     private static final String KEY_PREFIX = "v:";
+    private static final String GUARD_CACHE_ANNOUNCEMENTS_SEEN = "announcements_seen";
 
     private final Context context;
     private final MenuManifest manifest;
     private final SharedPreferences prefs;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final List<Listener> listeners = new ArrayList<Listener>();
+    private StartupToastListener startupToastListener;
+    private MenuHost.AnnouncementListener announcementListener;
+    private final List<Announcement> announcements = new ArrayList<Announcement>();
+    private final Set<Integer> seenAnnouncements = new HashSet<Integer>();
+    private boolean announcementsLoaded;
     private final Map<String, Object> values = new LinkedHashMap<String, Object>();
     private final HostInfo hostInfo;
-    private final LocalAccountGateway accountGateway;
+    private final RemoteAccountGateway accountGateway;
+    private final RemoteNativeMenuGateway nativeMenuGateway;
     private AccountSnapshot account;
     private long revision = 1L;
     private boolean closed;
+    private boolean applyingAccessProfile;
 
     public LocalMenuHost(Context context) {
         this.context = context.getApplicationContext();
@@ -54,10 +76,14 @@ public final class LocalMenuHost implements MenuHost {
                 Capabilities.STATE_EVENTS,
                 Capabilities.ACTION_INVOKE,
                 Capabilities.SETTINGS_PERSIST));
-        this.accountGateway = new LocalAccountGateway(this.context, new LocalAccountGateway.Listener() {
+        this.accountGateway = new RemoteAccountGateway(this.context, new RemoteAccountGateway.Listener() {
             @Override
             public void onAccountChanged(AccountSnapshot snapshot) {
                 account = snapshot;
+                if (nativeMenuGateway != null) {
+                    nativeMenuGateway.refreshPresenceAsync();
+                    if (!applyingAccessProfile) nativeMenuGateway.refreshAccountAccessAsync();
+                }
                 List<Listener> copy = new ArrayList<Listener>(listeners);
                 for (int i = 0; i < copy.size(); i++) {
                     copy.get(i).onAccountChanged(snapshot);
@@ -65,7 +91,51 @@ public final class LocalMenuHost implements MenuHost {
             }
         });
         this.account = this.accountGateway.currentSnapshot();
+        this.nativeMenuGateway = new RemoteNativeMenuGateway(this.context, this.manifest,
+                new RemoteNativeMenuGateway.Listener() {
+                    @Override
+                    public void onEntitlementChanged() {
+                        notifyState();
+                    }
+
+                    @Override
+                    public void onAccountAccessChanged(AccountAccess access) {
+                        if (access != null && access.isValid() && account != null && account.loggedIn()) {
+                            applyingAccessProfile = true;
+                            try {
+                                accountGateway.applyAccessProfile(access.points(), access.vipLevel(), access.vipName());
+                            } finally {
+                                applyingAccessProfile = false;
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onAccountSessionRevoked() {
+                        if (closed) return;
+                        AccountSnapshot before = account;
+                        if (before == null || !before.loggedIn()) return;
+                        accountGateway.forceLogoutLocal();
+                        Toast.makeText(context, context.getString(R.string.account_session_revoked),
+                                Toast.LENGTH_LONG).show();
+                    }
+
+                    @Override
+                    public void onStartupToasts(List<String> toasts) {
+                        if (startupToastListener != null) startupToastListener.onStartupToasts(toasts);
+                    }
+
+                    @Override
+                    public void onAnnouncementsLoaded(List<Announcement> loaded) {
+                        announcements.clear();
+                        if (loaded != null) announcements.addAll(loaded);
+                        announcementsLoaded = true;
+                        if (announcementListener != null) announcementListener.onAnnouncementsChanged();
+                    }
+                });
+        loadSeenAnnouncements();
         loadValues();
+        this.nativeMenuGateway.start();
     }
 
     private void loadValues() {
@@ -138,6 +208,160 @@ public final class LocalMenuHost implements MenuHost {
         List<Listener> copy = new ArrayList<Listener>(listeners);
         for (int i = 0; i < copy.size(); i++) {
             copy.get(i).onStateChanged(state);
+        }
+    }
+
+    @Override
+    public boolean isFeatureAllowed(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return true;
+        return nativeMenuGateway.isFeatureAllowed(item.id());
+    }
+
+    @Override
+    public String featureBlockedReason(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return "";
+        return nativeMenuGateway.blockedReasonFor(item.id());
+    }
+
+    @Override
+    public boolean isGameStopped() {
+        return nativeMenuGateway.isGameStopped();
+    }
+
+    @Override
+    public boolean isAccountLoginMode() {
+        return nativeMenuGateway.isAccountLoginMode();
+    }
+
+    @Override
+    public boolean isFeatureReleased(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return true;
+        return nativeMenuGateway.isFeatureAllowed(item.id());
+    }
+
+    @Override
+    public boolean isFeatureDisabledByPolicy(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return false;
+        return nativeMenuGateway.isFeatureDisabledByPolicy(item.id());
+    }
+
+    @Override
+    public boolean isFeatureVersionBlocked(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return false;
+        return nativeMenuGateway.isVersionBlocked(item.id());
+    }
+
+    @Override
+    public String featureVersionBlockLabel(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return "";
+        return nativeMenuGateway.versionBlockLabel();
+    }
+
+    @Override
+    public FeatureRule featureRule(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return FeatureRule.free();
+        FeatureRule rule = nativeMenuGateway.featureRule(item.id());
+        return rule == null ? FeatureRule.free() : rule;
+    }
+
+    @Override
+    public boolean isFeatureRuleSatisfied(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return true;
+        FeatureRule rule = featureRule(item);
+        if (rule.isFree()) return true;
+        if (account == null || !account.loggedIn()) return false;
+        AccountAccess access = nativeMenuGateway.currentAccess();
+        if (access == null || !access.isValid()) return false;
+        return access.isGranted(item.id());
+    }
+
+    @Override
+    public void unlockFeatureWithPoints(final MenuItem item, final FeatureUnlockCallback callback) {
+        if (item == null) {
+            if (callback != null) callback.onResult(FeatureUnlockResult.failure(""));
+            return;
+        }
+        nativeMenuGateway.purchasePointsUnlock(item.id(), new RemoteNativeMenuGateway.UnlockCallback() {
+            @Override
+            public void onResult(final FeatureUnlockResult result) {
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (closed) return;
+                        if (result != null && result.ok()) notifyState();
+                        if (callback != null) callback.onResult(result);
+                    }
+                });
+            }
+        });
+    }
+
+    /** 账号登录模式下未登录账号（且游戏未停止）：全部非说明功能项禁止使用；停止游戏优先。 */
+    private boolean isLoginRequired() {
+        return !nativeMenuGateway.isGameStopped() && nativeMenuGateway.isAccountLoginMode()
+                && (account == null || !account.loggedIn());
+    }
+
+    /** 打开菜单时刷新一次按版本放行结果（异步，失败保留缓存）。 */
+    public void refreshNativeMenuEntitlement() {
+        nativeMenuGateway.refreshAsync();
+    }
+
+    /** 后台开屏 Toast 回调（主线程）。 */
+    public void setStartupToastListener(StartupToastListener listener) {
+        startupToastListener = listener;
+    }
+
+    @Override
+    public boolean areAnnouncementsLoaded() {
+        return announcementsLoaded;
+    }
+
+    @Override
+    public List<Announcement> pendingAnnouncements() {
+        List<Announcement> out = new ArrayList<Announcement>();
+        for (int i = 0; i < announcements.size(); i++) {
+            Announcement a = announcements.get(i);
+            if (a == null) continue;
+            if (a.onceDevice() && seenAnnouncements.contains(a.id())) continue;
+            out.add(a);
+        }
+        return out;
+    }
+
+    @Override
+    public void markAnnouncementSeen(Announcement announcement) {
+        if (announcement == null || !announcement.onceDevice()) return;
+        if (!seenAnnouncements.add(announcement.id())) return;
+        persistSeenAnnouncements();
+    }
+
+    @Override
+    public void setAnnouncementListener(MenuHost.AnnouncementListener listener) {
+        announcementListener = listener;
+    }
+
+    private void loadSeenAnnouncements() {
+        try {
+            String raw = GuardCacheStore.readString(context, GUARD_CACHE_ANNOUNCEMENTS_SEEN);
+            if (raw == null || raw.isEmpty()) return;
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                int id = arr.optInt(i, 0);
+                if (id > 0) seenAnnouncements.add(id);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void persistSeenAnnouncements() {
+        try {
+            JSONArray arr = new JSONArray();
+            for (Integer id : seenAnnouncements) {
+                if (id != null && id > 0) arr.put(id.intValue());
+            }
+            GuardCacheStore.writeString(context, GUARD_CACHE_ANNOUNCEMENTS_SEEN, arr.toString());
+        } catch (Throwable ignored) {
         }
     }
 
@@ -270,6 +494,15 @@ public final class LocalMenuHost implements MenuHost {
         for (int i = 0; i < requires.size(); i++) {
             if (!hostInfo.has(requires.get(i))) return false;
         }
+        if (item.type() != ItemType.NOTE) {
+            if (isLoginRequired()) return false;
+            FeatureRule rule = featureRule(item);
+            if (!rule.isFree()) {
+                if (account == null || !account.loggedIn()) return false;
+                if (!isFeatureRuleSatisfied(item)) return false;
+            }
+            if (!nativeMenuGateway.isFeatureAllowed(item.id())) return false;
+        }
         return true;
     }
 
@@ -287,6 +520,9 @@ public final class LocalMenuHost implements MenuHost {
     public void close() {
         closed = true;
         listeners.clear();
+        announcementListener = null;
         mainHandler.removeCallbacksAndMessages(null);
+        accountGateway.shutdown();
+        nativeMenuGateway.shutdown();
     }
 }

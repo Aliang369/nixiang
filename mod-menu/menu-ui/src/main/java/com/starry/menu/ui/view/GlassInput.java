@@ -9,6 +9,7 @@ import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
+import android.text.method.PasswordTransformationMethod;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -101,6 +102,9 @@ public final class GlassInput extends EditText {
         setInputType(type);
         setSingleLine(true);
         setTypeface(StarTokens.SANS);
+        // setSingleLine(true) replaces the transformation with SingleLineTransformationMethod,
+        // which would leave the password visible; install the mask explicitly last.
+        setTransformationMethod(mask ? PasswordTransformationMethod.getInstance() : null);
     }
 
     public void setEmailInput() {

@@ -27,7 +27,7 @@ public final class StarlightCatalog {
                 accountTab(context),
                 preferencesTab(context),
                 termsTab(context));
-        return new MenuManifest(1, "starlight.host", context.getString(R.string.app_name),
+        return new MenuManifest(1, "starry_self", context.getString(R.string.app_name),
                 context.getString(R.string.app_name),
                 context.getString(R.string.catalog_subtitle),
                 context.getString(R.string.catalog_version),

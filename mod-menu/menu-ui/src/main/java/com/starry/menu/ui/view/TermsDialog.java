@@ -88,12 +88,12 @@ public final class TermsDialog extends ViewGroup {
     private final RectF tmpRect = new RectF();
     private final RectF borderRect = new RectF();
     private final Path clipPath = new Path();
-    private final String title;
-    private final String subtitle;
+    private String title;
+    private String subtitle;
     private final String panelTitle;
     private final String panelBadge;
-    private final String[] lineTexts = new String[7];
-    private final StaticLayout[] lineLayouts = new StaticLayout[7];
+    private String[] lineTexts = new String[0];
+    private StaticLayout[] lineLayouts = new StaticLayout[0];
     private final String agreeLabel;
     private final String refuseLabel;
     private final String moreTitle;
@@ -120,6 +120,7 @@ public final class TermsDialog extends ViewGroup {
     private float panelPadHeight;
     private float lineGap = 4f;
     private int lineWidth = -1;
+    private int lineSizeMode = -1;
     private ValueAnimator anim;
     private BackdropSource backdropSource;
     private Bitmap blurBitmap;
@@ -164,17 +165,8 @@ public final class TermsDialog extends ViewGroup {
         moreBadgePaint = textPaint(ACCENT_TEXT, StarTokens.sp(context, 9.5f), StarTokens.MEDIUM);
         directTextPaint = textPaint(ACCENT_TEXT, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
         borderPaint.setStyle(Paint.Style.STROKE);
-        title = context.getString(R.string.terms_dialog_title);
-        subtitle = context.getString(R.string.terms_dialog_subtitle);
         panelTitle = context.getString(R.string.terms_panel_title);
         panelBadge = context.getString(R.string.terms_panel_badge);
-        lineTexts[0] = context.getString(R.string.terms_line_highlight);
-        lineTexts[1] = context.getString(R.string.terms_line_1);
-        lineTexts[2] = context.getString(R.string.terms_line_2);
-        lineTexts[3] = context.getString(R.string.terms_line_3);
-        lineTexts[4] = context.getString(R.string.terms_line_4);
-        lineTexts[5] = context.getString(R.string.terms_line_5);
-        lineTexts[6] = context.getString(R.string.terms_line_email);
         agreeLabel = context.getString(R.string.terms_agree);
         refuseLabel = context.getString(R.string.terms_refuse);
         moreTitle = context.getString(R.string.terms_more_title);
@@ -183,6 +175,23 @@ public final class TermsDialog extends ViewGroup {
         Bitmap decoded = null;
         try { decoded = BitmapFactory.decodeResource(context.getResources(), R.drawable.orb_icon); } catch (Throwable ignored) { }
         logo = decoded;
+        applyContent(TermsContent.load(context));
+    }
+
+    /** 应用后台设置/本地默认的使用条款内容（动态行数）。 */
+    private void applyContent(TermsContent content) {
+        if (content == null) return;
+        title = content.title;
+        subtitle = content.subtitle;
+        String[] next = new String[content.lines.size() + 2];
+        next[0] = content.highlight;
+        for (int i = 0; i < content.lines.size(); i++) {
+            next[i + 1] = content.lines.get(i);
+        }
+        next[next.length - 1] = context.getString(R.string.terms_email_prefix) + content.email;
+        lineTexts = next;
+        lineLayouts = new StaticLayout[next.length];
+        lineWidth = -1;
     }
 
     private TextPaint textPaint(int color, float size, android.graphics.Typeface typeface) {
@@ -215,6 +224,7 @@ public final class TermsDialog extends ViewGroup {
 
     public void show() {
         if (showing) return;
+        applyContent(TermsContent.load(context));
         showing = true;
         closePressed = false;
         downOutside = false;
@@ -391,12 +401,25 @@ public final class TermsDialog extends ViewGroup {
         invalidate();
     }
 
+    /** 横屏放大条款正文；竖屏保持原字号。 */
+    private void applyLineTextSizes(boolean isPortrait) {
+        int mode = isPortrait ? 0 : 1;
+        if (lineSizeMode == mode) return;
+        lineSizeMode = mode;
+        highlightPaint.setTextSize(StarTokens.sp(context, isPortrait ? 15f : 19.5f));
+        bodyPaint.setTextSize(StarTokens.sp(context, isPortrait ? 14f : 18f));
+        emailPaint.setTextSize(StarTokens.sp(context, isPortrait ? 14.5f : 18.5f));
+        lineWidth = -1;
+    }
+
     private void buildLineLayouts(int textWidth) {
-        if (lineWidth == textWidth && lineLayouts[0] != null) return;
+        if (lineWidth == textWidth && lineLayouts.length > 0 && lineLayouts[0] != null) return;
         lineWidth = textWidth;
+        float spacing = lineSizeMode == 1 ? 1.6f : 1.42f;
+        int last = lineTexts.length - 1;
         for (int i = 0; i < lineTexts.length; i++) {
-            TextPaint tp = i == 0 ? highlightPaint : (i == 6 ? emailPaint : bodyPaint);
-            lineLayouts[i] = TextLayouts.build(lineTexts[i], tp, textWidth, 0, 1.42f);
+            TextPaint tp = i == 0 ? highlightPaint : (i == last ? emailPaint : bodyPaint);
+            lineLayouts[i] = TextLayouts.build(lineTexts[i], tp, textWidth, 0, spacing);
         }
     }
 
@@ -424,6 +447,7 @@ public final class TermsDialog extends ViewGroup {
         float leftW = portrait ? contentW : contentW - rightW - colGap;
         panelPad = portrait ? dp(16f) : dp(18f);
         int textWidth = Math.max(1, (int) (leftW - panelPad * 2f - dp(14f)));
+        applyLineTextSizes(portrait);
         buildLineLayouts(textWidth);
         lineTextWidth = textWidth;
         panelPadHeight = dp(28f);
@@ -697,7 +721,7 @@ public final class TermsDialog extends ViewGroup {
             canvas.restore();
             y += layout.getHeight();
             if (i == 0) y += dp(8f);
-            else if (i == 5) y += dp(6f);
+            else if (i == lineTexts.length - 2) y += dp(6f);
         }
     }
 

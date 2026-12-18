@@ -22,6 +22,7 @@ import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.R;
 import com.starry.menu.ui.draw.StarIcons;
+import com.starry.menu.ui.draw.StarPaint;
 import com.starry.menu.ui.draw.TextLayouts;
 import com.starry.menu.ui.theme.AccentPalette;
 import com.starry.menu.ui.theme.StarTokens;
@@ -48,11 +49,21 @@ public final class AccountPageView extends ViewGroup {
     private final TextPaint descPaint;
     private final TextPaint primaryTextPaint;
     private final TextPaint ghostTextPaint;
+    private final TextPaint profileNamePaint;
+    private final TextPaint profileEmailPaint;
+    private final TextPaint profileLabelPaint;
+    private final TextPaint profilePointsPaint;
+    private final TextPaint profileVipPaint;
     private final RectF avatarRect = new RectF();
     private final RectF primaryRect = new RectF();
     private final RectF ghostRect = new RectF();
     private final RectF iconRect = new RectF();
     private final RectF cardRect = new RectF();
+    private final RectF profileCardRect = new RectF();
+    private final RectF pointsTileRect = new RectF();
+    private final RectF vipTileRect = new RectF();
+    private final RectF coinsIconRect = new RectF();
+    private final RectF crownIconRect = new RectF();
     private final Path clipPath = new Path();
     private final Bitmap logo;
     private MenuController controller;
@@ -63,9 +74,17 @@ public final class AccountPageView extends ViewGroup {
     private boolean loggingOut;
     private String titleCache = "";
     private String descCache = "";
+    private String usernameCache = "";
+    private String emailCache = "";
+    private String pointsCache = "";
+    private String vipCache = "";
+    private boolean vipPaid;
     private StaticLayout descLayout;
     private int descWidth = -1;
     private float contentHeight;
+    private float loggedInCardHeight;
+    private Bitmap avatarBitmap;
+    private String requestedAvatarUrl = "";
     private int pressed = NONE;
     private float pressScale = 1f;
 
@@ -78,6 +97,11 @@ public final class AccountPageView extends ViewGroup {
         descPaint = textPaint(StarTokens.alpha(0xFFD3DCEC, 0.88f), StarTokens.sp(context, 11.5f), StarTokens.SANS);
         primaryTextPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 12.5f), StarTokens.BOLD);
         ghostTextPaint = textPaint(0xFFF3F0FF, StarTokens.sp(context, 12.5f), StarTokens.MEDIUM);
+        profileNamePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 17f), StarTokens.BOLD);
+        profileEmailPaint = textPaint(StarTokens.alpha(0xFFC7D2FE, 0.74f), StarTokens.sp(context, 11f), StarTokens.SANS);
+        profileLabelPaint = textPaint(StarTokens.alpha(0xFFD3DCEC, 0.78f), StarTokens.sp(context, 10.5f), StarTokens.MEDIUM);
+        profilePointsPaint = textPaint(0xFFFDE68A, StarTokens.sp(context, 22f), StarTokens.BOLD);
+        profileVipPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 17f), StarTokens.BOLD);
         borderPaint.setStyle(Paint.Style.STROKE);
         Bitmap decoded = null;
         try { decoded = BitmapFactory.decodeResource(context.getResources(), R.drawable.orb_icon); } catch (Throwable ignored) { }
@@ -135,8 +159,56 @@ public final class AccountPageView extends ViewGroup {
             descLayout = null;
             descWidth = -1;
         }
+        if (nowLoggedIn) {
+            usernameCache = account.username();
+            emailCache = account.email();
+            if (emailCache == null || emailCache.trim().isEmpty()) {
+                emailCache = usernameCache.isEmpty() ? "" : "@" + usernameCache;
+            }
+            pointsCache = String.valueOf(account.points());
+            String vip = account.vipName();
+            vipPaid = account.vipLevel() > 0 && vip != null && !vip.trim().isEmpty();
+            if (vip == null || vip.trim().isEmpty()) {
+                vip = account.vipLevel() > 0
+                        ? ("VIP" + account.vipLevel())
+                        : context.getString(R.string.account_profile_ordinary);
+            }
+            vipCache = vip;
+        } else {
+            usernameCache = "";
+            emailCache = "";
+            pointsCache = "";
+            vipCache = "";
+            vipPaid = false;
+        }
+        refreshAvatar(nowLoggedIn ? account.avatarUrl() : "");
         requestLayout();
         invalidate();
+    }
+
+    private void refreshAvatar(final String url) {
+        String safe = url == null ? "" : url;
+        if (safe.equals(requestedAvatarUrl)) return;
+        requestedAvatarUrl = safe;
+        avatarBitmap = null;
+        if (safe.isEmpty()) {
+            invalidate();
+            return;
+        }
+        Bitmap cached = AvatarLoader.cached(safe);
+        if (cached != null) {
+            avatarBitmap = cached;
+            invalidate();
+            return;
+        }
+        AvatarLoader.load(safe, new AvatarLoader.Callback() {
+            @Override
+            public void onLoaded(String loadedUrl, Bitmap bitmap) {
+                if (!loadedUrl.equals(requestedAvatarUrl)) return;
+                avatarBitmap = bitmap;
+                invalidate();
+            }
+        });
     }
 
     private void ensureDescLayout(int width) {
@@ -150,6 +222,16 @@ public final class AccountPageView extends ViewGroup {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
+        if (loggedIn) {
+            float profileHeight = dp(78f);
+            float statHeight = dp(68f);
+            float logoutHeight = dp(44f);
+            float gap = dp(10f);
+            loggedInCardHeight = profileHeight + gap + statHeight + gap + logoutHeight;
+            contentHeight = loggedInCardHeight + dp(24f) * 2f;
+            setMeasuredDimension(width, (int) Math.ceil(contentHeight));
+            return;
+        }
         ensureDescLayout(width);
         float avatarSize = dp(58f);
         float titleHeight = titlePaint.descent() - titlePaint.ascent();
@@ -168,41 +250,187 @@ public final class AccountPageView extends ViewGroup {
     private void updateRects() {
         int width = getWidth();
         int height = getHeight();
+        float cx = width / 2f;
+        if (loggedIn) {
+            float cardW = Math.max(dp(160f), Math.min(width - dp(40f), dp(680f)));
+            float cardLeft = (width - cardW) / 2f;
+            float cardTop = dp(16f);
+            float profileHeight = dp(78f);
+            float statHeight = dp(68f);
+            float logoutHeight = dp(44f);
+            float gap = dp(10f);
+            profileCardRect.set(cardLeft, cardTop, cardLeft + cardW, cardTop + profileHeight);
+            float avatarSize = dp(48f);
+            float avatarLeft = cardLeft + dp(16f);
+            float avatarTop = cardTop + (profileHeight - avatarSize) / 2f;
+            avatarRect.set(avatarLeft, avatarTop, avatarLeft + avatarSize, avatarTop + avatarSize);
+            float statTop = cardTop + profileHeight + gap;
+            float tileGap = dp(12f);
+            float tileW = Math.max(dp(60f), (cardW - tileGap) / 2f);
+            pointsTileRect.set(cardLeft, statTop, cardLeft + tileW, statTop + statHeight);
+            vipTileRect.set(pointsTileRect.right + tileGap, statTop, cardLeft + cardW, statTop + statHeight);
+            float logoutTop = statTop + statHeight + gap;
+            primaryRect.setEmpty();
+            ghostRect.set(cardLeft, logoutTop, cardLeft + cardW, logoutTop + logoutHeight);
+            return;
+        }
         float top = Math.max(dp(24f), (height - contentHeight) / 2f);
         float avatarSize = dp(58f);
-        float cx = width / 2f;
         avatarRect.set(cx - avatarSize / 2f, top, cx + avatarSize / 2f, top + avatarSize);
         float titleHeight = titlePaint.descent() - titlePaint.ascent();
         float descHeight = descLayout == null ? 0f : descLayout.getHeight();
         float buttonsTop = top + avatarSize + dp(12f) + titleHeight + dp(8f) + descHeight + dp(20f);
         float btnHeight = dp(40f);
         int innerWidth = Math.max(0, width - (int) dp(40f));
-        if (loggedIn) {
-            float btnWidth = Math.min(innerWidth, dp(190f));
-            primaryRect.setEmpty();
-            ghostRect.set(cx - btnWidth / 2f, buttonsTop, cx + btnWidth / 2f, buttonsTop + btnHeight);
-        } else {
-            float gap = dp(10f);
-            float total = Math.min(innerWidth, dp(330f));
-            float btnWidth = (total - gap) / 2f;
-            float left = cx - total / 2f;
-            primaryRect.set(left, buttonsTop, left + btnWidth, buttonsTop + btnHeight);
-            ghostRect.set(left + btnWidth + gap, buttonsTop, left + total, buttonsTop + btnHeight);
-        }
+        float gap = dp(10f);
+        float total = Math.min(innerWidth, dp(330f));
+        float btnWidth = (total - gap) / 2f;
+        float left = cx - total / 2f;
+        primaryRect.set(left, buttonsTop, left + btnWidth, buttonsTop + btnHeight);
+        ghostRect.set(left + btnWidth + gap, buttonsTop, left + total, buttonsTop + btnHeight);
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         if (titleCache.isEmpty()) return;
         updateRects();
+        if (loggedIn) {
+            drawLoggedIn(canvas);
+            return;
+        }
         drawAvatar(canvas);
         drawTitleAndDesc(canvas);
-        if (loggedIn) {
-            drawButton(canvas, ghostRect, false, true);
-        } else {
-            drawButton(canvas, primaryRect, true, false);
-            drawButton(canvas, ghostRect, false, false);
+        drawButton(canvas, primaryRect, true, false);
+        drawButton(canvas, ghostRect, false, false);
+    }
+
+    private void drawLoggedIn(Canvas canvas) {
+        drawProfileCard(canvas);
+        drawAvatar(canvas);
+        drawProfileHeader(canvas);
+        drawStatTile(canvas, pointsTileRect, context.getString(R.string.account_profile_points),
+                pointsCache, "coins", 0xFFFBBF24, 0xFFFDE68A, profilePointsPaint);
+        drawStatTile(canvas, vipTileRect, context.getString(R.string.account_profile_vip),
+                vipCache, "gem", 0xFFFBBF24, vipPaid ? 0xFFFDE68A : 0xFFFFFFFF, profileVipPaint);
+        drawLogoutBlock(canvas);
+    }
+
+    private void drawProfileCard(Canvas canvas) {
+        float radius = dp(18f);
+        StarPaint.drawGlow(canvas, profileCardRect, radius, 0xFF8B5CF6, 0.8f, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(new LinearGradient(profileCardRect.left, profileCardRect.top,
+                profileCardRect.right, profileCardRect.bottom,
+                new int[] { StarTokens.alpha(0xFF1B1748, 0.78f), StarTokens.alpha(0xFF12122E, 0.72f),
+                        StarTokens.alpha(0xFF0C0B24, 0.76f) },
+                new float[] { 0f, 0.55f, 1f }, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(profileCardRect, radius, radius, paint);
+        paint.setShader(new LinearGradient(profileCardRect.left, profileCardRect.top,
+                profileCardRect.left, profileCardRect.top + dp(56f),
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.09f), 0x00FFFFFF }, null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(profileCardRect, radius, radius, paint);
+        paint.setShader(null);
+        borderPaint.setShader(null);
+        borderPaint.setStrokeWidth(dp(1f));
+        borderPaint.setColor(StarTokens.alpha(0xFFE9DDFF, 0.26f));
+        canvas.drawRoundRect(profileCardRect, radius, radius, borderPaint);
+    }
+
+    private void drawProfileHeader(Canvas canvas) {
+        float textLeft = avatarRect.right + dp(12f);
+        float maxText = Math.max(dp(30f), profileCardRect.right - dp(16f) - textLeft);
+        float titleHeight = profileNamePaint.descent() - profileNamePaint.ascent();
+        float emailHeight = profileEmailPaint.descent() - profileEmailPaint.ascent();
+        float lineGap = dp(3f);
+        float blockHeight = titleHeight + lineGap + emailHeight;
+        float textTop = profileCardRect.top + (profileCardRect.height() - blockHeight) / 2f;
+        float titleBaseline = textTop - profileNamePaint.ascent();
+        CharSequence name = TextUtils.ellipsize(titleCache, profileNamePaint, maxText, TextUtils.TruncateAt.END);
+        profileNamePaint.setShadowLayer(dp(4f), 0f, dp(1f), StarTokens.alpha(0xFF0A1226, 0.45f));
+        canvas.drawText(name, 0, name.length(), textLeft, titleBaseline, profileNamePaint);
+        profileNamePaint.clearShadowLayer();
+        if (!emailCache.isEmpty()) {
+            float emailBaseline = textTop + titleHeight + lineGap - profileEmailPaint.ascent();
+            CharSequence email = TextUtils.ellipsize(emailCache, profileEmailPaint, maxText, TextUtils.TruncateAt.END);
+            canvas.drawText(email, 0, email.length(), textLeft, emailBaseline, profileEmailPaint);
         }
+    }
+
+    private void drawStatTile(Canvas canvas, RectF tile, String label, String value, String iconKey,
+                              int iconColor, int valueColor, TextPaint valuePaint) {
+        float radius = dp(16f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(0xFF17143A, 0.62f));
+        canvas.drawRoundRect(tile, radius, radius, paint);
+        paint.setShader(new LinearGradient(tile.left, tile.top, tile.left, tile.bottom,
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.08f), StarTokens.alpha(0xFFFFFFFF, 0.015f) },
+                null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(tile, radius, radius, paint);
+        paint.setShader(null);
+        borderPaint.setShader(null);
+        borderPaint.setStrokeWidth(dp(1f));
+        borderPaint.setColor(StarTokens.alpha(0xFFE9DDFF, 0.20f));
+        canvas.drawRoundRect(tile, radius, radius, borderPaint);
+
+        float padX = dp(14f);
+        float iconSize = dp(14f);
+        float iconTop = tile.top + dp(12f);
+        RectF iconBox = "coins".equals(iconKey) ? coinsIconRect : crownIconRect;
+        iconBox.set(tile.left + padX, iconTop, tile.left + padX + iconSize, iconTop + iconSize);
+        StarIcons.draw(canvas, iconKey, iconBox, iconColor, iconStroke, iconFill);
+        float labelBaseline = iconBox.centerY() - (profileLabelPaint.ascent() + profileLabelPaint.descent()) / 2f;
+        canvas.drawText(label, iconBox.right + dp(8f), labelBaseline, profileLabelPaint);
+
+        float maxValue = Math.max(dp(20f), tile.width() - padX * 2f);
+        CharSequence shown = TextUtils.ellipsize(value == null ? "" : value, valuePaint, maxValue,
+                TextUtils.TruncateAt.END);
+        valuePaint.setColor(valueColor);
+        float valueBaseline = tile.top + dp(31f) - valuePaint.ascent();
+        canvas.drawText(shown, 0, shown.length(), tile.left + padX, valueBaseline, valuePaint);
+    }
+
+    private void drawLogoutBlock(Canvas canvas) {
+        RectF rect = ghostRect;
+        if (rect.isEmpty()) return;
+        boolean active = pressed == GHOST;
+        float scale = active && motionEnabled ? pressScale : 1f;
+        canvas.save();
+        canvas.scale(scale, scale, rect.centerX(), rect.centerY());
+        float radius = dp(15f);
+        float stroke = dp(1f);
+        float inset = stroke / 2f;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(0xFF120F2C, 0.42f));
+        canvas.drawRoundRect(rect, radius, radius, paint);
+        paint.setShader(new LinearGradient(rect.left, rect.top, rect.left, rect.bottom,
+                new int[] { StarTokens.alpha(0xFFFFFFFF, active ? 0.10f : 0.06f),
+                        StarTokens.alpha(0xFFFFFFFF, 0.01f) },
+                null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(rect, radius, radius, paint);
+        paint.setShader(null);
+        borderPaint.setShader(null);
+        borderPaint.setStrokeWidth(stroke);
+        borderPaint.setColor(StarTokens.alpha(0xFFE4DCFF, active ? 0.70f : 0.34f));
+        canvas.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset,
+                radius - inset, radius - inset, borderPaint);
+
+        String label = loggingOut ? context.getString(R.string.menu_processing)
+                : context.getString(R.string.account_logout_button);
+        float iconSize = dp(16f);
+        float iconGap = dp(8f);
+        float textWidth = ghostTextPaint.measureText(label);
+        float total = iconSize + iconGap + textWidth;
+        float startX = rect.centerX() - total / 2f;
+        float cy = rect.centerY();
+        iconRect.set(startX, cy - iconSize / 2f, startX + iconSize, cy + iconSize / 2f);
+        StarIcons.draw(canvas, "logout", iconRect, StarTokens.alpha(0xFFE4DCFF, active ? 0.95f : 0.82f),
+                iconStroke, iconFill);
+        float baseline = cy - (ghostTextPaint.ascent() + ghostTextPaint.descent()) / 2f;
+        ghostTextPaint.setColor(active ? 0xFFFFFFFF : 0xFFF3F0FF);
+        canvas.drawText(label, startX + iconSize + iconGap, baseline, ghostTextPaint);
+        canvas.restore();
     }
 
     private void drawAvatar(Canvas canvas) {
@@ -231,9 +459,10 @@ public final class AccountPageView extends ViewGroup {
         clipPath.addCircle(cx, cy, clipRadius, Path.Direction.CW);
         canvas.save();
         canvas.clipPath(clipPath);
-        if (logo != null && !logo.isRecycled()) {
+        Bitmap portrait = avatarBitmap != null && !avatarBitmap.isRecycled() ? avatarBitmap : logo;
+        if (portrait != null && !portrait.isRecycled()) {
             RectF logoRect = new RectF(cx - clipRadius, cy - clipRadius, cx + clipRadius, cy + clipRadius);
-            canvas.drawBitmap(logo, null, logoRect, bitmapPaint);
+            canvas.drawBitmap(portrait, null, logoRect, bitmapPaint);
         } else {
             paint.setColor(StarTokens.alpha(0xFF6D4AD6, 0.85f));
             canvas.drawCircle(cx, cy, clipRadius, paint);
@@ -242,7 +471,7 @@ public final class AccountPageView extends ViewGroup {
         }
         canvas.restore();
         // online indicator dot at the lower-right edge of the avatar
-        float dotR = dp(6.5f);
+        float dotR = Math.min(dp(6.5f), radius * 0.24f);
         float dotCx = cx + radius * 0.64f;
         float dotCy = cy + radius * 0.64f;
         paint.setColor(0xFF141233);

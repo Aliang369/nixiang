@@ -779,10 +779,10 @@ public final class AuthDialog extends ViewGroup {
             fborder.setStyle(Paint.Style.STROKE);
             for (int i = 0; i < inputRects.length; i++) inputRects[i] = new RectF();
             inputs[INPUT_ACCOUNT] = newInput(R.string.auth_hint_account, 64, 0);
-            inputs[INPUT_LOGIN_PASSWORD] = newInput(R.string.auth_hint_password, 64, 1);
+            inputs[INPUT_LOGIN_PASSWORD] = newInput(R.string.auth_hint_password, 128, 1);
             inputs[INPUT_USERNAME] = newInput(R.string.auth_hint_username, 18, 0);
-            inputs[INPUT_NEW_PASSWORD] = newInput(R.string.auth_hint_new_password, 64, 1);
-            inputs[INPUT_CONFIRM] = newInput(R.string.auth_hint_confirm, 64, 1);
+            inputs[INPUT_NEW_PASSWORD] = newInput(R.string.auth_hint_new_password, 128, 1);
+            inputs[INPUT_CONFIRM] = newInput(R.string.auth_hint_confirm, 128, 1);
             inputs[INPUT_EMAIL] = newInput(R.string.auth_hint_email, 64, 2);
             inputs[INPUT_CODE] = newInput(R.string.auth_hint_code, 6, 3);
             for (int i = 0; i < inputs.length; i++) addView(inputs[i]);

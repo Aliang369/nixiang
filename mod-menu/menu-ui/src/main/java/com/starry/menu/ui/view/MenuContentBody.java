@@ -7,6 +7,8 @@ import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.os.Build;
+import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -62,8 +64,12 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private final TextPaint placeholderDescPaint;
     private final TextPaint placeholderTipTitlePaint;
     private final TextPaint placeholderTipDescPaint;
+    private final TextPaint bannerTextPaint;
+    private final TextPaint bannerActionPaint;
     private final RectF noticeRect = new RectF();
     private final RectF noticeCloseRect = new RectF();
+    private final RectF bannerRect = new RectF();
+    private final RectF bannerActionRect = new RectF();
     private final RectF placeholderRect = new RectF();
     private final RectF placeholderBadgeRect = new RectF();
     private final RectF iconRect = new RectF();
@@ -86,6 +92,9 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private StaticLayout placeholderTip2Layout;
     private int viewportHeight;
     private boolean noticePressed;
+    private StaticLayout bannerLayout;
+    private boolean bannerPressed;
+    private boolean bannerVisible;
     private boolean portrait;
     private AccountPageView accountPage;
     private AccountPageView.Listener accountListener;
@@ -104,8 +113,10 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         placeholderBadgePaint = textPaint(0xFFF1FFF9, StarTokens.sp(context, 10f), StarTokens.MEDIUM);
         placeholderTitlePaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 20f), StarTokens.BOLD);
         placeholderDescPaint = textPaint(StarTokens.alpha(0xFFCECCE4, 0.78f), StarTokens.sp(context, 11f), StarTokens.SANS);
-        placeholderTipTitlePaint = textPaint(StarTokens.alpha(0xFFF4F0FF, 0.95f), StarTokens.sp(context, 12f), StarTokens.MEDIUM);
+        placeholderTipTitlePaint = textPaint(StarTokens.alpha(0xFFF4F0FF, 0.95f), StarTokens.sp(context, 11f), StarTokens.MEDIUM);
         placeholderTipDescPaint = textPaint(StarTokens.alpha(0xFFCECCE4, 0.66f), StarTokens.sp(context, 10f), StarTokens.SANS);
+        bannerTextPaint = textPaint(StarTokens.alpha(0xFFF6F4FF, 0.92f), StarTokens.sp(context, 11f), StarTokens.SANS);
+        bannerActionPaint = textPaint(0xFFFFFFFF, StarTokens.sp(context, 11.5f), StarTokens.MEDIUM);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(dp(1f));
     }
@@ -120,7 +131,10 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
 
     private float dp(float v) { return v * density; }
 
-    void setPortrait(boolean value) { portrait = value; }
+    void setPortrait(boolean value) {
+        portrait = value;
+        for (int i = 0; i < slots.size(); i++) slots.get(i).card.setPortrait(value);
+    }
 
     void setViewportHeight(int value) {
         if (viewportHeight == value) return;
@@ -139,6 +153,11 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         this.accountListener = pageListener;
         this.settingsListener = settingsPageListener;
         this.noticePressed = false;
+        this.bannerLayout = null;
+        this.bannerPressed = false;
+        this.bannerVisible = false;
+        this.bannerRect.setEmpty();
+        this.bannerActionRect.setEmpty();
         this.accountPage = null;
         this.settingsPage = null;
         removeAllViews();
@@ -197,6 +216,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
                 FeatureCardView card = new FeatureCardView(context);
                 MenuItem boundAction = item.type() == ItemType.INPUT ? inputActions.get(item.id()) : null;
                 card.bind(controller, item, boundAction, palette, motion, this);
+        card.setPortrait(portrait);
                 addView(card);
                 slots.add(new Slot(card, item));
                 visibleCount++;
@@ -208,11 +228,17 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     }
 
     void refresh() {
+        if (showLoginBanner() != bannerVisible) requestLayout();
         if (accountPage != null) accountPage.refresh();
         for (int i = 0; i < slots.size(); i++) {
             slots.get(i).card.refresh(true);
         }
         invalidate();
+    }
+
+    /** 未登录且存在需要账号的功能（账号登录模式，或会员/定制/积分功能）时，在功能列表顶部显示登录提示条。 */
+    private boolean showLoginBanner() {
+        return controller != null && controller.shouldShowLoginBanner() && !slots.isEmpty();
     }
 
     void refreshCard(String itemId) {
@@ -242,6 +268,21 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     @Override
     public void onCardFocus(FeatureCardView card, MenuItem item, boolean focused) {
         if (host != null) host.onCardFocus(card, item, focused);
+    }
+
+    @Override
+    public void onLoginRequested() {
+        if (host != null) host.onLoginRequested();
+    }
+
+    @Override
+    public void onRuleHintRequested(FeatureCardView card, MenuItem item) {
+        if (host != null) host.onRuleHintRequested(card, item);
+    }
+
+    @Override
+    public void onPointsUnlockRequested(FeatureCardView card, MenuItem item) {
+        if (host != null) host.onPointsUnlockRequested(card, item);
     }
 
     @Override
@@ -293,6 +334,40 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             noticeRect.setEmpty();
         }
 
+        bannerLayout = null;
+        bannerRect.setEmpty();
+        bannerActionRect.setEmpty();
+        bannerVisible = showLoginBanner();
+        if (bannerVisible) {
+            String bannerAction = context.getString(R.string.menu_login_banner_action);
+            String bannerText = context.getString(R.string.menu_login_banner_text);
+            float actionW = Math.max(dp(84f), bannerActionPaint.measureText(bannerAction) + dp(26f));
+            float actionH = dp(30f);
+            int bannerTop = y;
+            float bannerLeft = paddingH;
+            float bannerRight = width - paddingH;
+            // 与功能卡片同一行式：按钮始终在右侧同一行，文案最多两行，放不下省略。
+            float bannerH = dp(50f);
+            bannerRect.set(bannerLeft, bannerTop, bannerRight, bannerTop + bannerH);
+            bannerActionRect.set(bannerRect.right - dp(12f) - actionW,
+                    bannerRect.centerY() - actionH / 2f,
+                    bannerRect.right - dp(12f),
+                    bannerRect.centerY() + actionH / 2f);
+            int bannerTextWidth = Math.max((int) dp(60f),
+                    (int) (bannerActionRect.left - dp(12f) - (bannerRect.left + dp(14f))));
+            bannerLayout = buildBannerLayout(bannerText, bannerTextPaint, bannerTextWidth, 2);
+            float needH = Math.max(bannerH,
+                    dp(12f) * 2f + (bannerLayout == null ? 0f : bannerLayout.getHeight()));
+            if (needH > bannerH) {
+                bannerRect.bottom = bannerTop + needH;
+                bannerActionRect.set(bannerRect.right - dp(12f) - actionW,
+                        bannerRect.centerY() - actionH / 2f,
+                        bannerRect.right - dp(12f),
+                        bannerRect.centerY() + actionH / 2f);
+            }
+            y = (int) bannerRect.bottom + (int) dp(10f);
+        }
+
         if (tab != null && MenuTabIds.WORKSHOP.equals(tab.id()) && slots.isEmpty()) {
             int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(320f);
             int top = noticeRect.isEmpty() ? 0 : (int) Math.ceil(noticeRect.bottom + dp(10f));
@@ -302,10 +377,12 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             contentWidth = Math.max((int) dp(120f), contentWidth);
             placeholderLayout = buildLayout(context.getString(R.string.workshop_placeholder_desc),
                     placeholderDescPaint, contentWidth, 2);
+            int tipTextWidth = Math.max((int) dp(60f),
+                    contentWidth - (int) (dp(12f) * 2f + dp(26f) + dp(10f)));
             placeholderTip1Layout = buildLayout(context.getString(R.string.workshop_tip_main_desc),
-                    placeholderTipDescPaint, contentWidth, 2);
+                    placeholderTipDescPaint, tipTextWidth, 3);
             placeholderTip2Layout = buildLayout(context.getString(R.string.workshop_tip_extend_desc),
-                    placeholderTipDescPaint, contentWidth, 2);
+                    placeholderTipDescPaint, tipTextWidth, 3);
             contentHeight = height;
             setMeasuredDimension(width, contentHeight);
             return;
@@ -399,10 +476,28 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         return TextLayouts.build(text, tp, width, maxLines, 1.2f);
     }
 
+    /** 登录提示条文案：简单断行（允许中英文混排按字断行），两行放不下末尾省略。 */
+    private StaticLayout buildBannerLayout(CharSequence text, TextPaint tp, int width, int maxLines) {
+        int w = Math.max(1, width);
+        if (Build.VERSION.SDK_INT >= 23) {
+            return StaticLayout.Builder.obtain(text, 0, text.length(), tp, w)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setLineSpacing(0f, 1.2f)
+                    .setIncludePad(false)
+                    .setMaxLines(maxLines)
+                    .setEllipsize(TextUtils.TruncateAt.END)
+                    .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                    .build();
+        }
+        return TextLayouts.build(text, tp, w, maxLines, 1.2f);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         if (controller == null || tab == null) return;
         drawNotice(canvas);
+        drawLoginBanner(canvas);
         if (!placeholderRect.isEmpty()) drawPlaceholder(canvas);
         drawSections(canvas);
     }
@@ -417,10 +512,14 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         float tipTitleH = placeholderTipTitlePaint.descent() - placeholderTipTitlePaint.ascent();
         float tip1H = placeholderTip1Layout == null ? 0f : placeholderTip1Layout.getHeight();
         float tip2H = placeholderTip2Layout == null ? 0f : placeholderTip2Layout.getHeight();
+        float tileSize = dp(26f);
+        float row1H = Math.max(tileSize, tipTitleH + dp(3f) + tip1H);
+        float row2H = Math.max(tileSize, tipTitleH + dp(3f) + tip2H);
+        float cardPad = dp(12f);
+        float rowGap = dp(10f);
+        float cardH = cardPad * 2f + row1H + rowGap + row2H;
         float total = iconR * 2f + dp(12f) + badgeH + dp(10f) + titleH
-                + (descH > 0f ? dp(6f) + descH : 0f) + dp(18f)
-                + tipTitleH + (tip1H > 0f ? dp(3f) + tip1H : 0f) + dp(14f)
-                + tipTitleH + (tip2H > 0f ? dp(3f) + tip2H : 0f);
+                + (descH > 0f ? dp(6f) + descH : 0f) + dp(16f) + cardH;
         float top = placeholderRect.centerY() - total / 2f;
 
         float iconCy = top + iconR;
@@ -472,16 +571,68 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         float descTop = titleTop + titleH + dp(6f);
         drawCenteredLayout(canvas, placeholderLayout, placeholderDescPaint, cx, descTop);
 
-        float tipTop = descTop + descH + dp(18f);
-        drawCenteredLine(canvas, context.getString(R.string.workshop_tip_main_title),
-                placeholderTipTitlePaint, cx, tipTop, contentWidth);
-        float tip1Top = tipTop + tipTitleH + dp(3f);
-        drawCenteredLayout(canvas, placeholderTip1Layout, placeholderTipDescPaint, cx, tip1Top);
-        float tip2Top = tip1Top + tip1H + dp(14f);
-        drawCenteredLine(canvas, context.getString(R.string.workshop_tip_extend_title),
-                placeholderTipTitlePaint, cx, tip2Top, contentWidth);
-        float tip2DescTop = tip2Top + tipTitleH + dp(3f);
-        drawCenteredLayout(canvas, placeholderTip2Layout, placeholderTipDescPaint, cx, tip2DescTop);
+        float cardTop = descTop + descH + dp(16f);
+        float cardLeft = cx - contentWidth / 2f;
+        float cardRight = cardLeft + contentWidth;
+        float cardRadius = dp(16f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(0xFF141233, 0.42f));
+        canvas.drawRoundRect(cardLeft, cardTop, cardRight, cardTop + cardH, cardRadius, cardRadius, paint);
+        paint.setShader(new LinearGradient(cardLeft, cardTop, cardLeft, cardTop + cardH,
+                new int[] { StarTokens.alpha(0xFFFFFFFF, 0.055f), StarTokens.alpha(0xFFFFFFFF, 0.01f) },
+                null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(cardLeft, cardTop, cardRight, cardTop + cardH, cardRadius, cardRadius, paint);
+        paint.setShader(null);
+        borderPaint.setShader(null);
+        borderPaint.setStrokeWidth(dp(1f));
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.20f));
+        canvas.drawRoundRect(cardLeft, cardTop, cardRight, cardTop + cardH, cardRadius, cardRadius, borderPaint);
+
+        float padX = dp(12f);
+        float row1Top = cardTop + cardPad;
+        drawTipRow(canvas, cardLeft + padX, row1Top, row1H, tileSize,
+                "sliders", context.getString(R.string.workshop_tip_main_title), placeholderTip1Layout);
+        float dividerY = row1Top + row1H + rowGap / 2f;
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.08f));
+        canvas.drawRect(cardLeft + padX, dividerY, cardRight - padX, dividerY + dp(1f), paint);
+        float row2Top = row1Top + row1H + rowGap;
+        drawTipRow(canvas, cardLeft + padX, row2Top, row2H, tileSize,
+                "palette", context.getString(R.string.workshop_tip_extend_title), placeholderTip2Layout);
+    }
+
+    private void drawTipRow(Canvas canvas, float left, float top, float rowHeight, float tileSize,
+                            String iconKey, String title, StaticLayout descLayout) {
+        float tileTop = top + Math.max(0f, (rowHeight - tileSize) / 2f);
+        float tileRadius = dp(9f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(null);
+        paint.setColor(StarTokens.alpha(accent.accent, 0.10f));
+        canvas.drawRoundRect(left, tileTop, left + tileSize, tileTop + tileSize, tileRadius, tileRadius, paint);
+        borderPaint.setShader(null);
+        borderPaint.setStrokeWidth(dp(1f));
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.20f));
+        canvas.drawRoundRect(left, tileTop, left + tileSize, tileTop + tileSize, tileRadius, tileRadius, borderPaint);
+        float inset = dp(6f);
+        iconRect.set(left + inset, tileTop + inset, left + tileSize - inset, tileTop + tileSize - inset);
+        StarIcons.draw(canvas, iconKey, iconRect, accent.bright, iconStroke, iconFill);
+
+        float textLeft = left + tileSize + dp(10f);
+        float maxText = Math.max(dp(30f), descLayout == null ? dp(30f) : descLayout.getWidth());
+        CharSequence shownTitle = TextUtils.ellipsize(title, placeholderTipTitlePaint, maxText, TextUtils.TruncateAt.END);
+        canvas.drawText(shownTitle, 0, shownTitle.length(), textLeft,
+                top - placeholderTipTitlePaint.ascent(), placeholderTipTitlePaint);
+        float descTop = top + (placeholderTipTitlePaint.descent() - placeholderTipTitlePaint.ascent()) + dp(3f);
+        drawLeftLayout(canvas, descLayout, placeholderTipDescPaint, textLeft, descTop);
+    }
+
+    private void drawLeftLayout(Canvas canvas, StaticLayout layout, TextPaint tp, float left, float top) {
+        if (layout == null) return;
+        for (int i = 0; i < layout.getLineCount(); i++) {
+            CharSequence line = layout.getText().subSequence(layout.getLineStart(i), layout.getLineEnd(i));
+            canvas.drawText(line, 0, line.length(), left, top + layout.getLineBaseline(i), tp);
+        }
     }
 
     private void drawCenteredLine(Canvas canvas, CharSequence text, TextPaint tp, float cx, float top, float maxWidth) {
@@ -527,6 +678,40 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         StarIcons.draw(canvas, "close", iconRect, 0xFFFBD5D5, iconStroke, iconFill);
     }
 
+    private void drawLoginBanner(Canvas canvas) {
+        if (!bannerVisible || bannerRect.isEmpty()) return;
+        float radius = dp(16f);
+        paint.setShader(null);
+        paint.setAlpha(255);
+        paint.setColor(StarTokens.alpha(0xFFFFFFFF, bannerPressed ? 0.13f : 0.085f));
+        canvas.drawRoundRect(bannerRect, radius, radius, paint);
+        borderPaint.setShader(null);
+        borderPaint.setStrokeWidth(dp(1f));
+        borderPaint.setColor(StarTokens.alpha(0xFFFFFFFF, 0.16f));
+        canvas.drawRoundRect(bannerRect, radius, radius, borderPaint);
+
+        float pillRadius = bannerActionRect.height() / 2f;
+        paint.setColor(StarTokens.alpha(accent.accent, 0.30f));
+        canvas.drawRoundRect(bannerActionRect, pillRadius, pillRadius, paint);
+        borderPaint.setColor(StarTokens.alpha(accent.bright, 0.42f));
+        canvas.drawRoundRect(bannerActionRect, pillRadius, pillRadius, borderPaint);
+        String action = context.getString(R.string.menu_login_banner_action);
+        float aw = bannerActionPaint.measureText(action);
+        float abaseline = bannerActionRect.centerY()
+                - (bannerActionPaint.descent() + bannerActionPaint.ascent()) / 2f;
+        bannerActionPaint.setColor(0xFFFFFFFF);
+        canvas.drawText(action, bannerActionRect.centerX() - aw / 2f, abaseline, bannerActionPaint);
+
+        if (bannerLayout != null) {
+            float textLeft = bannerRect.left + dp(14f);
+            float textTop = bannerRect.centerY() - bannerLayout.getHeight() / 2f;
+            canvas.save();
+            canvas.translate(textLeft, textTop);
+            bannerLayout.draw(canvas);
+            canvas.restore();
+        }
+    }
+
     private void drawSections(Canvas canvas) {
         for (int i = 0; i < sectionHeaderTops.size(); i++) {
             float top = sectionHeaderTops.get(i);
@@ -553,6 +738,38 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (bannerVisible && !bannerRect.isEmpty()) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    if (bannerRect.contains(event.getX(), event.getY())) {
+                        bannerPressed = true;
+                        invalidate();
+                        return true;
+                    }
+                    break;
+                case MotionEvent.ACTION_UP:
+                    if (bannerPressed) {
+                        boolean hit = bannerRect.contains(event.getX(), event.getY());
+                        bannerPressed = false;
+                        invalidate();
+                        if (hit) {
+                            performClick();
+                            if (host != null) host.onLoginRequested();
+                        }
+                        return true;
+                    }
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    if (bannerPressed) {
+                        bannerPressed = false;
+                        invalidate();
+                        return true;
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
         if (controller != null && controller.hasNotice() && !noticeCloseRect.isEmpty()) {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:

@@ -10,6 +10,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import com.starry.menu.ui.R;
@@ -20,9 +21,14 @@ import com.starry.menu.ui.theme.StarTokens;
 public final class FloatingOrbView extends View {
     public interface Listener {
         void onOrbClick();
+        /** 拖动开始：此后 onOrbDragTo 给的是相对父容器左上角的目标位置。 */
+        default void onOrbDragStart() { }
+        default void onOrbDragTo(float left, float top) { }
+        default void onOrbDragEnd() { }
     }
 
     private final float density;
+    private final int touchSlop;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint fallbackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -33,11 +39,14 @@ public final class FloatingOrbView extends View {
     private Listener listener;
     private boolean motionEnabled = true;
     private boolean pressed;
+    private boolean dragging;
     private float pressScale = 1f;
+    private float downRawX, downRawY, startLeft, startTop;
 
     public FloatingOrbView(Context context) {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
+        touchSlop = Math.max(1, ViewConfiguration.get(context).getScaledTouchSlop());
         Bitmap decoded = null;
         try { decoded = BitmapFactory.decodeResource(context.getResources(), R.drawable.orb_icon); } catch (Throwable ignored) { }
         bitmap = decoded;
@@ -95,10 +104,29 @@ public final class FloatingOrbView extends View {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 pressed = true;
+                dragging = false;
+                downRawX = event.getRawX();
+                downRawY = event.getRawY();
+                startLeft = getLeft();
+                startTop = getTop();
                 pressScale = motionEnabled ? 0.94f : 1f;
                 invalidate();
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
                 return true;
             case MotionEvent.ACTION_MOVE:
+                float dx = event.getRawX() - downRawX;
+                float dy = event.getRawY() - downRawY;
+                if (!dragging && (dx * dx + dy * dy) > (float) touchSlop * touchSlop) {
+                    dragging = true;
+                    pressed = false;
+                    pressScale = 1f;
+                    if (listener != null) listener.onOrbDragStart();
+                }
+                if (dragging) {
+                    if (listener != null) listener.onOrbDragTo(startLeft + dx, startTop + dy);
+                    invalidate();
+                    return true;
+                }
                 boolean inside = isInsideOrb(event.getX(), event.getY());
                 if (pressed != inside) {
                     pressed = inside;
@@ -107,6 +135,15 @@ public final class FloatingOrbView extends View {
                 }
                 return true;
             case MotionEvent.ACTION_UP:
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                if (dragging) {
+                    dragging = false;
+                    pressed = false;
+                    pressScale = 1f;
+                    invalidate();
+                    if (listener != null) listener.onOrbDragEnd();
+                    return true;
+                }
                 boolean click = pressed && isInsideOrb(event.getX(), event.getY());
                 pressed = false;
                 pressScale = 1f;
@@ -114,6 +151,11 @@ public final class FloatingOrbView extends View {
                 if (click) performClick();
                 return true;
             case MotionEvent.ACTION_CANCEL:
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                if (dragging) {
+                    dragging = false;
+                    if (listener != null) listener.onOrbDragEnd();
+                }
                 pressed = false;
                 pressScale = 1f;
                 invalidate();

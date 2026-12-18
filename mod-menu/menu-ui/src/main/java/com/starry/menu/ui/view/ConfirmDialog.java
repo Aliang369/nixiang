@@ -19,7 +19,6 @@ import android.view.animation.DecelerateInterpolator;
 import com.starry.menu.model.ActionTone;
 import com.starry.menu.model.ConfirmSpec;
 import com.starry.menu.ui.R;
-import com.starry.menu.ui.draw.StarIcons;
 import com.starry.menu.ui.draw.TextLayouts;
 import com.starry.menu.ui.theme.StarTokens;
 
@@ -28,13 +27,9 @@ public final class ConfirmDialog extends ViewGroup {
     private final float density;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint iconStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint iconFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint;
     private final TextPaint textPaint;
     private final RectF cardRect = new RectF();
-    private final RectF iconTile = new RectF();
-    private final RectF iconRect = new RectF();
     private final GlassButton cancelButton;
     private final GlassButton confirmButton;
     private String title = "";
@@ -218,7 +213,7 @@ public final class ConfirmDialog extends ViewGroup {
         buildTextLayout(innerW);
         float textHeight = textLayout == null ? 0f : textLayout.getHeight();
         float titleHeight = dp(24f);
-        float cardH = dp(20f) + dp(42f) + dp(14f) + titleHeight + dp(7f) + textHeight + dp(18f) + dp(44f) + dp(20f);
+        float cardH = dp(22f) + titleHeight + dp(7f) + textHeight + dp(18f) + dp(44f) + dp(20f);
         float availableH = height - safeTop - safeBottom;
         float top = safeTop + Math.max(0f, (availableH - cardH) / 2f);
         float left = (width - cardW) / 2f;
@@ -246,7 +241,6 @@ public final class ConfirmDialog extends ViewGroup {
     @Override
     protected void onDraw(Canvas canvas) {
         if (!showing) return;
-        canvas.drawColor(StarTokens.alpha(0xFF040512, 0.72f));
         float radius = dp(22f);
         paint.setShader(null);
         paint.setColor(StarTokens.alpha(0xFF1A1740, 0.92f));
@@ -262,28 +256,8 @@ public final class ConfirmDialog extends ViewGroup {
         borderPaint.setColor(danger ? StarTokens.alpha(StarTokens.DANGER, 0.55f) : StarTokens.alpha(0xFFFFFFFF, 0.20f));
         canvas.drawRoundRect(cardRect, radius, radius, borderPaint);
 
-        float iconSize = dp(42f);
-        float iconLeft = cardRect.left + dp(20f);
-        float iconTop = cardRect.top + dp(20f);
-        iconTile.set(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize);
-        float tileRadius = dp(15f);
-        borderPaint.setStrokeWidth(dp(1f));
-        if (danger) {
-            paint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.18f));
-            borderPaint.setColor(StarTokens.alpha(StarTokens.DANGER, 0.45f));
-        } else {
-            paint.setColor(StarTokens.alpha(StarTokens.BRAND, 0.18f));
-            borderPaint.setColor(StarTokens.alpha(StarTokens.BRAND_PALE, 0.38f));
-        }
-        canvas.drawRoundRect(iconTile, tileRadius, tileRadius, paint);
-        canvas.drawRoundRect(iconTile, tileRadius, tileRadius, borderPaint);
-        iconRect.set(iconTile.left + dp(10.5f), iconTile.top + dp(10.5f),
-                iconTile.right - dp(10.5f), iconTile.bottom - dp(10.5f));
-        StarIcons.draw(canvas, danger ? "alert" : "info", iconRect,
-                danger ? StarTokens.DANGER_STRONG : StarTokens.BRAND_PALE, iconStroke, iconFill);
-
         float tx = cardRect.left + dp(20f);
-        float titleTop = iconTile.bottom + dp(14f);
+        float titleTop = cardRect.top + dp(22f);
         CharSequence titleText = TextUtils.ellipsize(title, titlePaint, cardRect.width() - dp(40f),
                 TextUtils.TruncateAt.END);
         canvas.drawText(titleText, 0, titleText.length(), tx, titleTop - titlePaint.ascent(), titlePaint);

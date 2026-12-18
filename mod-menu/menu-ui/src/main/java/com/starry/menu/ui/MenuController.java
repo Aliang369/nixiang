@@ -7,8 +7,11 @@ import android.os.Looper;
 import com.starry.menu.model.AccountGateway;
 import com.starry.menu.model.AccountSnapshot;
 import com.starry.menu.model.ActionResult;
+import com.starry.menu.model.Announcement;
 import com.starry.menu.model.Capabilities;
 import com.starry.menu.model.ErrorCode;
+import com.starry.menu.model.FeatureRule;
+import com.starry.menu.model.FeatureUnlockResult;
 import com.starry.menu.model.HostInfo;
 import com.starry.menu.model.InvokeError;
 import com.starry.menu.model.ItemStatus;
@@ -105,8 +108,112 @@ public final class MenuController {
     public AccountGateway accountGateway() { return host.accountGateway(); }
     public MenuStateMachine machine() { return machine; }
 
+    public boolean areAnnouncementsLoaded() { return host.areAnnouncementsLoaded(); }
+
+    public List<Announcement> pendingAnnouncements() { return host.pendingAnnouncements(); }
+
+    public void markAnnouncementSeen(Announcement announcement) { host.markAnnouncementSeen(announcement); }
+
+    public void setAnnouncementListener(MenuHost.AnnouncementListener listener) {
+        host.setAnnouncementListener(listener);
+    }
+
     public boolean isAvailable(MenuItem item) {
-        return machine.isAvailable(item, hostInfo.capabilities());
+        if (item == null) return false;
+        if (!machine.isAvailable(item, hostInfo.capabilities())) return false;
+        if (item.type() != ItemType.NOTE && (isItemLoginLocked(item) || isItemRuleLocked(item))) return false;
+        return host.isFeatureAllowed(item);
+    }
+
+    public boolean isGameStopped() {
+        return host.isGameStopped();
+    }
+
+    public boolean isLoggedIn() {
+        return account != null && account.loggedIn();
+    }
+
+    /** 账号登录模式下未登录账号（且游戏未停止）：全部非说明功能项禁止使用；停止游戏优先。 */
+    public boolean isLoginRequired() {
+        return !host.isGameStopped() && host.isAccountLoginMode() && !isLoggedIn();
+    }
+
+    public FeatureRule featureRule(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE) return FeatureRule.free();
+        FeatureRule rule = host.featureRule(item);
+        return rule == null ? FeatureRule.free() : rule;
+    }
+
+    public boolean isFeatureReleased(MenuItem item) {
+        return item == null || item.type() == ItemType.NOTE || host.isFeatureReleased(item);
+    }
+
+    /** 后台在已发布版本中取消勾选放行：与停止游戏共用「禁止使用」只读行样式。 */
+    public boolean isItemForbiddenByPolicy(MenuItem item) {
+        return item != null && item.type() != ItemType.NOTE && host.isFeatureDisabledByPolicy(item);
+    }
+
+    /** 版本本身不可用（待审核/审核未通过/已停用）：只读锁定行，角标「当前不可用」。 */
+    public boolean isItemVersionBlocked(MenuItem item) {
+        return item != null && item.type() != ItemType.NOTE && host.isFeatureVersionBlocked(item);
+    }
+
+    public String itemVersionBlockLabel(MenuItem item) {
+        String label = host.featureVersionBlockLabel(item);
+        return label == null ? "" : label;
+    }
+
+    public boolean isFeatureRuleSatisfied(MenuItem item) {
+        return item == null || item.type() == ItemType.NOTE || host.isFeatureRuleSatisfied(item);
+    }
+
+    /** 未登录且该功能需要账号（游戏为账号登录模式，或功能本身是会员/定制/积分）：行内显示「登录解锁 ›」。 */
+    public boolean isItemLoginLocked(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE || host.isGameStopped()) return false;
+        if (isLoggedIn()) return false;
+        if (host.isAccountLoginMode()) return true;
+        return !featureRule(item).isFree() && isFeatureReleased(item);
+    }
+
+    /** 已登录但会员等级/定制账号/积分解锁未满足：行内按规则显示会员专属/定制专属/积分解锁。 */
+    public boolean isItemRuleLocked(MenuItem item) {
+        if (item == null || item.type() == ItemType.NOTE || host.isGameStopped()) return false;
+        if (!isLoggedIn()) return false;
+        FeatureRule rule = featureRule(item);
+        if (rule.isFree()) return false;
+        if (!isFeatureReleased(item)) return false;
+        return !isFeatureRuleSatisfied(item);
+    }
+
+    /** 顶部登录提示条：未登录且游戏为账号登录模式，或存在需要账号的会员/定制/积分功能。 */
+    public boolean shouldShowLoginBanner() {
+        if (host.isGameStopped() || isLoggedIn()) return false;
+        if (host.isAccountLoginMode()) return true;
+        List<MenuItem> items = manifest.allItems();
+        for (int i = 0; i < items.size(); i++) {
+            MenuItem item = items.get(i);
+            if (item.type() != ItemType.NOTE && !featureRule(item).isFree() && isFeatureReleased(item)) return true;
+        }
+        return false;
+    }
+
+    public int currentPoints() {
+        return account == null ? 0 : account.points();
+    }
+
+    public void requestPointsUnlock(MenuItem item, MenuHost.FeatureUnlockCallback callback) {
+        if (item == null || item.type() == ItemType.NOTE) {
+            if (callback != null) callback.onResult(FeatureUnlockResult.failure(""));
+            return;
+        }
+        host.unlockFeatureWithPoints(item, callback);
+    }
+
+    public String blockedReason(MenuItem item) {
+        if (item == null) return "";
+        if (!machine.isAvailable(item, hostInfo.capabilities())) return "";
+        String reason = host.featureBlockedReason(item);
+        return reason == null ? "" : reason;
     }
 
     public boolean isBusy(String itemId) {

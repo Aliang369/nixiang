@@ -101,6 +101,9 @@ public final class StarIcons {
         if ("crown".equals(key)) return new IconSpec()
                 .stroke("M5 16.5h14l-1.7-7.5-3.7 3L12 6l-1.6 6-3.7-3L5 16.5Z")
                 .stroke("M5 20h14");
+        if ("gem".equals(key)) return new IconSpec()
+                .stroke("M7.2 3.5h9.6l4.7 5.4L12 20.5 2.5 8.9l4.7-5.4Z")
+                .stroke("M2.5 8.9h19M7.2 3.5 12 8.9l4.8-5.4M12 8.9v11.6");
         if ("book".equals(key)) return new IconSpec()
                 .stroke("M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5Z")
                 .stroke("M19 17H7.5A2.5 2.5 0 0 0 5 19.5")

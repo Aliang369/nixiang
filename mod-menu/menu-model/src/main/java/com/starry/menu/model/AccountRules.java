@@ -65,29 +65,14 @@ public final class AccountRules {
         return null;
     }
 
+    /**
+     * Registration password rules aligned with the WordPress community site (Zibll):
+     * minimum 6 characters, no character-class, similarity or common-password restrictions.
+     * Upper bound 128 matches the auth API request schema and the input field max length.
+     */
     public static String validateNewPassword(String username, String password) {
         if (password == null || password.isEmpty()) return PASSWORD_EMPTY;
-        if (password.length() < 8) return PASSWORD_LENGTH;
-        if (!PASSWORD_PATTERN.matcher(password).matches()) return PASSWORD_CHARS;
-        boolean letter = false;
-        boolean digit = false;
-        boolean symbol = false;
-        for (int i = 0; i < password.length(); i++) {
-            char c = password.charAt(i);
-            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) letter = true;
-            else if (c >= '0' && c <= '9') digit = true;
-            else symbol = true;
-        }
-        int kinds = (letter ? 1 : 0) + (digit ? 1 : 0) + (symbol ? 1 : 0);
-        if (kinds < 2) return PASSWORD_TYPES;
-        String lowerPassword = password.toLowerCase(Locale.US);
-        String lowerUser = trim(username).toLowerCase(Locale.US);
-        if (!lowerUser.isEmpty()) {
-            if (lowerPassword.equals(lowerUser)) return PASSWORD_SAME;
-            if (lowerUser.length() >= 2 && lowerPassword.contains(lowerUser)) return PASSWORD_SIMILAR;
-            if (lowerPassword.length() >= 2 && lowerUser.contains(lowerPassword)) return PASSWORD_SIMILAR;
-        }
-        if (COMMON.contains(lowerPassword)) return PASSWORD_COMMON;
+        if (password.length() < 6 || password.length() > 128) return PASSWORD_LENGTH;
         return null;
     }
 
