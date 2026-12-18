@@ -32,7 +32,7 @@ class NativeMenuGameStatusRequest(BaseModel):
 
 
 class NativeMenuGameAuthModeRequest(BaseModel):
-    """登录模式（新菜单两态）：off=免登录，account=账号登录。"""
+    """登录模式（新菜单两态）：off=免登录（不强制登录，仍可自愿登录），account=账号登录（未登录锁功能）。"""
 
     auth_mode: str = Field(min_length=1, max_length=16)
 

@@ -21,6 +21,7 @@ class NativeMenuGame(Base):
     # 游戏状态总开关：停止后该游戏全部版本、全部功能不可用。
     enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     # 登录模式（新菜单两态，无卡密）：off=免登录（默认）/ account=账号登录（客户端须登录账号才能用功能）。
+    # 2026-12-19 起 auth_mode 只控「功能是否要求登录」，不关闭账号身份能力（登录/注册/心跳看 enabled）。
     auth_mode: Mapped[str] = mapped_column(String(16), default="off", server_default="off", nullable=False)
     # 下载渠道：JSON 数组 [{name,url}]（最多 3 个，兼容旧纯 URL 字符串）
     download_url: Mapped[Optional[str]] = mapped_column(String(2048), nullable=True)

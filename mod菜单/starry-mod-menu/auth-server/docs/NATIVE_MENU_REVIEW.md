@@ -8,7 +8,7 @@
 
 | 表 | 说明 |
 |---|---|
-| native_menu_games | 原生菜单自己的游戏列表（由客户端上报自动建立；审核通过后出现在页面的「已上线」列表）；enabled 为整款游戏的「游戏状态」总开关，默认开启；auth_mode 为「登录模式」：off=免登录（默认）/ account=账号登录 |
+| native_menu_games | 原生菜单自己的游戏列表（由客户端上报自动建立；审核通过后出现在页面的「已上线」列表）；enabled 为整款游戏的「游戏状态」总开关，默认开启；auth_mode 为「登录模式」：off=免登录（默认，不强制登录但仍允许自愿账号登录）/ account=账号登录（客户端未登录锁功能）；auth_mode 不关闭账号登录/注册/心跳 |
 | native_menu_versions | 一次上报的不可变清单快照（按 game_id + fingerprint 唯一）；status: pending / approved / rejected / retired |
 | native_menu_devices | 每个版本的上报设备、首次/最近上报时间、上报次数 |
 | native_menu_feature_policies | 每个版本、每个功能 key 的放行布尔值 + 解锁方式（单选）：unlock_type（free / vip / custom / points）、vip_level、points_cost、points_mode（day=24 小时 / permanent=永久） |
@@ -60,7 +60,7 @@ tabs ≤ 20、每 tab sections ≤ 50、总 items ≤ 200、label ≤ 128 等，
 
 按服务端指纹查当前放行：data = { game_id, fingerprint, status, version_id,
 version_label, feature_count, allowed, game_enabled, auth_mode, updated_at }。未知指纹 status=unknown、allowed=[]。
-auth_mode（off=免登录 / account=账号登录）是游戏级登录模式，与版本状态无关，未知指纹也会带出。
+auth_mode（off=免登录 / account=账号登录）是游戏级登录模式，只控制客户端是否强制登录，与版本状态、账号身份能力（enabled 决定）无关，未知指纹也会带出。
 已知指纹同时返回 `feature_rules`（同上）。
 
 ### GET /v1/native-menu/terms
@@ -178,7 +178,7 @@ online/account/guest、today_*、d7_*、d30_*、all_*）与 last_presence_at。
 - **游戏状态（整款游戏总开关）**：管理端「游戏列表（新）」的「游戏状态」列显示 `已开启` / `已停止` 标签，每行「操作 ▾」里提供「开启游戏 / 停止游戏」（`POST /v1/admin/native-menu/games/{game_id}/status`）。
   停止后该游戏**全部版本、全部功能**都不可用：entitlement / report 响应 `game_enabled=false` 且 `allowed=[]`；客户端所有功能项统一显示为「标题 + 描述 + 禁止使用」的只读行（`禁止使用` 按钮纯展示、不可点）。
   重新开启后恢复各版本原有审核状态与放行开关，不改写任何版本的 policies。
-- **登录模式（账号登录）**：`native_menu_games.auth_mode` 两态：`off` 免登录（默认）/ `account` 账号登录（新菜单无卡密）。
+- **登录模式（账号登录）**：`native_menu_games.auth_mode` 两态：`off` 免登录（默认）/ `account` 账号登录（新菜单无卡密）。**2026-12-19 语义拆分**：`auth_mode` 只决定客户端未登录时是否锁功能；账号登录/注册/账号心跳对 `enabled=true` 的新菜单游戏始终开放（`off` 也可自愿登录社区账号），只有 `enabled=false`（停止游戏）才拒绝并撤销账号会话；旧 `games` 表的 `off/card/account` 规则不变。
   管理端「游戏列表（新）」的「登录模式」列显示 `免登录` / `账号登录`，每行「操作 ▾」里提供「设为账号登录 / 设为免登录」（`POST /v1/admin/native-menu/games/{game_id}/auth-mode`）。
   切到 `account` 后：客户端未登录账号时，该游戏全部非说明功能项一律禁止使用（与「停止游戏」同一套只读行框架派生）——控件隐藏且不可操作，行内按钮变为「登录解锁 ›」（点击直接打开登录窗口），标题旁显示「免费 · 需登录」角标，功能列表顶部显示登录提示条「登录社区即可使用所有功能，VIP免积分，普通用户免费领积分使用」+「立即登录 ›」（点击同样直接打开登录窗口）；未登录时已有开关/滑条值保持原值、仅不可操作。
   登录账号后解除登录门：仍按版本审核状态 + `allowed` 逐项放行 + 用户自己的开关生效；退出登录回到锁定态。

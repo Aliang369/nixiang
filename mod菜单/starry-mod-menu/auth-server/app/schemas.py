@@ -21,7 +21,7 @@ class LoginRequest(BaseModel):
 
 
 class AccountLoginRequest(BaseModel):
-    """社区账号登录（2026-12-01，auth_mode='account' 的游戏）。
+    """社区账号登录（旧 games 表需 auth_mode=account；新 mod 菜单 enabled=true 即开放）。
 
     username 允许填登录名或邮箱；密码只在内存里参与 WP 预哈希校验，服务端不落明文。
     """

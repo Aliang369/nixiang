@@ -134,7 +134,7 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
 def account_login(
     body: AccountLoginRequest, request: Request, db: Session = Depends(get_db)
 ):
-    """社区账号登录（2026-12-01，auth_mode='account' 的游戏）。
+    """社区账号登录（旧 games 表需 auth_mode=account；新 mod 菜单 enabled=true 即开放）。
 
     与 /auth/login 共用一份限流桶（同一 IP 连续试错不该因为换个入口就绕过）。
     失败事件由 service 层写（要带 identity=account 与 wp_user_id），这里不重复记；

@@ -19,7 +19,7 @@
     "final_apk_md5": "6d6dc574797dc15efe5f569afa54cb5d",
     "final_apk_sha256": "171cd5899273a83b2f7bfad4b38600b8b211d228ce665f34dd283ba40d9ca958",
     "final_apk_size": 2549986391,
-    "auth_mode": "off (账号登录需后台切 account；现行规则)"
+    "auth_mode": "off (不强制登录；仍可在我的账号自愿登录社区账号；2026-12-19 后端语义拆分)"
   },
   "workdir": "/e/nixiang/04_scripts/植物大战僵尸2",
   "stages": [

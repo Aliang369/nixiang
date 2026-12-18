@@ -363,7 +363,7 @@ def native_menu_admin_game_auth_mode(
     payload: dict = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """「登录模式」：off=免登录，account=账号登录（客户端未登录账号时全部功能禁止，按钮显示登录解锁）。"""
+    """「登录模式」：off=免登录（仍可自愿登录社区账号），account=账号登录（客户端未登录账号时全部功能禁止，按钮显示登录解锁）。"""
     try:
         data = svc.set_game_auth_mode(db, game_id, body.auth_mode)
     except svc.NativeMenuValidationError as exc:

@@ -408,7 +408,7 @@ class NativeMenuAuthError(ValueError):
 
 
 def _game_auth_mode(game: NativeMenuGame | None) -> str:
-    """新菜单登录模式两态：off=免登录（默认）/ account=账号登录。"""
+    """新菜单登录模式两态：off=免登录（默认，不强制登录）/ account=账号登录（未登录锁功能）。"""
     mode = (getattr(game, "auth_mode", None) or "").strip().lower()
     return mode if mode in AUTH_MODES else AUTH_MODE_OPEN
 
@@ -983,7 +983,7 @@ def set_game_enabled(db: Session, game_id: str, enabled: bool) -> dict | None:
 
 
 def set_game_auth_mode(db: Session, game_id: str, auth_mode: str) -> dict | None:
-    """设置「登录模式」：off=免登录，account=账号登录（新菜单无卡密）。"""
+    """设置「登录模式」：off=免登录（仍可自愿登录），account=账号登录（新菜单无卡密）。"""
     mode = (auth_mode or "").strip().lower()
     if mode not in AUTH_MODES:
         raise NativeMenuValidationError("登录模式只能是 off 或 account")

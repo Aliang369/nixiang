@@ -32,7 +32,7 @@
       rate_limited: '请求过于频繁',
       validation_error: '请求参数不合法',
       bad_credentials: '账号或密码错误',
-      account_auth_disabled: '游戏未开启账号登录',
+      account_auth_disabled: '游戏未开启账号登录或已停用',
       kicked: '账号已在其他设备登录',
       denied: '被拒绝',
     };

@@ -108,7 +108,7 @@ async function nmSetAuthMode(game, mode) {
     title: (toAccount ? '设为账号登录' : '设为免登录') + ' · ' + (game.name || game.game_id),
     message: toAccount
       ? '账号登录：未登录账号时，该游戏所有功能一律禁止使用，客户端功能按钮显示「登录解锁」，点击直接打开登录。\n确认切换？'
-      : '免登录：不再要求登录账号，功能按各版本原放行结果使用。\n确认切换？',
+      : '免登录：不再强制登录账号，功能按各版本原放行结果使用；仍可在「我的账号」自愿登录社区账号，已有登录会话保留。\n确认切换？',
     okText: toAccount ? '设为账号登录' : '设为免登录',
     danger: false
   });
@@ -821,7 +821,7 @@ async function nmOpenEditGame(gameId) {
           <div class="full"><label>游戏名称</label><input id="gm-name" value="${escapeHtml(game.name || '')}" placeholder="请输入游戏名称" /></div>
           <div class="full"><label>登录模式</label>
             <select id="gm-auth-mode">
-              <option value="off"${game.auth_mode === 'account' ? '' : ' selected'}>免登录（不要求账号，按版本放行结果使用）</option>
+              <option value="off"${game.auth_mode === 'account' ? '' : ' selected'}>免登录（不强制账号，按版本放行结果使用；仍可自愿登录）</option>
               <option value="account"${game.auth_mode === 'account' ? ' selected' : ''}>账号登录（未登录时全部功能禁止，显示登录解锁）</option>
             </select>
           </div>

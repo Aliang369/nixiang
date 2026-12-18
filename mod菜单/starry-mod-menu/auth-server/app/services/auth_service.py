@@ -578,10 +578,15 @@ def _native_menu_game(db: Session, game_id: str) -> NativeMenuGame | None:
 
 
 def _account_login_allowed(db: Session, game_id: str) -> bool:
-    """新原生菜单游戏优先按 native_menu_games 校验；无新记录时回退旧 games 表。"""
+    """账号身份能力（登录/注册/账号心跳）是否允许。
+
+    新 mod 菜单游戏：只看 native_menu_games.enabled；auth_mode 仅控制客户端「功能是否要求登录」，
+    不再关闭账号身份能力（2026-12-19 拆分：off=免登录模式也允许自愿登录社区账号）。
+    无新记录时回退旧 games 表，沿用旧规则 auth_mode == "account"。
+    """
     native = _native_menu_game(db, game_id)
     if native is not None:
-        return bool(native.enabled) and (native.auth_mode or "").strip().lower() == "account"
+        return bool(native.enabled)
     game = db.query(Game).filter(Game.game_id == game_id).first()
     return game is not None and bool(game.enabled) and game_auth_mode(game) == "account"
 
@@ -594,7 +599,9 @@ def login_account(
     device_id: str,
     request: Any = None,
 ) -> dict[str, Any]:
-    """社区账号登录（auth_mode='account' 的游戏）。
+    """社区账号登录（新菜单为已启用游戏；旧游戏沿用 auth_mode='account' 规则）。
+
+    新菜单 auth_mode 仅决定客户端功能是否要求登录，不影响本接口的账号身份能力。
 
     与 login_card 返回结构对齐：card=None，账号信息放 account。
     凭证错误统一 401 ACCOUNT_BAD_CREDENTIALS（不区分用户不存在/密码错，防枚举）。
@@ -609,7 +616,7 @@ def login_account(
     _require_signing_ready()
 
     if not _account_login_allowed(db, game_id):
-        # 新游戏列表与旧 games 均未启用账号模式：按「该游戏未开启账号登录」拒绝
+        # 旧 games 未启用账号模式，或 native_menu_games 未登记/已停用：拒绝账号登录
         record_auth_event(
             db,
             "login_fail",

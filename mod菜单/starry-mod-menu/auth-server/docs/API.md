@@ -55,7 +55,7 @@ Base URL：`http://<服务器IP>:8000`
 
 ### 1b. 社区账号登录 `POST /v1/auth/account-login`（2026-12-01 新增）
 
-只对 `auth_mode=account` 的游戏开放（后台把游戏的登录模式设成「社区账号」）。
+旧 `games` 表只对 `auth_mode=account` 的游戏开放；新 mod 菜单游戏在 `native_menu_games.enabled=true` 时无论 `auth_mode=off/account` 均开放（`auth_mode` 只控制客户端功能是否要求登录，账号身份能力与它解耦，2026-12-19）。
 账号是社区站（WordPress）的用户，服务端回头查 `wp_users` / `wp_usermeta` / `wp_options` 三张表。
 
 ```json
@@ -96,7 +96,7 @@ Base URL：`http://<服务器IP>:8000`
 | 状态码 | 场景 | 客户端动作 |
 |---|---|---|
 | 401 | 账号不存在 / 口令错（**响应体完全一致**，防枚举） | 提示「用户名或密码错误」，留在登录页 |
-| 403 | 该游戏未开启账号登录（或游戏未注册/已停用） | 隐藏账号入口 |
+| 403 | 旧游戏未开启账号模式，或新菜单游戏未登记/已停用（`enabled=false`） | 隐藏或提示不可用 |
 | 503 | 社区库不可用（fail closed） | 提示稍后重试；**不要**当成凭证错误 |
 | 400 | `device_id` 形态非法 | 重新生成设备号 |
 | 422 | 字段缺失/超长（敏感字段的提示固定为 `invalid`，不回显任何值） | 按提示改正 |
@@ -132,9 +132,9 @@ Base URL：`http://<服务器IP>:8000`
 
 规则与客户端 `AccountRules` 一致：用户名 2–18 字（不能含引号/尖括号/`&`/反斜杠，不能是邮箱或手机号）；密码 6–128 位，不限制字符类型/复杂度（与 WordPress 社区站 Zibll 的至少 6 位口径一致）；邮箱仅 `@qq.com`；验证码 6 位数字、单码最多试 5 次。
 
-流程：校验 `starry_self` 等账号模式的启用游戏 → 校验验证码 → 调用 WordPress `wp_create_user`（由 WordPress 自己哈希口令并触发 Zibll 注册钩子，含注册赠送积分 20）→ 验证码标为已用 → 自动调用 `login_account` 返回与 `account-login` 相同的 `data`（token / grant2 / bootstrap / account）。
+流程：校验允许账号身份的启用游戏（旧游戏 `auth_mode=account`；新菜单游戏 `enabled=true`，不限 `auth_mode`）→ 校验验证码 → 调用 WordPress `wp_create_user`（由 WordPress 自己哈希口令并触发 Zibll 注册钩子，含注册赠送积分 20）→ 验证码标为已用 → 自动调用 `login_account` 返回与 `account-login` 相同的 `data`（token / grant2 / bootstrap / account）。
 
-失败：400（表单规则、验证码错误/过期/频率限制、用户名或邮箱已注册）、403（该游戏未开启账号登录）、503（社区服务或发信不可用）、422（字段缺失/超长）。
+失败：400（表单规则、验证码错误/过期/频率限制、用户名或邮箱已注册）、403（旧游戏未开启账号模式，或新菜单游戏未登记/已停用）、503（社区服务或发信不可用）、422（字段缺失/超长）。
 
 ### 2. 心跳 `POST /v1/auth/heartbeat`
 
@@ -276,7 +276,7 @@ Base URL：`http://<服务器IP>:8000`
 
 完整说明见 [NATIVE_MENU_REVIEW.md](./NATIVE_MENU_REVIEW.md)。客户端用 `POST /v1/native-menu/report`
 上报清单快照并用 `GET /v1/native-menu/entitlement?game_id=&fingerprint=` 取按版本放行；
-管理端独立路径 `/v1/admin/native-menu/*`（overview / dashboard / devices / games / pending / versions / approve / reject / retire / policies / restore / status / auth-mode / vip-levels / rules / point-logs）。登录模式两态（off 免登录 / account 账号登录，无卡密）由 `POST /v1/admin/native-menu/games/{game_id}/auth-mode` 切换，并经 report/entitlement 响应的 `auth_mode` 下发。功能解锁方式（free / vip / custom / points）由 `POST /v1/admin/native-menu/versions/{id}/rules` 配置，经 `feature_rules` 下发；登录账号解锁状态 `POST /v1/native-menu/account-access`，积分解锁购买 `POST /v1/native-menu/points-unlock`（扣社区积分 + 本地日志）；使用条款文案/邮箱由后台设置接口 `GET/POST /v1/admin/native-menu/terms` 维护，客户端从 `GET /v1/native-menu/terms` 获取。
+管理端独立路径 `/v1/admin/native-menu/*`（overview / dashboard / devices / games / pending / versions / approve / reject / retire / policies / restore / status / auth-mode / vip-levels / rules / point-logs）。登录模式两态（off 免登录 / account 账号登录，无卡密）由 `POST /v1/admin/native-menu/games/{game_id}/auth-mode` 切换，并经 report/entitlement 响应的 `auth_mode` 下发；`auth_mode` 只控制功能是否要求登录，账号登录/注册/账号心跳对所有 `enabled=true` 的新菜单游戏开放（2026-12-19）。功能解锁方式（free / vip / custom / points）由 `POST /v1/admin/native-menu/versions/{id}/rules` 配置，经 `feature_rules` 下发；登录账号解锁状态 `POST /v1/native-menu/account-access`，积分解锁购买 `POST /v1/native-menu/points-unlock`（扣社区积分 + 本地日志）；使用条款文案/邮箱由后台设置接口 `GET/POST /v1/admin/native-menu/terms` 维护，客户端从 `GET /v1/native-menu/terms` 获取。
 新 mod 菜单开屏 Toast：`GET /v1/native-menu/startup-toasts?game_id=` → `data.startup_toasts`（与 `/v1/bootstrap` 的 startup_toasts 同源同口径）。
 此模块与旧的菜单模板、游戏列表、feature_flags 完全隔离。
 

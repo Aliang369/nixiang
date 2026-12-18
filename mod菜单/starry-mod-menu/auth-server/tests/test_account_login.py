@@ -7,7 +7,7 @@
 覆盖：
 - 账号登录成功：返回 token 与 account（含 VIP 等级名），在线行 identity=account
 - 密码错 / 无此账号：统一 401 且响应体完全一致（不泄露用户存在性）
-- 游戏不是 account 模式：403 account_auth_disabled
+- 旧 games 表非 account 模式：403 account_auth_disabled；新菜单游戏只看 enabled（auth_mode 不关闭账号登录）
 - 单设备在线：第 2 台登录撤销第 1 台会话，旧 token 心跳 401（原因 kicked）
 - 卡密登录路径不受影响
 - 账号心跳重新读 VIP：过期即降级（vip_level=0 / vip_name=None）
@@ -270,8 +270,8 @@ class AccountLoginTest(unittest.TestCase):
             self.assertEqual(ctx.exception.status_code, 403)
             self.assertEqual(str(ctx.exception.detail), auth_service.ACCOUNT_AUTH_DISABLED)
 
-    def test_native_menu_game_without_old_game_row_can_login(self):
-        """新 mod 菜单游戏只登记 native_menu_games，不应依赖旧 games 表。"""
+    def test_native_menu_game_login_decoupled_from_auth_mode(self):
+        """新 mod 菜单：只登记 native_menu_games；auth_mode 只控功能是否要求登录，不禁用账号身份。"""
         gid = "native_%d" % id(self)
         self.db.add(NativeMenuGame(game_id=gid, name="新菜单游戏", enabled=True, auth_mode="account"))
         self.db.commit()
@@ -281,19 +281,27 @@ class AccountLoginTest(unittest.TestCase):
         self.assertEqual(sess.game_id, gid)
         hb = auth_service.heartbeat(self.db, out["token"], gid, DEV_A)
         self.assertEqual(hb["account"]["wp_user_id"], WP_USER_ID)
-        # 关闭新游戏列表的账号模式后：新登录拒绝、旧会话心跳撤销
+        # 切到 off（免登录）：旧账号会话心跳不被撤销，新登录仍可作为自愿登录成功
         ng = self.db.query(NativeMenuGame).filter(NativeMenuGame.game_id == gid).one()
         ng.auth_mode = "off"
         self.db.commit()
+        hb_off = auth_service.heartbeat(self.db, out["token"], gid, DEV_A)
+        self.assertEqual(hb_off["account"]["wp_user_id"], WP_USER_ID)
+        out2 = self._login(game_id=gid, device_id=DEV_B)
+        self.assertTrue(out2["token"])
+        sess2 = self.db.query(SessionToken).filter(SessionToken.token == out2["token"]).one()
+        self.assertFalse(sess2.revoked)
+        # 只有停用游戏（enabled=false）才拒绝账号登录并撤销会话
+        ng.enabled = False
+        self.db.commit()
         with self.assertRaises(HTTPException) as ctx:
-            self._login(game_id=gid)
+            self._login(game_id=gid, device_id=DEV_A)
         self.assertEqual(ctx.exception.status_code, 403)
-        # 心跳使用上面已签发 token；被 off 拒绝并撤销
         with self.assertRaises(HTTPException) as hb_err:
-            auth_service.heartbeat(self.db, out["token"], gid, DEV_A)
+            auth_service.heartbeat(self.db, out2["token"], gid, DEV_B)
         self.assertEqual(hb_err.exception.status_code, 403)
-        sess = self.db.query(SessionToken).filter(SessionToken.token == out["token"]).one()
-        self.assertTrue(sess.revoked)
+        sess2 = self.db.query(SessionToken).filter(SessionToken.token == out2["token"]).one()
+        self.assertTrue(sess2.revoked)
 
     def test_native_menu_register_gate_uses_new_game_list(self):
         gid = "native_reg_%d" % id(self)
@@ -301,7 +309,12 @@ class AccountLoginTest(unittest.TestCase):
         self.db.add(ng)
         self.db.commit()
         self.assertTrue(auth_service._require_account_game(self.db, gid))  # noqa: SLF001
+        # 免登录模式仍允许自愿注册社区账号（auth_mode 不关闭账号身份）
         ng.auth_mode = "off"
+        self.db.commit()
+        self.assertTrue(auth_service._require_account_game(self.db, gid))  # noqa: SLF001
+        # 停用游戏才拒绝
+        ng.enabled = False
         self.db.commit()
         with self.assertRaises(HTTPException) as ctx:
             auth_service._require_account_game(self.db, gid)  # noqa: SLF001
