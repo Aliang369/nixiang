@@ -19,6 +19,7 @@ check_source_refs.py	py	8038	check_source_refs.py — 跨目录源码引用完�
 check_state_hash_sync.py	py	5094	Check that game state/current index hashes match the final APK/prune manifest.	used	26
 check_win_compat.sh	sh	1203	check_win_compat.sh — 扫描脚本里未豁免的 mac 专有写法（win 上会崩/静默降级）	used	14
 classify_proc_gone.sh	sh	7513	classify_proc_gone.sh — 把「进程消失了」定性：ANR / native 崩溃 / 系统杀 / 我方 force-stop / 无痕	used	7
+clean_private_menu_builds.sh	sh	1802	清理 mod-menu 单游戏私有工程的四个可再生构建缓存目录。	used	2
 cleanup_device_re_residue.sh	sh	7682	真机逆向残留一键清理（每次 Frida/补丁/注入/试装结束后必跑）	used	49
 cocos_js_splice_check.py	py	5183	cocos_js_splice_check.py — 通用「离线复刻 C++ JS 拼接规则」核对器。	used	9
 cocos_jsc_decrypt.sh	sh	4496	cocos_jsc_decrypt.sh — Cocos Creator JSC 通用解密（XXTEA(padding=False) + gzip）	used	16
@@ -34,7 +35,7 @@ device_profile.sh	sh	22096	device_profile.sh — 设备画像 / 能力自检（�
 device_ready_check.sh	sh	6566	device_ready_check.sh — 真机测试「就绪门禁」（装机后、请用户上手前跑一次）	used	11
 diff_il2cpp_mem.py	py	6764	Compare dumped libil2cpp.so r-xp memory vs APK lib/arm64-v8a/libil2cpp.so.	used	22
 disasm_shell_tramps.py	py	2564	反汇编斌哥壳 trampoline 区（libSDKloading r-xp 内存镜像）。	used	1
-dump_binge_shell_mem.sh	sh	1366	Dump binge libSDKloading + nearby BSS/exec + libil2cpp r-xp via KernelSU dd.	used	20
+dump_binge_shell_mem.sh	sh	1366	Dump binge libSDKloading + nearby BSS/exec + libil2cpp r-xp via KernelSU dd.	used	19
 dump_binge_shell_mem_device.sh	sh	3186	On-device helper. Args: PID DEV_DIR	used	10
 dump_es2_ext.sh	sh	1193	es2 补充 dump 宿主端。Usage: dump_es2_ext.sh PACKAGE OUTDIR （用 ANDROID_SERIAL 选设备）	used	2
 dump_es2_ext_device.sh	sh	2781	es2 补充 dump：壳载体 so 全段 + il2cpp/xlua 数据段 + 全部 anon .bss + rwx	used	5
@@ -43,7 +44,7 @@ env.sh	sh	11253	nixiang shared env — source from other _common scripts	used	36
 env_deps.sh	sh	19401	env_deps.sh — 环境依赖体检（双机：mac / win Git Bash）	used	23
 evidence.sh	sh	5039	evidence.sh — 参数化取证（把「现场 logcat 检索」收敛成一条命令）	used	9
 extract_il2cpp_preambles.py	py	12955	(无描述)	used	10
-finalize_game_delivery.sh	sh	23617	收官工具：裁剪唯一正式包（--prune）、打印文档同步片段（--sync-doc）、可选落一张原始 icon、	used	115
+finalize_game_delivery.sh	sh	23617	收官工具：裁剪唯一正式包（--prune）、打印文档同步片段（--sync-doc）、可选落一张原始 icon、	used	113
 finalize_round.sh	sh	6241	finalize_round.sh — 收官编排（把「收尾+正式包+清理+git」那串口令固化成一条命令）	used	11
 find_hybridclr_interp_entries.py	py	5720	Locate HybridCLR InterpFrameGroup entry trio in a stripped libil2cpp.so.	used	1
 find_metadata_device.sh	sh	1079	扫进程 rw 段找解密后的 global-metadata 魔数 0xFAB11BAF，报告段与偏移	used	2
@@ -104,7 +105,7 @@ test_audit_workspace_docs.py	py	22154	Temporary-fixture tests. Run with python3 
 test_delivery_manifest.py	py	2407	Offline tests for delivery manifest generation using disposable Git repositories.	used	1
 test_push_main_rewrite.py	py	6173	Tests for git_push_main.sh's HTTPS-route URL rewrite. Run with python3 -B.	used	3
 test_startup_modes.py	py	4690	在临时仓库验证读写边界与 Windows 检查失败传播，不访问实际设备。	used	1
-trash_paths.sh	sh	14543	安全隔离清理：默认只预演；--apply 才把显式路径移动到 macOS Trash 下的隔离目录。	used	98
-verify_installed_apk.sh	sh	4680	verify_installed_apk.sh — 装机完整性校验（防"装了旧包"假成功）	used	154
+trash_paths.sh	sh	14543	安全隔离清理：默认只预演；--apply 才把显式路径移动到 macOS Trash 下的隔离目录。	used	102
+verify_installed_apk.sh	sh	4680	verify_installed_apk.sh — 装机完整性校验（防"装了旧包"假成功）	used	153
 with_timeout.sh	sh	2229	with_timeout.sh — 超时垫片（macOS 无 GNU `timeout`）	used	7
 workspace_health.sh	sh	7859	workspace_health.sh — 工作区一屏体检（月度/收尾时跑一次）	used	12
