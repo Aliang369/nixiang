@@ -82,12 +82,14 @@ public final class LocalMenuHost implements MenuHost {
                 account = snapshot;
                 if (nativeMenuGateway != null) {
                     nativeMenuGateway.refreshPresenceAsync();
-                    if (!applyingAccessProfile) nativeMenuGateway.refreshAccountAccessAsync();
+                    if (!applyingAccessProfile) nativeMenuGateway.refreshAsync();
                 }
                 List<Listener> copy = new ArrayList<Listener>(listeners);
                 for (int i = 0; i < copy.size(); i++) {
                     copy.get(i).onAccountChanged(snapshot);
                 }
+                // 账号登录/退出会改变登录门与功能规则，必须重新下发有效状态。
+                notifyState();
             }
         });
         this.account = this.accountGateway.currentSnapshot();
@@ -198,9 +200,26 @@ public final class LocalMenuHost implements MenuHost {
     private MenuState buildState() {
         MenuState.Builder builder = MenuState.builder(revision);
         for (Map.Entry<String, Object> entry : values.entrySet()) {
-            builder.put(entry.getKey(), entry.getValue(), ItemStatus.APPLIED, "");
+            String id = entry.getKey();
+            MenuItem item = manifest.findItem(id);
+            if (item != null && !isAvailable(item)) {
+                // 不可用（未登录账号模式/未放行/停用/规则未满足）时向宿主下发中性值，
+                // 避免旧缓存把已开启功能继续带进游戏；用户原选择仍保留在 values 里，解锁后恢复。
+                builder.put(id, neutralValue(item), ItemStatus.REVOKED, "");
+            } else {
+                builder.put(id, entry.getValue(), ItemStatus.APPLIED, "");
+            }
         }
         return builder.build();
+    }
+
+    private Object neutralValue(MenuItem item) {
+        if (item == null) return null;
+        if (item.type() == ItemType.TOGGLE) return Boolean.FALSE;
+        if (item.type() == ItemType.SLIDER) return item.min();
+        if (item.type() == ItemType.CHOICE) return item.defaultValue();
+        if (item.type() == ItemType.INPUT) return "";
+        return item.defaultValue();
     }
 
     private void notifyState() {
@@ -490,19 +509,19 @@ public final class LocalMenuHost implements MenuHost {
     }
 
     private boolean isAvailable(MenuItem item) {
+        if (item == null) return false;
+        if (item.type() == ItemType.NOTE) return true;
         List<String> requires = item.requires();
         for (int i = 0; i < requires.size(); i++) {
             if (!hostInfo.has(requires.get(i))) return false;
         }
-        if (item.type() != ItemType.NOTE) {
-            if (isLoginRequired()) return false;
-            FeatureRule rule = featureRule(item);
-            if (!rule.isFree()) {
-                if (account == null || !account.loggedIn()) return false;
-                if (!isFeatureRuleSatisfied(item)) return false;
-            }
-            if (!nativeMenuGateway.isFeatureAllowed(item.id())) return false;
+        if (isLoginRequired()) return false;
+        FeatureRule rule = featureRule(item);
+        if (!rule.isFree()) {
+            if (account == null || !account.loggedIn()) return false;
+            if (!isFeatureRuleSatisfied(item)) return false;
         }
+        if (!nativeMenuGateway.isFeatureAllowed(item.id())) return false;
         return true;
     }
 

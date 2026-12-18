@@ -123,6 +123,8 @@ public final class RemoteNativeMenuGateway {
                     @Override
                     public void run() {
                         if (closed) return;
+                        // 心跳同步刷新放行/停止/规则，避免后台变更后长时间沿用旧 entitlement
+                        doReport();
                         doPresence();
                         // 心跳顺带校验账号会话：其他设备登录/会话被撤销时（401）立即清理本机登录态
                         doAccountAccess();
@@ -386,7 +388,13 @@ public final class RemoteNativeMenuGateway {
                 data.optBoolean("game_enabled", true),
                 optString(data, "auth_mode", NativeMenuEntitlement.AUTH_MODE_OPEN),
                 parseRules(data.optJSONObject("feature_rules")));
+        NativeMenuEntitlement prev = entitlement;
         entitlement = next;
+        // 清单/规则变化后，旧账号的 VIP/定制/积分放行快照立即失效，等待新 account-access 再恢复。
+        if (prev == null || !prev.fingerprint().equals(next.fingerprint())
+                || !sameRules(prev.featureRules(), next.featureRules())) {
+            accountAccess = AccountAccess.none();
+        }
         storeCached(next);
         mainHandler.post(new Runnable() {
             @Override
@@ -463,6 +471,20 @@ public final class RemoteNativeMenuGateway {
         } catch (Exception ignored) {
         }
         return out;
+    }
+
+    private static boolean sameRules(Map<String, FeatureRule> a, Map<String, FeatureRule> b) {
+        if (a == b) return true;
+        if (a == null || b == null || a.size() != b.size()) return false;
+        for (Map.Entry<String, FeatureRule> e : a.entrySet()) {
+            FeatureRule x = e.getValue();
+            FeatureRule y = b.get(e.getKey());
+            if (y == null || x == null) return false;
+            if (!x.type().equals(y.type()) || x.vipLevel() != y.vipLevel()
+                    || !x.vipName().equals(y.vipName()) || x.pointsCost() != y.pointsCost()
+                    || !x.pointsMode().equals(y.pointsMode())) return false;
+        }
+        return true;
     }
 
     private static JSONObject rulesToJson(Map<String, FeatureRule> rules) {

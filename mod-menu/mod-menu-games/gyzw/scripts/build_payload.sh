@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+GYZW="$(cd "$SCRIPT_DIR/.." && pwd)"
+NIXIANG="$(cd "$GYZW/../../.." && pwd)"
+source "$NIXIANG/04_scripts/_common/env.sh"
+export ANDROID_HOME="${ANDROID_HOME:-/c/Users/Administrator/AppData/Local/Android/Sdk}"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export JAVA_HOME="$NIXIANG_JAVA17"
+TPL_HOST="$NIXIANG/mod-menu/app/src/main/java/com/starry/menu/host"
+DST_HOST="$GYZW/host/src/main/java/com/starry/menu/host"
+for f in GuardAccountCache.java LocalMenuHost.java MenuShellActivity.java RemoteAccountGateway.java RemoteNativeMenuGateway.java; do
+  cp -f "$TPL_HOST/$f" "$DST_HOST/$f"
+done
+cp -f "$NIXIANG/mod-menu/app/src/main/cpp/guard.cpp" "$GYZW/host/src/main/cpp/guard.cpp"
+(cd "$GYZW" && ./gradlew :host:assembleRelease --offline --console=plain --no-daemon)
+APK="$GYZW/host/build/outputs/apk/release/host-release-unsigned.apk"
+[ -f "$APK" ] || { echo "ERROR: payload APK missing: $APK" >&2; exit 1; }
+mkdir -p "$GYZW/build/payload"
+cp -f "$APK" "$GYZW/build/payload/menu.apk"
+"${NIXIANG_PYTHON:-python}" - "$GYZW/build/payload/menu.apk" "$GYZW/build/payload/libstarryguard.so" <<'PY'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+name = "lib/arm64-v8a/libstarryguard.so"
+data = z.read(name)
+open(sys.argv[2], "wb").write(data)
+print("guard.so", len(data))
+PY
+bash "$GYZW/scripts/build_hook.sh"
+cp -f "$GYZW/build/native/arm64-v8a/libgyzw_hook.so" "$GYZW/build/payload/libgyzw_hook.so"
+for f in menu.apk libstarryguard.so libgyzw_hook.so; do
+  [ -s "$GYZW/build/payload/$f" ] || { echo "ERROR: missing payload/$f" >&2; exit 1; }
+  echo "[payload] $f $(wc -c < "$GYZW/build/payload/$f") B md5=$(md5 -q "$GYZW/build/payload/$f")"
+done
