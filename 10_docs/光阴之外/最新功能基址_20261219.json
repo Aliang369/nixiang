@@ -75,7 +75,7 @@
     "xxtea_key": "dd48ff1e-d84f-40",
     "btconst_import_alias_by_module_0_0_0_37": {"BtDmgMgr": "r", "BtRoleData": "i", "BattleViewHelper": "u", "BattleView": "p"},
     "btconst_import_alias_by_module_1_0_5": {"BtDmgMgr": "r", "BtRoleData": "i", "BattleViewHelper": "u", "BattleView": "u"},
-    "caveat_old_CaptureAlias_single_alias": "CaptureAlias(anchor1)=r 同时用于 anchor1/2 的 %s；anchor2 所在 BtRoleData 模块的 BtConst import 别名是 i（r 是 __extends 辅助变量）⇒ 旧 repl2 会 TypeError 被 catch 吞掉；下轮须按模块取别名",
+    "caveat_old_CaptureAlias_single_alias": "静态推导（本轮未上机验证，与 1.0.5 用户实机确认记录矛盾，下轮实测确认）：CaptureAlias(anchor1)=r 同时用于 anchor1/2 的 %s；anchor2 所在 BtRoleData 模块的 BtConst import 别名是 i（r 是 __extends 辅助变量）⇒ 旧 repl2 会 TypeError 被 catch 吞掉；下轮须按模块取别名",
     "smali_gates_unchanged_same_1_0_5_apk": [
       "classes4: com.sp.common.SPBaseController.getRewardVideo (.registers 3→5)",
       "classes3: com.sp.mod.tapad.TapAdModImpl.getRewardVideo (.registers 4→8)",
