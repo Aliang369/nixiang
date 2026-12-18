@@ -846,3 +846,219 @@
       max-height: 46vh; overflow-y: auto;
     }
 
+
+    /* ===== 游戏列表（新）页内二级 tab（2026-12-18） ===== */
+    .nm-subtabs {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin: 0 0 14px; padding: 6px;
+      border-radius: 16px;
+      background: rgba(124,58,237,.07);
+      border: 1px solid rgba(167,139,250,.16);
+    }
+    .nm-subtab {
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 38px; padding: 0 16px;
+      border: 1px solid transparent; border-radius: 11px;
+      background: transparent; color: var(--ink-3);
+      font: inherit; font-size: 14px; font-weight: 500;
+      transition: background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease);
+    }
+    .nm-subtab:hover { color: var(--ink); background: rgba(139,92,246,.14); }
+    .nm-subtab.active {
+      color: #fff; font-weight: 600;
+      background: linear-gradient(135deg, rgba(139,92,246,.38), rgba(109,40,217,.22));
+      border-color: rgba(196,181,253,.5);
+      box-shadow: inset 0 0 0 1px rgba(196,181,253,.5), 0 0 18px rgba(124,58,237,.28);
+    }
+    .nm-subtab .nm-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 20px; padding: 0 6px;
+      border-radius: 999px; background: rgba(255,255,255,.1);
+      color: var(--ink-2); font-size: 11px; font-weight: 600; line-height: 1;
+    }
+    .nm-subtab.active .nm-badge { background: rgba(255,255,255,.18); color: #fff; }
+    .nm-subtab .nm-badge.is-hot { background: rgba(255,229,180,.18); color: var(--warning); }
+    .nm-subtab.active .nm-badge.is-hot { background: rgba(255,229,180,.24); color: #FFE8BF; }
+    .nm-view { animation: nm-fade .2s var(--ease); }
+    @keyframes nm-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .nm-view { animation: none; } }
+
+
+
+    /* ===== 原生菜单版本详情（2026-12-18 重做） ===== */
+    .nm-detail { display: flex; flex-direction: column; gap: 14px; }
+    .nm-detail-head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .nm-detail-head h3 { margin: 0 0 6px; }
+    .nm-detail-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nm-detail-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-3); font-size: 12px; line-height: 1.7; }
+    .nm-detail-meta code { font-size: 11.5px; }
+    .nm-help-wrap { position: relative; flex: 0 0 auto; }
+    .nm-help-btn {
+      width: 26px; height: 26px; border-radius: 50%; padding: 0; cursor: pointer;
+      border: 1px solid rgba(196,181,253,.45); background: rgba(139,92,246,.16);
+      color: var(--brand-bright, #C4B5FD); font: 600 13px/1 Georgia, serif;
+      box-shadow: 0 0 0 3px rgba(139,92,246,.10);
+      transition: background .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
+    }
+    .nm-help-btn:hover { background: rgba(139,92,246,.32); box-shadow: 0 0 0 4px rgba(139,92,246,.16); }
+    .nm-help-tip {
+      display: none; position: absolute; right: 0; top: 34px; z-index: 20; width: 340px; max-width: 78vw;
+      padding: 13px 15px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(36,30,64,.98), rgba(24,20,46,.98));
+      border: 1px solid rgba(167,139,250,.34); box-shadow: 0 18px 44px rgba(0,0,0,.5);
+      animation: nm-help-in .16s var(--ease);
+    }
+    .nm-help-btn:hover + .nm-help-tip, .nm-help-tip.show { display: block; }
+    .nm-help-tip .nm-help-title { font-weight: 600; color: var(--ink); margin-bottom: 6px; font-size: 13px; }
+    .nm-help-tip ul { margin: 0; padding-left: 16px; color: var(--ink-2); font-size: 12px; line-height: 1.75; }
+    .nm-help-tip li b { color: var(--brand-bright, #C4B5FD); font-weight: 600; }
+    @keyframes nm-help-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .nm-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .nm-metric {
+      padding: 11px 14px; border-radius: 13px; min-width: 0;
+      background: linear-gradient(180deg, rgba(139,92,246,.11), rgba(139,92,246,.045));
+      border: 1px solid rgba(167,139,250,.16);
+    }
+    .nm-metric span { display: block; color: var(--ink-3); font-size: 11.5px; margin-bottom: 4px; }
+    .nm-metric strong { display: block; color: var(--ink); font-size: 19px; font-weight: 650; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nm-metric strong.nm-metric-time { font-size: 13px; font-weight: 500; color: var(--ink-2); padding-top: 4px; }
+    .nm-diff-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nm-rule-toolbar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; border-radius: 13px;
+      background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    }
+    .nm-toolbar-label { color: var(--ink-2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .nm-toolbar-label span { color: var(--ink-3); font-weight: 400; font-size: 11.5px; margin-left: 4px; }
+    .nm-toolbar-btns { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; }
+    .nm-rule-table table th:nth-child(1) { width: 52px; text-align: center; }
+    .nm-col-allow { text-align: center; }
+    .nm-col-allow input { width: 16px; height: 16px; accent-color: var(--brand, #8B5CF6); }
+    .nm-feat-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .nm-feat-title code { color: var(--ink-3); font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.05); }
+    .nm-feat-sub { color: var(--ink-3); font-size: 12px; margin-top: 3px; line-height: 1.5; }
+    .nm-rule-sub { color: var(--ink-3); font-size: 12px; margin-left: 6px; }
+    .nm-json summary { cursor: pointer; color: var(--ink-3); font-size: 12.5px; }
+    .nm-json pre { white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; font-size: 11px; background: rgba(0,0,0,.22); padding: 10px; border-radius: 10px; margin: 8px 0 0; }
+    .nm-rule-mask {
+      position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+      background: rgba(8,6,20,.62); backdrop-filter: blur(6px); padding: 18px;
+    }
+    .nm-rule-card {
+      width: min(520px, 94vw); max-height: 88vh; overflow: auto; border-radius: 18px;
+      background: linear-gradient(180deg, rgba(36,30,64,.99), rgba(24,20,46,.99));
+      border: 1px solid rgba(167,139,250,.36); box-shadow: 0 24px 70px rgba(0,0,0,.6);
+      animation: nm-help-in .18s var(--ease);
+    }
+    .nm-rule-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; }
+    .nm-rule-head h3 { margin: 0; font-size: 16px; }
+    .nm-rule-x { border: 0; background: transparent; color: var(--ink-3); font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 8px; }
+    .nm-rule-x:hover { color: var(--ink); background: rgba(255,255,255,.08); }
+    .nm-rule-body { padding: 4px 18px 6px; display: flex; flex-direction: column; gap: 14px; }
+    .nm-rule-field > label, .nm-rule-param > label, .nm-rule-inline label { display: block; color: var(--ink-2); font-size: 12.5px; margin-bottom: 7px; }
+    .nm-rule-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .nm-rule-type {
+      display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 8px;
+      border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03);
+      color: var(--ink-2); font-size: 13px; cursor: pointer; transition: all .16s var(--ease);
+    }
+    .nm-rule-type:hover { border-color: var(--line-bright); color: var(--ink); }
+    .nm-rule-type input { accent-color: var(--brand, #8B5CF6); margin: 0; }
+    .nm-rule-type:has(input:checked) { border-color: rgba(196,181,253,.55); background: rgba(139,92,246,.24); color: #fff; box-shadow: 0 0 0 3px rgba(139,92,246,.12); }
+    .nm-rule-param { display: none; }
+    .nm-rule-param.show { display: block; }
+    .nm-input {
+      width: 100%; box-sizing: border-box; min-height: 38px; padding: 8px 11px; border-radius: 11px;
+      border: 1px solid var(--line); background: rgba(0,0,0,.22); color: var(--ink); font: inherit; font-size: 13px;
+    }
+    .nm-input:focus { outline: none; border-color: rgba(196,181,253,.55); box-shadow: 0 0 0 3px rgba(139,92,246,.14); }
+    .nm-rule-emails { min-height: 110px; resize: vertical; line-height: 1.65; }
+    .nm-rule-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .nm-rule-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 18px 16px; }
+    .nm-removed-row { opacity: .72; }
+    @media (max-width: 720px) {
+      .nm-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nm-rule-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* ===== 版本详情功能表：三列清晰（放行 / 功能名 / 描述）+ 解锁方式 + 操作 ===== */
+    .nm-rule-table { overflow-x: hidden; }
+    .nm-rule-table table.nm-rule-grid { table-layout: fixed; width: 100%; min-width: 0; }
+    .nm-rule-grid .nm-cg-allow { width: 56px; }
+    .nm-rule-grid .nm-cg-name { width: 24%; }
+    .nm-rule-grid .nm-cg-desc { width: 30%; }
+    .nm-rule-grid .nm-cg-mode { width: 20%; }
+    .nm-rule-grid .nm-cg-ops { width: auto; }
+    .nm-rule-grid td { vertical-align: top; word-break: break-word; padding-top: 14px; padding-bottom: 14px; }
+    .nm-rule-grid .nm-col-allow { text-align: center; padding-left: 12px; padding-right: 6px; }
+    .nm-rule-grid .nm-col-name code { display: inline-block; margin-top: 4px; color: var(--ink-3); font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.05); }
+    .nm-rule-grid .nm-col-desc { color: var(--ink-2); font-size: 12.5px; line-height: 1.55; }
+    .nm-rule-grid .nm-col-mode { line-height: 1.9; }
+    .nm-rule-grid .nm-col-ops .btn { margin-bottom: 8px; }
+    .nm-change-cell .tag { display: inline-block; }
+    .nm-points-table code { color: var(--ink-3); font-size: 11.5px; }
+    .nm-pt-account { font-weight: 500; }
+    .nm-pt-cost { color: var(--warning); font-size: 14px; }
+    #nm-pt-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    #nm-pt-pager .muted { margin-right: auto; }
+
+    /* 版本详情功能表：表头/单元格水平垂直居中，功能列居中，解锁方式说明换行完整显示 */
+    .nm-rule-grid th { text-align: center; vertical-align: middle; white-space: normal; }
+    .nm-rule-grid td { vertical-align: middle; text-align: center; word-break: break-word; overflow-wrap: anywhere; }
+    .nm-rule-grid .nm-feat-title { justify-content: center; }
+    .nm-rule-grid .nm-feat-sub { text-align: center; }
+    .nm-rule-grid .nm-col-allow { text-align: center; padding-left: 8px; padding-right: 8px; }
+    .nm-rule-grid .nm-col-name { text-align: center; }
+    .nm-rule-grid .nm-col-name code { display: inline-block; margin-top: 4px; max-width: 100%; }
+    .nm-rule-grid .nm-col-desc { text-align: center; line-height: 1.55; white-space: normal; overflow: visible; }
+    .nm-rule-grid .nm-col-mode { text-align: center; line-height: 1.6; white-space: normal; overflow: visible; text-overflow: clip; }
+    .nm-rule-grid .nm-col-mode .tag { white-space: normal; max-width: 100%; margin: 0 auto; }
+    .nm-rule-grid .nm-col-mode .nm-rule-sub { display: block; margin: 4px 0 0; white-space: normal; line-height: 1.45; word-break: break-word; }
+    .nm-rule-grid .nm-col-ops { text-align: center; }
+    .nm-rule-grid .nm-col-ops .btn { margin: 0 auto 8px; }
+    .nm-rule-grid .nm-change-cell { text-align: center; }
+    .nm-rule-grid .nm-change-cell .tag { display: inline-block; }
+
+    /* ===== 后台设置：使用条款配置 ===== */
+    #page-settings .toolbar-actions { display: flex; align-items: center; gap: 8px; }
+    .terms-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.95fr); gap: 18px; margin-top: 16px; }
+    .terms-form { display: flex; flex-direction: column; gap: 12px; }
+    .terms-form input, .terms-form textarea { width: 100%; box-sizing: border-box; }
+    .terms-textarea { min-height: 150px; resize: vertical; line-height: 1.6; font-family: inherit; }
+    .terms-preview-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .terms-preview-label { font-size: 12px; color: var(--ink-3); }
+    .terms-preview { border-radius: 14px; border: 1px solid rgba(167,139,250,.24); background: linear-gradient(155deg, rgba(64,52,140,.42), rgba(14,12,34,.78)); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .terms-preview-head { display: flex; gap: 10px; align-items: center; min-width: 0; }
+    .terms-preview-logo { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #b99cff, #4a2fa8 70%); color: #fff; font-size: 16px; flex: 0 0 34px; }
+    .terms-preview-headtext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .terms-preview-headtext strong { font-size: 14px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .terms-preview-headtext span { font-size: 11px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .terms-preview-panel { border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); padding: 12px; }
+    .terms-preview-paneltitle { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.09); margin-bottom: 8px; }
+    .terms-preview-paneltitle em { font-style: normal; font-size: 10px; color: #d9ccff; background: rgba(139,92,246,.25); border: 1px solid rgba(196,181,253,.35); border-radius: 999px; padding: 1px 7px; }
+    .terms-preview-lines { display: flex; flex-direction: column; gap: 4px; min-height: 120px; }
+    .terms-preview-line { font-size: 12px; line-height: 1.55; color: var(--ink-2); word-break: break-word; }
+    .terms-preview-line.hl { color: #fff; font-weight: 600; padding-left: 8px; border-left: 3px solid #a78bfa; }
+    .terms-preview-line.email { color: #c4b5fd; margin-top: 4px; }
+    .terms-preview-empty { font-size: 12px; color: var(--ink-3); }
+    @media (max-width: 1000px) { .terms-editor { grid-template-columns: 1fr; } }
+
+    /* ===== 防御风控 Tab ===== */
+    #page-guard .guard-subtitle { margin: 18px 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    #page-guard .nm-metrics { margin: 12px 0 4px; }
+    #page-guard .guard-settings-row { align-items: flex-end; }
+    #page-guard .guard-settings-row .field.grow { flex: 1 1 220px; }
+    .guard-table code { font-size: 11.5px; color: var(--ink-3); word-break: break-all; }
+    .guard-table td { vertical-align: middle; }
+
+    #page-guard .guard-help { margin-top: 10px; font-size: 12px; line-height: 1.65; color: var(--ink-3); }
+
+    /* 防御风控：二级 tab 上下留白（上方不要贴住设置面板） */
+    #page-guard .nm-subtabs { margin: 14px 0; }
+    /* 游戏列表（新）：编辑游戏弹窗三 Tab */
+    .gm-tabs { margin: 12px 0 16px; }
+    .gm-tabs .nm-subtab { min-height: 34px; padding: 0 14px; font-size: 13.5px; }
+    .gm-pane { min-height: 170px; }
+    .gm-dl-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .gm-dl-row select { flex: none; width: 108px; }
+    .gm-dl-row input { flex: 1; min-width: 0; }
+    .gm-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }

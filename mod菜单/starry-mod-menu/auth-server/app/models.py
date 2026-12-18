@@ -378,6 +378,28 @@ class AuthEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
+class EmailVerificationCode(Base):
+    """注册邮箱验证码（原生注册接口用；只存 HMAC 哈希，不存明文）。"""
+
+    __tablename__ = "email_verification_codes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(100), index=True)
+    purpose: Mapped[str] = mapped_column(
+        String(16), default="register", server_default=text("'register'"), nullable=False
+    )
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    attempts: Mapped[int] = mapped_column(
+        Integer, default=0, server_default=text("0"), nullable=False
+    )
+    ip: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+
+
 class AdminAuditLog(Base):
     """管理端操作审计。"""
 
@@ -398,6 +420,20 @@ class SiteSetting(Base):
 
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value: Mapped[str] = mapped_column(String(512), default="")
+
+
+class TermsConfig(Base):
+    """客户端「使用条款」弹窗内容（后台设置页可配置；单行 id=1）。"""
+
+    __tablename__ = "terms_config"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str] = mapped_column(String(120), default="")
+    subtitle: Mapped[str] = mapped_column(String(200), default="")
+    highlight: Mapped[str] = mapped_column(String(200), default="")
+    body: Mapped[str] = mapped_column(Text, default="")  # 每行一条
+    email: Mapped[str] = mapped_column(String(200), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class GameChannel(Base):

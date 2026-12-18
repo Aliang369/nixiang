@@ -278,3 +278,20 @@ class WishRequestCreate(BaseModel):
     wp_username: str = Field(..., max_length=64)
     # 设备指纹哈希（仅去重用，不展示）；可空
     device_hash: Optional[str] = Field(default=None, max_length=64)
+
+
+class SendCodeRequest(BaseModel):
+    """原生注册：发送邮箱验证码（只接受 QQ 邮箱，与 Zibll 注册口径一致）。"""
+
+    email: str = Field(min_length=3, max_length=100)
+
+
+class AccountRegisterRequest(BaseModel):
+    """原生注册：邮箱验证码 + 用户名/密码；成功返回与 account-login 相同的会话数据。"""
+
+    username: str = Field(min_length=1, max_length=64)
+    email: str = Field(min_length=3, max_length=100)
+    code: str = Field(min_length=1, max_length=12)
+    password: str = Field(min_length=1, max_length=128)
+    game_id: str = Field(min_length=1, max_length=64)
+    device_id: str = Field(min_length=4, max_length=128)

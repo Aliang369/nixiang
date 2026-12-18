@@ -21,9 +21,14 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import json
 import logging
+import os
+import re
+import subprocess
 import threading
 import time
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Optional
 
@@ -335,6 +340,37 @@ def find_wp_user(login: str) -> Optional[dict[str, Any]]:
     return _fetch_user(value)
 
 
+def email_exists(email: str) -> bool:
+    """社区库是否已有该邮箱（不区分大小写）。"""
+    value = (email or "").strip()
+    if not value:
+        return False
+    sql = text(
+        f"SELECT 1 FROM {WP_PREFIX}users WHERE LOWER(user_email) = LOWER(:email) LIMIT 1"
+    )
+    try:
+        with get_wp_engine().connect() as conn:
+            return conn.execute(sql, {"email": value}).first() is not None
+    except Exception as exc:  # noqa: BLE001
+        raise WpLookupError("社区库查询失败") from exc
+
+
+def username_exists(username: str) -> bool:
+    """社区库是否已有该登录名/昵称（与 Zibll 注册口径一致：登录名或显示名重复都不允许）。"""
+    value = (username or "").strip()
+    if not value:
+        return False
+    sql = text(
+        f"SELECT 1 FROM {WP_PREFIX}users "
+        "WHERE user_login = :name OR display_name = :name OR user_nicename = :name LIMIT 1"
+    )
+    try:
+        with get_wp_engine().connect() as conn:
+            return conn.execute(sql, {"name": value}).first() is not None
+    except Exception as exc:  # noqa: BLE001
+        raise WpLookupError("社区库查询失败") from exc
+
+
 def _meta_map(user_id: int) -> dict[str, str]:
     sql = text(
         f"SELECT meta_key, meta_value FROM {WP_PREFIX}usermeta "
@@ -445,6 +481,108 @@ def get_vip_info(user_id: int) -> dict[str, Any]:
     return info
 
 
+_AVATAR_EXTERNAL_HOSTS = {
+    "gravatar": "https://www.gravatar.com/avatar/",
+    "weavatar": "https://weavatar.com/avatar/",
+    "cravatar": "https://cn.cravatar.com/avatar/",
+    "loli": "https://gravatar.loli.net/avatar/",
+    "sep": "https://cdn.sep.cc/avatar/",
+    "geekzu": "https://sdn.geekzu.org/avatar/",
+    "v2ex": "https://cdn.v2ex.com/gravatar/",
+}
+_AVATAR_DEFAULT_FALLBACK = "https://xgmfyx.cn/wp-content/themes/zibll/img/avatar-default.png"
+
+
+def _normalize_avatar_url(raw: Optional[str]) -> str:
+    """与 Zibll 头像口径对齐：自定义头像补全协议/域名；空则走默认头像。"""
+    value = (raw or "").strip()
+    if not value:
+        return ""
+    value = value.replace("tb.himg.baidu.com", "himg.bdimg.com")
+    if value.startswith("//"):
+        return "https:" + value
+    if value.startswith("http://") or value.startswith("https://"):
+        return value
+    if value.startswith("/"):
+        return "https://xgmfyx.cn" + value
+    return value
+
+
+def get_account_profile(user_id: int, email: str = "") -> dict[str, Any]:
+    """社区资料展示字段：积分（usermeta.points）+ 头像 URL（同 Zibll 头像解析顺序）。
+
+    头像顺序：custom_avatar（上传头像）→ avatar_external（外部头像源）→ avatar_default_img。
+    生产当前 avatar_upload_s=0 / avatar_external 为空，因此返回站点默认头像原图。
+    """
+    sql = text(
+        f"SELECT meta_key, meta_value FROM {WP_PREFIX}usermeta "
+        "WHERE user_id = :uid AND meta_key IN ('points', 'custom_avatar')"
+    )
+    try:
+        with get_wp_engine().connect() as conn:
+            rows = conn.execute(sql, {"uid": int(user_id)}).fetchall()
+    except Exception as exc:  # noqa: BLE001
+        raise WpLookupError("社区库查询失败") from exc
+    meta = {str(r[0]): ("" if r[1] is None else str(r[1])) for r in rows}
+    try:
+        points = int((meta.get("points") or "0").strip() or 0)
+    except ValueError:
+        points = 0
+    avatar = _normalize_avatar_url(meta.get("custom_avatar"))
+    if not avatar:
+        opts = zibll_options()
+        default_img = _option_name(opts, "avatar_default_img") or _AVATAR_DEFAULT_FALLBACK
+        external = _option_name(opts, "avatar_external") or ""
+        host = _AVATAR_EXTERNAL_HOSTS.get(external)
+        if host and email:
+            digest = hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()
+            avatar = host + digest + "?s=96&d=" + urllib.parse.quote(default_img, safe="")
+        else:
+            avatar = default_img
+    return {"avatar_url": avatar, "points": points}
+
+
+def find_user_by_email(email: str) -> Optional[dict[str, Any]]:
+    """按社区邮箱精确查找账号（不区分大小写）；找不到返回 None，库不可用抛 WpLookupError。"""
+    value = (email or "").strip()
+    if not value:
+        return None
+    sql = text(
+        "SELECT ID AS id, user_login, user_email, display_name "
+        f"FROM {WP_PREFIX}users WHERE LOWER(user_email) = LOWER(:email) LIMIT 1"
+    )
+    try:
+        with get_wp_engine().connect() as conn:
+            row = conn.execute(sql, {"email": value}).mappings().first()
+    except Exception as exc:  # noqa: BLE001
+        raise WpLookupError("社区库查询失败") from exc
+    return dict(row) if row is not None else None
+
+
+def list_vip_levels() -> list[dict[str, Any]]:
+    """列出 Zibll 配置的会员等级：[{level, name, enabled}]，按 level 升序。
+
+    读取 wp_options.zibll_options 的 pay_user_vip_{n}_name / pay_user_vip_{n}_s；
+    等级是否启用与 get_vip_info 判定口径一致（未启用的等级永远不算有效会员）。
+    """
+    opts = zibll_options()
+    levels: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for key in opts.keys():
+        m = re.match(r"pay_user_vip_(\d+)_name$", str(key))
+        if not m:
+            continue
+        level = int(m.group(1))
+        if level <= 0 or level in seen:
+            continue
+        seen.add(level)
+        name = _option_name(opts, f"pay_user_vip_{level}_name") or f"VIP{level}"
+        enabled = _option_flag(opts, f"pay_user_vip_{level}_s")
+        levels.append({"level": level, "name": name, "enabled": enabled})
+    levels.sort(key=lambda x: int(x["level"]))
+    return levels
+
+
 def find_wp_user_by_id(user_id: int) -> Optional[dict[str, Any]]:
     """按 ID 取用户（心跳用；账号被删则返回 None，由调用方按会话失效处理）。"""
     sql = text(
@@ -528,3 +666,62 @@ def dummy_hash() -> str:
     if _dummy_hash is None:
         _dummy_hash = wp_hash_password("wp-auth-dummy-password")
     return _dummy_hash
+
+
+# ---------------------------------------------------------------- 原生注册（借 WordPress CLI）
+# 社区库账号对 starlight_mod 只有 SELECT；注册/发信由 PHP CLI 以 www 身份加载 WordPress 完成：
+# wp_create_user 自带口令哈希与 Zibll 注册钩子（积分/等级），wp_mail 复用 Zibll 的 QQ SMTP。
+# 口令只放 stdin JSON，绝不出现在 argv / 日志里。
+
+_WP_ACCOUNT_CLI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wp_account_cli.php")
+
+
+def _call_wp_account(action: str, **fields: Any) -> dict[str, Any]:
+    settings = get_settings()
+    php_bin = (getattr(settings, "wp_php_bin", "") or "").strip() or "/www/server/php/83/bin/php"
+    env = os.environ.copy()
+    wp_load = (getattr(settings, "wp_load_path", "") or "").strip()
+    if wp_load:
+        env["STARRY_WP_LOAD"] = wp_load
+    payload = {"action": action}
+    payload.update(fields)
+    try:
+        proc = subprocess.run(
+            [php_bin, _WP_ACCOUNT_CLI],
+            input=json.dumps(payload, ensure_ascii=False),
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=env,
+        )
+    except Exception as exc:  # noqa: BLE001 - 缺 PHP/超时/启动失败都按暂不可用
+        log.warning("WP account CLI failed action=%s err=%s", action, type(exc).__name__)
+        return {"ok": False, "code": "unavailable", "message": "社区服务暂不可用，请稍后重试"}
+    out = (proc.stdout or "").strip()
+    obj: Any = None
+    for line in reversed(out.splitlines()):
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                obj = json.loads(line)
+                break
+            except ValueError:
+                continue
+    if not isinstance(obj, dict):
+        log.warning(
+            "WP account CLI bad output action=%s rc=%s stderr=%s",
+            action, proc.returncode, (proc.stderr or "")[:160],
+        )
+        return {"ok": False, "code": "unavailable", "message": "社区服务暂不可用，请稍后重试"}
+    obj.setdefault("ok", False)
+    return obj
+
+
+def send_register_email(email: str, code: str) -> dict[str, Any]:
+    """通过 WordPress wp_mail（Zibll SMTP）发送注册验证码；返回 {ok, code?, message?}。"""
+    return _call_wp_account("send_code", email=email, code=code)
+
+
+def create_wp_user(username: str, email: str, password: str, ip: Optional[str] = None) -> dict[str, Any]:
+    """调用 WordPress wp_create_user 创建社区账号；返回 {ok, user_id?} 或失败码。"""
+    return _call_wp_account("create_user", username=username, email=email, password=password, ip=ip or "")

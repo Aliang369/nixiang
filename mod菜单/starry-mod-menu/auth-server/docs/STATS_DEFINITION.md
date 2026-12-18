@@ -1,7 +1,7 @@
 # 统计口径定义（唯一权威正文）
 
 > 2026-11-23 建立。**改口径先改这里，再改代码**；代码注释只写实现细节，不重复定义。
-> 适用：bt 生产（`auth.xgmfyx.cn` / `/www/wwwroot/starlight-mod-auth`）与本地。
+> 适用：旧菜单（卡密/账号）看板（bt 生产 + 本地）。新 mod 菜单的独立游客/账号口径见 [NATIVE_MENU_REVIEW.md](./NATIVE_MENU_REVIEW.md)，两者不共用表。
 > 相关实现：`app/services/presence.py`、`app/services/trust.py`、
 > `app/services/dropstats.py`、`app/routers/client.py`、`app/routers/admin.py`。
 

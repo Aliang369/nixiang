@@ -1,3 +1,4 @@
+import json
 import logging
 import uuid
 from pathlib import Path
@@ -6,15 +7,17 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.responses import Response
 from fastapi.staticfiles import StaticFiles
 
-from sqlalchemy import text
+from sqlalchemy import inspect as sa_inspect, text
 
 from .config import get_settings
 from .database import Base, SessionLocal, engine
 from .models import AdminUser, CardDevice, FeatureFlag, Game
-from .routers import admin, client, public
+from .routers import admin, client, guard, native_menu, public
 from .security import hash_password
+from .services import guard_service
 from .services.feature_sync import sync_game_features
 from .services.menu_templates import resolve_template_id, seed_builtin_templates
 
@@ -833,6 +836,42 @@ def ensure_schema() -> None:
         # 幂等：sqlite_master / information_schema 先查后建；列不存在则跳过。
         _ensure_account_indexes(conn)
 
+        # 2026-12-18 原生菜单「游戏状态」总开关：旧库给 native_menu_games 补 enabled 列。
+        nm_game_cols = {c["name"] for c in sa_inspect(conn).get_columns("native_menu_games")}
+        if "enabled" not in nm_game_cols:
+            default_sql = "TRUE" if dialect.startswith("postgres") else "1"
+            conn.execute(text(
+                "ALTER TABLE native_menu_games ADD COLUMN enabled BOOLEAN NOT NULL DEFAULT " + default_sql
+            ))
+        # 2026-12-18 原生菜单「登录模式」：旧库补 auth_mode 列（off=免登录 / account=账号登录）。
+        if "auth_mode" not in nm_game_cols:
+            conn.execute(text(
+                "ALTER TABLE native_menu_games ADD COLUMN auth_mode VARCHAR(16) NOT NULL DEFAULT 'off'"
+            ))
+        # 2026-12-18 原生菜单游戏详情：下载渠道 / 游戏渠道 / 请求更新开关（旧库补列）。
+        if "download_url" not in nm_game_cols:
+            conn.execute(text("ALTER TABLE native_menu_games ADD COLUMN download_url VARCHAR(2048)"))
+        if "channels_json" not in nm_game_cols:
+            conn.execute(text("ALTER TABLE native_menu_games ADD COLUMN channels_json TEXT"))
+        if "request_updates_enabled" not in nm_game_cols:
+            true_default = "TRUE" if dialect.startswith("postgres") else "1"
+            conn.execute(text(
+                "ALTER TABLE native_menu_games ADD COLUMN request_updates_enabled "
+                "BOOLEAN NOT NULL DEFAULT " + true_default
+            ))
+        # 2026-12-18 原生菜单「解锁方式」：旧库给 native_menu_feature_policies 补列。
+        nm_policy_cols = {c["name"] for c in sa_inspect(conn).get_columns("native_menu_feature_policies")}
+        for col, ddl in (
+            ("unlock_type", "VARCHAR(16) NOT NULL DEFAULT 'free'"),
+            ("vip_level", "INT NOT NULL DEFAULT 0"),
+            ("points_cost", "INT NOT NULL DEFAULT 0"),
+            ("points_mode", "VARCHAR(16) NOT NULL DEFAULT ''"),
+        ):
+            if col not in nm_policy_cols:
+                conn.execute(text(
+                    f"ALTER TABLE native_menu_feature_policies ADD COLUMN {col} {ddl}"
+                ))
+
 
 def seed_db() -> None:
     db = SessionLocal()
@@ -884,6 +923,49 @@ app.include_router(client.router)
 app.include_router(admin.router)
 # 前台「请求更新」公开接口（2026-11-22）
 app.include_router(public.router)
+# 原生菜单上报/审核（独立于旧菜单模板与游戏列表）
+app.include_router(native_menu.router)
+app.include_router(native_menu.admin_router)
+app.include_router(guard.router)
+app.include_router(guard.admin_router)
+
+
+@app.middleware("http")
+async def guard_response_middleware(request: Request, call_next):
+    """有效 Guard 会话的 /v1/native-menu/* 响应做加密封装（客户端 native 解密后解析）。"""
+    response = await call_next(request)
+    session_key = getattr(request.state, "guard_session_key", None)
+    if not session_key:
+        return response
+    path = request.url.path
+    if path.startswith("/v1/guard/") or path.startswith("/v1/admin/") or path.startswith("/admin"):
+        return response
+    if response.status_code != 200:
+        return response
+    content_type = ""
+    try:
+        content_type = (response.headers.get("content-type") or "").lower()
+    except Exception:
+        pass
+    if "application/json" not in content_type:
+        return response
+    try:
+        if hasattr(response, "body_iterator"):
+            chunks = []
+            async for chunk in response.body_iterator:
+                chunks.append(chunk)
+            body = b"".join(chunks)
+        else:
+            body = getattr(response, "body", b"") or b""
+        envelope = guard_service.encrypt_payload("resp", session_key, body)
+        content = json.dumps(envelope, separators=(",", ":")).encode("utf-8")
+        headers = dict(response.headers)
+        headers.pop("content-length", None)
+        headers["content-length"] = str(len(content))
+        return Response(content=content, status_code=response.status_code, headers=headers, media_type="application/json")
+    except Exception:
+        log.exception("guard response encrypt failed")
+        return response
 
 static_dir = Path(__file__).resolve().parent.parent / "static" / "admin"
 if static_dir.exists():

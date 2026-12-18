@@ -7,9 +7,11 @@ from ..database import get_db
 from ..models import Game, SessionToken, game_auth_mode
 from ..schemas import (
     AccountLoginRequest,
+    AccountRegisterRequest,
     HeartbeatRequest,
     LoginRequest,
     PresenceRequest,
+    SendCodeRequest,
     UnbindRequest,
 )
 from ..security_guard import client_ip
@@ -154,6 +156,31 @@ def account_login(
         if exc.status_code in (401, 403, 404):
             record_card_login_failure(request)
         raise
+
+
+@router.post("/auth/send-code")
+def send_code(body: SendCodeRequest, request: Request, db: Session = Depends(get_db)):
+    """原生注册：发送 QQ 邮箱验证码（5 分钟有效；60 秒冷却 + 同 IP 限额）。"""
+    data = auth_service.send_register_code(db, body.email, request=request)
+    return {"ok": True, "message": "验证码已发送，5 分钟内有效", "data": data}
+
+
+@router.post("/auth/register")
+def account_register(
+    body: AccountRegisterRequest, request: Request, db: Session = Depends(get_db)
+):
+    """原生注册社区账号；成功后自动登录，返回与 account-login 相同结构。"""
+    data = auth_service.register_account(
+        db,
+        body.username,
+        body.email,
+        body.code,
+        body.password,
+        body.game_id,
+        body.device_id,
+        request=request,
+    )
+    return {"ok": True, "message": "注册成功", "data": data}
 
 
 @router.post("/auth/heartbeat")

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/admin/css/time-picker.css?v=4" />
-  <link rel="stylesheet" href="/admin/css/admin.css?v=33" />
+  <link rel="stylesheet" href="/admin/css/admin.css?v=42" />
 
 
 </head>
@@ -67,12 +67,18 @@
       </div>
       <nav class="side-nav" id="side-nav">
         <button class="active" data-page="dashboard">数据看板</button>
+        <button data-page="dashboard_new">看板数据（新）</button>
         <button data-page="games">游戏列表</button>
         <button data-page="templates">菜单模板</button>
+        <button data-page="nativemenu">游戏列表（新）</button>
+        <button data-page="pointlogs">积分消耗</button>
+        <button data-page="guard">防御风控</button>
         <button data-page="cards">卡密管理</button>
         <button data-page="announcements">远程公告</button>
+        <button data-page="announcements_new">远程公告（新）</button>
         <button data-page="toasts">开屏Toast</button>
         <button data-page="events">设备日志</button>
+        <button data-page="events_new">设备日志（新）</button>
         <button data-page="requests">请求更新</button>
         <button data-page="wishes">许愿游戏</button>
         <button data-page="audit">操作日志</button>
@@ -130,6 +136,39 @@
           </div>
           <div class="pager" id="dash-pager"></div>
           <p class="muted" style="margin:12px 0 0">按该游戏下去重设备统计。在线 = 近 90 秒有上报。7/30/历史 = 区间内打开过该游戏的设备数。默认按历史活跃排序。</p>
+        </div>
+      </section>
+
+      <!-- 看板数据（新）：新 mod 菜单独立看板，与旧「数据看板」互不混用 -->
+      <section id="page-dashboard_new" class="hidden">
+        <div class="stats" id="nm-dash-stats"></div>
+        <div class="stats" id="nm-dash-stats-today"></div>
+        <div class="panel" id="native-menu-dashboard">
+          <div class="toolbar">
+            <div class="toolbar-title">
+              <h3>分游戏活跃（新）</h3>
+              <div class="toolbar-sub">新 mod 菜单独立上报：只分游客 / 账号，无卡密；在线 = 近窗口内有 presence 上报，活跃 = 按北京时间自然日日报表按设备去重。</div>
+            </div>
+          </div>
+          <div class="filters">
+            <div class="field grow">
+              <label for="nm-dash-q">搜索</label>
+              <input id="nm-dash-q" placeholder="游戏名称 / game_id" onkeydown="if(event.key==='Enter'){nmdPage=1;renderNativeMenuDashboard()}" />
+            </div>
+            <div class="field">
+              <label for="nm-dash-game">游戏</label>
+              <div id="nm-dash-game" class="game-picker" data-gp="nm-dash-game" data-kind="native_games" data-empty="全部" data-allow-empty="1" data-onchange="onNmdGameFilterChange"></div>
+            </div>
+            <div class="field actions"><label>&nbsp;</label><button class="btn ghost" onclick="nmdPage=1;renderNativeMenuDashboard()">筛选</button></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>游戏名</th><th>game_id</th><th>在线</th><th>账号在线</th><th>游客在线</th><th>今日活跃</th><th>7日活跃</th><th>30日活跃</th><th>历史活跃</th></tr></thead>
+              <tbody id="nm-dash-body"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pager" id="nm-dash-pager"></div>
+          <p class="muted" style="margin:12px 0 0" id="nmd-note"></p>
         </div>
       </section>
 
@@ -268,6 +307,53 @@
         </div>
       </section>
 
+      <!-- announcements_new：远程公告（新）仅服务新版原生自绘 mod 菜单，与旧远程公告完全隔离 -->
+      <section id="page-announcements_new" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-title">
+              <h3>远程公告（新）</h3>
+              <div class="toolbar-sub">新 mod 菜单专属：进程首次同意条款后在主界面上叠加蒙版弹出；按排序依次展示，定时按北京时间生效</div>
+            </div>
+            <button class="btn ghost" onclick="openNativeAnnModal()">发布公告</button>
+          </div>
+          <div class="filters">
+            <div class="field grow">
+              <label for="an-q">搜索</label>
+              <input id="an-q" placeholder="标题 / 内容" onkeydown="if(event.key==='Enter'){anPage=1;loadNativeAnnouncements()}" />
+            </div>
+            <div class="field">
+              <label for="an-filter-game">游戏</label>
+              <div id="an-filter-game" class="game-picker" data-gp="an-filter-game" data-kind="native_games" data-empty="全部" data-allow-empty="1" data-onchange="onNativeAnnFilterChange"></div>
+            </div>
+            <div class="field">
+              <label for="an-scope">范围</label>
+              <select id="an-scope">
+                <option value="">全部</option>
+                <option value="global">全游戏</option>
+                <option value="game">单游戏</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="an-enabled">状态</label>
+              <select id="an-enabled">
+                <option value="">全部</option>
+                <option value="1">启用</option>
+                <option value="0">停用</option>
+              </select>
+            </div>
+            <div class="field actions"><label>&nbsp;</label><button class="btn ghost" onclick="anPage=1;loadNativeAnnouncements()">筛选</button></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>标题</th><th>范围</th><th>弹出方式</th><th>排序</th><th>倒计时</th><th>开始时间</th><th>结束时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="an-body"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="an-pager"></div>
+        </div>
+      </section>
+
       <!-- features page removed: managed via menu-template / game modals -->
 
       <!-- menu templates -->
@@ -304,7 +390,7 @@
             <h3>开屏 Toast</h3>
             <button class="btn ghost" onclick="openToastModal()">添加开屏提示</button>
           </div>
-          <p class="muted" style="margin:0 0 12px">菜单启动时按排序依次弹出（当前星光 Toast 样式）。不配置则启动不显示 Toast。操作类提示（登录失败等）由客户端固定文案，无需在此配置。</p>
+          <p class="muted" style="margin:0 0 12px">菜单启动时按排序依次弹出（当前星光 Toast 样式）；旧菜单 /v1/bootstrap 与新 mod 菜单 /v1/native-menu/startup-toasts 共用这份配置。不配置则启动不显示 Toast。操作类提示（登录失败等）由客户端固定文案，无需在此配置。</p>
           <div class="filters">
             <div class="field grow">
               <label for="t-q">搜索</label>
@@ -459,6 +545,55 @@
         </div>
       </section>
 
+      <!-- 设备日志（新）：新 mod 菜单设备（独立 native_menu_* 数据，不读旧 auth_events） -->
+      <section id="page-events_new" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <h3>设备日志（新）</h3>
+            <span class="muted" id="evn-note">新 mod 菜单独立设备日志：只分游客 / 账号，无卡密；来自 native_menu_presence / native_menu_daily / native_menu_devices。设备号列表打码、点设备号复制完整值。</span>
+          </div>
+          <div class="filters">
+            <div class="field grow">
+              <label for="evn-device">设备号（完整值精确查询）</label>
+              <input id="evn-device" placeholder="dev_xxx（留空=全部）" onkeydown="if(event.key==='Enter'){evnPage=1;loadNativeMenuDeviceLog()}" />
+            </div>
+            <div class="field grow">
+              <label for="evn-account">账号</label>
+              <input id="evn-account" placeholder="社区邮箱或用户名（精确，留空=全部）" onkeydown="if(event.key==='Enter'){evnPage=1;loadNativeMenuDeviceLog()}" />
+            </div>
+            <div class="field">
+              <label for="evn-game">游戏</label>
+              <div id="evn-game" class="game-picker" data-gp="evn-game" data-kind="native_games" data-empty="全部" data-allow-empty="1" data-onchange="onEvnGameFilterChange"></div>
+            </div>
+            <div class="field">
+              <label for="evn-identity">身份</label>
+              <select id="evn-identity" onchange="evnPage=1;loadNativeMenuDeviceLog()">
+                <option value="">全部</option>
+                <option value="guest">游客</option>
+                <option value="account">账号</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>开始时间</label>
+              <span id="evn-from-slot"></span>
+            </div>
+            <div class="field">
+              <label>结束时间</label>
+              <span id="evn-to-slot"></span>
+            </div>
+            <div class="field actions"><label>&nbsp;</label><button class="btn ghost" onclick="evnPage=1;loadNativeMenuDeviceLog()">筛选</button></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>设备</th><th>身份</th><th>账号</th><th>游戏</th><th>在线</th><th>最近在线</th><th>首次出现</th><th>上报</th><th>App 版本</th><th>清单指纹</th><th></th></tr></thead>
+              <tbody id="evn-body"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pager" id="evn-pager"></div>
+          <p class="muted" style="margin:12px 0 0" id="evn-foot">按 游戏 + 设备 去重展示 native_menu_presence 快照；在线 = 近窗口内有 presence 上报；最近在线 = last_seen_at。点「详情」看按日活跃与上报过的清单版本。</p>
+        </div>
+      </section>
+
       <section id="page-requests" class="hidden">
         <div class="panel">
           <div class="toolbar">
@@ -545,8 +680,229 @@
         </div>
       </section>
 
+      <!-- 游戏列表（新）：独立数据；页内用二级 tab 分区，别让两块列表互相挤 -->
+      <section id="page-nativemenu" class="hidden">
+        <div class="stats" id="nm-stats"></div>
+        <div class="nm-subtabs" id="nm-subtabs" role="tablist" aria-label="游戏列表（新）分区">
+          <button type="button" class="nm-subtab active" data-nmtab="games" role="tab" aria-selected="true" onclick="nmSwitchTab('games')">
+            游戏列表（新）<span class="nm-badge" id="nm-count-games">0</span>
+          </button>
+          <button type="button" class="nm-subtab" data-nmtab="pending" role="tab" aria-selected="false" onclick="nmSwitchTab('pending')">
+            待审核上报<span class="nm-badge" id="nm-count-pending">0</span>
+          </button>
+        </div>
+        <div class="nm-view" id="nm-view-games">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="toolbar-title">
+                <h3>游戏列表（新）</h3>
+                <div class="toolbar-sub">只收录客户端上报后已有审核通过版本的游戏；与旧「游戏列表」「菜单模板」完全独立。</div>
+              </div>
+            </div>
+            <div class="filters">
+              <div class="field grow">
+                <label for="nm-q">搜索</label>
+                <input id="nm-q" placeholder="游戏名 / game_id" onkeydown="if(event.key==='Enter'){nmPage=1;nmLoadGames()}" />
+              </div>
+              <div class="field">
+                <label for="nm-state">范围</label>
+                <select id="nm-state" onchange="nmPage=1;nmLoadGames()">
+                  <option value="published">已上线</option>
+                  <option value="pending">待审核首报</option>
+                  <option value="all">全部上报过的游戏</option>
+                </select>
+              </div>
+              <div class="field actions"><label>&nbsp;</label>
+                <button class="btn ghost" type="button" onclick="nmReload()">刷新</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>序号</th><th>游戏名</th><th>game_id</th><th>游戏状态</th><th>登录模式</th><th>请求更新</th><th>已发布</th><th>待审核</th><th>已停用 / 已拒绝</th><th>最近上报</th><th>操作</th></tr></thead>
+                <tbody id="nm-games-body"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="pager" id="nm-games-pager"></div>
+          </div>
+        </div>
+        <div class="nm-view hidden" id="nm-view-pending">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="toolbar-title">
+                <h3>待审核上报</h3>
+                <div class="toolbar-sub">客户端上报的清单快照先进入这里；审核通过前不放行任何功能。</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>序号</th><th>游戏名</th><th>game_id</th><th>版本 / 指纹</th><th>功能数</th><th>使用人数</th><th>最近上报</th><th>操作</th></tr></thead>
+                <tbody id="nm-pending-body"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- 积分消耗：积分解锁功能的扣减日志 -->
+      <section id="page-pointlogs" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-title">
+              <h3>积分消耗</h3>
+              <div class="toolbar-sub">积分解锁功能的积分扣减日志（与社区真实积分扣除一一对应）</div>
+            </div>
+          </div>
+          <div class="filters">
+            <div class="field grow">
+              <label for="nm-pt-q">搜索</label>
+              <input id="nm-pt-q" placeholder="账号邮箱 / UID / 功能 key" onkeydown="if(event.key==='Enter'){nmPointsSearch()}" />
+            </div>
+            <div class="field">
+              <label for="nm-pt-game">游戏</label>
+              <div id="nm-pt-game" class="game-picker" data-gp="nm-pt-game" data-kind="native_games" data-empty="全部游戏" data-allow-empty="1" data-onchange="onNmPointsGameFilterChange"></div>
+            </div>
+            <div class="field actions"><label>&nbsp;</label><button class="btn ghost" type="button" onclick="nmPointsSearch()">筛选</button></div>
+          </div>
+          <div class="table-wrap">
+            <table class="nm-points-table">
+              <thead><tr><th>序号</th><th>时间</th><th>账号</th><th>游戏</th><th>功能</th><th>解锁方式</th><th>消耗积分</th><th>积分变化</th></tr></thead>
+              <tbody id="nm-pt-body"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pager" id="nm-pt-pager"></div>
+        </div>
+      </section>
+
       <!-- settings：设置项暂空置 -->
-      <section id="page-settings" class="hidden"></section>
+      <!-- 防御风控：核心构建登记/撤销、防御模式、异常事件 -->
+      <!-- 防御风控：页内二级 tab 分「核心构建」与「拦截与事件」，避免两张表挤成长页 -->
+      <section id="page-guard" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-title">
+              <h3>防御风控</h3>
+              <div class="toolbar-sub">每次一键打包会自动登记核心构建；这里用于紧急撤销/恢复、切换防御模式和查看拦截记录</div>
+            </div>
+            <div class="toolbar-actions"><button class="btn sm ghost" type="button" onclick="loadGuardPage()">刷新</button></div>
+          </div>
+          <div class="nm-metrics" id="guard-summary"></div>
+          <div class="filters guard-settings-row">
+            <div class="field">
+              <label for="guard-mode">防御模式</label>
+              <select id="guard-mode">
+                <option value="off">关闭（不校验）</option>
+                <option value="log">观察记录（只记录，不拦截）</option>
+                <option value="enforce">强制拦截（校验不通过就拒绝）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="guard-min-core">最低核心版本（留空=不限制）</label>
+              <input id="guard-min-core" placeholder="例如 1.0.0" />
+            </div>
+            <div class="field actions"><label>&nbsp;</label><button class="btn ghost" type="button" onclick="guardSaveSettings()">保存防御设置</button></div>
+          </div>
+          <div class="muted guard-help">防御模式说明：关闭=不做校验；观察记录=请求放行但把异常写入事件；强制拦截=校验不通过就拒绝，推荐正式上线后使用。</div>
+        </div>
+        <div class="nm-subtabs" id="guard-subtabs" role="tablist" aria-label="防御风控分区">
+          <button type="button" class="nm-subtab active" data-gtab="builds" role="tab" aria-selected="true" onclick="guardSwitchTab('builds')">
+            核心构建<span class="nm-badge" id="guard-count-builds">0</span>
+          </button>
+          <button type="button" class="nm-subtab" data-gtab="events" role="tab" aria-selected="false" onclick="guardSwitchTab('events')">
+            拦截与事件<span class="nm-badge" id="guard-count-events">0</span>
+          </button>
+        </div>
+        <div class="nm-view" id="guard-view-builds">
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="guard-table">
+                <thead><tr><th>核心构建编号</th><th>版本</th><th>适配游戏</th><th>水印</th><th>状态</th><th>构建时间</th><th>最后请求时间</th><th>请求次数</th><th>操作</th></tr></thead>
+                <tbody id="guard-builds-body"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="muted guard-help">撤销：让这个构建立即下线，之后该构建的客户端握手和联网请求会被拒绝；恢复：重新允许它通过校验。撤销不会删除记录，也不会立刻清除设备上已有的本地缓存。</div>
+          </div>
+        </div>
+        <div class="nm-view hidden" id="guard-view-events">
+          <div class="panel">
+            <div class="filters">
+              <div class="field">
+                <label for="guard-event-type">事件类型</label>
+                <select id="guard-event-type" onchange="guardEventsSearch()">
+                  <option value="">全部</option>
+                  <option value="guard_blocked">拦截</option>
+                  <option value="core_registered">核心登记</option>
+                  <option value="core_revoked">核心撤销</option>
+                  <option value="core_restored">核心恢复</option>
+                </select>
+              </div>
+              <div class="field grow"><label for="guard-event-core">核心构建编号</label><input id="guard-event-core" placeholder="输入核心构建编号筛选" onkeydown="if(event.key==='Enter'){guardEventsSearch()}" /></div>
+              <div class="field grow"><label for="guard-event-device">设备编号</label><input id="guard-event-device" placeholder="输入设备编号筛选" onkeydown="if(event.key==='Enter'){guardEventsSearch()}" /></div>
+              <div class="field actions"><label>&nbsp;</label><button class="btn ghost" type="button" onclick="guardEventsSearch()">筛选</button></div>
+            </div>
+            <div class="table-wrap">
+              <table class="guard-table">
+                <thead><tr><th>时间</th><th>事件</th><th>原因</th><th>核心构建编号</th><th>设备编号</th><th>来源 IP</th><th>说明</th></tr></thead>
+                <tbody id="guard-events-body"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="pager" id="guard-events-pager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- settings：使用条款配置 -->
+      <section id="page-settings" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-title">
+              <h3>使用条款配置</h3>
+              <div class="toolbar-sub">配置客户端「使用条款」弹窗的标题、正文与联系邮箱；保存后客户端下次刷新自动同步（离线沿用上次缓存/默认文案）</div>
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn sm ghost" type="button" id="terms-reset" onclick="termsResetDefaults()">恢复默认</button>
+              <button class="btn sm" type="button" id="terms-save" onclick="termsSave()">保存配置</button>
+            </div>
+          </div>
+          <div class="terms-editor">
+            <div class="terms-form">
+              <div class="field">
+                <label for="terms-title">标题</label>
+                <input id="terms-title" type="text" maxlength="80" placeholder="星光游戏社区-条款" oninput="termsRenderPreview()" />
+              </div>
+              <div class="field">
+                <label for="terms-subtitle">副标题</label>
+                <input id="terms-subtitle" type="text" maxlength="160" placeholder="请勿破坏游戏平衡-仅供内部测试-违规后果自负" oninput="termsRenderPreview()" />
+              </div>
+              <div class="field">
+                <label for="terms-highlight">首行强调文案</label>
+                <input id="terms-highlight" type="text" maxlength="160" placeholder="此程序仅供交流学习" oninput="termsRenderPreview()" />
+              </div>
+              <div class="field">
+                <label for="terms-body">条款正文（每行一条，最多 8 行）</label>
+                <textarea id="terms-body" class="terms-textarea" rows="7" placeholder="每行一条条款正文" oninput="termsRenderPreview()"></textarea>
+              </div>
+              <div class="field">
+                <label for="terms-email">联系邮箱</label>
+                <input id="terms-email" type="email" maxlength="120" placeholder="name@example.com" oninput="termsRenderPreview()" />
+              </div>
+            </div>
+            <div class="terms-preview-wrap">
+              <div class="terms-preview-label">客户端预览</div>
+              <div class="terms-preview">
+                <div class="terms-preview-head">
+                  <div class="terms-preview-logo">✦</div>
+                  <div class="terms-preview-headtext"><strong id="terms-preview-title">星光游戏社区-条款</strong><span id="terms-preview-subtitle">请勿破坏游戏平衡-仅供内部测试-违规后果自负</span></div>
+                </div>
+                <div class="terms-preview-panel">
+                  <div class="terms-preview-paneltitle"><span>使用条款</span><em>安全说明</em></div>
+                  <div class="terms-preview-lines" id="terms-preview-lines"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -555,18 +911,24 @@
   <div class="toast" id="toast"></div>
 
   <script src="/admin/js/time-picker.js?v=3"></script>
-  <script src="/admin/js/core.js?v=7"></script>
+  <script src="/admin/js/core.js?v=13"></script>
   <script src="/admin/js/audit.js?v=2"></script>
   <script src="/admin/js/events.js?v=9"></script>
   <script src="/admin/js/requests.js?v=3"></script>
   <script src="/admin/js/wishes.js?v=1"></script>
   <script src="/admin/js/features.js?v=3"></script>
-  <script src="/admin/js/dashboard.js?v=11"></script>
+  <script src="/admin/js/native_menu.js?v=8"></script>
+  <script src="/admin/js/native_menu_points.js?v=2"></script>
+  <script src="/admin/js/guard.js?v=3"></script>
+  <script src="/admin/js/dashboard.js?v=13"></script>
+  <script src="/admin/js/native_menu_dashboard.js?v=3"></script>
+  <script src="/admin/js/native_menu_device_log.js?v=2"></script>
   <script src="/admin/js/games.js?v=13"></script>
   <script src="/admin/js/cards.js?v=4"></script>
   <script src="/admin/js/announcements.js?v=4"></script>
+  <script src="/admin/js/native_announcements.js?v=1"></script>
   <script src="/admin/js/toasts.js?v=2"></script>
-  <script src="/admin/js/settings.js?v=2"></script>
+  <script src="/admin/js/settings.js?v=3"></script>
   <script>
     /* -------- modal -------- */
     function openModal(html, wide) {
@@ -624,6 +986,14 @@
 
     function pickerItems(root) {
       const kind = root.dataset.kind || 'games';
+      if (kind === 'native_games') {
+        return nativeGamesCache.map(g => ({
+          id: g.game_id,
+          name: g.name || g.game_id,
+          sub: g.game_id,
+          search: `${g.game_id} ${g.name || ''}`,
+        }));
+      }
       if (kind === 'templates') {
         return menuTemplates.map(t => ({
           id: t.id,
@@ -685,6 +1055,7 @@
       });
       if (typeof closeCardRowMenu === 'function') closeCardRowMenu();
       if (typeof closeGameRowMenu === 'function') closeGameRowMenu();
+      if (typeof nmCloseGameRowMenu === 'function') nmCloseGameRowMenu();
     }
 
     function placePickerPanel(root) {
@@ -809,6 +1180,33 @@
       });
     }
 
+    /* 新 mod 菜单游戏目录（/v1/admin/native-menu/games，state=all），供 kind=native_games 的统一可搜索选择器使用。 */
+    let nativeGamesLoadPromise = null;
+    async function loadNativeGamesCatalog(force) {
+      if (!force && nativeGamesCache.length) return nativeGamesCache;
+      if (nativeGamesLoadPromise) return nativeGamesLoadPromise;
+      nativeGamesLoadPromise = (async () => {
+        const all = [];
+        let page = 1;
+        while (page <= 20) {
+          const resp = await api(`/v1/admin/native-menu/games?state=all&page=${page}&page_size=100`);
+          const rows = resp.data || [];
+          all.push(...rows);
+          const total = Number((resp.meta || {}).total || all.length);
+          if (!rows.length || rows.length < 100 || all.length >= total) break;
+          page += 1;
+        }
+        nativeGamesCache = all.map(g => ({ game_id: g.game_id, name: g.name || g.game_id }));
+        fillGameSelects();
+        return nativeGamesCache;
+      })();
+      try {
+        return await nativeGamesLoadPromise;
+      } finally {
+        nativeGamesLoadPromise = null;
+      }
+    }
+
     document.addEventListener('click', () => closeAllPickers());
     window.addEventListener('resize', () => closeAllPickers());
     document.addEventListener('scroll', (e) => {
@@ -837,15 +1235,22 @@
         if (el) el.classList.toggle('hidden', p !== page);
       });
       if (page === 'dashboard') loadDashboard();
+      if (page === 'dashboard_new') loadNativeMenuDashboard();
       if (page === 'cards') loadCards();
       if (page === 'announcements') loadAnnouncements();
+      if (page === 'announcements_new') loadNativeAnnouncements();
       if (page === 'toasts') loadToasts();
       if (page === 'games') loadGamesTable();
       if (page === 'templates') loadTemplatesTable();
+      if (page === 'nativemenu') loadNativeMenuPage();
+      if (page === 'pointlogs') loadNativeMenuPointLogs();
+      if (page === 'guard') loadGuardPage();
       if (page === 'audit') loadAudit();
       if (page === 'events') loadEvents();
+      if (page === 'events_new') loadNativeMenuDeviceLog();
       if (page === 'requests') loadUpdateRequests();
       if (page === 'wishes') loadWishRequests();
+      if (page === 'settings') loadTermsSettings();
     }
 
     function goManageFeatures(gameId) {
@@ -861,9 +1266,14 @@
 
     async function refreshAll(silent) {
       await Promise.all([loadGamesCatalog(), loadMenuTemplates()]);
-      await Promise.all([loadDashboard(), loadCards(), loadAnnouncements(), loadToasts()]);
+      await Promise.all([loadDashboard(), loadNativeMenuDashboard(silent), loadCards(), loadAnnouncements(), loadToasts()]);
       if (currentPage === 'games') await loadGamesTable();
       if (currentPage === 'templates') renderTemplatesTable();
+      if (currentPage === 'nativemenu') await loadNativeMenuPage();
+      if (currentPage === 'pointlogs') await loadNativeMenuPointLogs();
+      if (currentPage === 'guard') await loadGuardPage();
+      if (currentPage === 'events_new') await loadNativeMenuDeviceLog();
+      if (currentPage === 'settings') await loadTermsSettings();
       if (document.getElementById('feat-body') && selectedFeatGameId) {
         await loadFeaturesForGame(selectedFeatGameId);
       }
@@ -1177,6 +1587,8 @@
         ['au-to-slot', 'au-to', {}],
         ['ev-from-slot', 'ev-from', {}],
         ['ev-to-slot', 'ev-to', {}],
+        ['evn-from-slot', 'evn-from', {}],
+        ['evn-to-slot', 'evn-to', {}],
       ];
       let added = false;
       for (const [slotId, id, opts] of slots) {

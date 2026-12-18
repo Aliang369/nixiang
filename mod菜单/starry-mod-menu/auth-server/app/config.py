@@ -66,6 +66,21 @@ class Settings(BaseSettings):
     # 社区库（WordPress）只读连接串。留空 = 由 database_url 派生：同主机/同账号，
     # 只把 database 段换成 wp_59226015（社区库与星光库同实例）。**口令不落代码**。
     wp_db_url: str = ""
+    # ---- 2026-12-17 社区账号注册 ----
+    # 原生注册/发验证码借用 WordPress 自身能力（wp_create_user / wp_mail，复用 Zibll 的
+    # QQ SMTP 与注册钩子）：由 PHP CLI 脚本执行，python 侧只经 stdin 传 JSON，不传命令行参数。
+    wp_php_bin: str = "/www/server/php/83/bin/php"
+    wp_load_path: str = "/www/wwwroot/154_94_232_231/wp-load.php"
+    # ---- 2026-12-18 菜单核心防御（Guard） ----
+    # 核心清单 Ed25519 验签公钥（hex 64位）或公钥文件路径；留空 = 拒绝登记新核心（fail closed）。
+    guard_core_public_key: str = ""
+    # 构建机自动登记核心构建使用的专用令牌（仅能 register，不能撤销/改配置）；留空 = 仅管理员可登记。
+    guard_build_token: str = ""
+    # 默认防御模式：off / log / enforce（后台「防御风控」可热切换并持久化到 site_settings）。
+    guard_default_mode: str = "log"
+    # 会话/challenge 有效期（秒）
+    guard_challenge_ttl_seconds: int = 120
+    guard_session_ttl_seconds: int = 43200
 
 
 @lru_cache

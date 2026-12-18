@@ -216,6 +216,206 @@ class AdminUiWiringTest(unittest.TestCase):
         self.assertIn("g-card-auth", self.ids, "游戏列表筛选缺少登录模式控件")
         self.assertIn("auth_mode", self.games, "games.js 未按 auth_mode 口径读写登录模式")
 
+    def test_native_menu_review_tab_independent_from_old_tables(self):
+        """2026-12-17：原生菜单审核是独立 Tab，用自己的游戏列表，不调旧 games/menu-templates。"""
+        self.assertIn("nativemenu", self.pages, "侧栏缺少游戏列表（新）入口")
+        self.assertIn("nativemenu", self.meta_keys, "PAGE_META 未注册 nativemenu")
+        self.assertIn('data-page="nativemenu">游戏列表（新）</button>', self.html, "侧栏文案应为 游戏列表（新）")
+        self.assertIn('data-nmtab="games"', self.html)
+        self.assertIn('data-nmtab="pending"', self.html)
+        self.assertIn("nm-view-games", self.ids)
+        self.assertIn("nm-view-pending", self.ids)
+        self.assertIn("<th>序号</th><th>游戏名</th><th>game_id</th>", self.html)
+        self.assertIn("nmMeta.page - 1) * nmMeta.page_size + i + 1", _read("js", "native_menu.js"), "游戏列表序号应跨页连续")
+        self.assertIn("page === 'nativemenu'", self.html)
+        self.assertIn("loadNativeMenuPage()", self.html)
+        self.assertIn("native_menu.js", self.html)
+        for dom_id in ("nm-stats", "nm-q", "nm-state", "nm-games-body",
+                       "nm-games-pager", "nm-pending-body"):
+            self.assertIn(dom_id, self.ids, f"native_menu.js 引用的 DOM id 缺失: {dom_id}")
+        js = _read("js", "native_menu.js")
+        for endpoint in ("/v1/admin/native-menu/overview",
+                         "/v1/admin/native-menu/games",
+                         "/v1/admin/native-menu/pending",
+                         "/v1/admin/native-menu/versions/"):
+            self.assertIn(endpoint, js)
+        self.assertIn("escapeHtml", js)
+        self.assertIn("d.blocks", js, "审核详情应按功能块显示")
+        self.assertIn("member_keys", js, "功能块勾选应展开到 member_keys")
+        self.assertNotIn("/v1/admin/games", js, "游戏列表（新）不得调用旧游戏列表接口")
+        self.assertNotIn("/v1/admin/menu-templates", js, "游戏列表（新）不得调用旧菜单模板接口")
+        self.assertIn("<th>游戏状态</th>", self.html, "游戏列表（新）缺少游戏状态标签列")
+        for text in ("nmGameStateTag", "已开启", "已停止", "开启游戏", "停止游戏", "操作 ▾", "/status"):
+            self.assertIn(text, js, f"游戏列表（新）游戏状态交互缺少: {text}")
+        self.assertIn("<th>登录模式</th>", self.html, "游戏列表（新）缺少登录模式列")
+        for text in ("nmAuthModeTag", "免登录", "账号登录", "设为账号登录", "设为免登录", "/auth-mode", "auth_mode"):
+            self.assertIn(text, js, f"游戏列表（新）登录模式交互缺少: {text}")
+        # 2026-12-18 解锁方式（会员/定制/积分）与版本详情重做
+        for text in ("nmRuleLabel", "nmOpenRuleDialog", "nmBatchRule", "nmEditBlockRule", "nmApplyRule",
+                     "全部会员专属", "全部定制专属", "全部积分解锁", "全部免费", "/rules",
+                     "vip-levels", "nm-help-btn", "nm-help-tip", "使用人数", "nm-metrics", "custom_emails",
+                     "nm-rule-grid", "nm-cg-desc", "nm-col-desc", "nm-col-mode", "nm-col-ops",
+                     "VIP 会员可免费使用"):
+            self.assertIn(text, js, f"版本审核详情解锁配置缺少: {text}")
+        css = _read("css", "admin.css")
+        for text in (".nm-rule-mask", ".nm-rule-types", ".nm-help-tip", ".nm-metrics", ".nm-rule-toolbar"):
+            self.assertIn(text, css, f"版本审核详情样式缺少: {text}")
+        self.assertNotIn("上报设备", js, "版本详情不再展示设备列表")
+        self.assertNotIn("次 / ", js, "版本列表不再展示上报次数，只保留使用人数")
+        self.assertIn("<th>使用人数</th>", self.html, "待审核上报表应显示使用人数而非上报次数")
+
+    def test_terms_settings_tab_wired(self):
+        """2026-12-18：后台设置页可配置使用条款文案与联系邮箱（表单 + 预览）。"""
+        for dom_id in ("terms-title", "terms-subtitle", "terms-highlight", "terms-body",
+                       "terms-email", "terms-preview-title", "terms-preview-subtitle",
+                       "terms-preview-lines", "terms-save", "terms-reset"):
+            self.assertIn(dom_id, self.ids, f"后台设置缺少使用条款 DOM id: {dom_id}")
+        self.assertIn("page === 'settings'", self.html)
+        self.assertIn("loadTermsSettings()", self.html)
+        settings = _read("js", "settings.js")
+        for text in ("loadTermsSettings", "termsSave", "termsResetDefaults",
+                     "termsRenderPreview", "/v1/admin/native-menu/terms"):
+            self.assertIn(text, settings, f"settings.js 缺少使用条款配置逻辑: {text}")
+
+    def test_native_menu_point_logs_tab_wired(self):
+        """2026-12-18：后台独立「积分消耗」Tab，记录积分解锁功能的扣减日志。"""
+        self.assertIn("pointlogs", self.pages, "侧栏缺少积分消耗入口")
+        self.assertIn("pointlogs", self.meta_keys, "PAGE_META 未注册 pointlogs")
+        self.assertIn('data-page="pointlogs">积分消耗</button>', self.html)
+        self.assertIn('id="page-pointlogs"', self.html)
+        self.assertIn("page === 'pointlogs'", self.html)
+        self.assertIn("loadNativeMenuPointLogs()", self.html)
+        for dom_id in ("nm-pt-q", "nm-pt-game", "nm-pt-body", "nm-pt-pager"):
+            self.assertIn(dom_id, self.ids, f"积分消耗页缺少 DOM id: {dom_id}")
+        self.assertIn("native_menu_points.js", self.html)
+        pts = _read("js", "native_menu_points.js")
+        for text in ("/v1/admin/native-menu/point-logs", "unlock_mode", "points_before", "points_after", "cost", "account_email"):
+            self.assertIn(text, pts, f"积分消耗日志脚本缺少: {text}")
+
+    def test_native_menu_dashboard_tab_split_from_old_dashboard(self):
+        """2026-12-18：新 mod 菜单数据拆为独立「看板数据（新）」Tab，旧数据看板不再混入。"""
+        self.assertIn("dashboard_new", self.pages, "侧栏缺少看板数据（新）入口")
+        self.assertIn("dashboard_new", self.meta_keys, "PAGE_META 未注册 dashboard_new")
+        self.assertIn('data-page="dashboard_new">看板数据（新）</button>', self.html)
+        self.assertIn("page === 'dashboard_new'", self.html)
+        self.assertIn("loadNativeMenuDashboard()", self.html)
+        self.assertIn("dashboard_new", self.sections)
+        for dom_id in ("native-menu-dashboard", "nm-dash-stats", "nm-dash-stats-today",
+                       "nm-dash-game", "nm-dash-q", "nm-dash-body", "nm-dash-pager", "nmd-note"):
+            self.assertIn(dom_id, self.ids, f"native_menu_dashboard.js 引用的 DOM id 缺失: {dom_id}")
+        old_section = self.html.split('id="page-dashboard"', 1)[1].split("</section>", 1)[0]
+        new_section = self.html.split('id="page-dashboard_new"', 1)[1].split("</section>", 1)[0]
+        self.assertNotIn("nm-dash-stats", old_section, "旧数据看板不得再包含新 mod 菜单数据")
+        self.assertIn("nm-dash-stats", new_section)
+        self.assertIn("native_menu_dashboard.js", self.html)
+        dash = _read("js", "dashboard.js")
+        self.assertNotIn("loadNativeMenuDashboard", dash, "旧数据看板加载器不应再拉新看板")
+        nd = _read("js", "native_menu_dashboard.js")
+        self.assertIn("/v1/admin/native-menu/dashboard", nd)
+        self.assertIn("nm-dash-stats", nd)
+        self.assertIn("nm-dash-stats-today", nd)
+
+
+    def test_native_menu_device_log_tab_wired(self):
+        """2026-12-18：新做独立「设备日志（新）」Tab，只查 native-menu devices 接口。"""
+        self.assertIn("events_new", self.pages, "侧栏缺少设备日志（新）入口")
+        self.assertIn("events_new", self.meta_keys, "PAGE_META 未注册 events_new")
+        self.assertIn('data-page="events_new">设备日志（新）</button>', self.html)
+        self.assertIn("page === 'events_new'", self.html)
+        self.assertIn("loadNativeMenuDeviceLog()", self.html)
+        self.assertIn("events_new", self.sections)
+        for dom_id in ("evn-note", "evn-device", "evn-account", "evn-game", "evn-identity",
+                       "evn-from-slot", "evn-to-slot", "evn-body", "evn-pager", "evn-foot"):
+            self.assertIn(dom_id, self.ids, f"native_menu_device_log.js 引用的 DOM id 缺失: {dom_id}")
+        self.assertIn("native_menu_device_log.js", self.html)
+        self.assertIn("tpISOString('evn-from')", _read("js", "native_menu_device_log.js"))
+        for slot in ("evn-from-slot", "evn-to-slot"):
+            self.assertIn(f"['{slot}'", self.html, f"{slot} 未注册到时间选择器")
+        js = _read("js", "native_menu_device_log.js")
+        self.assertIn("/v1/admin/native-menu/devices", js)
+        self.assertIn("data-evndev", js)
+        self.assertIn("evn-detail-body", js)
+        self.assertIn("按日活跃", js)
+        self.assertIn("上报过的清单版本", js)
+        self.assertNotIn("/v1/admin/events", js, "设备日志（新）不得查旧 auth_events 接口")
+        self.assertNotIn("/v1/admin/devices/", js, "设备日志（新）不得查旧设备详情接口")
+
+    def test_guard_risk_tab_wired(self):
+        """2026-12-18：新增独立「防御风控」Tab：核心构建撤销/恢复、防御模式、异常事件。"""
+        self.assertIn("guard", self.pages, "侧栏缺少防御风控入口")
+        self.assertIn("guard", self.meta_keys, "PAGE_META 未注册 guard")
+        self.assertIn('data-page="guard">防御风控</button>', self.html)
+        self.assertIn("page === 'guard'", self.html)
+        self.assertIn("loadGuardPage()", self.html)
+        self.assertIn("guard", self.sections)
+        for dom_id in ("guard-summary", "guard-mode", "guard-min-core", "guard-subtabs",
+                       "guard-view-builds", "guard-view-events", "guard-count-builds", "guard-count-events",
+                       "guard-builds-body", "guard-event-type", "guard-event-core", "guard-event-device",
+                       "guard-events-body", "guard-events-pager"):
+            self.assertIn(dom_id, self.ids, f"guard.js 引用的 DOM id 缺失: {dom_id}")
+        self.assertIn("guard.js", self.html)
+        self.assertIn('data-gtab="builds"', self.html)
+        self.assertIn('data-gtab="events"', self.html)
+        self.assertIn("guardSwitchTab('builds')", self.html)
+        self.assertIn("guardSwitchTab('events')", self.html)
+        guard_section = self.html.split('id="page-guard"', 1)[1].split("</section>", 1)[0]
+        for label in ("核心构建编号", "拦截与事件", "适配游戏", "最后请求时间", "来源 IP",
+                      "关闭（不校验）", "观察记录（只记录，不拦截）", "强制拦截（校验不通过就拒绝）"):
+            self.assertIn(label, guard_section, f"防御风控缺少中文文案: {label}")
+        self.assertNotIn("CoreBuildId", guard_section, "防御风控页面不应再露出英文表头")
+        self.assertNotIn("off · 关闭", guard_section)
+        js = _read("js", "guard.js")
+        for fragment in ("/v1/admin/native-menu/guard-settings", "/v1/admin/native-menu/guard-builds",
+                         "/v1/admin/native-menu/guard-events", "guardSetStatus", "guardSaveSettings",
+                         "guardSwitchTab", "宿主签名证书不匹配", "核心构建已撤销", "缺少客户端校验信息",
+                         "核心构建总数", "当前防御模式"):
+            self.assertIn(fragment, js)
+
+
+    def test_native_menu_game_edit_and_request_updates_wired(self):
+        """2026-12-18：游戏列表（新）补编辑游戏（三 Tab）与请求更新标签/操作；防御风控二级 tab 上下留白。"""
+        section = self.html.split('id="page-nativemenu"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("<th>请求更新</th>", section)
+        js = _read("js", "native_menu.js")
+        for fragment in ("nmOpenEditGame", "nmEditSaveGame", "nmEditSwitchTab",
+                         "nmEditAddDownloadRow", "nmSetRequestUpdates",
+                         "基础信息", "下载渠道", "游戏渠道", "编辑游戏",
+                         "/request-updates", "接收中", "更新已停用"):
+            self.assertIn(fragment, js, f"native_menu.js 缺少: {fragment}")
+        self.assertIn("nmOpenEditGame(", js)
+        self.assertIn("nmOpenGameRowMenu(", js)
+        self.assertIn("请求更新", section)
+        css = _read("css", "admin.css")
+        self.assertIn("#page-guard .nm-subtabs { margin: 14px 0; }", css, "防御风控二级 tab 上下间距缺少")
+
+    def test_native_menu_announcements_new_tab_and_searchable_game_pickers(self):
+        """2026-12-18：远程公告（新）Tab；新做各 Tab 的游戏下拉统一用可搜索 game-picker（native_games）。"""
+        self.assertIn("announcements_new", self.pages, "侧栏缺少远程公告（新）入口")
+        self.assertIn("announcements_new", self.meta_keys, "PAGE_META 未注册 announcements_new")
+        self.assertIn('data-page="announcements_new">远程公告（新）</button>', self.html)
+        self.assertIn("page === 'announcements_new'", self.html)
+        self.assertIn("loadNativeAnnouncements()", self.html)
+        self.assertIn("announcements_new", self.sections)
+        for dom_id in ("an-q", "an-filter-game", "an-scope", "an-enabled", "an-body", "an-pager"):
+            self.assertIn(dom_id, self.ids, f"远程公告（新）缺少 DOM id: {dom_id}")
+        self.assertIn("native_announcements.js", self.html)
+        js = _read("js", "native_announcements.js")
+        for text in ("/v1/admin/native-menu/announcements", "countdown_seconds", "popup_mode",
+                     "once_device", "我知道了", "m-an-game", "m-an-countdown", "native_games"):
+            self.assertIn(text, js, f"native_announcements.js 缺少: {text}")
+        # 新 Tab 的游戏下拉统一为可搜索选择器（旧 Tab 同款控件，数据源为新菜单游戏目录）
+        for gid in ("nm-dash-game", "evn-game", "nm-pt-game", "an-filter-game"):
+            self.assertRegex(
+                self.html,
+                r'id="%s"[^>]*class="game-picker"[^>]*data-kind="native_games"' % gid,
+                f"{gid} 未使用带搜索的 native_games game-picker",
+            )
+        self.assertIn("kind === 'native_games'", self.html)
+        self.assertIn("loadNativeGamesCatalog", self.html)
+        self.assertIn("data-onchange=\"onNmdGameFilterChange\"", self.html)
+        self.assertIn("data-onchange=\"onEvnGameFilterChange\"", self.html)
+        self.assertIn("data-onchange=\"onNmPointsGameFilterChange\"", self.html)
+
 
 if __name__ == "__main__":
     unittest.main()

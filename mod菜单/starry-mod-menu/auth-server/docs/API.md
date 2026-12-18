@@ -82,6 +82,9 @@ Base URL：`http://<服务器IP>:8000`
 | `account.wp_user_id` | 社区用户 ID |
 | `account.username` | 社区登录名 |
 | `account.display_name` | 社区显示名（空则回退登录名） |
+| `account.email` | 社区账号邮箱（用于登录后页面展示） |
+| `account.points` | 社区积分，取自 WP `usermeta.points`，无则 0 |
+| `account.avatar_url` | 社区头像 URL：`custom_avatar` → `avatar_external` → `avatar_default_img`；当前社区未开放上传且未配置外部头像源，实际返回站点默认头像 |
 | `account.vip_level` | VIP 等级，0 = 无 VIP（等级关闭/已过期/未配置都算 0） |
 | `account.vip_name` | VIP 等级名（取自 Zibll 主题配置），无 VIP 时为 `null` |
 | `account.vip_exp_date` | 到期时间原样回传（便于客户端显示「已过期」），无则 `null` |
@@ -101,6 +104,37 @@ Base URL：`http://<服务器IP>:8000`
 设备口径：**不绑定设备指纹**（不写 `card_devices`、不做换机判定），但 `token` 与本次
 `device_id` 绑定，换机必须重新登录；单设备在线由「新登录撤销该账号全部旧会话」保证，
 被顶掉的旧会话心跳返回 401（原因 `kicked`）。
+
+### 1c. 发送注册邮箱验证码 `POST /v1/auth/send-code`（2026-12-17 新增）
+
+原生注册第一步：向 QQ 邮箱发送 6 位验证码（5 分钟有效，只存 HMAC 哈希；60 秒冷却，同 IP 10 分钟最多 20 次）。
+
+```json
+{ "email": "123456@qq.com" }
+```
+
+成功：`{"ok":true,"message":"验证码已发送，5 分钟内有效","data":{"email":"...","expires_in":300}}`
+
+失败：400（非 QQ 邮箱 / 邮箱已注册）、429（发送过于频繁）、503（邮件服务或社区库不可用）。发信复用 WordPress `wp_mail` 与 Zibll 的 QQ SMTP 配置。
+
+### 1d. 原生注册 `POST /v1/auth/register`（2026-12-17 新增）
+
+```json
+{
+  "username": "社区用户名",
+  "email": "123456@qq.com",
+  "code": "6位邮箱验证码",
+  "password": "明文口令（仅内存参与 WordPress 创建账号，绝不落盘）",
+  "game_id": "starry_self",
+  "device_id": "dev_..."
+}
+```
+
+规则与客户端 `AccountRules` 一致：用户名 2–18 字（不能含引号/尖括号/`&`/反斜杠，不能是邮箱或手机号）；密码 6–128 位，不限制字符类型/复杂度（与 WordPress 社区站 Zibll 的至少 6 位口径一致）；邮箱仅 `@qq.com`；验证码 6 位数字、单码最多试 5 次。
+
+流程：校验 `starry_self` 等账号模式的启用游戏 → 校验验证码 → 调用 WordPress `wp_create_user`（由 WordPress 自己哈希口令并触发 Zibll 注册钩子，含注册赠送积分 20）→ 验证码标为已用 → 自动调用 `login_account` 返回与 `account-login` 相同的 `data`（token / grant2 / bootstrap / account）。
+
+失败：400（表单规则、验证码错误/过期/频率限制、用户名或邮箱已注册）、403（该游戏未开启账号登录）、503（社区服务或发信不可用）、422（字段缺失/超长）。
 
 ### 2. 心跳 `POST /v1/auth/heartbeat`
 
@@ -237,6 +271,14 @@ Base URL：`http://<服务器IP>:8000`
 每行额外返回 `devices`（绑定设备列表：`device_id` / `bound_at` / `last_seen_at`）、`device_count`、`max_devices`。
 
 ---
+
+## 原生菜单上报与审核（独立模块，2026-12-17）
+
+完整说明见 [NATIVE_MENU_REVIEW.md](./NATIVE_MENU_REVIEW.md)。客户端用 `POST /v1/native-menu/report`
+上报清单快照并用 `GET /v1/native-menu/entitlement?game_id=&fingerprint=` 取按版本放行；
+管理端独立路径 `/v1/admin/native-menu/*`（overview / dashboard / devices / games / pending / versions / approve / reject / retire / policies / restore / status / auth-mode / vip-levels / rules / point-logs）。登录模式两态（off 免登录 / account 账号登录，无卡密）由 `POST /v1/admin/native-menu/games/{game_id}/auth-mode` 切换，并经 report/entitlement 响应的 `auth_mode` 下发。功能解锁方式（free / vip / custom / points）由 `POST /v1/admin/native-menu/versions/{id}/rules` 配置，经 `feature_rules` 下发；登录账号解锁状态 `POST /v1/native-menu/account-access`，积分解锁购买 `POST /v1/native-menu/points-unlock`（扣社区积分 + 本地日志）；使用条款文案/邮箱由后台设置接口 `GET/POST /v1/admin/native-menu/terms` 维护，客户端从 `GET /v1/native-menu/terms` 获取。
+新 mod 菜单开屏 Toast：`GET /v1/native-menu/startup-toasts?game_id=` → `data.startup_toasts`（与 `/v1/bootstrap` 的 startup_toasts 同源同口径）。
+此模块与旧的菜单模板、游戏列表、feature_flags 完全隔离。
 
 ## 客户端建议流程
 

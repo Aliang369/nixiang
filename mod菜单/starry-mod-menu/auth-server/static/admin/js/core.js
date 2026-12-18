@@ -3,16 +3,22 @@
     const API = location.origin;
     const PAGE_META = {
       dashboard: ['数据看板', '在线/今日活跃（按设备）与卡密概况'],
+      dashboard_new: ['看板数据（新）', '新 mod 菜单在线/活跃（游客 / 账号）'],
       games: ['游戏列表', '维护 game_id；点「功能管理」开关/删除该游戏功能'],
       templates: ['菜单模板', '维护功能清单，创建游戏时一键同步'],
+      nativemenu: ['游戏列表（新）', '客户端上报清单 → 审核 → 按清单版本放行（与旧菜单模板/游戏列表独立）'],
+      pointlogs: ['积分消耗', '积分解锁功能的积分扣减日志'],
+      guard: ['防御风控', '核心构建撤销、防御模式与拦截事件'],
       cards: ['卡密管理', '生成、筛选、封禁与解绑'],
       announcements: ['远程公告', '全游戏 / 单游戏远程公告'],
+      announcements_new: ['远程公告（新）', '新 mod 菜单远程公告：同意条款后弹出，按排序依次展示'],
       toasts: ['开屏 Toast', '启动时依次弹出的提示'],
       audit: ['操作日志', '管理操作审计记录'],
       events: ['设备日志', '按设备查看登录成功/失败与在线状态'],
+      events_new: ['设备日志（新）', '新 mod 菜单设备：身份 / 在线 / 上报版本'],
       requests: ['请求更新', '前台提交的游戏更新请求，按游戏聚合'],
       wishes: ['许愿游戏', '前台许愿的游戏，按人数从多到少'],
-      settings: ['后台设置', '设置项整理中'],
+      settings: ['后台设置', '使用条款文案与联系邮箱配置'],
     };
     const STATUS_CN = { unused: '未使用', active: '使用中', expired: '已过期', banned: '已封禁', exhausted: '次数用尽' };
     const TYPE_CN = { hour: '小时', day: '天', month: '月', year: '年', permanent: '永久', count: '次数' };
@@ -22,6 +28,7 @@
     let token = localStorage.getItem('sg_admin_token') || '';
     let sessionExpiredHandling = false;
     let gamesCache = []; // 下拉/侧栏用目录（最多 500）
+    let nativeGamesCache = []; // 新 mod 菜单游戏目录（远程公告（新）/看板（新）/设备日志（新）/积分消耗 共用）
     let gamesRows = [];  // 游戏管理页当前页
     let menuTemplates = [];
     let selectedFeatGameId = '';
@@ -253,4 +260,3 @@
       a.click();
       URL.revokeObjectURL(a.href);
     }
-

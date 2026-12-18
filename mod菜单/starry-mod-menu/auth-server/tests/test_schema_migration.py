@@ -130,6 +130,67 @@ class LegacySqliteMigrationTest(unittest.TestCase):
         finally:
             db.close()
 
+    def test_native_menu_games_auth_mode_backfilled_for_legacy_table(self):
+        """2026-12-18：老库 native_menu_games 没有 auth_mode，ensure_schema 补列，老行默认免登录。"""
+        with self.engine.begin() as conn:
+            conn.execute(text("DROP TABLE native_menu_games"))
+            conn.execute(text(
+                "CREATE TABLE native_menu_games ("
+                " id INTEGER NOT NULL PRIMARY KEY,"
+                " game_id VARCHAR(64) NOT NULL,"
+                " name VARCHAR(128) NOT NULL,"
+                " enabled BOOLEAN NOT NULL DEFAULT 1,"
+                " created_at DATETIME,"
+                " updated_at DATETIME,"
+                " last_reported_at DATETIME)"
+            ))
+            conn.execute(text(
+                "INSERT INTO native_menu_games (game_id, name, enabled) VALUES ('g_legacy', '旧游戏', 1)"
+            ))
+        self._run_ensure_schema()
+        with self.engine.begin() as conn:
+            cols = {
+                str(r[1])
+                for r in conn.execute(text("PRAGMA table_info(native_menu_games)")).fetchall()
+            }
+            self.assertIn("auth_mode", cols, "老库应补出 auth_mode 列")
+            row = conn.execute(
+                text("SELECT auth_mode FROM native_menu_games WHERE game_id = 'g_legacy'")
+            ).fetchone()
+            self.assertEqual(row[0], "off", "老行默认免登录")
+        self._run_ensure_schema()
+
+    def test_native_menu_policy_unlock_columns_added_for_legacy_table(self):
+        """2026-12-18：老库 native_menu_feature_policies 没有解锁列，ensure_schema 补列，旧行默认免费。"""
+        with self.engine.begin() as conn:
+            conn.execute(text("DROP TABLE native_menu_feature_policies"))
+            conn.execute(text(
+                "CREATE TABLE native_menu_feature_policies ("
+                " id INTEGER NOT NULL PRIMARY KEY,"
+                " version_id INTEGER NOT NULL,"
+                " feature_key VARCHAR(128) NOT NULL,"
+                " allowed BOOLEAN NOT NULL DEFAULT 0,"
+                " updated_at DATETIME)"
+            ))
+            conn.execute(text(
+                "INSERT INTO native_menu_feature_policies (version_id, feature_key, allowed)"
+                " VALUES (1, 'f.old', 1)"
+            ))
+        self._run_ensure_schema()
+        with self.engine.begin() as conn:
+            cols = {
+                str(r[1])
+                for r in conn.execute(text("PRAGMA table_info(native_menu_feature_policies)")).fetchall()
+            }
+            for col in ("unlock_type", "vip_level", "points_cost", "points_mode"):
+                self.assertIn(col, cols, "老库应补出 %s 列" % col)
+            row = conn.execute(text(
+                "SELECT unlock_type, vip_level, points_cost, points_mode"
+                " FROM native_menu_feature_policies WHERE feature_key = 'f.old'"
+            )).fetchone()
+            self.assertEqual(tuple(row), ("free", 0, 0, ""), "旧行默认免费解锁")
+        self._run_ensure_schema()
+
     def test_account_indexes_created_once(self):
         self._run_ensure_schema()
         with self.engine.begin() as conn:

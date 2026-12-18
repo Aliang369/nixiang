@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import logging
 import re
 import secrets
 import string
+import threading
 from datetime import timedelta, timezone
 from typing import Any, Optional
 
@@ -26,6 +29,7 @@ from ..models import (
     Announcement,
     CardDevice,
     CardKey,
+    EmailVerificationCode,
     FeatureFlag,
     Game,
     OnlinePresence,
@@ -34,6 +38,7 @@ from ..models import (
     game_auth_mode,
 )
 from ..security import add_duration, utcnow
+from ..security_guard import client_ip
 from .grant_service import (GrantSigningError, compute_feat_mask,
                             ensure_grant_signing_ready, mint_grant_v2_or_raise)
 
@@ -537,13 +542,18 @@ def _account_payload(
     wp_user_id: int,
     user_login: str,
     display_name: Optional[str],
+    email: Optional[str],
     vip: dict[str, Any],
+    profile: dict[str, Any],
 ) -> dict[str, Any]:
     """账号信息公开部分（不含任何凭证；VIP 结论每次重新读，过期即降级）。"""
     return {
         "wp_user_id": int(wp_user_id),
         "username": user_login,
         "display_name": display_name or user_login,
+        "email": email or "",
+        "avatar_url": profile.get("avatar_url") or "",
+        "points": int(profile.get("points") or 0),
         "vip_level": int(vip.get("vip_level") or 0),
         "vip_name": vip.get("vip_name"),
         "vip_exp_date": vip.get("vip_exp_date"),
@@ -619,6 +629,7 @@ def login_account(
             )
             raise HTTPException(401, ACCOUNT_BAD_CREDENTIALS)
         vip = wp_auth.get_vip_info(int(user["id"]))
+        profile = wp_auth.get_account_profile(int(user["id"]), user.get("user_email") or "")
     except wp_auth.WpLookupError as exc:
         log.warning("社区库不可用：%s", exc)
         raise HTTPException(503, ACCOUNT_UNAVAILABLE) from exc
@@ -675,7 +686,10 @@ def login_account(
         "expires_at": expires_at.isoformat(),
         "offline_cache_seconds": settings.offline_cache_seconds,
         "card": None,
-        "account": _account_payload(uid, user["user_login"], user.get("display_name"), vip),
+        "account": _account_payload(
+            uid, user["user_login"], user.get("display_name"),
+            user.get("user_email") or "", vip, profile,
+        ),
         "bootstrap": boot,
         "grant2": grant2,
     }
@@ -700,6 +714,7 @@ def _heartbeat_account(
         if user is None:
             raise HTTPException(401, "账号不存在，请重新登录")
         vip = wp_auth.get_vip_info(uid)
+        profile = wp_auth.get_account_profile(uid, user.get("user_email") or "")
     except wp_auth.WpLookupError as exc:
         # 社区库故障不踢人：会话保留，客户端下次心跳再试（fail closed 只针对放行）
         log.warning("社区库不可用：%s", exc)
@@ -724,12 +739,243 @@ def _heartbeat_account(
         "offline_cache_seconds": settings.offline_cache_seconds,
         "card": None,
         "account": _account_payload(
-            uid, user["user_login"], user.get("display_name"), vip
+            uid, user["user_login"], user.get("display_name"),
+            user.get("user_email") or "", vip, profile,
         ),
         "bootstrap": boot,
         "grant2": grant2,
         "authorized": True,
     }
+
+
+# ---------------------------------------------------------------- 原生注册 / 发验证码
+_REGISTER_PURPOSE = "register"
+_REGISTER_CODE_TTL_SECONDS = 300
+_REGISTER_CODE_COOLDOWN_SECONDS = 60
+_REGISTER_CODE_MAX_PER_IP_10MIN = 20
+_REGISTER_CODE_MAX_ATTEMPTS = 5
+_REGISTER_LOCK = threading.Lock()
+_USERNAME_FORBIDDEN = {'"', "'", '<', '>', '&', chr(92)}
+_USERNAME_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+_QQ_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@qq\.com$", re.IGNORECASE)
+_PHONE_RE = re.compile(r"^1\d{10}$")
+_REGISTER_PASSWORD_RE = re.compile(r"^[A-Za-z0-9+\-*/]+$")
+_REGISTER_COMMON_PASSWORDS = {
+    "abc12345", "abc123456", "abcd1234", "12345678", "123456789", "1234567890",
+    "password", "password1", "qwerty123", "qwe12345", "a1234567", "a12345678",
+    "11111111", "88888888", "admin123", "1q2w3e4r", "iloveyou", "00000000",
+}
+
+
+def _utc_aware(value):
+    if value is None:
+        return None
+    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+
+
+def _register_code_hash(email: str, code: str) -> str:
+    key = (get_settings().secret_key or "").encode("utf-8")
+    message = f"{_REGISTER_PURPOSE}:{email}:{code}".encode("utf-8")
+    return hmac.new(key, message, hashlib.sha256).hexdigest()
+
+
+def validate_register_username(raw: Any) -> Optional[str]:
+    """与客户端 AccountRules.validateUsername 同口径。"""
+    value = (raw or "").strip()
+    if not value:
+        return "请输入用户名"
+    if len(value) < 2 or len(value) > 18:
+        return "用户名需要 2~18 个字"
+    for ch in value:
+        if ch in _USERNAME_FORBIDDEN:
+            return "用户名不能包含引号、尖括号、& 或反斜杠"
+    if _USERNAME_EMAIL_RE.match(value):
+        return "用户名不能是邮箱"
+    if _PHONE_RE.match(value):
+        return "用户名不能是手机号"
+    return None
+
+
+def validate_register_password(username: Any, password: Any) -> Optional[str]:
+    """与 WordPress 社区站（Zibll）一致：至少 6 位，不限制字符类型/复杂度；上限 128 与接口一致。"""
+    pwd = password or ""
+    if not pwd:
+        return "请输入登录密码"
+    if len(pwd) < 6 or len(pwd) > 128:
+        return "密码需要 6~128 位"
+    return None
+
+
+def validate_register_email(raw: Any) -> Optional[str]:
+    value = (raw or "").strip().lower()
+    if not value:
+        return "请输入 QQ 邮箱"
+    if not _QQ_EMAIL_RE.match(value):
+        return "仅支持 QQ 邮箱（@qq.com）"
+    return None
+
+
+def validate_register_code(raw: Any) -> Optional[str]:
+    value = (raw or "").strip()
+    if not value:
+        return "请输入邮箱验证码"
+    if not re.match(r"^\d{6}$", value):
+        return "验证码为 6 位数字"
+    return None
+
+
+def _require_account_game(db: Session, game_id: str) -> Game:
+    game = db.query(Game).filter(Game.game_id == game_id).first()
+    if game is None or not bool(game.enabled) or game_auth_mode(game) != "account":
+        raise HTTPException(403, ACCOUNT_AUTH_DISABLED)
+    return game
+
+
+def send_register_code(db: Session, email_raw: str, request: Any = None) -> dict[str, Any]:
+    """发送注册邮箱验证码：QQ 邮箱、60 秒冷却、同 IP 10 分钟上限，只存 HMAC 哈希。"""
+    email = (email_raw or "").strip().lower()
+    error = validate_register_email(email)
+    if error:
+        raise HTTPException(400, error)
+    try:
+        if wp_auth.email_exists(email):
+            raise HTTPException(400, "该邮箱已注册，请登录")
+    except wp_auth.WpLookupError as exc:
+        log.warning("社区库不可用：%s", exc)
+        raise HTTPException(503, ACCOUNT_UNAVAILABLE) from exc
+
+    now = utcnow()
+    latest = (
+        db.query(EmailVerificationCode)
+        .filter(
+            EmailVerificationCode.email == email,
+            EmailVerificationCode.purpose == _REGISTER_PURPOSE,
+        )
+        .order_by(EmailVerificationCode.id.desc())
+        .first()
+    )
+    if latest is not None and latest.created_at is not None:
+        elapsed = (now - _utc_aware(latest.created_at)).total_seconds()
+        if elapsed < _REGISTER_CODE_COOLDOWN_SECONDS:
+            raise HTTPException(429, "验证码发送过于频繁，请稍后再试")
+
+    ip = client_ip(request) if request is not None else None
+    if ip:
+        since = now - timedelta(minutes=10)
+        recent = (
+            db.query(EmailVerificationCode)
+            .filter(EmailVerificationCode.ip == ip)
+            .order_by(EmailVerificationCode.id.desc())
+            .limit(100)
+            .all()
+        )
+        used = sum(
+            1 for row in recent
+            if row.created_at is not None and _utc_aware(row.created_at) >= since
+        )
+        if used >= _REGISTER_CODE_MAX_PER_IP_10MIN:
+            raise HTTPException(429, "请求过于频繁，请稍后再试")
+
+    code = f"{secrets.randbelow(1000000):06d}"
+    db.query(EmailVerificationCode).filter(
+        EmailVerificationCode.email == email,
+        EmailVerificationCode.purpose == _REGISTER_PURPOSE,
+        EmailVerificationCode.used_at.is_(None),
+    ).update({"used_at": now}, synchronize_session=False)
+    row = EmailVerificationCode(
+        email=email,
+        purpose=_REGISTER_PURPOSE,
+        code_hash=_register_code_hash(email, code),
+        expires_at=now + timedelta(seconds=_REGISTER_CODE_TTL_SECONDS),
+        ip=ip,
+    )
+    db.add(row)
+    db.commit()
+    sent = wp_auth.send_register_email(email, code)
+    if not sent.get("ok"):
+        db.delete(row)
+        db.commit()
+        raise HTTPException(503, sent.get("message") or "验证码发送失败，请稍后重试")
+    return {"email": email, "expires_in": _REGISTER_CODE_TTL_SECONDS}
+
+
+def _load_register_code(db: Session, email: str, code: str, now: Any) -> EmailVerificationCode:
+    row = (
+        db.query(EmailVerificationCode)
+        .filter(
+            EmailVerificationCode.email == email,
+            EmailVerificationCode.purpose == _REGISTER_PURPOSE,
+            EmailVerificationCode.used_at.is_(None),
+        )
+        .order_by(EmailVerificationCode.id.desc())
+        .first()
+    )
+    if row is None:
+        raise HTTPException(400, "请先获取邮箱验证码")
+    if int(row.attempts or 0) >= _REGISTER_CODE_MAX_ATTEMPTS:
+        raise HTTPException(400, "验证码错误次数过多，请重新获取")
+    if row.expires_at is None or _utc_aware(row.expires_at) <= now:
+        raise HTTPException(400, "验证码已过期，请重新获取")
+    if not hmac.compare_digest(row.code_hash or "", _register_code_hash(email, code)):
+        row.attempts = int(row.attempts or 0) + 1
+        db.commit()
+        raise HTTPException(400, "验证码错误")
+    return row
+
+
+def register_account(
+    db: Session,
+    username: str,
+    email: str,
+    code: str,
+    password: str,
+    game_id: str,
+    device_id: str,
+    request: Any = None,
+) -> dict[str, Any]:
+    """原生注册社区账号：校验游戏/表单/邮箱验证码 → WordPress wp_create_user → 自动登录。"""
+    if not is_valid_device_id(device_id):
+        raise HTTPException(400, "设备标识无效")
+    _require_signing_ready()
+    _require_account_game(db, game_id)
+    username = (username or "").strip()
+    email = (email or "").strip().lower()
+    code = (code or "").strip()
+    password = password or ""
+    error = (
+        validate_register_username(username)
+        or validate_register_password(username, password)
+        or validate_register_email(email)
+        or validate_register_code(code)
+    )
+    if error:
+        raise HTTPException(400, error)
+
+    now = utcnow()
+    code_row = _load_register_code(db, email, code, now)
+    with _REGISTER_LOCK:
+        try:
+            if wp_auth.username_exists(username):
+                raise HTTPException(400, "用户名已被注册")
+            if wp_auth.email_exists(email):
+                raise HTTPException(400, "该邮箱已注册，请登录")
+        except wp_auth.WpLookupError as exc:
+            log.warning("社区库不可用：%s", exc)
+            raise HTTPException(503, ACCOUNT_UNAVAILABLE) from exc
+        ip = client_ip(request) if request is not None else None
+        created = wp_auth.create_wp_user(username, email, password, ip)
+        if not created.get("ok"):
+            reason = str(created.get("code") or "")
+            if reason == "username_taken":
+                raise HTTPException(400, "用户名已被注册")
+            if reason == "email_taken":
+                raise HTTPException(400, "该邮箱已注册，请登录")
+            log.warning("WP 注册失败 code=%s", reason)
+            raise HTTPException(503, created.get("message") or "注册服务暂不可用，请稍后重试")
+
+    code_row.used_at = utcnow()
+    db.commit()
+    return login_account(db, username, password, game_id, device_id, request=request)
 
 
 def unbind_card(
@@ -994,6 +1240,28 @@ def serialize_card_public(
     }
 
 
+def startup_toasts_for_game(db: Session, game_id: str) -> list[dict[str, Any]]:
+    """后台「开屏 Toast」：enabled + 全局/该游戏 + startup_* 键，按 sort_order/id 排序。
+
+    旧 /v1/bootstrap 的 startup_toasts 与 /v1/native-menu/startup-toasts 共用本函数，避免两套口径。
+    """
+    toasts = (
+        db.query(ToastMessage)
+        .filter(
+            ToastMessage.enabled.is_(True),
+            or_(
+                and_(ToastMessage.scope == "global"),
+                and_(ToastMessage.scope == "game", ToastMessage.game_id == game_id),
+            ),
+        )
+        .order_by(ToastMessage.sort_order.asc(), ToastMessage.id.asc())
+        .all()
+    )
+    # 仅 startup_* 进入开屏队列（忽略历史 login_success 等事件 Key）
+    toasts = [t for t in toasts if (t.toast_key or "").startswith("startup")]
+    return [{"id": t.id, "content": t.content, "type": t.toast_type or "info"} for t in toasts]
+
+
 def build_bootstrap(db: Session, game_id: str, logged_in: bool = False) -> dict[str, Any]:
     now = utcnow()
     anns = (
@@ -1033,31 +1301,7 @@ def build_bootstrap(db: Session, game_id: str, logged_in: bool = False) -> dict[
         .order_by(FeatureFlag.feat_num.asc())
         .all()
     )
-    toasts = (
-        db.query(ToastMessage)
-        .filter(
-            ToastMessage.enabled.is_(True),
-            or_(
-                and_(ToastMessage.scope == "global"),
-                and_(ToastMessage.scope == "game", ToastMessage.game_id == game_id),
-            ),
-        )
-        .order_by(
-            ToastMessage.sort_order.asc(),
-            ToastMessage.id.asc(),
-        )
-        .all()
-    )
-    # 仅 startup_* 进入开屏队列（忽略历史 login_success 等事件 Key）
-    toasts = [t for t in toasts if (t.toast_key or "").startswith("startup")]
-    startup_toasts = [
-        {
-            "id": t.id,
-            "content": t.content,
-            "type": t.toast_type or "info",
-        }
-        for t in toasts
-    ]
+    startup_toasts = startup_toasts_for_game(db, game_id)
 
     game = db.query(Game).filter(Game.game_id == game_id).first()
     # 2026-11-23（lead 定）：未在后台注册的 game_id 一律按「关卡密 + 功能不可用」下发。
