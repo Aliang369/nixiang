@@ -215,7 +215,12 @@
       ],
       "command": "true",
       "verify": [],
-      "status": "pending"
+      "status": "done",
+      "done_at": "2026-12-19 03:15:18",
+      "artifacts": {},
+      "inputs": {
+        "E:/nixiang/04_scripts/光阴之外/.install_ok": "6590392ace6a4bc058bb4a049013f9cf"
+      }
     }
   ]
 }
