@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "game": "光阴之外",
+    "pkg": "com.shbq.gyzw.ppyx",
+    "apk_version": "1.0.5 / vc105 (TapTap 官方原版, 未变)",
+    "hotupdate_version": "0.0.0.37",
+    "captured": "2026-12-19",
+    "device": "emulator-5554",
+    "source_jsc": "06_dumped/光阴之外/hotupdate_20261218/assets/script/index.jsc",
+    "source_jsc_size": 2139688,
+    "source_jsc_md5": "b5058d823507f3a82e1a67d383088088",
+    "boot_js_size": 13325231,
+    "boot_js_md5": "8848619c2c5eba57e8f50c00e1ab5575",
+    "boot_js_sha256": "58c827ab649f22ffeb4b2a32fe38179e0f4ecd21b3601d43fce7c18ce50b33d3",
+    "boot_js_lines": 413937,
+    "decrypt": "xxtea(padding=False) → gzip → JS；key dd48ff1e-d84f-40 读自 libcocos2djs.so+0x1e71138 的 std::string (SSO)",
+    "note": "byte offset = UTF-8 boot JS 字节数组 0-based；line 1-based。未做星光版，暂停等下一步指示。"
+  },
+  "anchors": [
+    {
+      "id": 1,
+      "feat": "百倍伤害",
+      "module": "BtDmgMgr",
+      "func": "updateTargetHp",
+      "anchor": "var u = t.isDie();",
+      "byteOffset": "0x124C6A",
+      "byteOffsetDec": 1199210,
+      "line": 42199,
+      "count": 1,
+      "old_1_0_5": "0x110E9B"
+    },
+    {
+      "id": 2,
+      "feat": "超级无敌",
+      "module": "BtRoleData",
+      "func": "updateHp",
+      "anchor": "this.setCurHp(this.curHp + e, t);",
+      "byteOffset": "0x1807FE",
+      "byteOffsetDec": 1574910,
+      "line": 54416,
+      "count": 1,
+      "old_1_0_5": "0x1699A9"
+    },
+    {
+      "id": 3,
+      "feat": "战斗加速-a",
+      "module": "BattleViewHelper",
+      "func": "getBattleSpeed",
+      "anchor": "return r && r[o] || this._oneSpeed;",
+      "byteOffset": "0xA3849",
+      "byteOffsetDec": 669769,
+      "line": 25950,
+      "count": 1,
+      "old_1_0_5": "0x96655"
+    },
+    {
+      "id": 4,
+      "feat": "战斗加速-b",
+      "module": "BattleView",
+      "func": "_fixDtUpdate",
+      "anchor": "for (var e = Math.min(3, Math.floor(this._logicAccumulator / this._logicFrameRate)), t = 0; t < e; t++) {",
+      "byteOffset": "0xB77DC",
+      "byteOffsetDec": 751580,
+      "line": 28649,
+      "count": 1,
+      "old_1_0_5": "0xA97AF"
+    }
+  ],
+  "other_points": {
+    "evalString_symbol": "_ZN2se12ScriptEngine10evalStringEPKclPNS_5ValueES2_",
+    "evalString_file_offset": "0x453da0",
+    "libcocos2djs_md5": "e84d55c2b216d95161c15fe66e1117b2",
+    "libcocos2djs_size": 31899808,
+    "xxtea_key_global_offset": "0x1e71138",
+    "xxtea_key": "dd48ff1e-d84f-40",
+    "btconst_import_alias_by_module_0_0_0_37": {"BtDmgMgr": "r", "BtRoleData": "i", "BattleViewHelper": "u", "BattleView": "p"},
+    "btconst_import_alias_by_module_1_0_5": {"BtDmgMgr": "r", "BtRoleData": "i", "BattleViewHelper": "u", "BattleView": "u"},
+    "caveat_old_CaptureAlias_single_alias": "CaptureAlias(anchor1)=r 同时用于 anchor1/2 的 %s；anchor2 所在 BtRoleData 模块的 BtConst import 别名是 i（r 是 __extends 辅助变量）⇒ 旧 repl2 会 TypeError 被 catch 吞掉；下轮须按模块取别名",
+    "smali_gates_unchanged_same_1_0_5_apk": [
+      "classes4: com.sp.common.SPBaseController.getRewardVideo (.registers 3→5)",
+      "classes3: com.sp.mod.tapad.TapAdModImpl.getRewardVideo (.registers 4→8)",
+      "classes3: com.sp.mod.tapad.manager.TapAdRewardManager.showRewardVideoAutoAd (.registers 5→10)"
+    ]
+  }
+}

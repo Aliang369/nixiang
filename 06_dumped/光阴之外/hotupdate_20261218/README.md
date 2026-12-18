@@ -9,3 +9,5 @@
 - 与 CDN `version.manifest` 同版 0.0.0.37；CDN project.manifest 的 24,068 条 md5/size 与设备全同（CDN 3,059,617 B md5 `e92b99658e54eed05202f31999ec2554`，差异只在 downloadState/updating 字段）
 
 详见 `10_docs/光阴之外/最新数据_20261218.md`。
+
+- 2026-12-19 追加：用运行时 xxtea key（libcocos2djs.so+0x1e71138 → `dd48ff1e-d84f-40`）解开 `assets/script/index.jsc` → `boot_js_0.0.0.37.decrypted.js`（13,325,231 B，md5 `8848619c2c5eba57e8f50c00e1ab5575`）；四锚点偏移见 `10_docs/光阴之外/最新功能基址_20261219.md`。
