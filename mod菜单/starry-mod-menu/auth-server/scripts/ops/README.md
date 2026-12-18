@@ -9,7 +9,7 @@
 
 | 文件 | 用途 | 是否写生产 |
 |---|---|---|
-| `deploy_api.sh` | 远端快照 → `rsync app/ static/` → `chown www:www` → `systemctl restart` → 回环 /health 轮询 | 是（需 lead 批准后执行） |
+| `deploy_api.sh` | 远端快照 → `tar + scp` 同步 app/ static/ → `chown www:www` + 权限规范 → `systemctl restart` → 回环 /health 轮询 | 是（需 lead 批准后执行） |
 | `smoke_api.sh` | 部署后只读冒烟：回环 /health、/ 与 /docs 应 404、公网 /admin/ 200、无 token 401、/v1/ota 与 /v1/portal 应 404 | 否（几条 GET） |
 | `sql/mysql_migrate_guest_stats_20261123.sql` | 游客统计列迁移（MySQL 5.7 手工执行；应用 ensure_schema 也会幂等补列） | 是（需批准） |
 
@@ -20,7 +20,7 @@
 ```bash
 cd auth-server/scripts/ops
 ./deploy_api.sh --dry-run                 # 打印命令清单，不连远端、零写操作
-./deploy_api.sh                           # 发布（默认 REMOTE=starlight，ROOT=/www/wwwroot/starlight-mod-auth）
+./deploy_api.sh                           # 发布（默认 REMOTE=bt，ROOT=/www/wwwroot/starlight-mod-auth；可从任意目录调用）
 ./deploy_api.sh --with-reqs               # requirements.txt 变更时用（远端 .venv/bin/pip install）
 ./smoke_api.sh                            # 部署后冒烟
 ```
@@ -64,6 +64,5 @@ bash scripts/ops/deploy_api.sh
 
 ## 状态
 
-`deploy_api.sh` / `smoke_api.sh` 为 2026-11-24 新写，**未在真实生产链路上实测**（本机 ssh 别名 `starlight`
-指向旧 Docker 主机 47.100.216.101，生产已迁至 154.94.232.231 且未配 ssh 别名）。
-首次使用请先 `--dry-run`，再带上 `REMOTE=root@154.94.232.231` 小步验证。
+`deploy_api.sh` / `smoke_api.sh` 默认 `REMOTE=bt`（本机 SSH 别名指向生产 154.94.232.231；`starlight` 是旧 Docker 主机 47.100.216.101，勿用）。
+2026-12-19 修复并实测：脚本自动切到 auth-server 根目录（从 `scripts/ops` 调用也可）；同步改用 `tar + scp`（Windows Git Bash 的 rsync 3.5.1 → 远端 3.2.8 会协议中断），发布后 health=200。

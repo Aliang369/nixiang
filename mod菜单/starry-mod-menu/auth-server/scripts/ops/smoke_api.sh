@@ -9,7 +9,7 @@
 #       BASE=https://auth.xgmfyx.cn REMOTE=root@1.2.3.4 ./smoke_api.sh
 set -uo pipefail
 
-REMOTE="${REMOTE:-starlight}"
+REMOTE="${REMOTE:-bt}"
 PORT="${PORT:-8010}"
 BASE="${BASE:-https://auth.xgmfyx.cn}"
 SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10"

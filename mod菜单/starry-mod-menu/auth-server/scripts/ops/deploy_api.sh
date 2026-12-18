@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 精确发布 auth-server 到 **宝塔 + systemd + MySQL** 实例（2026-11-24 重写）
+# 精确发布 auth-server 到 **宝塔 + systemd + MySQL** 实例（2026-12-19 更新同步通道）
 #
 # 为什么重写：原版是 Docker 方案（同步 nginx/starlight.conf + docker-compose.yml + Dockerfile、
 # 靠 docker 镜像 tag 回滚、健康检查打 8443）。Docker 整套已归档到 ../_legacy_docker/，
@@ -7,17 +7,23 @@
 #
 # 用法：
 #   ./deploy_api.sh --dry-run                 # 只打印要执行的命令，不连远端、零写操作
-#   ./deploy_api.sh                           # 远端快照 → 同步 app/ static/ → 重启 → /health
+#   ./deploy_api.sh                           # 远端快照 → tar/scp 同步 app/ static/ → 重启 → /health
 #   ./deploy_api.sh --with-reqs               # 额外同步 requirements.txt 并在远端 .venv 里 pip install
-#   REMOTE=root@154.94.232.231 ./deploy_api.sh
+#   REMOTE=root@154.94.232.231 ./deploy_api.sh   # 覆盖默认远端（本机默认 bt = 154.94.232.231）
 #   ROOT=/www/wwwroot/starlight-mod-auth SVC=starlight-mod-auth PORT=8010 OWNER=www:www ./deploy_api.sh
+#
+#   ./deploy_api.sh --dry-run 可在 scripts/ops 或 auth-server 根目录执行（脚本自动切到 auth-server 根）
 #
 # 不做的事（刻意的）：不碰 .env / certs / data / keys / backups / *.db / .venv；
 # 不建数据库表（应用 ensure_schema 幂等补列，改列仍须手工 ALTER TABLE）；不动 nginx vhost。
 set -euo pipefail
 umask 077
 
-REMOTE="${REMOTE:-starlight}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+cd "$APP_ROOT"
+
+REMOTE="${REMOTE:-bt}"
 ROOT="${ROOT:-/www/wwwroot/starlight-mod-auth}"
 SVC="${SVC:-starlight-mod-auth}"
 PORT="${PORT:-8010}"
@@ -27,6 +33,9 @@ TS="$(date +%Y%m%d_%H%M%S)"
 MODE="deploy"
 WITH_REQS=0
 SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10"
+TMP_ARCHIVE=""
+cleanup() { if [ -n "${TMP_ARCHIVE:-}" ] && [ -f "$TMP_ARCHIVE" ]; then rm -f "$TMP_ARCHIVE"; fi; }
+trap cleanup EXIT
 
 for a in "$@"; do
   case "$a" in
@@ -56,10 +65,8 @@ if [ "$MODE" = "dry-run" ]; then
   echo "  root   = $ROOT"
   echo "  svc    = $SVC   port = $PORT   owner = $OWNER"
   echo "  1) ssh $REMOTE \"$SNAP_CMD\""
-  for s in $SYNC; do
-    echo "  2) rsync -az --exclude=__pycache__ --exclude=.venv -e 'ssh $SSH_OPTS' $s $REMOTE:$ROOT/$s"
-  done
-  echo "  3) ssh $REMOTE \"chown -R $OWNER '$ROOT/app' '$ROOT/static'\""
+  echo "  2) tar -czf <tmp> $SYNC → scp → $REMOTE:/tmp/... → ssh tar -xzf -C ${ROOT}（不含 __pycache__ / *.pyc / .venv）"
+  echo "  3) ssh $REMOTE \"chown -R $OWNER '$ROOT/app' '$ROOT/static'; 目录 755 / 文件 644\""
   [ "$WITH_REQS" = "1" ] && echo "  4) ssh $REMOTE \"cd '$ROOT' && .venv/bin/pip install -q -r requirements.txt\""
   echo "  5) ssh $REMOTE \"systemctl restart $SVC\" → 轮询 http://127.0.0.1:$PORT/health 至 200"
   echo "  6) curl -s $PUBLIC_HEALTH"
@@ -77,13 +84,24 @@ ssh $SSH_OPTS "$REMOTE" "set -e
 # 1) 远端快照（代码回滚靠它：tar 解回 app/ static/ 再 restart）
 ssh $SSH_OPTS "$REMOTE" "$SNAP_CMD"
 
-# 2) 同步（逐项，保留远端其余文件；不带 --delete，避免误删远端运行期产物）
-for s in $SYNC; do
-  rsync -az --exclude='__pycache__' --exclude='.venv' -e "ssh $SSH_OPTS" "$s" "$REMOTE:$ROOT/$s"
-done
+# 2) 同步：tar + scp（Windows Git Bash 的 rsync 3.5.1 → Linux rsync 3.2.8 会协议中断；
+#    tar/scp 跨 Windows/macOS/Linux 稳定）。只打包 app/static（及可选 requirements.txt），
+#    保留远端其余文件，不带 --delete 语义，避免误删远端运行期产物。
+TMP_ARCHIVE="$(mktemp "${TMPDIR:-/tmp}/starlight_auth_deploy.XXXXXX")"
+tar --exclude='__pycache__' --exclude='*.pyc' --exclude='.venv' --exclude='.DS_Store' \
+  -czf "$TMP_ARCHIVE" $SYNC
+REMOTE_TAR="/tmp/starlight_auth_deploy_${TS}_$$.tgz"
+scp $SSH_OPTS "$TMP_ARCHIVE" "$REMOTE:$REMOTE_TAR"
+ssh $SSH_OPTS "$REMOTE" "set -e
+  test -s '$REMOTE_TAR' || { echo '[deploy] 上传包为空' >&2; exit 3; }
+  cd '$ROOT'
+  tar -xzf '$REMOTE_TAR'
+  rm -f '$REMOTE_TAR'
+  chown -R '$OWNER' '$ROOT/app' '$ROOT/static'
+  find app static -type d -exec chmod 755 {} +
+  find app static -type f -exec chmod 644 {} +"
 
-# 3) 权限
-ssh $SSH_OPTS "$REMOTE" "chown -R $OWNER '$ROOT/app' '$ROOT/static'"
+# 3) 权限已在第 2 步解包后统一设置（OWNER / 755 dir / 644 file）
 
 # 4) 依赖（仅 --with-reqs）
 if [ "$WITH_REQS" = "1" ]; then

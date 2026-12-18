@@ -154,12 +154,12 @@ curl -s https://auth.xgmfyx.cn/health                    # 健康检查
 
 ## 9. 升级流程
 
-推荐用脚本（远端自动快照 → 同步 → 重启 → /health 轮询；见 `scripts/ops/README.md`）：
+推荐用脚本（远端自动快照 → tar/scp 同步 → 重启 → /health 轮询；见 `scripts/ops/README.md`）：
 
 ```bash
 cd auth-server/scripts/ops
 ./deploy_api.sh --dry-run                                   # 先看计划，零写操作
-REMOTE=root@154.94.232.231 ./deploy_api.sh                  # 发布
+REMOTE=root@154.94.232.231 ./deploy_api.sh                  # 发布（本机默认 REMOTE=bt；可从任意目录调用）
 ./smoke_api.sh                                              # 冒烟
 ```
 
