@@ -1,266 +1,195 @@
 {
   "game": "植物大战僵尸2",
-  "version": "4.3.0 / vc1910 TapTap",
-  "notes": "2026-12-05 星光版实施：官方 TapTap 底包 + 斌哥六点玩法 Hook + TapTap 签名回灌/Web 登录 + libSrc AntiHack 0x586074c；功能集严格为无限阳光、放置无CD。",
+  "version": "4.3.2",
+  "notes": "2026-12-19 植物大战僵尸2 4.3.2 TapTap 原版（vc1925）+ 新 mod-menu 私有工程 zwdzjs2 + XGYX 载荷：无限阳光/放置无CD、TapTap 静态验签/Web 登录、libSrc AntiHack 0、Device_ExitApp 空操作。",
   "params": {
     "game_id": "zwdzjs2",
     "package": "com.popcap.pvz2cthdbk",
-    "tag": "zwdzjs2",
-    "serial": "f9a116a2"
+    "serial": "emulator-5554",
+    "version_code": 1925,
+    "base_apk": "02_apks/植物大战僵尸2/植物大战僵尸2_4.3.2_taptap_official_from_device.apk",
+    "base_md5": "145115fe8acc7cdfb2120fd3dfca98fc",
+    "base_sha256": "f5fd006ec119a6c9f33ebcfe9a5dc40f7ddafecde4539d35337f65d9602b7942",
+    "lib_src_sha256": "b4597f6888ad41fb71bc918ca738c36e9a2e82ce3c8314808355a0633c8ef34e",
+    "payload_block_id": "XGYX",
+    "guard_core_build": "gcb_20261218202546_fbf7c212",
+    "hot_libsrc_md5": "28d40c341cd494aede2e22bf00f6075d",
+    "hot_libsrc_sha256": "0490d9ac0884a853f0ea9ed9d78e2aabff7bd2292c7dd2a90dfd8e6be877e643",
+    "hot_libsrc_size": 104732448,
+    "final_apk_md5": "6d6dc574797dc15efe5f569afa54cb5d",
+    "final_apk_sha256": "171cd5899273a83b2f7bfad4b38600b8b211d228ce665f34dd283ba40d9ca958",
+    "final_apk_size": 2549986391,
+    "auth_mode": "off (账号登录需后台切 account；现行规则)"
   },
-  "env": {},
-  "workdir": "/Users/aliang/Documents/nixiang",
+  "workdir": "/e/nixiang/04_scripts/植物大战僵尸2",
   "stages": [
     {
-      "id": "device_ready",
-      "name": "真机与 root 环境",
+      "id": "check_apk",
+      "name": "底包核对（雷电官方 TapTap 原版 4.3.2）",
       "requires": [],
-      "command": "adb -s f9a116a2 get-state",
-      "preflight": [],
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "04_scripts/植物大战僵尸2/pipeline.json"
-        }
-      ],
+      "command": "md5 -q \"/e/nixiang/02_apks/植物大战僵尸2/植物大战僵尸2_4.3.2_taptap_official_from_device.apk\" | grep -qx 145115fe8acc7cdfb2120fd3dfca98fc",
+      "verify": [],
       "status": "done",
-      "done_at": "2026-12-05 20:29:06",
-      "artifacts": {}
+      "artifacts": {},
+      "done_at": "2026-12-19 04:33:07"
     },
     {
-      "id": "check_input",
-      "name": "官方/斌哥输入指纹与 ABI",
-      "requires": [
-        "device_ready"
-      ],
-      "command": "bash \"/Users/aliang/Documents/nixiang/04_scripts/植物大战僵尸2/zwdzjs2_check_input.sh\"",
-      "preflight": [
-        "04_scripts/植物大战僵尸2/zwdzjs2_check_input.sh"
-      ],
+      "id": "guard_core",
+      "name": "私有 Guard 核心构建（生成 + 自动登记后台）",
+      "requires": [],
+      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/guard_build_zwdzjs2.py\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "02_apks/植物大战僵尸2/植物大战僵尸2_4.3.0_taptap_official_from_device.apk"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-05 20:29:39",
-      "artifacts": {
-        "02_apks/植物大战僵尸2/植物大战僵尸2_4.3.0_taptap_official_from_device.apk": {
-          "md5": "1dea12ccec7a3f86bfddb303e57c89ac"
-        }
-      }
-    },
-    {
-      "id": "anchor",
-      "name": "路线锁定与静态改点回读",
-      "requires": [
-        "check_input"
-      ],
-      "command": "true",
-      "preflight": [],
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "10_docs/植物大战僵尸2/路线锁定.md"
-        },
-        {
-          "type": "file_contains",
-          "path": "10_docs/植物大战僵尸2/路线锁定.md",
-          "pattern": "0x2406be0"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-05 20:29:44",
-      "artifacts": {
-        "10_docs/植物大战僵尸2/路线锁定.md": {
-          "md5": "ab726d49d7edd7cbd829cca28c56e603"
-        }
-      },
-      "inputs": {
-        "02_apks/植物大战僵尸2/植物大战僵尸2_4.3.0_taptap_official_from_device.apk": "1dea12ccec7a3f86bfddb303e57c89ac"
-      }
-    },
-    {
-      "id": "impl_mod",
-      "name": "Zwdzjs2 六点 Hook 与菜单接线",
-      "requires": [
-        "anchor"
-      ],
-      "command": "true",
-      "preflight": [],
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/Zwdzjs2Mod.cpp"
-        },
-        {
-          "type": "file_contains",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/Zwdzjs2Mod.cpp",
-          "pattern": "0x2406be0"
-        },
-        {
-          "type": "file_contains",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/Zwdzjs2Mod.cpp",
-          "pattern": "0x586074c"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json"
         },
         {
           "type": "file_exists",
-          "path": "10_docs/植物大战僵尸2/zwdzjs2_menu_template.json"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-05 20:29:53",
       "artifacts": {
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/Zwdzjs2Mod.cpp": {
-          "md5": "fb94913d32269c0f38761fe19647a0f1"
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json": {
+          "md5": "39f1b4ef1476eeb76aa6964034e0e391"
         },
-        "10_docs/植物大战僵尸2/zwdzjs2_menu_template.json": {
-          "md5": "d33ca710df190f176717fec18df4d5b5"
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": {
+          "md5": "bb01f8f23fd3379c2f28b1074545732d"
+        }
+      },
+      "done_at": "2026-12-19 04:33:07"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes10.dex）",
+      "requires": [],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/build_bootstrap.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/bootstrap/classes10.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-19 04:38:12",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/bootstrap/classes10.dex": {
+          "md5": "eb0ee2e0b94f067cdc2aa2f4fa649a0b"
         }
       }
     },
     {
-      "id": "build_so",
-      "name": "构建 libstarry_magic.so（arm64-v8a）",
+      "id": "build_payload",
+      "name": "菜单 payload（menu.apk + guard/hook so）",
       "requires": [
-        "impl_mod"
+        "guard_core"
       ],
-      "command": "bash \"/Users/aliang/Documents/nixiang/04_scripts/植物大战僵尸2/zwdzjs2_build_so.sh\"",
-      "preflight": [
-        "04_scripts/植物大战僵尸2/zwdzjs2_build_so.sh",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/Zwdzjs2Mod.cpp",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/Zwdzjs2Entry.cpp",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Android_zwdzjs2.mk"
-      ],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/build_payload.sh\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/libs_zwdzjs2/arm64-v8a/libstarry_magic.so"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libstarryguard.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so"
         }
       ],
-      "status": "done",
-      "done_at": "2026-12-05 21:01:54",
-      "artifacts": {
-        "mod菜单/starry-mod-menu/libs_zwdzjs2/arm64-v8a/libstarry_magic.so": {
-          "md5": "4d7c9d82c80d736a85789ff371ed198b"
-        }
-      },
-      "inputs": {
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/Zwdzjs2Mod.cpp": "2c65e93eba027933bd5c93ea04b2c322",
-        "10_docs/植物大战僵尸2/zwdzjs2_menu_template.json": "e2dc0b6753ffdebd905f7a618332166e"
-      }
+      "status": "pending"
     },
     {
-      "id": "build_menu",
-      "name": "重建 classes10.dex（当前 Java 源码 + starry-menu 戳）",
+      "id": "pack_payload",
+      "name": "XGYX 签名块载荷打包",
       "requires": [
-        "build_so"
+        "build_payload"
       ],
-      "command": "bash \"/Users/aliang/Documents/nixiang/04_scripts/植物大战僵尸2/zwdzjs2_build_menu_dex.sh\"",
-      "preflight": [
-        "04_scripts/植物大战僵尸2/zwdzjs2_build_menu_dex.sh"
-      ],
+      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/xgyx_tool.py\" pack --menu-apk \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk\" --hook-so \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so\" --out \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin\" --game-id zwdzjs2",
       "verify": [
         {
           "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/templates/zwdzjs2_menu_current/classes10.dex"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin"
         }
       ],
-      "status": "done",
-      "done_at": "2026-12-05 20:46:58",
-      "artifacts": {
-        "mod菜单/starry-mod-menu/templates/zwdzjs2_menu_current/classes10.dex": {
-          "md5": "78faad399fa1faa4d06052b624f30d3b"
-        }
-      },
-      "inputs": {
-        "mod菜单/starry-mod-menu/libs_zwdzjs2/arm64-v8a/libstarry_magic.so": "4d7c9d82c80d736a85789ff371ed198b"
-      }
+      "status": "pending"
     },
     {
-      "id": "surgical",
-      "name": "TapTap dex、Manifest、菜单 dex 与 so 外科组装",
+      "id": "assemble",
+      "name": "外科装配 + 签名 + 写入 XGYX 签名块",
       "requires": [
-        "build_menu"
+        "build_bootstrap",
+        "pack_payload"
       ],
-      "command": "bash \"/Users/aliang/Documents/nixiang/04_scripts/植物大战僵尸2/surgical_zwdzjs2_4.3.0.sh\"",
-      "preflight": [
-        "04_scripts/植物大战僵尸2/surgical_zwdzjs2_4.3.0.sh",
-        "04_scripts/植物大战僵尸2/patch_zwdzjs2_tapsdk.py",
-        "04_scripts/植物大战僵尸2/patch_zwdzjs2_binary_manifest.py"
-      ],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/assemble_zwdzjs2.sh\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk"
         }
       ],
-      "status": "done",
-      "done_at": "2026-12-05 21:20:33",
-      "artifacts": {
-        "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk": {
-          "md5": "1279a91901cd2eeb7948af6e921cd612"
-        }
-      },
-      "inputs": {
-        "mod菜单/starry-mod-menu/templates/zwdzjs2_menu_current/classes10.dex": "78faad399fa1faa4d06052b624f30d3b"
-      }
+      "status": "pending"
     },
     {
-      "id": "sign",
-      "name": "签名、包内断言与 G1 产物门禁",
-      "requires": [
-        "surgical"
-      ],
-      "command": "bash \"/Users/aliang/Documents/nixiang/04_scripts/植物大战僵尸2/zwdzjs2_sign_gate.sh\"",
-      "preflight": [
-        "04_scripts/植物大战僵尸2/verify_zwdzjs2.py",
-        "04_scripts/植物大战僵尸2/zwdzjs2_sign_gate.sh"
-      ],
+      "id": "device_ready",
+      "name": "雷电模拟器就位（serial 锁定 + root + 只读识别现装包）",
+      "requires": [],
+      "command": "bash \"/e/nixiang/04_scripts/植物大战僵尸2/device_ready_zwdzjs2.sh\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk"
+          "path": "E:/nixiang/04_scripts/植物大战僵尸2/.device_serial"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-05 21:21:28",
       "artifacts": {
-        "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk": {
-          "md5": "1279a91901cd2eeb7948af6e921cd612"
+        "E:/nixiang/04_scripts/植物大战僵尸2/.device_serial": {
+          "md5": "3e4571c14722b029184fcec22c987b65"
         }
       },
-      "inputs": {
-        "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk": "1279a91901cd2eeb7948af6e921cd612"
-      }
+      "done_at": "2026-12-19 04:33:14"
     },
     {
       "id": "install",
-      "name": "真机安装与 post_install_precheck",
+      "name": "装机（已授权卸载官方包后安装星光包，不备份）",
       "requires": [
-        "sign",
+        "assemble",
         "device_ready"
       ],
-      "command": "bash \"/Users/aliang/Documents/nixiang/04_scripts/植物大战僵尸2/install_zwdzjs2.sh\"",
-      "preflight": [
-        "04_scripts/植物大战僵尸2/install_zwdzjs2.sh"
-      ],
+      "command": "ZWDZJS2_ALLOW_UNINSTALL=1 bash \"/e/nixiang/04_scripts/植物大战僵尸2/zwdzjs2_install.sh\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk"
+          "path": "E:/nixiang/04_scripts/植物大战僵尸2/.install_ok"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-05 21:26:38",
+      "done_at": "2026-12-19 04:50:41",
       "artifacts": {
-        "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk": {
-          "md5": "1279a91901cd2eeb7948af6e921cd612"
+        "E:/nixiang/04_scripts/植物大战僵尸2/.install_ok": {
+          "md5": "85931fd75bedcd17c0859b20fddfd7d5"
         }
       },
       "inputs": {
-        "08_output/植物大战僵尸2/植物大战僵尸2_4.3.0_starry-releaseSigned.apk": "1279a91901cd2eeb7948af6e921cd612"
+        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk": "6d6dc574797dc15efe5f569afa54cb5d",
+        "E:/nixiang/04_scripts/植物大战僵尸2/.device_serial": "3e4571c14722b029184fcec22c987b65"
+      }
+    },
+    {
+      "id": "archive",
+      "name": "归档（文档、状态、收尾提交）",
+      "requires": [
+        "install"
+      ],
+      "command": "true",
+      "verify": [],
+      "status": "done",
+      "artifacts": {},
+      "done_at": "2026-12-19 05:01:13",
+      "inputs": {
+        "E:/nixiang/04_scripts/植物大战僵尸2/.install_ok": "85931fd75bedcd17c0859b20fddfd7d5"
       }
     }
   ]

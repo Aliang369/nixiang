@@ -9,11 +9,11 @@ audit_workspace_docs.py	py	24176	Read-only, standard-library documentation and f
 axml_inspect.py	py	11423	-*- coding: utf-8 -*-	used	37
 bash32_check.sh	sh	8221	bash32_check.sh — macOS bash 3.2 兼容门禁（伊莫 1.0.1 会话复盘 P1-3）	used	55
 check_cleanup_residue.sh	sh	4454	check_cleanup_residue.sh — 七处目录「收尾零保留」机器检查	used	9
-check_deleted_class_injection.sh	sh	3827	check_deleted_class_injection.sh — 已删除类"注入/硬依赖"巡检（2026-10-28 建）	used	6
+check_deleted_class_injection.sh	sh	3827	check_deleted_class_injection.sh — 已删除类"注入/硬依赖"巡检（2026-10-28 建）	used	5
 check_framework_isolation.sh	sh	7837	check_framework_isolation.sh — 框架层「不许出现单游戏逻辑」的机器关	used	22
 check_merge_markers.sh	sh	2960	check_merge_markers.sh — Git 冲突标记残留检查	used	9
 check_release_apk.sh	sh	9171	check_release_apk.sh — 出包门禁（Java/APK 侧，P6 的半步）	used	70
-check_release_clean.sh	sh	9854	check_release_clean.sh — 干净正式包门禁（诊断代码不许进正式包）	used	72
+check_release_clean.sh	sh	9854	check_release_clean.sh — 干净正式包门禁（诊断代码不许进正式包）	used	71
 check_release_code_clean.sh	sh	1912	check_release_code_clean.sh — 正式包「只保留在用代码」门禁	used	24
 check_source_refs.py	py	8038	check_source_refs.py — 跨目录源码引用完整性门禁（2026-11-21 建）	used	7
 check_state_hash_sync.py	py	5094	Check that game state/current index hashes match the final APK/prune manifest.	used	26
@@ -28,7 +28,7 @@ crash_forensics.sh	sh	7098	crash_forensics.sh — 崩溃取证一条命令（真
 decode_apk.sh	sh	4397	一键 jadx + apktool 拆包，按游戏名落到 03_decompiled/	used	21
 decode_wbtcfg.py	py	3850	Decode a WB (斌哥新版菜单) WBTCFG01 v2 text container.	used	4
 delivery_manifest.py	py	5144	Generate and validate the machine-generated delivery manifest.	used	7
-detect_abis.py	py	2913	detect_abis.py — 读 APK **中央目录**里的 lib/<abi>/ 列表（不整包解压，1.8G 包也是秒级）。	used	10
+detect_abis.py	py	2913	detect_abis.py — 读 APK **中央目录**里的 lib/<abi>/ 列表（不整包解压，1.8G 包也是秒级）。	used	9
 dev_pull_root.sh	sh	7848	dev_pull_root.sh — 把设备上 root 才能读的文件可靠取到本机（本机 macOS / Linux 通用）	used	13
 dev_swap_so.sh	sh	11035	dev_swap_so.sh — 乐变（lebian）热更层 so 热替换：只改 native so 的快速迭代轮	used	11
 device_profile.sh	sh	22096	device_profile.sh — 设备画像 / 能力自检（一次探测，全设备复用）	used	34
@@ -51,7 +51,7 @@ find_metadata_device.sh	sh	1079	扫进程 rw 段找解密后的 global-metadata 
 fix_bash32_var_brace.py	py	3642	-*- coding: utf-8 -*-	used	15
 fix_entry_units.py	py	2404	-*- coding: utf-8 -*-	used	6
 flight_recorder.sh	sh	13656	flight_recorder.sh — 飞行记录仪（游玩期连续取证＋用户口述标记）	used	25
-framework_entry_audit.sh	sh	27194	framework_entry_audit.sh — 出包前「入口点 + 渠道接入」静态审计（复盘 20261010 §4 P0-1）	used	61
+framework_entry_audit.sh	sh	27194	framework_entry_audit.sh — 出包前「入口点 + 渠道接入」静态审计（复盘 20261010 §4 P0-1）	used	60
 gate_note.sh	sh	3062	gate_note.sh — 门禁即时记账（P7）	used	20
 gen_game_doc_index.py	py	15212	生成/校验每个游戏目录的 `_index.md`：本目录有哪些文件、哪个是当前有效、哪些是历史。	used	293
 gen_state_index.py	py	25027	生成跨游戏状态索引：current.md（当前工作集）＋ archive_index.md（全量）。	used	28
@@ -61,22 +61,22 @@ gradle_cn_mirrors.py	py	2173	在 build.gradle 的每个 repositories{} 块最前
 gradle_cycle.sh	sh	18355	gradle_cycle.sh — 助手类（gradle 工程）一键出包链路（P5）	used	32
 gradle_localize.py	py	6943	把 starry-mod-menu 的临时构建副本"本地化"到本机 Android SDK + 国内镜像。	used	5
 install_guard.sh	sh	11684	install_guard.sh — 装机策略闸门（P1-⑥，2026-10-11 无悔华夏会话复盘）	used	26
-install_starry_apk.sh	sh	17181	install_starry_apk.sh — 星光包「只装机 / 异签名卸载重装」统一入口（2026-10-16）	used	122
+install_starry_apk.sh	sh	17181	install_starry_apk.sh — 星光包「只装机 / 异签名卸载重装」统一入口（2026-10-16）	used	121
 lint_mod_thread.sh	sh	17742	lint_mod_thread.sh — mod so 的「线程 / 装钩」静态检查（构建前闸门）	used	14
 lint_shell_traps.py	py	12004	-*- coding: utf-8 -*-	used	24
 logtriage.sh	sh	3018	logtriage.sh — 设备日志摘要器（只读 logcat，按 tag/关键字切片并截断超长行）	used	3
 lua_struct_check.py	py	5226	lua_struct_check.py — xLua 内嵌 Lua chunk 结构体检（非完整语法检查）	used	13
 make_base_from_output.sh	sh	5395	make_base_from_output.sh — 从「已移植产物包」反推重建底包	used	7
 manifest_summary.sh	sh	1601	从 apktool 解出的 AndroidManifest.xml 抽包名/权限/组件	used	3
-menu_tpl_gate.sh	sh	6874	menu_tpl_gate.sh — 菜单模板/dex 新鲜度门禁（防「用旧菜单 dex 出包」）	used	45
+menu_tpl_gate.sh	sh	6874	menu_tpl_gate.sh — 菜单模板/dex 新鲜度门禁（防「用旧菜单 dex 出包」）	used	43
 merge_gradle_wrapper.py	py	3527	把 gradle 发行版里的分片 jar 合并成项目用的 gradle-wrapper.jar。	used	2
 new_hypothesis.sh	sh	3862	new_hypothesis.sh — 「假设预注册」脚手架（改动前先写下「怎么算对」）	used	6
 next_free_dex.py	py	885	Print the smallest unused classesN.dex index for an APK.	used	37
 obfuscate_menu_dex.sh	sh	7595	obfuscate_menu_dex.sh — 给注入用 menu dex 做 R8 混淆	used	45
 pipeline_record_cleanup.py	py	10384	Record already-performed cleanup in a game's pipeline.json.	used	36
 portable_users_path_migrate.py	py	8239	-*- coding: utf-8 -*-	used	2
-post_install_precheck.sh	sh	25864	post_install_precheck.sh — 装机预检闸门（装机后运行时证据关）	used	190
-pre_install_gate.sh	sh	40900	pre_install_gate.sh — 装机前产物机器关（六查）	used	235
+post_install_precheck.sh	sh	25864	post_install_precheck.sh — 装机预检闸门（装机后运行时证据关）	used	191
+pre_install_gate.sh	sh	40900	pre_install_gate.sh — 装机前产物机器关（六查）	used	234
 preflight.sh	sh	28890	preflight.sh — 文件变更检查关（改完任何文件后必跑；全部会话/所有模型一体适用）	used	257
 prior_art.sh	sh	4335	prior_art.sh — 动手前 3 分钟先例检索（P11）	used	59
 prune_output_final.sh	sh	7251	将 08_output/<游戏> 裁剪为唯一正式 APK。	used	124

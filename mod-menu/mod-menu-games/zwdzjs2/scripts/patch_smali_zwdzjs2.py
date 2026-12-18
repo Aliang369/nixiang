@@ -1,21 +1,14 @@
 #!/usr/bin/env python3
-"""PVZ2 4.3.0 TapTap static patch.
-
-Inputs are full smali roots produced from official classes7.dex and classes8.dex:
-  classes7: com/taptap/sdk/kit/internal/utils/TapSignKit.smali
-  classes8: com/taptap/sdk/login/impl/data/model/LoginTypes$Companion.smali
-"""
+"""植物大战僵尸2 4.3.2 TapTap smali 补丁：TapTap 静态验签/Web 登录 + 启动退出守卫。"""
 import os
 import sys
 
 SIGN_MD5 = "490eb8f6e7d146a1763b455ebbcc0fd9"
 
-
 def fail(msg):
     raise SystemExit("ERROR: " + msg)
 
-
-def patch_method(path, signature, body):
+def replace_method(path, signature, body, must_contain=None):
     if not os.path.isfile(path):
         fail("missing " + path)
     text = open(path, encoding="utf-8").read()
@@ -29,17 +22,32 @@ def patch_method(path, signature, body):
     if end < 0:
         fail("end method not found in " + path)
     end += len(".end method")
+    old = text[start:end]
+    if must_contain:
+        for needle in must_contain:
+            if needle not in old:
+                fail("method identity changed in %s: missing %s" % (path, needle))
     patched = text[:start] + body.strip() + text[end:]
     open(path, "w", encoding="utf-8").write(patched)
     print("[patch]", path)
 
-
 def main():
-    if len(sys.argv) != 3:
-        fail("usage: patch_zwdzjs2_tapsdk.py <classes7_smali> <classes8_smali>")
-    c7, c8 = sys.argv[1], sys.argv[2]
+    if len(sys.argv) != 4:
+        fail("usage: patch_smali_zwdzjs2.py <classes_smali> <classes7_smali> <classes8_smali>")
+    c0, c7, c8 = sys.argv[1], sys.argv[2], sys.argv[3]
 
-    patch_method(
+    replace_method(
+        os.path.join(c0, "com/popcap/pvz2cthddev/AndroidGameApp.smali"),
+        ".method private Device_ExitApp()V",
+        """.method private Device_ExitApp()V
+    .registers 2
+
+    return-void
+.end method""",
+        must_contain=["Landroid/os/Process;->killProcess(I)V", "Ljava/lang/System;->exit(I)V"],
+    )
+
+    replace_method(
         os.path.join(c7, "com/taptap/sdk/kit/internal/utils/TapSignKit.smali"),
         ".method public final getSign(Landroid/content/Context;)Ljava/lang/String;",
         """.method public final getSign(Landroid/content/Context;)Ljava/lang/String;
@@ -50,7 +58,7 @@ def main():
 .end method""" % SIGN_MD5,
     )
 
-    patch_method(
+    replace_method(
         os.path.join(c8, "com/taptap/sdk/login/impl/data/model/LoginTypes$Companion.smali"),
         ".method public final from(Landroid/app/Activity;Lcom/taptap/sdk/login/impl/data/model/Actions;)Lcom/taptap/sdk/login/impl/data/model/LoginTypes;",
         """.method public final from(Landroid/app/Activity;Lcom/taptap/sdk/login/impl/data/model/Actions;)Lcom/taptap/sdk/login/impl/data/model/LoginTypes;
@@ -60,7 +68,6 @@ def main():
     return-object v0
 .end method""",
     )
-
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zwdzjs2_app_name">植物大战僵尸2</string>
+    <string name="zwdzjs2_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="zwdzjs2_catalog_version">v1.0.0</string>
+    <string name="zwdzjs2_section_gameplay">全部功能</string>
+    <string name="zwdzjs2_infinite_sun_label">无限阳光</string>
+    <string name="zwdzjs2_infinite_sun_desc">阳光保持 9000</string>
+    <string name="zwdzjs2_no_cd_label">放置无CD</string>
+    <string name="zwdzjs2_no_cd_desc">植物卡片冷却清零</string>
+</resources>
