@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-12-19T13:23:51+00:00",
+  "generated_at": "2026-12-19T13:29:28+00:00",
   "game": "迷雾大陆",
   "version": "16.0.0",
   "package": "com.hortor.mwdl",
@@ -17,8 +17,8 @@
     "device_ready": "done",
     "install": "done"
   },
-  "source_commit": "f0504143062ab88656d9fbac614506b85efbd1db",
-  "source_tree": "3fe7f31a80579388bff644268fc3f9ab243ee959",
+  "source_commit": "7a1f525d617ff030e586668490bbe7ef13a5dd29",
+  "source_tree": "696b4175e35d2fcb00c749cb9a2c2b15f7e7a415",
   "apk": {
     "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk",
     "available": true,
