@@ -1,0 +1,5 @@
+pkg|com.hortor.mwdl
+menu_load|payload: verified core=|guard available=true
+menu_shown|MwdlOverlay: attached to org.cocos2dx.javascript.AppActivity
+hook_hit|\[Mwdl\].*(hooked se::evalString|combat splice #)
+auth_ok|guard available=true core=

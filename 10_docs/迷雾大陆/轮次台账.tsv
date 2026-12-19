@@ -8,3 +8,17 @@
 2026-12-05 17:54	5	9	16.0.0/e27d3 正式包 0272a40c…；用户 L3「功能都测试完没有问题」	pipeline.log	有效
 2026-12-05 17:54	6	7	16.0.0/e27d3 正式包 0272a40c…；用户 L3「功能都测试完没有问题」	pipeline.log	有效
 2026-12-05 17:54	7	3	16.0.0/e27d3 正式包 0272a40c…；用户 L3「功能都测试完没有问题」	pipeline.log	有效
+2026-12-19 21:15	1	2	mwdl 初版：JS 反射 get_ret/get_val 与 Java getRet/getVal 不一致，用户反馈七项无效果	pipeline.log	无效
+2026-12-19 21:15	2	2	mwdl 初版：JS 反射 get_ret/get_val 与 Java getRet/getVal 不一致，用户反馈七项无效果	pipeline.log	无效
+2026-12-19 21:15	3	2	mwdl 初版：JS 反射 get_ret/get_val 与 Java getRet/getVal 不一致，用户反馈七项无效果	pipeline.log	无效
+2026-12-19 21:15	4	2	mwdl 初版：JS 反射 get_ret/get_val 与 Java getRet/getVal 不一致，用户反馈七项无效果	pipeline.log	无效
+2026-12-19 21:15	5	2	mwdl 初版：JS 反射 get_ret/get_val 与 Java getRet/getVal 不一致，用户反馈七项无效果	pipeline.log	无效
+2026-12-19 21:15	6	2	mwdl 初版：JS 反射 get_ret/get_val 与 Java getRet/getVal 不一致，用户反馈七项无效果	pipeline.log	无效
+2026-12-19 21:15	7	2	mwdl 初版：JS 反射 get_ret/get_val 与 Java getRet/getVal 不一致，用户反馈七项无效果	pipeline.log	无效
+2026-12-19 21:15	1	3	mwdl 修复反射方法名后重打安装，正式包 b643f2bf…；用户 L3：功能都没问题了	pipeline.log	有效
+2026-12-19 21:15	2	3	mwdl 修复反射方法名后重打安装，正式包 b643f2bf…；用户 L3：功能都没问题了	pipeline.log	有效
+2026-12-19 21:15	3	3	mwdl 修复反射方法名后重打安装，正式包 b643f2bf…；用户 L3：功能都没问题了	pipeline.log	有效
+2026-12-19 21:15	4	3	mwdl 修复反射方法名后重打安装，正式包 b643f2bf…；用户 L3：功能都没问题了	pipeline.log	有效
+2026-12-19 21:15	5	3	mwdl 修复反射方法名后重打安装，正式包 b643f2bf…；用户 L3：功能都没问题了	pipeline.log	有效
+2026-12-19 21:15	6	3	mwdl 修复反射方法名后重打安装，正式包 b643f2bf…；用户 L3：功能都没问题了	pipeline.log	有效
+2026-12-19 21:15	7	3	mwdl 修复反射方法名后重打安装，正式包 b643f2bf…；用户 L3：功能都没问题了	pipeline.log	有效

@@ -8,5 +8,5 @@ from pathlib import Path
 
 
 if __name__ == "__main__":
-    target = Path(__file__).with_name("check_hotfix_e27d3.py")
+    target = Path(__file__).with_name("check_hotfix_80fa3.py")
     runpy.run_path(str(target), run_name="__main__")

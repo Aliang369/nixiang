@@ -1,0 +1,12 @@
+build/
+.gradle/
+local.properties
+host/.cxx/
+host/build/
+host/src/main/java/com/starry/menu/host/GuardAccountCache.java
+host/src/main/java/com/starry/menu/host/LocalMenuHost.java
+host/src/main/java/com/starry/menu/host/MenuShellActivity.java
+host/src/main/java/com/starry/menu/host/RemoteAccountGateway.java
+host/src/main/java/com/starry/menu/host/RemoteNativeMenuGateway.java
+host/src/main/cpp/guard.cpp
+host/src/main/cpp/guard_params.h

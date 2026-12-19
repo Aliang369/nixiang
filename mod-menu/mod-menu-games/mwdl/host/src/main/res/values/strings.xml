@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mwdl_app_name">迷雾大陆</string>
+    <string name="mwdl_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="mwdl_catalog_version">v16.0.0</string>
+    <string name="mwdl_section_gameplay">全部功能</string>
+    <string name="mwdl_damage_label">伤害倍率</string>
+    <string name="mwdl_damage_desc">1 为原伤害，最高 1000 倍</string>
+    <string name="mwdl_invincible_label">无敌</string>
+    <string name="mwdl_invincible_desc">己方不受来自怪物的伤害</string>
+    <string name="mwdl_speed_label">移动速度</string>
+    <string name="mwdl_speed_desc">1 为关闭，2–10 为倍率</string>
+    <string name="mwdl_infinite_label">无限技能</string>
+    <string name="mwdl_infinite_desc">英雄等单位技能冷却持续归零</string>
+    <string name="mwdl_auto_label">自动挂机</string>
+    <string name="mwdl_auto_desc">自动战斗并避免战后自动下一场卡死</string>
+    <string name="mwdl_pick_label">全图拾取</string>
+    <string name="mwdl_pick_desc">不受宠物与拾取范围限制</string>
+    <string name="mwdl_kill_label">秒杀</string>
+    <string name="mwdl_kill_desc">命中时走官方处决分支直接击杀</string>
+</resources>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline static verifier for the current Mwdl 16.0.0 hot-update bundles."""
+"""Offline static verifier for the Mwdl 16.0.0 hot-update bundles (code 80fa3 / lz-code e70de)."""
 
 from __future__ import annotations
 
@@ -13,13 +13,13 @@ import urllib.request
 from pathlib import Path
 
 
-ACT = "org.cocos2dx.javascript.AppActivity"
+ACT = "com.starry.magic.mwdl.MwdlHooks"
 CDN = "https://poyun-mwdl-res-v1.hortorgames.com/taptap"
-MAIN_UNIT = "OI"
+MAIN_UNIT = "HI"
 LZ_UNIT = "W"
-ATTR = "Hw"
-AUTO_REGISTRY = "Gx"
-AUTO_SERVICE = "eE"
+ATTR = "Vw"
+AUTO_REGISTRY = "jx"
+AUTO_SERVICE = "rE"
 
 DAMAGE_ANCHOR = "i.target.damage=P}"
 SPEED_SUFFIX = f".MOV_SPEED)*t}}"
@@ -188,9 +188,9 @@ def semantic_tests(test_path: Path, h_main: dict[str, str], h_lz: dict[str, str]
 const fs = require("fs");
 const data = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const enums = {
-  OI: {Hero: 1, Summon: 2, Monster: 3, Guardian: 5, Player: 6, ParasyteGuardian: 10},
+  HI: {Hero: 1, Summon: 2, Monster: 3, Guardian: 5, Player: 6, ParasyteGuardian: 10},
   W: {Hero: 1, Summon: 2, Monster: 3, Guardian: 5, Player: 6},
-  Hw: {MOV_SPEED: 310}
+  Vw: {MOV_SPEED: 310}
 };
 let passed = 0;
 const failures = [];
@@ -214,12 +214,12 @@ function runDamage(hook, unit, sourceType, p0, ret, vals) {
   const i = {sourceUnit: {unitType: sourceType}, target: {hp: 12345, executed: false}};
   const P = p0;
   const body = hook.slice(0, -1);
-  const fn = new Function("_jsb", "i", "P", "calls", "OI", "W", `
+  const fn = new Function("_jsb", "i", "P", "calls", "HI", "W", `
     const jsb = _jsb;
     ${body}
     return {P, i, calls};
   `);
-  const out = fn(env, i, P, calls, enums.OI, enums.W);
+  const out = fn(env, i, P, calls, enums.HI, enums.W);
   return {P: out.P, i: out.i, calls};
 }
 function unit(which, name) { return enums[data[which + "Unit"]][name]; }
@@ -245,13 +245,13 @@ function runSpeed(hook, unit, receiverType, mul) {
     unitType: receiverType,
     AttributeComponent: {getAttr(_id) { return 7; }}
   };
-  const fn = new Function("_jsb", "self", "OI", "W", "Hw", `
+  const fn = new Function("_jsb", "self", "HI", "W", "Vw", `
     const jsb = _jsb;
     return function(t) {
       return ${expression};
     }.call(self, 1);
   `);
-  return {value: fn(env, self, enums.OI, enums.W, enums.Hw), calls};
+  return {value: fn(env, self, enums.HI, enums.W, enums.Vw), calls};
 }
 let sv = runSpeed(data.main.speed, "main", unit("main", "Hero"), 2);
 check("speed hero", sv.value === 14, JSON.stringify(sv));
@@ -270,13 +270,13 @@ function runTick(hook, unit, receiverType, on) {
     },
     ActiveSkillComponent: {reduceAllSkillColdDown(v) { reductions.push("active:" + v); }}
   };
-  const fn = new Function("_jsb", "self", "OI", "W", `
+  const fn = new Function("_jsb", "self", "HI", "W", `
     const jsb = _jsb;
     return function(t) {
       ${hook} this.SkillComponent.tick(t);
     }.call(self, 1);
   `);
-  fn(env, self, enums.OI, enums.W);
+  fn(env, self, enums.HI, enums.W);
   return {reductions, calls};
 }
 let tv = runTick(data.main.tick, "main", unit("main", "Hero"), true);
@@ -303,9 +303,9 @@ function runAuto(hook, on) {
   const calls = [];
   const env = reflection({"get_ret:5": on}, calls);
   const registry = {getService(_svc) { return {enabled: false}; }};
-  const fn = new Function("_jsb", "Gx", "eE", `
+  const fn = new Function("_jsb", "jx", "rE", `
     const jsb = _jsb;
-    let checkAutoFightSetting = function(){var t=Gx.getService(eE);if(t.enabled){return false;}};
+    let checkAutoFightSetting = function(){var t=jx.getService(rE);if(t.enabled){return false;}};
     ${hook}
     return false;
     }
@@ -441,7 +441,7 @@ def main() -> int:
         out_lz.write_text(patched_lz, encoding="utf-8")
         subprocess.run(["node", "--check", str(out_main)], check=True)
         subprocess.run(["node", "--check", str(out_lz)], check=True)
-        semantic = semantic_tests(out_dir / "semantic_e27d3.js", h_main, h_lz)
+        semantic = semantic_tests(out_dir / "semantic_80fa3.js", h_main, h_lz)
         result = {
             "ok": True,
             "version": args.version,

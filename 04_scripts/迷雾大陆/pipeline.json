@@ -1,26 +1,27 @@
 {
   "game": "迷雾大陆",
   "version": "16.0.0",
-  "notes": "2026-12-05 16.0.0/e27d3 已交付：main OI/Hw/Gx/eE、lz-code W；正式包 42,490,930 B / md5 0272a40cda1ed83164c17736b72b16d6 / sha256 dd175e4c7bd4e970a4b127cf29295d1f130e6bacae3ae981f11e81a4097ea724；雷电 emulator-5554 卸载重装、设备指纹核对通过，用户 L3「功能都测试完没有问题」。",
+  "notes": "2026-12-19 已交付：新 mod-menu 第三套私有工程 mwdl；官方底包 16.0.0/vc21（游戏内 ver16.2.0）；热更 main=80fa3（delta +1700）+ lz-code=e70de（delta +488）；七项功能用户 L3「功能都没问题了」；Guard core=gcb_20261219125730_a4b50d3c active / enforce；最终包 b643f2bf… / sha 18c04eb2…。",
   "params": {
     "game_id": "mwdl",
     "package": "com.hortor.mwdl",
-    "mk": "Android_mwdl.mk",
-    "tag": "mwdl",
-    "obj_dir": "obj_mwdl",
-    "libs_dir": "libs_mwdl",
-    "serial": "emulator-5554"
+    "serial": "emulator-5554",
+    "version_code": 21,
+    "base_apk": "02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk",
+    "base_md5": "e9476890f7d6ef1b6f60eec7e8bd5093",
+    "hotupdate": "code=80fa3 / lz-code=e70de",
+    "payload_block_id": "XGYX",
+    "guard_core_build": "gcb_20261219125730_a4b50d3c",
+    "menu_fingerprint": "cb778efe55e3af48ac4048e8908880129894f45670e5b4a2570fa065bd59f279",
+    "guard_watermark": "wm_20261219125730_9ba000",
+    "final_apk_md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
+    "final_apk_sha256": "18c04eb296faf25a240ce6bea26abdc0d1dd7ce89f7b009d8b3d54d277d7576b"
   },
-  "env": {
-    "NDK": "/c/Users/Administrator/AppData/Local/Android/Sdk/ndk/27.0.12077973",
-    "NIXIANG": "/e/nixiang",
-    "SERIAL": "emulator-5554"
-  },
-  "workdir": "/e/nixiang/mod菜单/starry-mod-menu/app/src/main/jni",
+  "workdir": "/e/nixiang/04_scripts/迷雾大陆",
   "stages": [
     {
       "id": "fetch_official",
-      "name": "底包提取：拉取真机当前官方 TapTap 原版到 02_apks/迷雾大陆（版本无关）",
+      "name": "底包提取：从雷电 emulator-5554 拉取当前官方 TapTap 原版到 02_apks/迷雾大陆（版本无关）",
       "requires": [],
       "preflight": [
         "/e/nixiang/04_scripts/迷雾大陆/fetch_official_mwdl.sh"
@@ -52,10 +53,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-05 17:17:14",
+      "done_at": "2026-12-19 20:43:44",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/official_apk.json": {
-          "md5": "4194e3cc6dae4b49e273a2ae39e96db1"
+          "md5": "4873e7743213d40d32ff3a6b1a00143b"
         },
         "E:/nixiang/02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk": {
           "md5": "e9476890f7d6ef1b6f60eec7e8bd5093"
@@ -64,186 +65,239 @@
     },
     {
       "id": "anchor",
-      "name": "16.0.0/e27d3 热更 bundle 锚点、补丁与语义校验",
+      "name": "热更 80fa3/e70de 静态门禁：符号别名、锚点计数、补丁增量、node --check、17 项语义桩",
       "requires": [
         "fetch_official"
       ],
       "preflight": [
-        "/e/nixiang/04_scripts/迷雾大陆/check_hotfix_e27d3.py"
+        "/e/nixiang/04_scripts/迷雾大陆/check_hotfix_80fa3.py"
       ],
-      "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; python3 \"$NIXIANG/04_scripts/迷雾大陆/check_hotfix_e27d3.py\"",
+      "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; python3 \"$NIXIANG/04_scripts/迷雾大陆/check_hotfix_80fa3.py\" --version 16.0.0",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-05 17:17:27",
-      "artifacts": {},
+      "done_at": "2026-12-19 20:43:53",
       "inputs": {
-        "E:/nixiang/04_scripts/迷雾大陆/official_apk.json": "4194e3cc6dae4b49e273a2ae39e96db1",
+        "E:/nixiang/04_scripts/迷雾大陆/official_apk.json": "4873e7743213d40d32ff3a6b1a00143b",
         "E:/nixiang/02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk": "e9476890f7d6ef1b6f60eec7e8bd5093"
       }
     },
     {
-      "id": "build_so",
-      "name": "构建 so（modern Android_mwdl.mk）",
+      "id": "build_payload",
+      "name": "新菜单私有构建：Guard prepare 新 seed + host menu.apk + libmwdl_hook.so + libstarryguard.so",
       "requires": [
         "anchor"
       ],
       "preflight": [
-        "Games/MwdlMod.cpp",
-        "Games/MwdlEntry.cpp",
-        "Android_mwdl.mk"
+        "/e/nixiang/mod-menu/mod-menu-games/mwdl/scripts/build_payload.sh"
       ],
-      "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; bash \"$NIXIANG/04_scripts/迷雾大陆/build_mwdl_so.sh\"",
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/mwdl/scripts/build_payload.sh\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/mod菜单/starry-mod-menu/app/src/libs_mwdl/arm64-v8a/libstarry_magic.so"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/menu.apk"
         },
         {
-          "type": "file_contains",
-          "path": "E:/nixiang/mod菜单/starry-mod-menu/app/src/libs_mwdl/arm64-v8a/libstarry_magic.so",
-          "pattern": "mwdl"
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/libstarryguard.so"
         },
         {
-          "type": "file_contains",
-          "path": "E:/nixiang/mod菜单/starry-mod-menu/app/src/libs_mwdl/arm64-v8a/libstarry_magic.so",
-          "pattern": "JNI_OnLoad"
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/libmwdl_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/guard/state.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-05 17:39:19",
+      "done_at": "2026-12-19 20:57:56",
       "artifacts": {
-        "E:/nixiang/mod菜单/starry-mod-menu/app/src/libs_mwdl/arm64-v8a/libstarry_magic.so": {
-          "md5": "09fc65a414c871ecbb23a9e15b9e2051"
+        "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h": {
+          "md5": "853a020edcc8a5f6a70384ee42f3a21a"
+        }
+      },
+      "cleaned": {
+        "2026-12-19": [
+          "mod-menu\\mod-menu-games\\mwdl\\build\\guard\\state.json",
+          "mod-menu\\mod-menu-games\\mwdl\\build\\payload\\libmwdl_hook.so",
+          "mod-menu\\mod-menu-games\\mwdl\\build\\payload\\libstarryguard.so",
+          "mod-menu\\mod-menu-games\\mwdl\\build\\payload\\menu.apk"
+        ]
+      },
+      "note": "2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/menu.apk; 原 md5=1294cb97096402fad0b317ef2f291094\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/libstarryguard.so; 原 md5=ec0a0be8c1909f9d63f03ebfb40c6b52\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/libmwdl_hook.so; 原 md5=e3e067c17284ca225b5fb6ab7f0ed913\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/guard/state.json; 原 md5=e426bd6044f84b8c95eed52add07ad47"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "preflight": [
+        "/e/nixiang/mod-menu/tools/pack_guard_payload.py"
+      ],
+      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/tools/pack_guard_payload.py\" --game-dir \"/e/nixiang/mod-menu/mod-menu-games/mwdl\" --game-id mwdl --package com.hortor.mwdl --version 1.0.0 --menu-apk \"/e/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/menu.apk\" --hook-so \"/e/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/libmwdl_hook.so\" --hook-name libmwdl_hook.so --guard-so \"/e/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/libstarryguard.so\" --cargo-out \"/e/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/cargo.bin\" --pin-out \"/e/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/starry_guard_pin.json\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/guard/register_guard_build.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/guard/registered.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-19 20:58:01",
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h": "853a020edcc8a5f6a70384ee42f3a21a"
+      },
+      "cleaned": {
+        "2026-12-19": [
+          "mod-menu\\mod-menu-games\\mwdl\\build\\guard\\register_guard_build.json",
+          "mod-menu\\mod-menu-games\\mwdl\\build\\guard\\registered.json",
+          "mod-menu\\mod-menu-games\\mwdl\\build\\payload\\cargo.bin",
+          "mod-menu\\mod-menu-games\\mwdl\\build\\payload\\starry_guard_pin.json"
+        ]
+      },
+      "note": "2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/cargo.bin; 原 md5=09691faf8d67dd94904778f0adab1a74\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/payload/starry_guard_pin.json; 原 md5=26d579f8253c329bdc873bcc332f83d2\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/guard/register_guard_build.json; 原 md5=187862a42a62d707f24062acbdd753c4\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/guard/registered.json; 原 md5=93459aafcfb0158192b3ff9755b8281e"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 classes5.dex（MwdlInitProvider/PayloadLoader/Hooks/ResourceContext/GuardBoot）+ classes6.dex 签名轨",
+      "requires": [
+        "anchor"
+      ],
+      "preflight": [
+        "/e/nixiang/mod-menu/mod-menu-games/mwdl/scripts/build_bootstrap.sh"
+      ],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/mwdl/scripts/build_bootstrap.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/bootstrap/classes5.dex"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mwdl/build/bootstrap/classes6.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-19 21:09:25",
+      "cleaned": {
+        "2026-12-19": [
+          "mod-menu\\mod-menu-games\\mwdl\\build\\bootstrap\\classes5.dex",
+          "mod-menu\\mod-menu-games\\mwdl\\build\\bootstrap\\classes6.dex"
+        ]
+      },
+      "note": "2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/bootstrap/classes5.dex; 原 md5=63fefe87f0f6299597735a4a4e5e6a76\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/mwdl/build/bootstrap/classes6.dex; 原 md5=4aa040c2dc1fdb74443ffc41ebd042ac"
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + 签名 + 写入 XGYX 签名块 + Guard release verify",
+      "requires": [
+        "pack_payload",
+        "build_bootstrap"
+      ],
+      "preflight": [
+        "/e/nixiang/mod-menu/mod-menu-games/mwdl/scripts/assemble_mwdl.sh"
+      ],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/mwdl/scripts/assemble_mwdl.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-19 21:09:55",
+      "artifacts": {
+        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": {
+          "md5": "b643f2bf0863aa3e6d5a9677a28db8b0"
         }
       }
     },
     {
-      "id": "surgical",
-      "name": "16.0.0 外科组装 + 签名（官方 16.0.0 底包，classes5 承载框架+killer）",
+      "id": "static_gates",
+      "name": "装机前机器门禁：release 包/代码清理/框架隔离/pre_install_gate/zipalign",
       "requires": [
-        "build_so"
+        "assemble"
       ],
       "preflight": [
-        "/e/nixiang/mod菜单/starry-mod-menu/scripts/surgical_mwdl_16.0.0.sh"
+        "/e/nixiang/04_scripts/迷雾大陆/mwdl_static_gates.sh"
       ],
-      "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; bash \"$NIXIANG/mod菜单/starry-mod-menu/scripts/surgical_mwdl_16.0.0.sh\"",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk"
-        }
-      ],
+      "command": "bash \"/e/nixiang/04_scripts/迷雾大陆/mwdl_static_gates.sh\"",
+      "verify": [],
       "status": "done",
-      "done_at": "2026-12-05 17:40:00",
-      "artifacts": {
-        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk": {
-          "md5": "0272a40cda1ed83164c17736b72b16d6"
-        }
-      },
+      "done_at": "2026-12-19 21:10:06",
       "inputs": {
-        "E:/nixiang/mod菜单/starry-mod-menu/app/src/libs_mwdl/arm64-v8a/libstarry_magic.so": "09fc65a414c871ecbb23a9e15b9e2051"
+        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "b643f2bf0863aa3e6d5a9677a28db8b0"
       }
     },
     {
       "id": "device_ready",
-      "name": "设备准备（雷电 emulator-5554）",
+      "name": "雷电模拟器就位（emulator-5554 锁定 + root + 只读识别官方原版）",
       "requires": [],
-      "command": "SERIAL=\"$(printf '%s' \"$SERIAL\" | tr -d '\\r')\"; adb -s \"$SERIAL\" get-state && adb devices -l",
+      "preflight": [
+        "/e/nixiang/04_scripts/迷雾大陆/device_ready_mwdl.sh"
+      ],
+      "command": "bash \"/e/nixiang/04_scripts/迷雾大陆/device_ready_mwdl.sh\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/04_scripts/迷雾大陆/pipeline.json"
+          "path": "E:/nixiang/04_scripts/迷雾大陆/.device_serial"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-05 17:26:32",
-      "artifacts": {}
-    },
-    {
-      "id": "uninstall_official",
-      "name": "按用户授权直接卸载官方包（不保留数据）",
-      "requires": [
-        "device_ready"
-      ],
-      "command": "SERIAL=\"$(printf '%s' \"$SERIAL\" | tr -d '\\r')\"; adb -s \"$SERIAL\" shell am force-stop com.hortor.mwdl; adb -s \"$SERIAL\" shell pm uninstall --user 0 com.hortor.mwdl",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/04_scripts/迷雾大陆/pipeline.json"
+      "done_at": "2026-12-19 20:51:34",
+      "artifacts": {
+        "E:/nixiang/04_scripts/迷雾大陆/.device_serial": {
+          "md5": "3e4571c14722b029184fcec22c987b65"
         }
-      ],
-      "status": "done",
-      "done_at": "2026-12-05 17:33:50",
-      "artifacts": {}
+      }
     },
     {
       "id": "install",
-      "name": "装机真机（需用户另行明确授权；异签名会发生覆盖冲突）",
+      "name": "装机（用户 2026-12-19 已明确授权可卸载重装，不做任何数据备份）",
       "requires": [
-        "surgical",
+        "assemble",
+        "static_gates",
         "device_ready"
       ],
-      "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; SERIAL=\"$(printf '%s' \"$SERIAL\" | tr -d '\\r')\"; APK=\"$(cygpath -m \"$NIXIANG/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk\")\"; export MSYS_NO_PATHCONV=1; adb -s \"$SERIAL\" shell am force-stop com.hortor.mwdl; adb -s \"$SERIAL\" install -r -d --user 0 \"$APK\"",
+      "command": "MWDL_ALLOW_UNINSTALL=1 bash \"/e/nixiang/04_scripts/迷雾大陆/mwdl_install.sh\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk"
+          "path": "E:/nixiang/04_scripts/迷雾大陆/.install_ok"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-05 17:40:14",
+      "done_at": "2026-12-19 21:10:10",
       "artifacts": {
-        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk": {
-          "md5": "0272a40cda1ed83164c17736b72b16d6"
+        "E:/nixiang/04_scripts/迷雾大陆/.install_ok": {
+          "md5": "2ecff95ee20459a0429b05dc028911c0"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk": "0272a40cda1ed83164c17736b72b16d6"
-      }
-    },
-    {
-      "id": "verify_install",
-      "name": "校验设备 base.apk 与本地星空包一致",
-      "requires": [
-        "install"
-      ],
-      "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; SERIAL=\"$(printf '%s' \"$SERIAL\" | tr -d '\\r')\"; bash \"$NIXIANG/04_scripts/_common/verify_installed_apk.sh\" \"$SERIAL\" com.hortor.mwdl \"$NIXIANG/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk\" --su",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/04_scripts/迷雾大陆/pipeline.json"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-05 17:40:25",
-      "artifacts": {},
-      "inputs": {
-        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk": "0272a40cda1ed83164c17736b72b16d6"
-      }
-    },
-    {
-      "id": "archive",
-      "name": "收官归档（安装与运行验证后执行）",
-      "requires": [
-        "install"
-      ],
-      "command": "true",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/10_docs/迷雾大陆/星空落地_16.0.0_e27d3_20261205.md"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-05 18:02:53",
-      "artifacts": {
-        "E:/nixiang/10_docs/迷雾大陆/星空落地_16.0.0_e27d3_20261205.md": {
-          "md5": "a051db2dfcd930692b7ea6d3ac6080ac"
-        }
-      },
-      "inputs": {
-        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk": "0272a40cda1ed83164c17736b72b16d6"
+        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "b643f2bf0863aa3e6d5a9677a28db8b0",
+        "E:/nixiang/04_scripts/迷雾大陆/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     }
-  ]
+  ],
+  "env": {
+    "NDK": "/c/Users/Administrator/AppData/Local/Android/Sdk/ndk/27.0.12077973",
+    "NIXIANG": "/e/nixiang",
+    "SERIAL": "emulator-5554"
+  }
 }

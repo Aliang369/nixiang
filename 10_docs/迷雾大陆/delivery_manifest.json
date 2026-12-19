@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-12-05T10:03:52+00:00",
+  "generated_at": "2026-12-19T13:23:51+00:00",
   "game": "迷雾大陆",
   "version": "16.0.0",
   "package": "com.hortor.mwdl",
@@ -9,31 +9,31 @@
   "pipeline_status": {
     "fetch_official": "done",
     "anchor": "done",
-    "build_so": "done",
-    "surgical": "done",
+    "build_payload": "done",
+    "pack_payload": "done",
+    "build_bootstrap": "done",
+    "assemble": "done",
+    "static_gates": "done",
     "device_ready": "done",
-    "uninstall_official": "done",
-    "install": "done",
-    "verify_install": "done",
-    "archive": "done"
+    "install": "done"
   },
-  "source_commit": "1b907373ed4ff3190357431f792fe657a8bf6fcb",
-  "source_tree": "488966af7745a8fd6ebb27cd31d6aea5a72e49e9",
+  "source_commit": "f0504143062ab88656d9fbac614506b85efbd1db",
+  "source_tree": "3fe7f31a80579388bff644268fc3f9ab243ee959",
   "apk": {
-    "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk",
+    "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk",
     "available": true,
-    "size": 42490930,
-    "md5": "0272a40cda1ed83164c17736b72b16d6",
-    "sha256": "dd175e4c7bd4e970a4b127cf29295d1f130e6bacae3ae981f11e81a4097ea724"
+    "size": 42767745,
+    "md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
+    "sha256": "18c04eb296faf25a240ce6bea26abdc0d1dd7ce89f7b009d8b3d54d277d7576b"
   },
   "artifacts": [
     {
       "stage": "fetch_official",
       "path": "04_scripts/迷雾大陆/official_apk.json",
-      "recorded_md5": "4194e3cc6dae4b49e273a2ae39e96db1",
+      "recorded_md5": "4873e7743213d40d32ff3a6b1a00143b",
       "available": true,
-      "current_md5": "4194e3cc6dae4b49e273a2ae39e96db1",
-      "current_sha256": "bde6bbafc0e9519e85ff270ca040d32d62196229700f0e21d8bfb0fdc2aded98",
+      "current_md5": "4873e7743213d40d32ff3a6b1a00143b",
+      "current_sha256": "c8a7d1b46537d8fcf0f2b308e09d405e3ad5cce075447a39a8e07232f12a43a0",
       "matches_recorded_md5": true
     },
     {
@@ -46,39 +46,39 @@
       "matches_recorded_md5": true
     },
     {
-      "stage": "build_so",
-      "path": "mod菜单/starry-mod-menu/app/src/libs_mwdl/arm64-v8a/libstarry_magic.so",
-      "recorded_md5": "09fc65a414c871ecbb23a9e15b9e2051",
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h",
+      "recorded_md5": "853a020edcc8a5f6a70384ee42f3a21a",
       "available": true,
-      "current_md5": "09fc65a414c871ecbb23a9e15b9e2051",
-      "current_sha256": "19b155e0e41af7b8d29f0bf3d083848c0f59ec38360397b9271401faca974658",
+      "current_md5": "853a020edcc8a5f6a70384ee42f3a21a",
+      "current_sha256": "e7fc678c6e6d351f478379c23fe29927f58d8674abaa8efe9e2c34970e123ea2",
       "matches_recorded_md5": true
     },
     {
-      "stage": "surgical",
-      "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk",
-      "recorded_md5": "0272a40cda1ed83164c17736b72b16d6",
+      "stage": "assemble",
+      "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk",
+      "recorded_md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
       "available": true,
-      "current_md5": "0272a40cda1ed83164c17736b72b16d6",
-      "current_sha256": "dd175e4c7bd4e970a4b127cf29295d1f130e6bacae3ae981f11e81a4097ea724",
+      "current_md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
+      "current_sha256": "18c04eb296faf25a240ce6bea26abdc0d1dd7ce89f7b009d8b3d54d277d7576b",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "device_ready",
+      "path": "04_scripts/迷雾大陆/.device_serial",
+      "recorded_md5": "3e4571c14722b029184fcec22c987b65",
+      "available": true,
+      "current_md5": "3e4571c14722b029184fcec22c987b65",
+      "current_sha256": "0115c661660f4cd9f62719a1c0f968c833c3295da9713cc8b6d915f739be272e",
       "matches_recorded_md5": true
     },
     {
       "stage": "install",
-      "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_surgical-releaseSigned.apk",
-      "recorded_md5": "0272a40cda1ed83164c17736b72b16d6",
+      "path": "04_scripts/迷雾大陆/.install_ok",
+      "recorded_md5": "2ecff95ee20459a0429b05dc028911c0",
       "available": true,
-      "current_md5": "0272a40cda1ed83164c17736b72b16d6",
-      "current_sha256": "dd175e4c7bd4e970a4b127cf29295d1f130e6bacae3ae981f11e81a4097ea724",
-      "matches_recorded_md5": true
-    },
-    {
-      "stage": "archive",
-      "path": "10_docs/迷雾大陆/星空落地_16.0.0_e27d3_20261205.md",
-      "recorded_md5": "a051db2dfcd930692b7ea6d3ac6080ac",
-      "available": true,
-      "current_md5": "a051db2dfcd930692b7ea6d3ac6080ac",
-      "current_sha256": "d671ec70dc35b729cd6361a522a03c3df8556efb15aeb33443481586b76e40b5",
+      "current_md5": "2ecff95ee20459a0429b05dc028911c0",
+      "current_sha256": "c55195eddef70b65e2902ceba14ec5f40ae2c3b6eb8220c1d2556d7af1b01cac",
       "matches_recorded_md5": true
     }
   ],

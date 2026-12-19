@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/迷雾大陆",
+  "keep": "迷雾大陆_16.0.0_xgyx-releaseSigned.apk",
+  "keep_size": 42767745,
+  "keep_md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "迷雾大陆_16.0.0_xgyx-signed.apk",
+      "size": 41672460,
+      "md5": "18023ccf12306dd4a3bae3e4511c63d9"
+    },
+    {
+      "name": "迷雾大陆_16.0.0_xgyx-signed.apk.idsig",
+      "size": 333339,
+      "md5": "dbdb5061cf8fe6ae3479d775ad413886"
+    },
+    {
+      "name": "迷雾大陆_16.0.0_xgyx-unsigned.apk",
+      "size": 41544975,
+      "md5": "8fd1857a79b383ad60117ed912b870f2"
+    }
+  ],
+  "removed_count": 3
+}
