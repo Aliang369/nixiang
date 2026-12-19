@@ -26,7 +26,8 @@ D8_BOOT="$ZWDZJS2/build/bootstrap/classes10.dex"
 PAYLOAD="$ZWDZJS2/build/payload/menu.apk"
 GUARD_SO="$ZWDZJS2/build/payload/libstarryguard.so"
 CARGO="$ZWDZJS2/build/payload/cargo.bin"
-for f in "$BASE" "$D8_BOOT" "$PAYLOAD" "$GUARD_SO" "$CARGO" "$BAKSMALI_JAR" "$SMALI_JAR" "$APKTOOL_JAR" "$AAPT2"; do
+PIN="$ZWDZJS2/build/payload/starry_guard_pin.json"
+for f in "$BASE" "$D8_BOOT" "$PAYLOAD" "$GUARD_SO" "$CARGO" "$PIN" "$BAKSMALI_JAR" "$SMALI_JAR" "$APKTOOL_JAR" "$AAPT2"; do
   [ -f "$f" ] || { echo "ERROR: missing $f" >&2; exit 1; }
 done
 GOT="$(md5 -q "$BASE")"
@@ -104,7 +105,7 @@ PY
 echo "[4/9] merge APK"
 "$PY" "$ZWDZJS2/scripts/merge_apk_zwdzjs2.py" --base "$BASE" --manifest "$WORK/work/AndroidManifest.xml" \
   --classes0 "$WORK/work/classes.dex" --classes7 "$WORK/work/classes7.dex" --classes8 "$WORK/work/classes8.dex" \
-  --classes10 "$D8_BOOT" --guard-so "$GUARD_SO" --out "$UNSIGNED"
+  --classes10 "$D8_BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
 
 echo "[5/9] zipalign + sign"
 "$NIXIANG_ZIPALIGN" -f -p 4 "$UNSIGNED" "$WORK/work/aligned.apk"
@@ -115,11 +116,12 @@ rm -f "$SIGNED" "$FINAL" "$FINAL.idsig"
   --out "$SIGNED" "$WORK/work/aligned.apk"
 
 echo "[6/9] insert XGYX"
-"$PY" "$ZWDZJS2/scripts/xgyx_tool.py" insert --in "$SIGNED" --out "$FINAL" --id XGYX --value "$CARGO"
+"$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" insert --in "$SIGNED" --out "$FINAL" --id XGYX --value "$CARGO"
 
 echo "[7/9] verify signature/container"
 "$NIXIANG_APKSIGNER" verify --verbose --print-certs --min-sdk-version 21 "$FINAL" | sed -n "1,12p"
-"$PY" "$ZWDZJS2/scripts/xgyx_tool.py" verify "$FINAL" --id XGYX
+"$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" verify "$FINAL" --id XGYX
+"$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$ZWDZJS2" --game-id zwdzjs2 --package "$PKG" --release --apksigner "$NIXIANG_APKSIGNER"
 
 echo "[8/9] static assertions"
 "$PY" - "$BASE" "$FINAL" "$PKG" <<'PY'

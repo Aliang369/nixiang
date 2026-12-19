@@ -21,6 +21,7 @@ public final class GuardRuntime {
     private static final String PREFS = "starlight_guard";
     private static final String KEY_INSTALL_ID = "install_id";
     private static final String KEY_INSTALL_SEED = "install_seed";
+    private static final String KEY_INSTALL_SEED_WRAPPED = "install_seed_wrapped";
     private static final String ACCOUNT_PREFS = "starlight_account";
     private static final String KEY_DEVICE_ID = "device_id";
     private static final char[] HEX = "0123456789abcdef".toCharArray();
@@ -66,17 +67,51 @@ public final class GuardRuntime {
             installId = "inst_" + randomHex(12);
             guardPrefs.edit().putString(KEY_INSTALL_ID, installId).commit();
         }
-        installSeed = guardPrefs.getString(KEY_INSTALL_SEED, "");
-        if (installSeed == null || installSeed.length() != 64) {
-            installSeed = randomHex(32);
-            guardPrefs.edit().putString(KEY_INSTALL_SEED, installSeed).commit();
+        installSeed = loadInstallSeed(app, guardPrefs);
+        String ssaidId = computeSsaidDeviceId(app);
+        if (isValidDeviceId(ssaidId)) {
+            deviceId = ssaidId;
+        } else {
+            deviceId = accountPrefs.getString(KEY_DEVICE_ID, "");
+            if (!isValidDeviceId(deviceId)) deviceId = "dev_" + randomHex(20);
         }
-        deviceId = accountPrefs.getString(KEY_DEVICE_ID, "");
-        if (!isValidDeviceId(deviceId)) {
-            deviceId = computeSsaidDeviceId(app);
-            if (deviceId == null) deviceId = "dev_" + randomHex(20);
-            accountPrefs.edit().putString(KEY_DEVICE_ID, deviceId).commit();
+        accountPrefs.edit().putString(KEY_DEVICE_ID, deviceId).commit();
+    }
+
+    private static boolean isHex64(String s) {
+        if (s == null || s.length() != 64) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
         }
+        return true;
+    }
+
+    private static String loadInstallSeed(Context app, SharedPreferences prefs) {
+        if (GuardInstallKey.supported()) {
+            try {
+                String wrapped = prefs.getString(KEY_INSTALL_SEED_WRAPPED, "");
+                if (wrapped != null && !wrapped.isEmpty()) {
+                    String unwrapped = GuardInstallKey.unwrap(wrapped);
+                    if (isHex64(unwrapped)) return unwrapped;
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "keystore unwrap failed, regenerate install seed", t);
+            }
+        }
+        String plain = prefs.getString(KEY_INSTALL_SEED, "");
+        if (!isHex64(plain)) plain = randomHex(32);
+        if (GuardInstallKey.supported()) {
+            try {
+                String wrapped = GuardInstallKey.wrap(plain);
+                prefs.edit().putString(KEY_INSTALL_SEED_WRAPPED, wrapped).remove(KEY_INSTALL_SEED).commit();
+                return plain;
+            } catch (Throwable t) {
+                Log.w(TAG, "keystore wrap failed, fallback private seed", t);
+            }
+        }
+        prefs.edit().putString(KEY_INSTALL_SEED, plain).commit();
+        return plain;
     }
 
     private static String computeHostCertSha256(Context context) {

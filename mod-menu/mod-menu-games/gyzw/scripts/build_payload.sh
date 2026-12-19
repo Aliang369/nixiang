@@ -7,6 +7,13 @@ source "$NIXIANG/04_scripts/_common/env.sh"
 export ANDROID_HOME="${ANDROID_HOME:-/c/Users/Administrator/AppData/Local/Android/Sdk}"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export JAVA_HOME="$NIXIANG_JAVA17"
+mkdir -p "$GYZW/build/guard" "$GYZW/host/src/main/cpp"
+"${NIXIANG_PYTHON:-python}" "$NIXIANG/mod-menu/tools/guard_build.py" prepare \
+  --version "1.0.0" --games gyzw \
+  --host-cert-sha256 "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d" \
+  --header "$GYZW/host/src/main/cpp/guard_params.h" \
+  --state "$GYZW/build/guard/state.json" >/dev/null
+rm -rf "$GYZW/host/.cxx" "$GYZW/host/build"
 TPL_HOST="$NIXIANG/mod-menu/app/src/main/java/com/starry/menu/host"
 DST_HOST="$GYZW/host/src/main/java/com/starry/menu/host"
 for f in GuardAccountCache.java LocalMenuHost.java MenuShellActivity.java RemoteAccountGateway.java RemoteNativeMenuGateway.java; do

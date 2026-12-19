@@ -115,9 +115,10 @@ def cmd_pack(a):
         "hook_size": len(hook),
     }
     meta_bytes = json.dumps(meta, ensure_ascii=False, indent=2).encode("utf-8")
+    hook_entry = os.path.basename(a.hook_so)
     blob = pack_container(a.game_id, [
         (1, "menu.apk", menu),
-        (2, "libzwdzjs2_hook.so", hook),
+        (2, hook_entry, hook),
         (3, "meta.json", meta_bytes),
     ])
     open(a.out, "wb").write(blob)
@@ -207,7 +208,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("pack")
     p.add_argument("--menu-apk", required=True); p.add_argument("--hook-so", required=True)
-    p.add_argument("--out", required=True); p.add_argument("--game-id", default="zwdzjs2")
+    p.add_argument("--out", required=True); p.add_argument("--game-id", default="gyzw")
     p.set_defaults(fn=cmd_pack)
     p = sub.add_parser("list"); p.add_argument("apk"); p.set_defaults(fn=cmd_list)
     p = sub.add_parser("extract"); p.add_argument("apk"); p.add_argument("--id", default=DEFAULT_ID); p.add_argument("--out", required=True); p.set_defaults(fn=cmd_extract)

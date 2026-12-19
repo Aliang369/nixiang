@@ -12,8 +12,8 @@
 
 ## 其他
 
-- `delivery_manifest.json`（5KB，2026-12-19）
-- `光阴之外_1.0.5_XGYX_星光版.md` — 光阴之外 1.0.5 星光版（XGYX 签名块载荷）（9KB，2026-12-19）
+- `delivery_manifest.json`（6KB，2026-12-19）
+- `光阴之外_1.0.5_XGYX_星光版.md` — 光阴之外 1.0.5 星光版（XGYX 签名块载荷）（11KB，2026-12-19）
 - `gyzw_menu_template.json`（370B，2026-10-02 ⏳）
 
 ---

@@ -30,44 +30,50 @@ app/          Android 应用外壳：星夜舞台背景、悬浮球、本地宿�
 
 `assembleRelease` 开启 R8 混淆与资源裁剪，签名读取顺序：环境变量 `STARRY_KEYSTORE` / `STARRY_KEYSTORE_PASSWORD` / `STARRY_KEY_ALIAS` / `STARRY_KEY_PASSWORD`，其次根目录 `signing.properties`（不入库），最后默认使用 `../01_tools/starry_release.jks`（alias `starry`）。密钥文件不入库。
 
-## 打包与防御登记（Guard，2026-12-18）
+## 打包与防御登记（Guard v2）
 
-- 客户端已接入悬浮球/菜单核心防御：`libstarryguard.so` 由 `app/src/main/cpp/` 构建，ABI `arm64-v8a`、`armeabi-v7a`、`x86_64`；工具链 NDK `27.0.12077973`、CMake `4.1.1`。
-- 防御内容：核心构建随机 seed/水印；握手 proof、请求签名；下发数据解密；entitlement / terms / 账号登录态加密缓存（`files/guard/*.bin`，旧明文 `starlight_native_menu.xml`、`starlight_terms.xml` 不再写入）；宿主 APK 签名证书 SHA-256 白名单（`host_certs`）。
-- 密钥与令牌（均不入库，必须妥善备份）：
-  - 核心签名私钥：`../01_tools/menu_core_ed25519.key`
-  - 构建登记令牌：`../01_tools/guard_build_token.txt`（或环境变量 `GUARD_BUILD_TOKEN`）
-  - 构建登记地址：`https://auth.xgmfyx.cn/v1/admin/native-menu/guard-builds/register`
-- 当前 release APK 签名证书 SHA-256：`83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d`；换签名证书打包时用 `--host-cert-sha256` 传入新证书摘要，并同步登记到核心清单。
+- 客户端已接入悬浮球/菜单核心防御：`libstarryguard.so` 由 `app/src/main/cpp/guard.cpp` + 每构建生成的 `guard_params.h` 构建；模板与游戏私有 host 都走同一套 native/Java 源码。
+- 共享引导校验层在 `bootstrap-shared/src/com/starry/magic/guard/`：`GuardEd25519`（纯 Java Ed25519 验签，RFC 8032 自检）、`GuardBoot`（读取 `assets/starry_guard_pin.json`、校验 XGYX 条目、Ed25519 CoreManifest、menu/hook/guard 哈希与宿主签名证书）。引导加载器在加载任何 hook/menu 前调用 `GuardBoot.verifyAndParse`，校验失败只记 `payload denied` 并停止加载（不崩溃游戏）。
+- 每构建自动生成新 `guard_seed` → 新 `CoreBuildId` / `watermark` / `params_variant` / 12 层顺序 / 标签 XOR 掩码 / 随机 JNI 内部符号名；`CoreManifest`（schema 2）在产物生成后签发，覆盖 `menu.apk`（`template_hash`）、`libstarryguard.so`（`guard_hash`）、hook（`hook_hash`）、文件大小与 `host_certs`。`starry_guard_pin.json` 随受 APK v1/v2/v3 签名保护的 `assets/` 条目注入。
+- 运行时：`GuardNative` 由 `JNI_OnLoad` + `RegisterNatives` 绑定（不再暴露 `Java_...` 导出），协议标签以构建级 XOR 密文存放并在运行时解码；缓存 v2 使用 seed 派生的 12 层随机顺序变换 + HMAC-SHA256-CTR/Encrypt-then-MAC；`entitlement / terms / account / 公告已读` 存 `files/guard/*.bin`，旧明文 prefs 只清不读。
+- 设备绑定：SSAID 可用时每次启动重新计算 `device_id`；API 23+ 用 AndroidKeyStore 非导出 AES-GCM 密钥包装 `install_seed`（旧明文自动迁移，低版本/Keystore 异常回退私有明文并记日志）。
+- 明确边界（不虚标）：seed 内嵌于 .so 可被逆向提取，`host_cert` 由客户端上报，没有 Play Integrity/硬件远程证明；不实现 OLLVM 级控制流平坦化，不宣称指令级偏移随机；`nativeSelfTest` 的层顺序/缓存/标签/Ed25519 自检失败会令 Guard 不可用。详细架构与限制见 `MENU_DEFENSE_PLAN.md`。
 
-### 一键打包（自动登记到后台「防御风控」）
+### 密钥与令牌（均不入库，必须妥善备份）
+
+- 核心签名私钥：`../01_tools/menu_core_ed25519.key`；公钥：`guard/core_public_key.json`（同时写入 `GUARD_CORE_PUBKEY` 与引导校验层常量）
+- 构建登记令牌：`../01_tools/guard_build_token.txt`（或环境变量 `GUARD_BUILD_TOKEN`）
+- 构建登记地址：`https://auth.xgmfyx.cn/v1/admin/native-menu/guard-builds/register`
+- 当前 release APK 签名证书 SHA-256：`83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d`；换签名证书打包时在游戏脚本/构建参数传入新证书摘要。
+
+### 模板宿主一键打包（自动签名 + 自动登记）
 
 ```powershell
 cd E:\nixiang\mod-menu
 python tools\build_guard_release.py --version 1.0.0 --games starry_self
 ```
 
-执行顺序：`guard_build.py new` 生成新随机 seed / CoreBuildId / 水印 / 核心清单 → `gradlew :app:assembleRelease --offline` 构建 → `register_guard_build.py` 自动登记后台。每次打包生成一条新的核心构建记录；旧构建默认保持启用，需要时到后台「防御风控 → 核心构建」手动撤销。
+执行顺序：`guard_build.py prepare` 生成新 seed/header/state → `gradlew :app:assembleRelease --offline`（先清 `app/.cxx` 强制重编 native）→ 提取 guard.so → `guard_build.py finalize --template-only` 签发 schema 2 清单并自动登记。可选参数：`--games gameA,gameB`、`--host-cert-sha256 <64hex>`、`--dry-run`、`--skip-register`（仅开发，产物不可作正式包）、`--online`。
 
-可选参数：`--games gameA,gameB` 指定适配游戏；`--host-cert-sha256 <64位hex>` 指定宿主证书；`--dry-run` 只打印步骤；`--skip-register` 只构建不登记；`--skip-build` 只生成并登记；`--online` 允许 Gradle 在线解析。
+### 游戏私有工程接入（模板统一负责，后续游戏复用同一流程）
 
-### 分步命令（排障/CI 用）
+每个游戏只保留自己的目录/catalog/overlay/hook/薄包装脚本；构建时由 `build_payload.sh` 调用模板工具：
+
+1. `python <repo>/mod-menu/tools/guard_build.py prepare --game-dir <私有工程> ... --header <host/src/main/cpp/guard_params.h> --state <build/guard/state.json>`：每次打包重新生成 seed/header；同步模板通用 host Java 与 `guard.cpp` 后清 `host/.cxx`、`host/build` 再 Gradle 构建并编译 hook。
+2. `pack_guard_payload.py`（`04_scripts/{游戏}/pipeline.json` 的 `pack_payload`）：调用共享 `xgyx_tool.py pack` + `guard_build.py finalize`（schema 2 签名、写 `starry_guard_pin.json`、自动登记；默认登记失败即失败）。
+3. `build_bootstrap.sh`：编译游戏 bootstrap + `mod-menu/bootstrap-shared/src` 共享校验类。
+4. `merge_apk_<game>.py --pin <starry_guard_pin.json>`：把 pin 注入 `assets/` 后签名、插入 XGYX；`assemble_<game>.sh` 末尾执行 `guard_build.py verify --apk <final> --game-dir <私有工程> --release`（校验 manifest 签名、条目哈希、宿主证书、apksigner v1/v2/v3、后台登记标记）。
+
+私有脚本不再各自维护 `guard_build_*.py` 或 `xgyx_tool.py` 副本。新游戏只需复制模板 `bootstrap` 调用 `GuardBoot.verifyAndParse`，并在自身流水线填入 game_id/package/hook 名/宿主证书。
+
+### 排障/初始化
 
 ```powershell
-python tools\guard_build.py new --version 1.0.0 --games starry_self --host-cert-sha256 83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d
-$env:ANDROID_HOME='C:\Users\Administrator\AppData\Local\Android\Sdk'
-.\gradlew.bat :app:assembleRelease --offline
-python tools\register_guard_build.py --url https://auth.xgmfyx.cn --token <构建令牌>
+python tools\guard_build.py --init-key      # 生成/读取核心签名私钥并写 guard/core_public_key.json
+python tools\guard_build.py verify --apk <final.apk> --game-dir <私有工程> --release --apksigner <apksigner>
 ```
 
-### 新机器初始化
-
-```powershell
-python tools\guard_build.py --init-key   # 生成核心签名私钥并输出公钥；公钥需配置到后台 GUARD_CORE_PUBLIC_KEY
-```
-
-- 防御方案与后台控制说明见 `MENU_DEFENSE_PLAN.md`；后台管理入口为「防御风控」Tab（页内二级 Tab：核心构建 / 拦截与事件）。
-- 后台撤销核心构建或拦截请求后，客户端收到 403 校验拒绝会把当前菜单全部功能置为「禁止使用」并保持到下次联网恢复。
+- 后台管理入口为「防御风控」Tab（核心构建 / 拦截与事件）；打包自动登记新 CoreBuild，后台不再需要人工登记。生产须保持 `guard.mode=enforce`；后台撤销核心构建或拦截请求后，客户端收到 403 校验拒绝会把当前菜单全部功能置为「禁止使用」并保持到下次联网恢复。
 
 ## 自绘与交互
 

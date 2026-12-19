@@ -22,7 +22,8 @@ D8_BOOT="$GYZW/build/bootstrap/classes5.dex"
 PAYLOAD="$GYZW/build/payload/menu.apk"
 GUARD_SO="$GYZW/build/payload/libstarryguard.so"
 CARGO="$GYZW/build/payload/cargo.bin"
-for f in "$BASE" "$D8_BOOT" "$PAYLOAD" "$GUARD_SO" "$CARGO"; do
+PIN="$GYZW/build/payload/starry_guard_pin.json"
+for f in "$BASE" "$D8_BOOT" "$PAYLOAD" "$GUARD_SO" "$CARGO" "$PIN"; do
   [ -f "$f" ] || { echo "ERROR: missing $f" >&2; exit 1; }
 done
 GOT="$(md5 -q "$BASE")"
@@ -92,7 +93,7 @@ PY
 echo "[4/7] merge APK"
 "$PY" "$GYZW/scripts/merge_apk_gyzw.py" --base "$BASE" --manifest "$WORK/work/AndroidManifest.xml" \
   --classes3 "$WORK/work/classes3.patched.dex" --classes4 "$WORK/work/classes4.patched.dex" \
-  --classes5 "$D8_BOOT" --guard-so "$GUARD_SO" --out "$UNSIGNED"
+  --classes5 "$D8_BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
 echo "[5/7] zipalign + sign"
 "$NIXIANG_ZIPALIGN" -f -p 4 "$UNSIGNED" "$WORK/work/aligned.apk"
 rm -f "$SIGNED" "$FINAL" "$FINAL.idsig"
@@ -101,10 +102,11 @@ rm -f "$SIGNED" "$FINAL" "$FINAL.idsig"
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
   --out "$SIGNED" "$WORK/work/aligned.apk"
 echo "[6/7] insert XGYX"
-"$PY" "$GYZW/scripts/xgyx_tool.py" insert --in "$SIGNED" --out "$FINAL" --id XGYX --value "$CARGO"
+"$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" insert --in "$SIGNED" --out "$FINAL" --id XGYX --value "$CARGO"
 echo "[7/7] verify"
 "$NIXIANG_APKSIGNER" verify --verbose --print-certs "$FINAL" | sed -n "1,12p"
-"$PY" "$GYZW/scripts/xgyx_tool.py" verify "$FINAL" --id XGYX
+"$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" verify "$FINAL" --id XGYX
+"$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$GYZW" --game-id gyzw --package "$PKG" --release --apksigner "$NIXIANG_APKSIGNER"
 "$PY" - "$BASE" "$FINAL" "$PKG" <<'PY'
 import sys, zipfile, hashlib
 base, final, pkg = sys.argv[1], sys.argv[2], sys.argv[3]

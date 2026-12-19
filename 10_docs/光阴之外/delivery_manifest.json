@@ -1,14 +1,13 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-12-18T19:35:40+00:00",
+  "generated_at": "2026-12-19T10:33:51+00:00",
   "game": "光阴之外",
   "version": "1.0.5",
   "package": "com.shbq.gyzw.ppyx",
   "pipeline_state": "04_scripts/光阴之外/pipeline.json",
   "pipeline_status": {
     "check_apk": "done",
-    "guard_core": "done",
     "build_bootstrap": "done",
     "build_payload": "done",
     "pack_payload": "done",
@@ -17,59 +16,41 @@
     "install": "done",
     "archive": "done"
   },
-  "source_commit": "fcdbb2767249b583a1528c53d7ce976119be92c4",
-  "source_tree": "c60831f4044245979d8aa89c510fad4191fcae0b",
+  "source_commit": "71f81d0362036065c54a7b2b3f5522a4b8ed6fda",
+  "source_tree": "f31702afde3f6ae2b604e86e47e6501dc20d8887",
   "apk": {
     "path": "08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk",
     "available": true,
-    "size": 587036173,
-    "md5": "7525ca4e67da0a6ec1133bc2490db4d9",
-    "sha256": "22268787843dc72f40d365dcde3e89d6ec5213518dd93b976e8a88c44ab78743"
+    "size": 587047699,
+    "md5": "2de8ea12b1771b1f5b97f8b43ef28c5b",
+    "sha256": "2508a556039583fb12d6fbbe833fd89466e230606b4dc9d0a74f818a30233b45"
   },
   "artifacts": [
     {
-      "stage": "guard_core",
-      "path": "mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json",
-      "recorded_md5": "7dffc4b08574f204748f78bfbc9c2077",
-      "available": true,
-      "current_md5": "7dffc4b08574f204748f78bfbc9c2077",
-      "current_sha256": "e5c6ac7d4d4f8ca59908feb91653643acf991b373017fe51b3420a40ecf85ffd",
-      "matches_recorded_md5": true
-    },
-    {
-      "stage": "guard_core",
-      "path": "mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h",
-      "recorded_md5": "d83f16a49c9d24b7d36c289a561cef3b",
-      "available": true,
-      "current_md5": "d83f16a49c9d24b7d36c289a561cef3b",
-      "current_sha256": "676c59f17aa87b10ae8bd926a99858b69a67644e1e81f5e8c9fd3542a7030f43",
-      "matches_recorded_md5": true
-    },
-    {
       "stage": "build_bootstrap",
       "path": "mod-menu/mod-menu-games/gyzw/build/bootstrap/classes5.dex",
-      "recorded_md5": "98bac691dfd3c940b43161c8b39f9532",
+      "recorded_md5": "578b271f73e70554ef6c2e1a2a89bc8a",
       "available": true,
-      "current_md5": "98bac691dfd3c940b43161c8b39f9532",
-      "current_sha256": "4cbe3e885b900e209e32a5c523dc0d18c6cc84270d6ae7c9a01b8231abcdbc94",
+      "current_md5": "578b271f73e70554ef6c2e1a2a89bc8a",
+      "current_sha256": "6b18e2f2ad834d323c27b710c2997d1a96585505d63808e9301e05691f1d7bf0",
       "matches_recorded_md5": true
     },
     {
       "stage": "build_payload",
       "path": "mod-menu/mod-menu-games/gyzw/build/payload/menu.apk",
-      "recorded_md5": "5797de574a952f5bdb2581f6af2a7367",
+      "recorded_md5": "333e9783ec8d3f83027a7262c9b32f8f",
       "available": true,
-      "current_md5": "5797de574a952f5bdb2581f6af2a7367",
-      "current_sha256": "e5047d7b9b81732b4feb63b2916128a95e05c69258f8c68d236a6b6abb5ba045",
+      "current_md5": "333e9783ec8d3f83027a7262c9b32f8f",
+      "current_sha256": "24777530d0de56fb5eba3709bfe426430e526632bee01ef38a28df00965fb6bd",
       "matches_recorded_md5": true
     },
     {
       "stage": "build_payload",
       "path": "mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so",
-      "recorded_md5": "26e4f4761e9cf7d30a064009f301242b",
+      "recorded_md5": "5b5e8a2868acd78dd464e8ba679123db",
       "available": true,
-      "current_md5": "26e4f4761e9cf7d30a064009f301242b",
-      "current_sha256": "87da8018baec5c31ab2bb2e575f2914122bf0f9e7e9e9c901193eb6350621307",
+      "current_md5": "5b5e8a2868acd78dd464e8ba679123db",
+      "current_sha256": "bb788d907754983fe930093e9fb3b89faa3c31e61155cef558bcc83277a4b7f1",
       "matches_recorded_md5": true
     },
     {
@@ -82,21 +63,66 @@
       "matches_recorded_md5": true
     },
     {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/guard/state.json",
+      "recorded_md5": "2b9a59b9b650543ef5989be905f63e0d",
+      "available": true,
+      "current_md5": "2b9a59b9b650543ef5989be905f63e0d",
+      "current_sha256": "8a267ed97d1677df0911920aab0b29ce7d46363e2ab327a77c026bee987a68c3",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h",
+      "recorded_md5": "0007f6547025406f102db74d02de4627",
+      "available": true,
+      "current_md5": "0007f6547025406f102db74d02de4627",
+      "current_sha256": "b830972d8f5bbf10b0cb6b8a1d1ff257c7670f1fd8cb0693be562e56edcfd16b",
+      "matches_recorded_md5": true
+    },
+    {
       "stage": "pack_payload",
       "path": "mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin",
-      "recorded_md5": "a3c208f321626f327a40deae41e90e12",
+      "recorded_md5": "82fbf6e249d28b8b8335c6131ffb1ba9",
       "available": true,
-      "current_md5": "a3c208f321626f327a40deae41e90e12",
-      "current_sha256": "1e5387a365c650419a22869bd486ca1cd53b5be3f66a48584426cf5a48bd8bae",
+      "current_md5": "82fbf6e249d28b8b8335c6131ffb1ba9",
+      "current_sha256": "dd6324a1a8ab0449d57ffa511e3875679f518e19d9be69c71861c60ea38abe93",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "pack_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/payload/starry_guard_pin.json",
+      "recorded_md5": "14d300ee149ffe0c398a7e984acbc10d",
+      "available": true,
+      "current_md5": "14d300ee149ffe0c398a7e984acbc10d",
+      "current_sha256": "d9e545c885da834780122a0b94b433c93ff630ac8655c323199c979d703518d7",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "pack_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json",
+      "recorded_md5": "6e3a143c6685695e42c3d431e21ce2b4",
+      "available": true,
+      "current_md5": "6e3a143c6685695e42c3d431e21ce2b4",
+      "current_sha256": "5a2863fcd75fb8a7c67ffa67d97f6dfb3d9a893e12c9fa23c02f49ed5310b2f5",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "pack_payload",
+      "path": "mod-menu/mod-menu-games/gyzw/build/guard/registered.json",
+      "recorded_md5": "f66019ae2a9e89c95b30ab2b1c2cafce",
+      "available": true,
+      "current_md5": "f66019ae2a9e89c95b30ab2b1c2cafce",
+      "current_sha256": "be24b0bbe20d1719dbe5fcdaa9d55d0b53844a384a09ea7f19c2863e03908c06",
       "matches_recorded_md5": true
     },
     {
       "stage": "assemble",
       "path": "08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk",
-      "recorded_md5": "7525ca4e67da0a6ec1133bc2490db4d9",
+      "recorded_md5": "2de8ea12b1771b1f5b97f8b43ef28c5b",
       "available": true,
-      "current_md5": "7525ca4e67da0a6ec1133bc2490db4d9",
-      "current_sha256": "22268787843dc72f40d365dcde3e89d6ec5213518dd93b976e8a88c44ab78743",
+      "current_md5": "2de8ea12b1771b1f5b97f8b43ef28c5b",
+      "current_sha256": "2508a556039583fb12d6fbbe833fd89466e230606b4dc9d0a74f818a30233b45",
       "matches_recorded_md5": true
     },
     {

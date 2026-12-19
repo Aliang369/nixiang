@@ -200,6 +200,40 @@ def record_event(db: Session, event_type: str, reason: str = "", detail: str = "
             pass
 
 
+def _validate_schema2_manifest(manifest: dict) -> None:
+    if manifest.get("schema") != 2:
+        return
+    def _hex64(value) -> bool:
+        s = str(value or "").strip().lower()
+        return len(s) == 64 and all(c in "0123456789abcdef" for c in s)
+    for key in ("template_hash", "guard_hash"):
+        if not _hex64(manifest.get(key)):
+            raise ValueError("schema 2 清单缺少合法的 %s" % key)
+    if "hook_hash" in manifest and not _hex64(manifest.get("hook_hash")):
+        raise ValueError("schema 2 清单 hook_hash 必须是 64 位 hex")
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict) or not artifacts:
+        raise ValueError("schema 2 清单缺少 artifacts")
+    mapping = {"menu.apk": "template_hash", "hook": "hook_hash", "guard.so": "guard_hash"}
+    for key, art in artifacts.items():
+        if not isinstance(art, dict):
+            raise ValueError("artifacts.%s 必须是对象" % key)
+        size = art.get("size")
+        sha = str(art.get("sha256") or "").strip().lower()
+        if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+            raise ValueError("artifacts.%s.size 必须为正整数" % key)
+        if not _hex64(sha):
+            raise ValueError("artifacts.%s.sha256 必须是 64 位 hex" % key)
+        field = mapping.get(str(key))
+        if field and manifest.get(field) != sha:
+            raise ValueError("artifacts.%s.sha256 与 %s 不一致" % (key, field))
+    if "hook_hash" in manifest and "hook" not in artifacts:
+        raise ValueError("schema 2 清单缺 artifacts.hook")
+    games = manifest.get("games")
+    if not isinstance(games, list) or not games:
+        raise ValueError("schema 2 清单缺少 games")
+
+
 def verify_core_manifest(manifest: dict, signature_hex: str) -> bool:
     pub = _load_core_public_key()
     if pub is None:
@@ -241,6 +275,7 @@ def register_core_build(db: Session, payload: dict, registered_by: str = "", ip:
     for hc in host_certs:
         if not isinstance(hc, str) or len(hc.strip()) != 64 or any(c not in "0123456789abcdef" for c in hc.strip().lower()):
             raise ValueError("host_certs 必须是 64 位 hex 证书 SHA-256")
+    _validate_schema2_manifest(manifest)
     if not verify_core_manifest(manifest, signature):
         raise ValueError("核心清单 Ed25519 验签失败")
     existing = db.query(MenuCoreBuild).filter(MenuCoreBuild.core_build_id == core_build_id).first()

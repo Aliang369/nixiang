@@ -1,4 +1,5 @@
-// Starry Guard native core: SHA-256/HMAC primitives, 12-layer cache codec, handshake/request signing.
+// Starry Guard native core v2: SHA-256/HMAC primitives, randomized 12-layer cache codec,
+// handshake/request signing, string-obfuscated labels, RegisterNatives-only JNI surface.
 #include <jni.h>
 #include <android/log.h>
 #include <array>
@@ -20,7 +21,6 @@ namespace {
 typedef std::array<uint8_t, 32> Hash32;
 typedef std::array<uint8_t, 16> Nonce16;
 
-// ---------------- SHA-256 ----------------
 const uint32_t K256[64] = {
     0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
     0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
@@ -100,16 +100,24 @@ bool from_hex(const std::string& s, std::vector<uint8_t>& out) {
     for (size_t i = 0; i < s.size(); i += 2) { int hi = val(s[i]), lo = val(s[i+1]); if (hi < 0 || lo < 0) return false; out.push_back(uint8_t((hi << 4) | lo)); }
     return true;
 }
-bool hex_to_hash32(const std::string& s, Hash32& out) {
-    std::vector<uint8_t> b; if (!from_hex(s, b) || b.size() != 32) return false;
-    memcpy(out.data(), b.data(), 32); return true;
+
+enum LabelId {
+    L_CORE_KEY = 0, L_SBOX = 1, L_ROUND = 2, L_DEVICE = 3, L_CACHE_KEY = 4,
+    L_CACHE = 5, L_MAGIC = 6, L_PROOF = 7, L_SESSION = 8, L_ENC = 9, L_MAC = 10, L_RESP = 11
+};
+std::string label(int idx) {
+    const GuardEncLabel& e = GUARD_LABELS[idx];
+    std::string s(e.len, '\0');
+    for (unsigned int i = 0; i < e.len; ++i) s[i] = char(e.data[i] ^ GUARD_LABEL_MASK[i & 31]);
+    return s;
 }
 
 inline uint8_t rotl8(uint8_t x, int n) { n &= 7; return n ? uint8_t((x << n) | (x >> (8 - n))) : x; }
 inline uint8_t rotr8(uint8_t x, int n) { n &= 7; return n ? uint8_t((x >> n) | (x << (8 - n))) : x; }
 
 std::vector<uint8_t> stream_xor(const Hash32& key, const uint8_t nonce[16], const std::vector<uint8_t>& data) {
-    std::vector<uint8_t> pre(4 + 16); memcpy(pre.data(), "enc|", 4); memcpy(pre.data() + 4, nonce, 16);
+    std::string enc = label(L_ENC);
+    std::vector<uint8_t> pre(enc.begin(), enc.end()); pre.insert(pre.end(), nonce, nonce + 16);
     Hash32 stream_key = hmac(key, pre);
     std::vector<uint8_t> out(data.size());
     for (size_t off = 0; off < data.size(); off += 32) {
@@ -123,16 +131,22 @@ std::vector<uint8_t> stream_xor(const Hash32& key, const uint8_t nonce[16], cons
 }
 
 Hash32 payload_tag(const Hash32& key, const std::string& scope, const uint8_t nonce[16], const std::vector<uint8_t>& ct) {
-    std::vector<uint8_t> mk(4 + 16); memcpy(mk.data(), "mac|", 4); memcpy(mk.data() + 4, nonce, 16);
+    std::string mac = label(L_MAC);
+    std::vector<uint8_t> mk(mac.begin(), mac.end()); mk.insert(mk.end(), nonce, nonce + 16);
     Hash32 mac_key = hmac(key, mk);
     std::vector<uint8_t> msg(scope.begin(), scope.end()); msg.push_back('|'); msg.insert(msg.end(), nonce, nonce + 16); msg.insert(msg.end(), ct.begin(), ct.end());
     return hmac(mac_key, msg);
 }
 
-Hash32 verify_key_from_seed() {
+Hash32 seed_xor() {
     uint8_t seed[32]; for (int i = 0; i < 32; ++i) seed[i] = uint8_t(GUARD_SEED_A[i] ^ GUARD_SEED_B[i]);
-    const char* label = "guard-core-build-key-v1";
-    return hmac_sha256(seed, 32, reinterpret_cast<const uint8_t*>(label), strlen(label));
+    Hash32 out; memcpy(out.data(), seed, 32); return out;
+}
+
+Hash32 verify_key_from_seed() {
+    Hash32 seed = seed_xor();
+    std::string core = label(L_CORE_KEY);
+    return hmac_sha256(seed.data(), 32, reinterpret_cast<const uint8_t*>(core.data()), core.size());
 }
 
 void random_bytes(uint8_t* out, size_t n) {
@@ -142,14 +156,14 @@ void random_bytes(uint8_t* out, size_t n) {
     for (size_t i = 0; i < n; ++i) { x = x * 6364136223846793005ULL + 1442695040888963407ULL; out[i] = uint8_t(x >> 33); }
 }
 
-// ---------------- 12-layer cache codec ----------------
 struct Sbox { uint8_t fwd[256]; uint8_t inv[256]; };
 
 Sbox make_sbox(const Hash32& vk) {
     Sbox sb{}; for (int i = 0; i < 256; ++i) sb.fwd[i] = uint8_t(i);
     uint8_t stream[256];
+    std::string base = label(L_SBOX);
     for (int b = 0; b < 256; b += 32) {
-        std::string msg = "guard-sbox-v1|" + std::to_string(b);
+        std::string msg = base + std::to_string(b);
         Hash32 h = hmac(vk, msg); memcpy(stream + b, h.data(), 32);
     }
     for (int i = 255; i > 0; --i) { int j = stream[i] % (i + 1); std::swap(sb.fwd[i], sb.fwd[j]); }
@@ -158,81 +172,94 @@ Sbox make_sbox(const Hash32& vk) {
 }
 
 void round_keys(const Hash32& vk, const uint8_t nonce[16], uint8_t keys[12][32], uint8_t shifts[12]) {
+    std::string base = label(L_ROUND);
     for (int r = 0; r < 12; ++r) {
         std::vector<uint8_t> msg;
-        const char* label = "guard-round-v1|";
-        msg.insert(msg.end(), label, label + strlen(label)); msg.push_back(uint8_t(r)); msg.push_back('|'); msg.insert(msg.end(), nonce, nonce + 16);
+        msg.insert(msg.end(), base.begin(), base.end());
+        msg.push_back(uint8_t(r)); msg.push_back('|'); msg.insert(msg.end(), nonce, nonce + 16);
         Hash32 h = hmac(vk, msg); memcpy(keys[r], h.data(), 32);
         shifts[r] = uint8_t(1 + ((h[0] ^ h[7] ^ r) % 7));
     }
 }
 
+void indep_reverse(std::vector<uint8_t>& d) { if (!d.empty()) std::reverse(d.begin(), d.end()); }
+
+void layer_fwd(int t, std::vector<uint8_t>& d, const Sbox& sb, const uint8_t keys[12][32], const uint8_t shifts[12]) {
+    if (d.empty()) return;
+    uint8_t sh = shifts[t]; const uint8_t* k = keys[t];
+    switch (t) {
+        case 0: for (auto& b : d) b = sb.fwd[b]; break;
+        case 1: indep_reverse(d); break;
+        case 2: std::rotate(d.begin(), d.begin() + 1, d.end()); break;
+        case 3: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16]; d[i] = rotl8(uint8_t(d[i] ^ k1), sh); } break;
+        case 4: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16], k2 = k[16 + (i % 16)]; d[i] = uint8_t(rotr8(uint8_t(d[i] + k2), sh) ^ k1); } break;
+        case 5: for (size_t i = 0; i < d.size(); ++i) d[i] = uint8_t(d[i] ^ k[i % 16]); break;
+        case 6: for (size_t i = 0; i < d.size(); ++i) { uint8_t b = d[i]; uint8_t k2 = k[16 + (i % 16)]; d[i] = uint8_t(uint8_t((b << 4) | (b >> 4)) ^ k2); } break;
+        case 7: std::rotate(d.begin(), d.end() - 1, d.end()); break;
+        case 8: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16], k2 = k[16 + (i % 16)]; d[i] = uint8_t(rotl8(uint8_t(d[i] + k1), sh) ^ k2); } break;
+        case 9: for (size_t i = 0; i < d.size(); ++i) d[i] = uint8_t(d[i] ^ k[i % 16] ^ uint8_t(i & 0xff)); break;
+        case 10: indep_reverse(d); for (size_t i = 0; i < d.size(); ++i) d[i] = uint8_t(d[i] ^ k[i % 16]); break;
+        default: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16], k2 = k[16 + (i % 16)]; d[i] = uint8_t(rotl8(uint8_t(d[i] ^ k2), sh) + k1); } break;
+    }
+}
+
+void layer_inv(int t, std::vector<uint8_t>& d, const Sbox& sb, const uint8_t keys[12][32], const uint8_t shifts[12]) {
+    if (d.empty()) return;
+    uint8_t sh = shifts[t]; const uint8_t* k = keys[t];
+    switch (t) {
+        case 0: for (auto& b : d) b = sb.inv[b]; break;
+        case 1: indep_reverse(d); break;
+        case 2: std::rotate(d.begin(), d.end() - 1, d.end()); break;
+        case 3: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16]; d[i] = uint8_t(rotr8(d[i], sh) ^ k1); } break;
+        case 4: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16], k2 = k[16 + (i % 16)]; d[i] = uint8_t(uint8_t(rotl8(uint8_t(d[i] ^ k1), sh)) - k2); } break;
+        case 5: for (size_t i = 0; i < d.size(); ++i) d[i] = uint8_t(d[i] ^ k[i % 16]); break;
+        case 6: for (size_t i = 0; i < d.size(); ++i) { uint8_t b = uint8_t(d[i] ^ k[16 + (i % 16)]); d[i] = uint8_t((b << 4) | (b >> 4)); } break;
+        case 7: std::rotate(d.begin(), d.begin() + 1, d.end()); break;
+        case 8: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16], k2 = k[16 + (i % 16)]; d[i] = uint8_t(uint8_t(rotr8(uint8_t(d[i] ^ k2), sh)) - k1); } break;
+        case 9: for (size_t i = 0; i < d.size(); ++i) d[i] = uint8_t(d[i] ^ k[i % 16] ^ uint8_t(i & 0xff)); break;
+        case 10: for (size_t i = 0; i < d.size(); ++i) d[i] = uint8_t(d[i] ^ k[i % 16]); indep_reverse(d); break;
+        default: for (size_t i = 0; i < d.size(); ++i) { uint8_t k1 = k[i % 16], k2 = k[16 + (i % 16)]; d[i] = uint8_t(uint8_t(rotr8(uint8_t(d[i] - k1), sh)) ^ k2); } break;
+    }
+}
+
 void forward_layers(std::vector<uint8_t>& data, const Hash32& vk, const uint8_t nonce[16]) {
     Sbox sb = make_sbox(vk);
-    for (auto& b : data) b = sb.fwd[b];
     uint8_t keys[12][32]; uint8_t shifts[12]; round_keys(vk, nonce, keys, shifts);
-    for (int r = 0; r < 12; ++r) {
-        if (data.empty()) break;
-        for (size_t i = 0; i < data.size(); ++i) {
-            uint8_t k1 = keys[r][i % 16], k2 = keys[r][16 + (i % 16)];
-            uint8_t b = uint8_t(data[i] ^ k1);
-            b = rotl8(b, shifts[r]);
-            b = uint8_t(b + k2);
-            data[i] = b;
-        }
-        if (r % 2 == 0) std::reverse(data.begin(), data.end());
-        else std::rotate(data.begin(), data.begin() + 1, data.end());
-    }
+    for (int p = 0; p < 12; ++p) layer_fwd(GUARD_LAYER_ORDER[p], data, sb, keys, shifts);
 }
 
 void inverse_layers(std::vector<uint8_t>& data, const Hash32& vk, const uint8_t nonce[16]) {
     Sbox sb = make_sbox(vk);
     uint8_t keys[12][32]; uint8_t shifts[12]; round_keys(vk, nonce, keys, shifts);
-    for (int r = 11; r >= 0; --r) {
-        if (data.empty()) break;
-        if (r % 2 == 0) std::reverse(data.begin(), data.end());
-        else std::rotate(data.begin(), data.end() - 1, data.end());
-        for (size_t i = 0; i < data.size(); ++i) {
-            uint8_t k1 = keys[r][i % 16], k2 = keys[r][16 + (i % 16)];
-            uint8_t b = uint8_t(data[i] - k2);
-            b = rotr8(b, shifts[r]);
-            b = uint8_t(b ^ k1);
-            data[i] = b;
-        }
-    }
-    for (auto& b : data) b = sb.inv[b];
+    for (int p = 11; p >= 0; --p) layer_inv(GUARD_LAYER_ORDER[p], data, sb, keys, shifts);
 }
-
-const uint8_t CACHE_VERSION = 1;
 
 std::vector<uint8_t> cache_encrypt(const std::string& scope, const std::vector<uint8_t>& plain,
                                    const std::string& device_id, const std::string& install_hex) {
-    uint8_t seed[32]; for (int i = 0; i < 32; ++i) seed[i] = uint8_t(GUARD_SEED_A[i] ^ GUARD_SEED_B[i]);
+    Hash32 seed = seed_xor();
     Hash32 vk = verify_key_from_seed();
     uint8_t nonce[16]; random_bytes(nonce, 16);
-    std::vector<uint8_t> dev_msg;
-    { std::string s = "guard-device-v1|" + device_id + "|" + install_hex; dev_msg.assign(s.begin(), s.end()); }
-    Hash32 device_key = hmac(vk, dev_msg);
+    std::string dev = label(L_DEVICE) + device_id + "|" + install_hex;
+    Hash32 device_key = hmac(vk, dev);
     std::string nonce_hex = to_hex(nonce, 16);
-    Hash32 cache_key = hmac(device_key, "guard-cache-key-v1|" + scope + "|" + nonce_hex);
+    Hash32 cache_key = hmac(device_key, label(L_CACHE_KEY) + scope + "|" + nonce_hex);
     std::vector<uint8_t> ct = stream_xor(cache_key, nonce, plain);
-    std::vector<uint8_t> mac_msg;
-    {
-        std::string s = "guard-cache-v1|" + scope + "|" + std::string(GUARD_CORE_BUILD_ID) + "|" + nonce_hex + "|";
-        mac_msg.assign(s.begin(), s.end()); mac_msg.insert(mac_msg.end(), ct.begin(), ct.end());
-    }
-    std::vector<uint8_t> mk(4 + 16); memcpy(mk.data(), "mac|", 4); memcpy(mk.data() + 4, nonce, 16);
+    std::string cm = label(L_CACHE) + scope + "|" + std::string(GUARD_CORE_BUILD_ID) + "|" + nonce_hex + "|";
+    std::vector<uint8_t> mac_msg(cm.begin(), cm.end()); mac_msg.insert(mac_msg.end(), ct.begin(), ct.end());
+    std::string mac = label(L_MAC);
+    std::vector<uint8_t> mk(mac.begin(), mac.end()); mk.insert(mk.end(), nonce, nonce + 16);
     Hash32 mac_key = hmac(cache_key, mk);
     Hash32 tag = hmac(mac_key, mac_msg);
     std::vector<uint8_t> payload = ct; payload.insert(payload.end(), tag.begin(), tag.end());
     forward_layers(payload, vk, nonce);
-    Hash32 magic_hash = hmac_sha256(seed, 32, reinterpret_cast<const uint8_t*>("guard-magic-v1"), 14);
+    std::string magic_s = label(L_MAGIC);
+    Hash32 magic_hash = hmac_sha256(seed.data(), 32, reinterpret_cast<const uint8_t*>(magic_s.data()), magic_s.size());
     std::vector<uint8_t> out; out.resize(32 + payload.size());
     memcpy(out.data(), magic_hash.data(), 4);
-    out[4] = CACHE_VERSION;
+    out[4] = GUARD_CACHE_VERSION;
     out[5] = uint8_t(0xA7 ^ (GUARD_PARAMS_VARIANT & 0x7F));
     out[6] = uint8_t(GUARD_WM_TAG[0] ^ nonce[0]);
-    out[7] = uint8_t(GUARD_PARAMS_VARIANT & 0xFF);
+    out[7] = uint8_t((GUARD_PARAMS_VARIANT & 0xFF) ^ GUARD_ORDER_CHECK);
     memcpy(out.data() + 8, nonce, 16);
     uint32_t plen = uint32_t(payload.size());
     out[24] = uint8_t(plen >> 24); out[25] = uint8_t(plen >> 16); out[26] = uint8_t(plen >> 8); out[27] = uint8_t(plen);
@@ -247,28 +274,31 @@ std::vector<uint8_t> cache_encrypt(const std::string& scope, const std::vector<u
 bool cache_decrypt(const std::string& scope, const std::vector<uint8_t>& blob,
                    const std::string& device_id, const std::string& install_hex, std::vector<uint8_t>& plain) {
     if (blob.size() < 32 + 32) return false;
-    uint8_t seed[32]; for (int i = 0; i < 32; ++i) seed[i] = uint8_t(GUARD_SEED_A[i] ^ GUARD_SEED_B[i]);
-    Hash32 magic_hash = hmac_sha256(seed, 32, reinterpret_cast<const uint8_t*>("guard-magic-v1"), 14);
+    Hash32 seed = seed_xor();
+    Hash32 vk = verify_key_from_seed();
+    std::string magic_s = label(L_MAGIC);
+    Hash32 magic_hash = hmac_sha256(seed.data(), 32, reinterpret_cast<const uint8_t*>(magic_s.data()), magic_s.size());
     if (memcmp(blob.data(), magic_hash.data(), 4) != 0) return false;
-    if (blob[4] != CACHE_VERSION) return false;
+    if (blob[4] != GUARD_CACHE_VERSION) return false;
     if (blob[5] != uint8_t(0xA7 ^ (GUARD_PARAMS_VARIANT & 0x7F))) return false;
+    if (blob[7] != uint8_t((GUARD_PARAMS_VARIANT & 0xFF) ^ GUARD_ORDER_CHECK)) return false;
     uint8_t nonce[16]; memcpy(nonce, blob.data() + 8, 16);
     if (blob[6] != uint8_t(GUARD_WM_TAG[0] ^ nonce[0])) return false;
     if (blob[28] != GUARD_WM_TAG[0] || blob[29] != GUARD_WM_TAG[1] || blob[30] != GUARD_WM_TAG[2] || blob[31] != GUARD_WM_TAG[3]) return false;
     uint32_t plen = (uint32_t(blob[24]) << 24) | (uint32_t(blob[25]) << 16) | (uint32_t(blob[26]) << 8) | blob[27];
     if (plen < 32 || size_t(32) + plen > blob.size()) return false;
     std::vector<uint8_t> payload(blob.begin() + 32, blob.begin() + 32 + plen);
-    Hash32 vk = verify_key_from_seed();
     inverse_layers(payload, vk, nonce);
     std::vector<uint8_t> ct(payload.begin(), payload.end() - 32);
     Hash32 tag; memcpy(tag.data(), payload.data() + payload.size() - 32, 32);
-    std::vector<uint8_t> dev_msg; { std::string s = "guard-device-v1|" + device_id + "|" + install_hex; dev_msg.assign(s.begin(), s.end()); }
-    Hash32 device_key = hmac(vk, dev_msg);
+    std::string dev = label(L_DEVICE) + device_id + "|" + install_hex;
+    Hash32 device_key = hmac(vk, dev);
     std::string nonce_hex = to_hex(nonce, 16);
-    Hash32 cache_key = hmac(device_key, "guard-cache-key-v1|" + scope + "|" + nonce_hex);
-    std::vector<uint8_t> mac_msg;
-    { std::string s = "guard-cache-v1|" + scope + "|" + std::string(GUARD_CORE_BUILD_ID) + "|" + nonce_hex + "|"; mac_msg.assign(s.begin(), s.end()); mac_msg.insert(mac_msg.end(), ct.begin(), ct.end()); }
-    std::vector<uint8_t> mk(4 + 16); memcpy(mk.data(), "mac|", 4); memcpy(mk.data() + 4, nonce, 16);
+    Hash32 cache_key = hmac(device_key, label(L_CACHE_KEY) + scope + "|" + nonce_hex);
+    std::string cm = label(L_CACHE) + scope + "|" + std::string(GUARD_CORE_BUILD_ID) + "|" + nonce_hex + "|";
+    std::vector<uint8_t> mac_msg(cm.begin(), cm.end()); mac_msg.insert(mac_msg.end(), ct.begin(), ct.end());
+    std::string mac = label(L_MAC);
+    std::vector<uint8_t> mk(mac.begin(), mac.end()); mk.insert(mk.end(), nonce, nonce + 16);
     Hash32 mac_key = hmac(cache_key, mk);
     Hash32 expected = hmac(mac_key, mac_msg);
     if (memcmp(expected.data(), tag.data(), 32) != 0) return false;
@@ -276,7 +306,6 @@ bool cache_decrypt(const std::string& scope, const std::vector<uint8_t>& blob,
     return true;
 }
 
-// ---------------- JNI helpers / session state ----------------
 std::string jstr(JNIEnv* env, jstring s) {
     if (!s) return "";
     const char* c = env->GetStringUTFChars(s, nullptr);
@@ -317,30 +346,19 @@ Hash32 compute_proof_session(const std::string& challenge, const std::string& se
                              const std::string& device_id, const std::string& install_id,
                              const std::string& host_cert, Hash32& session_out) {
     Hash32 vk = verify_key_from_seed();
-    std::string proof_msg = "guard-proof-v1|" + std::string(GUARD_CORE_BUILD_ID) + "|" + device_id + "|" + install_id + "|" + challenge + "|" + server_nonce + "|" + host_cert;
-    Hash32 proof = hmac(vk, proof_msg);
-    std::string sess_msg = "guard-session-v1|" + std::string(GUARD_CORE_BUILD_ID) + "|" + device_id + "|" + install_id + "|" + challenge + "|" + server_nonce + "|" + host_cert;
-    session_out = hmac(vk, sess_msg);
+    std::string pm = label(L_PROOF) + std::string(GUARD_CORE_BUILD_ID) + "|" + device_id + "|" + install_id + "|" + challenge + "|" + server_nonce + "|" + host_cert;
+    Hash32 proof = hmac(vk, pm);
+    std::string sm = label(L_SESSION) + std::string(GUARD_CORE_BUILD_ID) + "|" + device_id + "|" + install_id + "|" + challenge + "|" + server_nonce + "|" + host_cert;
+    session_out = hmac(vk, sm);
     return proof;
 }
 
-} // namespace
+// ---------------- JNI implementation (randomized static symbol names) ----------------
+jstring JNICALL GUARD_FN_CORE_BUILD_ID(JNIEnv* env, jclass) { return to_jstr(env, GUARD_CORE_BUILD_ID); }
+jstring JNICALL GUARD_FN_CORE_VERSION(JNIEnv* env, jclass) { return to_jstr(env, GUARD_CORE_VERSION); }
+jstring JNICALL GUARD_FN_WATERMARK(JNIEnv* env, jclass) { return to_jstr(env, GUARD_WATERMARK); }
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeCoreBuildId(JNIEnv* env, jclass) {
-    return to_jstr(env, GUARD_CORE_BUILD_ID);
-}
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeCoreVersion(JNIEnv* env, jclass) {
-    return to_jstr(env, GUARD_CORE_VERSION);
-}
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeWatermark(JNIEnv* env, jclass) {
-    return to_jstr(env, GUARD_WATERMARK);
-}
-
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeBeginHandshake(JNIEnv* env, jclass, jstring challenge, jstring serverNonce, jstring deviceId, jstring installId, jstring hostCert) {
+jstring JNICALL GUARD_FN_BEGIN_HANDSHAKE(JNIEnv* env, jclass, jstring challenge, jstring serverNonce, jstring deviceId, jstring installId, jstring hostCert) {
     std::string c = jstr(env, challenge), sn = jstr(env, serverNonce), dev = jstr(env, deviceId), inst = jstr(env, installId), hc = jstr(env, hostCert);
     Hash32 sess{};
     Hash32 proof = compute_proof_session(c, sn, dev, inst, hc, sess);
@@ -348,8 +366,7 @@ Java_com_starry_menu_host_guard_GuardNative_nativeBeginHandshake(JNIEnv* env, jc
     return to_jstr(env, to_hex(proof.data(), 32));
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeActivateSession(JNIEnv* env, jclass, jstring sessionId) {
+jboolean JNICALL GUARD_FN_ACTIVATE_SESSION(JNIEnv* env, jclass, jstring sessionId) {
     std::string sid = jstr(env, sessionId);
     std::lock_guard<std::mutex> lk(g_mu);
     if (!g_has_pending || sid.empty()) return JNI_FALSE;
@@ -359,8 +376,7 @@ Java_com_starry_menu_host_guard_GuardNative_nativeActivateSession(JNIEnv* env, j
     return JNI_TRUE;
 }
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeSignRequest(JNIEnv* env, jclass, jstring method, jstring path, jstring timestamp, jstring nonce, jstring bodySha, jstring deviceId) {
+jstring JNICALL GUARD_FN_SIGN_REQUEST(JNIEnv* env, jclass, jstring method, jstring path, jstring timestamp, jstring nonce, jstring bodySha, jstring deviceId) {
     std::string canonical = jstr(env, method) + "\n" + jstr(env, path) + "\n" + jstr(env, timestamp) + "\n" + jstr(env, nonce) + "\n" + jstr(env, bodySha) + "\n" + jstr(env, deviceId) + "\n" + std::string(GUARD_CORE_BUILD_ID);
     std::lock_guard<std::mutex> lk(g_mu);
     if (!g_has_session) return to_jstr(env, "");
@@ -368,37 +384,33 @@ Java_com_starry_menu_host_guard_GuardNative_nativeSignRequest(JNIEnv* env, jclas
     return to_jstr(env, to_hex(sig.data(), 32));
 }
 
-extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeEncryptCache(JNIEnv* env, jclass, jstring scope, jbyteArray plain, jstring deviceId, jstring installHex) {
+jbyteArray JNICALL GUARD_FN_ENCRYPT_CACHE(JNIEnv* env, jclass, jstring scope, jbyteArray plain, jstring deviceId, jstring installHex) {
     std::vector<uint8_t> data = jbytes(env, plain);
     std::vector<uint8_t> out = cache_encrypt(jstr(env, scope), data, jstr(env, deviceId), jstr(env, installHex));
     ByteGuard guard(data);
     return to_jbytes(env, out);
 }
 
-extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeDecryptCache(JNIEnv* env, jclass, jstring scope, jbyteArray blob, jstring deviceId, jstring installHex) {
+jbyteArray JNICALL GUARD_FN_DECRYPT_CACHE(JNIEnv* env, jclass, jstring scope, jbyteArray blob, jstring deviceId, jstring installHex) {
     std::vector<uint8_t> data = jbytes(env, blob);
     std::vector<uint8_t> plain;
     if (!cache_decrypt(jstr(env, scope), data, jstr(env, deviceId), jstr(env, installHex), plain)) return nullptr;
     return to_jbytes(env, plain);
 }
 
-extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeDecryptResponse(JNIEnv* env, jclass, jstring nonceHex, jbyteArray ctBytes, jstring tagHex) {
+jbyteArray JNICALL GUARD_FN_DECRYPT_RESPONSE(JNIEnv* env, jclass, jstring nonceHex, jbyteArray ctBytes, jstring tagHex) {
     std::vector<uint8_t> nonce, tag;
     if (!from_hex(jstr(env, nonceHex), nonce) || nonce.size() != 16 || !from_hex(jstr(env, tagHex), tag) || tag.size() != 32) return nullptr;
     std::vector<uint8_t> ct = jbytes(env, ctBytes);
     std::lock_guard<std::mutex> lk(g_mu);
     if (!g_has_session) return nullptr;
-    Hash32 expected = payload_tag(g_session_key, "resp", nonce.data(), ct);
+    Hash32 expected = payload_tag(g_session_key, label(L_RESP), nonce.data(), ct);
     if (memcmp(expected.data(), tag.data(), 32) != 0) return nullptr;
     std::vector<uint8_t> plain = stream_xor(g_session_key, nonce.data(), ct);
     return to_jbytes(env, plain);
 }
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeSelfTest(JNIEnv* env, jclass) {
+jstring JNICALL GUARD_FN_SELF_TEST(JNIEnv* env, jclass) {
     const char* msg = "abc";
     Hash32 h = sha256(reinterpret_cast<const uint8_t*>(msg), 3);
     if (to_hex(h.data(), 32) != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") return to_jstr(env, "sha256_fail");
@@ -406,6 +418,15 @@ Java_com_starry_menu_host_guard_GuardNative_nativeSelfTest(JNIEnv* env, jclass) 
     const char* hm = "Hi There";
     Hash32 hh = hmac_sha256(key, 20, reinterpret_cast<const uint8_t*>(hm), 8);
     if (to_hex(hh.data(), 32) != "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7") return to_jstr(env, "hmac_fail");
+    bool seen[12]; memset(seen, 0, sizeof(seen));
+    for (int i = 0; i < 12; ++i) {
+        unsigned v = GUARD_LAYER_ORDER[i];
+        if (v >= 12 || seen[v]) return to_jstr(env, "layer_order_fail");
+        seen[v] = true;
+    }
+    for (int i = 0; i < 12; ++i) if (GUARD_LABELS[i].len == 0) return to_jstr(env, "label_fail");
+    std::string core = label(L_CORE_KEY);
+    if (core.size() != GUARD_LBL_CORE_KEY_LEN || core[0] != 'g') return to_jstr(env, "label_decode_fail");
     std::string sample = "{\"ok\":true,\"hello\":\"guard\"}";
     std::vector<uint8_t> plain(sample.begin(), sample.end());
     auto blob = cache_encrypt("selftest", plain, "dev_selftest", "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff");
@@ -417,9 +438,32 @@ Java_com_starry_menu_host_guard_GuardNative_nativeSelfTest(JNIEnv* env, jclass) 
     return to_jstr(env, "ok");
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_starry_menu_host_guard_GuardNative_nativeVerifyCore(JNIEnv*, jclass) {
+jboolean JNICALL GUARD_FN_VERIFY_CORE(JNIEnv*, jclass) {
     uint8_t seed[32]; bool nonzero = false;
     for (int i = 0; i < 32; ++i) { seed[i] = uint8_t(GUARD_SEED_A[i] ^ GUARD_SEED_B[i]); if (seed[i]) nonzero = true; }
     return nonzero ? JNI_TRUE : JNI_FALSE;
+}
+
+} // namespace
+
+extern "C" __attribute__((visibility("default"))) jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
+    JNIEnv* env = nullptr;
+    if (!vm || vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK || !env) return JNI_ERR;
+    jclass cls = env->FindClass("com/starry/menu/host/guard/GuardNative");
+    if (!cls) return JNI_ERR;
+    JNINativeMethod methods[] = {
+        {(char*)"nativeCoreBuildId", (char*)"()Ljava/lang/String;", (void*)GUARD_FN_CORE_BUILD_ID},
+        {(char*)"nativeCoreVersion", (char*)"()Ljava/lang/String;", (void*)GUARD_FN_CORE_VERSION},
+        {(char*)"nativeWatermark", (char*)"()Ljava/lang/String;", (void*)GUARD_FN_WATERMARK},
+        {(char*)"nativeVerifyCore", (char*)"()Z", (void*)GUARD_FN_VERIFY_CORE},
+        {(char*)"nativeSelfTest", (char*)"()Ljava/lang/String;", (void*)GUARD_FN_SELF_TEST},
+        {(char*)"nativeBeginHandshake", (char*)"(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", (void*)GUARD_FN_BEGIN_HANDSHAKE},
+        {(char*)"nativeActivateSession", (char*)"(Ljava/lang/String;)Z", (void*)GUARD_FN_ACTIVATE_SESSION},
+        {(char*)"nativeSignRequest", (char*)"(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", (void*)GUARD_FN_SIGN_REQUEST},
+        {(char*)"nativeEncryptCache", (char*)"(Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;)[B", (void*)GUARD_FN_ENCRYPT_CACHE},
+        {(char*)"nativeDecryptCache", (char*)"(Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;)[B", (void*)GUARD_FN_DECRYPT_CACHE},
+        {(char*)"nativeDecryptResponse", (char*)"(Ljava/lang/String;[BLjava/lang/String;)[B", (void*)GUARD_FN_DECRYPT_RESPONSE},
+    };
+    if (env->RegisterNatives(cls, methods, sizeof(methods) / sizeof(methods[0])) != 0) return JNI_ERR;
+    return JNI_VERSION_1_6;
 }

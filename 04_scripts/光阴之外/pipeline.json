@@ -1,7 +1,7 @@
 {
   "game": "光阴之外",
   "version": "1.0.5",
-  "notes": "2026-12-19 光阴之外 1.0.5 XGYX 形态：签名块集中载荷（menu.apk + libgyzw_hook.so + meta.json），classes5.dex 薄引导 + Manifest GyzwInitProvider + 免广告三处 smali 门控 + TapTap 静态改包；模板 LocalMenuHost/RemoteNativeMenuGateway 放行门控修复并同步到私有宿主；已验证 0.0.0.37 splice 与四项功能。",
+  "notes": "2026-12-19 光阴之外 1.0.5 XGYX 形态：签名块集中载荷（menu.apk + libgyzw_hook.so + meta.json），classes5.dex 薄引导 + Manifest GyzwInitProvider + 免广告三处 smali 门控 + TapTap 静态改包；模板 LocalMenuHost/RemoteNativeMenuGateway 放行门控修复并同步到私有宿主；已验证 0.0.0.37 splice 与四项功能。 2026-12-19 Guard v2：打包自动 prepare/finalize、pin 资产注入、自动登记与 release verify。",
   "params": {
     "game_id": "gyzw",
     "package": "com.shbq.gyzw.ppyx",
@@ -11,7 +11,7 @@
     "base_md5": "f9013af0ed1a51d624b30f94602968e4",
     "hotupdate": "0.0.0.37",
     "payload_block_id": "XGYX",
-    "guard_core_build": "gcb_20261218183637_68ffc8eb",
+    "guard_core_build": "auto (guard_build.py prepare/finalize)",
     "menu_fingerprint": "eca6a4da552bb04606b40458ebb529bbf5e938cf0493c1cdcf78f66eec1e538d"
   },
   "workdir": "/e/nixiang/04_scripts/光阴之外",
@@ -29,34 +29,6 @@
       "artifacts": {}
     },
     {
-      "id": "guard_core",
-      "name": "私有 Guard 核心构建（生成 + 自动登记后台）",
-      "requires": [],
-      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/mod-menu-games/gyzw/scripts/guard_build_gyzw.py\"",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json"
-        },
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h"
-        }
-      ],
-      "status": "done",
-      "failed_at": "2026-12-19 02:36:15",
-      "error": "命令退出码 127（详见日志尾部）",
-      "done_at": "2026-12-19 02:36:38",
-      "artifacts": {
-        "/e/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json": {
-          "md5": "7dffc4b08574f204748f78bfbc9c2077"
-        },
-        "/e/nixiang/mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h": {
-          "md5": "d83f16a49c9d24b7d36c289a561cef3b"
-        }
-      }
-    },
-    {
       "id": "build_bootstrap",
       "name": "薄引导 dex（classes5.dex）",
       "requires": [],
@@ -68,19 +40,17 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 02:41:01",
+      "done_at": "2026-12-19 18:33:24",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/bootstrap/classes5.dex": {
-          "md5": "98bac691dfd3c940b43161c8b39f9532"
+          "md5": "578b271f73e70554ef6c2e1a2a89bc8a"
         }
       }
     },
     {
       "id": "build_payload",
       "name": "菜单 payload（menu.apk + guard/hook so）",
-      "requires": [
-        "guard_core"
-      ],
+      "requires": [],
       "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/gyzw/scripts/build_payload.sh\"",
       "verify": [
         {
@@ -94,46 +64,83 @@
         {
           "type": "file_exists",
           "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/state.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:19:44",
+      "done_at": "2026-12-19 18:33:26",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk": {
-          "md5": "5797de574a952f5bdb2581f6af2a7367"
+          "md5": "333e9783ec8d3f83027a7262c9b32f8f"
         },
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so": {
-          "md5": "26e4f4761e9cf7d30a064009f301242b"
+          "md5": "5b5e8a2868acd78dd464e8ba679123db"
         },
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so": {
           "md5": "3890162eab68d18eec2b2f0fa2ca31be"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/state.json": {
+          "md5": "2b9a59b9b650543ef5989be905f63e0d"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h": {
+          "md5": "0007f6547025406f102db74d02de4627"
         }
       }
     },
     {
       "id": "pack_payload",
-      "name": "XGYX 签名块载荷打包",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
       "requires": [
         "build_payload"
       ],
-      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/mod-menu-games/gyzw/scripts/xgyx_tool.py\" pack --menu-apk \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk\" --hook-so \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so\" --out \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin\" --game-id gyzw",
+      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/tools/pack_guard_payload.py\" --game-dir \"/e/nixiang/mod-menu/mod-menu-games/gyzw\" --game-id gyzw --package com.shbq.gyzw.ppyx --version 1.0.0 --menu-apk \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk\" --hook-so \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so\" --hook-name libgyzw_hook.so --guard-so \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so\" --cargo-out \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin\" --pin-out \"/e/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/starry_guard_pin.json\"",
       "verify": [
         {
           "type": "file_exists",
           "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/registered.json"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:19:46",
+      "done_at": "2026-12-19 18:33:27",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin": {
-          "md5": "a3c208f321626f327a40deae41e90e12"
+          "md5": "82fbf6e249d28b8b8335c6131ffb1ba9"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/starry_guard_pin.json": {
+          "md5": "14d300ee149ffe0c398a7e984acbc10d"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json": {
+          "md5": "6e3a143c6685695e42c3d431e21ce2b4"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/registered.json": {
+          "md5": "f66019ae2a9e89c95b30ab2b1c2cafce"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk": "5797de574a952f5bdb2581f6af2a7367",
-        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so": "26e4f4761e9cf7d30a064009f301242b",
-        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so": "3890162eab68d18eec2b2f0fa2ca31be"
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/menu.apk": "333e9783ec8d3f83027a7262c9b32f8f",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libstarryguard.so": "5b5e8a2868acd78dd464e8ba679123db",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/libgyzw_hook.so": "3890162eab68d18eec2b2f0fa2ca31be",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/state.json": "2b9a59b9b650543ef5989be905f63e0d",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/host/src/main/cpp/guard_params.h": "0007f6547025406f102db74d02de4627"
       }
     },
     {
@@ -151,15 +158,18 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:20:47",
+      "done_at": "2026-12-19 18:33:28",
       "artifacts": {
         "E:/nixiang/08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk": {
-          "md5": "7525ca4e67da0a6ec1133bc2490db4d9"
+          "md5": "2de8ea12b1771b1f5b97f8b43ef28c5b"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/bootstrap/classes5.dex": "98bac691dfd3c940b43161c8b39f9532",
-        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin": "a3c208f321626f327a40deae41e90e12"
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/bootstrap/classes5.dex": "578b271f73e70554ef6c2e1a2a89bc8a",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/cargo.bin": "82fbf6e249d28b8b8335c6131ffb1ba9",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/payload/starry_guard_pin.json": "14d300ee149ffe0c398a7e984acbc10d",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/register_guard_build.json": "6e3a143c6685695e42c3d431e21ce2b4",
+        "E:/nixiang/mod-menu/mod-menu-games/gyzw/build/guard/registered.json": "f66019ae2a9e89c95b30ab2b1c2cafce"
       }
     },
     {
@@ -203,7 +213,7 @@
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk": "7525ca4e67da0a6ec1133bc2490db4d9",
+        "E:/nixiang/08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk": "2de8ea12b1771b1f5b97f8b43ef28c5b",
         "E:/nixiang/04_scripts/光阴之外/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },

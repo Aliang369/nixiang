@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--classes4", required=True)
     ap.add_argument("--classes5", required=True)
     ap.add_argument("--guard-so", required=True)
+    ap.add_argument("--pin", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     repl = {
@@ -38,6 +39,7 @@ def main():
     new_entries = [
         ("classes5.dex", open(a.classes5, "rb").read()),
         ("lib/arm64-v8a/libstarryguard.so", open(a.guard_so, "rb").read()),
+        ("assets/starry_guard_pin.json", open(a.pin, "rb").read()),
     ]
     seen = set()
     with zipfile.ZipFile(a.base, "r") as zin, zipfile.ZipFile(a.out, "w", allowZip64=True) as zout:
@@ -57,7 +59,7 @@ def main():
                 seen.add(name)
         for name, data in new_entries:
             if name in seen:
-                continue
+                raise SystemExit("ERROR: entry already exists in base: " + name)
             write_bytes(zout, name, data)
             seen.add(name)
     print("merged entries=%d" % len(seen))

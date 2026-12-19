@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--classes8", required=True)
     ap.add_argument("--classes10", required=True)
     ap.add_argument("--guard-so", required=True)
+    ap.add_argument("--pin", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     repl = {
@@ -42,6 +43,7 @@ def main():
     new_entries = [
         ("classes10.dex", open(a.classes10, "rb").read()),
         ("lib/arm64-v8a/libstarryguard.so", open(a.guard_so, "rb").read()),
+        ("assets/starry_guard_pin.json", open(a.pin, "rb").read()),
     ]
     seen = set()
     with zipfile.ZipFile(a.base, "r") as zin, zipfile.ZipFile(a.out, "w", allowZip64=True) as zout:

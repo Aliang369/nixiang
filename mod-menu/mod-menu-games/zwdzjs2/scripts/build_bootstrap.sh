@@ -19,7 +19,7 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/classes" "$STAGE/out"
 w() { cygpath -m "$1"; }
 SRCS="$STAGE/sources.txt"
-find "$ZWDZJS2/bootstrap/src" -name "*.java" | sort > "$SRCS"
+{ find "$ZWDZJS2/bootstrap/src" -name "*.java"; find "$NIXIANG/mod-menu/bootstrap-shared/src" -name "*.java"; } | sort > "$SRCS"
 [ -s "$SRCS" ] || { echo "ERROR: no bootstrap sources" >&2; exit 1; }
 ARGV="$STAGE/javac_args.txt"
 : > "$ARGV"

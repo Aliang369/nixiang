@@ -1,7 +1,7 @@
 {
   "game": "植物大战僵尸2",
   "version": "4.3.2",
-  "notes": "2026-12-19 植物大战僵尸2 4.3.2 TapTap 原版（vc1925）+ 新 mod-menu 私有工程 zwdzjs2 + XGYX 载荷：无限阳光/放置无CD、TapTap 静态验签/Web 登录、libSrc AntiHack 0、Device_ExitApp 空操作。",
+  "notes": "2026-12-19 植物大战僵尸2 4.3.2 TapTap 原版（vc1925）+ 新 mod-menu 私有工程 zwdzjs2 + XGYX 载荷：无限阳光/放置无CD、TapTap 静态验签/Web 登录、libSrc AntiHack 0、Device_ExitApp 空操作。 2026-12-19 Guard v2：打包自动 prepare/finalize、pin 资产注入、自动登记与 release verify。",
   "params": {
     "game_id": "zwdzjs2",
     "package": "com.popcap.pvz2cthdbk",
@@ -12,12 +12,12 @@
     "base_sha256": "f5fd006ec119a6c9f33ebcfe9a5dc40f7ddafecde4539d35337f65d9602b7942",
     "lib_src_sha256": "b4597f6888ad41fb71bc918ca738c36e9a2e82ce3c8314808355a0633c8ef34e",
     "payload_block_id": "XGYX",
-    "guard_core_build": "gcb_20261218202546_fbf7c212",
+    "guard_core_build": "auto (guard_build.py prepare/finalize)",
     "hot_libsrc_md5": "28d40c341cd494aede2e22bf00f6075d",
     "hot_libsrc_sha256": "0490d9ac0884a853f0ea9ed9d78e2aabff7bd2292c7dd2a90dfd8e6be877e643",
     "hot_libsrc_size": 104732448,
-    "final_apk_md5": "6d6dc574797dc15efe5f569afa54cb5d",
-    "final_apk_sha256": "171cd5899273a83b2f7bfad4b38600b8b211d228ce665f34dd283ba40d9ca958",
+    "final_apk_md5": "3d4aa1ce4c410485737be6ef9392ccd8",
+    "final_apk_sha256": "97e7481882822a51f1e7a5153096db1fc646e87c46a7df14c78a398ccaa08fb5",
     "final_apk_size": 2549986391,
     "auth_mode": "off (不强制登录；仍可在我的账号自愿登录社区账号；2026-12-19 后端语义拆分)"
   },
@@ -34,32 +34,6 @@
       "done_at": "2026-12-19 04:33:07"
     },
     {
-      "id": "guard_core",
-      "name": "私有 Guard 核心构建（生成 + 自动登记后台）",
-      "requires": [],
-      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/guard_build_zwdzjs2.py\"",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json"
-        },
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h"
-        }
-      ],
-      "status": "done",
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json": {
-          "md5": "39f1b4ef1476eeb76aa6964034e0e391"
-        },
-        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": {
-          "md5": "bb01f8f23fd3379c2f28b1074545732d"
-        }
-      },
-      "done_at": "2026-12-19 04:33:07"
-    },
-    {
       "id": "build_bootstrap",
       "name": "薄引导 dex（classes10.dex）",
       "requires": [],
@@ -71,19 +45,17 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 04:38:12",
+      "done_at": "2026-12-19 18:33:29",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/bootstrap/classes10.dex": {
-          "md5": "eb0ee2e0b94f067cdc2aa2f4fa649a0b"
+          "md5": "199e656d416adfa44215380759f318f8"
         }
       }
     },
     {
       "id": "build_payload",
       "name": "菜单 payload（menu.apk + guard/hook so）",
-      "requires": [
-        "guard_core"
-      ],
+      "requires": [],
       "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/build_payload.sh\"",
       "verify": [
         {
@@ -97,24 +69,84 @@
         {
           "type": "file_exists",
           "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/state.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h"
         }
       ],
-      "status": "pending"
+      "status": "done",
+      "done_at": "2026-12-19 18:33:33",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk": {
+          "md5": "411127e309e8b6428a2f46ed5a2b981c"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libstarryguard.so": {
+          "md5": "657ebd602793a0df50a8c1ad21b318d5"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so": {
+          "md5": "e37744fb84a63fe24305e31ce3f76dbc"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/state.json": {
+          "md5": "b31ee7d57a8e0bce91d9feebc782692d"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": {
+          "md5": "b7fd6d180db36efbf65a3e81015ff201"
+        }
+      }
     },
     {
       "id": "pack_payload",
-      "name": "XGYX 签名块载荷打包",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
       "requires": [
         "build_payload"
       ],
-      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/scripts/xgyx_tool.py\" pack --menu-apk \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk\" --hook-so \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so\" --out \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin\" --game-id zwdzjs2",
+      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/tools/pack_guard_payload.py\" --game-dir \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2\" --game-id zwdzjs2 --package com.popcap.pvz2cthdbk --version 1.0.0 --menu-apk \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk\" --hook-so \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so\" --hook-name libzwdzjs2_hook.so --guard-so \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libstarryguard.so\" --cargo-out \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin\" --pin-out \"/e/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/starry_guard_pin.json\"",
       "verify": [
         {
           "type": "file_exists",
           "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/registered.json"
         }
       ],
-      "status": "pending"
+      "status": "done",
+      "done_at": "2026-12-19 18:33:37",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin": {
+          "md5": "bd0ce805684e3e953256a6605f9accaa"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/starry_guard_pin.json": {
+          "md5": "88b4310298a2bf37f39adeb903b3ce17"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json": {
+          "md5": "35a7050a46a0a00651c745775df788b6"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/registered.json": {
+          "md5": "c7c0039bb4e6fbba8dadbd7a824cdd5c"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk": "411127e309e8b6428a2f46ed5a2b981c",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libstarryguard.so": "657ebd602793a0df50a8c1ad21b318d5",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so": "e37744fb84a63fe24305e31ce3f76dbc",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/state.json": "b31ee7d57a8e0bce91d9feebc782692d",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": "b7fd6d180db36efbf65a3e81015ff201"
+      }
     },
     {
       "id": "assemble",
@@ -130,7 +162,20 @@
           "path": "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk"
         }
       ],
-      "status": "pending"
+      "status": "done",
+      "done_at": "2026-12-19 18:33:41",
+      "artifacts": {
+        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk": {
+          "md5": "3d4aa1ce4c410485737be6ef9392ccd8"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/bootstrap/classes10.dex": "199e656d416adfa44215380759f318f8",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin": "bd0ce805684e3e953256a6605f9accaa",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/starry_guard_pin.json": "88b4310298a2bf37f39adeb903b3ce17",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json": "35a7050a46a0a00651c745775df788b6",
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/registered.json": "c7c0039bb4e6fbba8dadbd7a824cdd5c"
+      }
     },
     {
       "id": "device_ready",
@@ -173,7 +218,7 @@
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk": "6d6dc574797dc15efe5f569afa54cb5d",
+        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk": "3d4aa1ce4c410485737be6ef9392ccd8",
         "E:/nixiang/04_scripts/植物大战僵尸2/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },

@@ -96,8 +96,9 @@ class GuardServiceTest(unittest.TestCase):
         try:
             db.query(GuardSession).filter(GuardSession.device_id == DEV).delete(synchronize_session=False)
             db.query(GuardChallenge).filter(GuardChallenge.device_id == DEV).delete(synchronize_session=False)
-            db.query(MenuCoreBuild).filter(MenuCoreBuild.core_build_id == cls.core_build_id).delete(synchronize_session=False)
-            db.query(GuardEvent).filter(GuardEvent.core_build_id == cls.core_build_id).delete(synchronize_session=False)
+            ids = [cls.core_build_id, "gcb_test_guard_v2"]
+            db.query(MenuCoreBuild).filter(MenuCoreBuild.core_build_id.in_(ids)).delete(synchronize_session=False)
+            db.query(GuardEvent).filter(GuardEvent.core_build_id.in_(ids)).delete(synchronize_session=False)
             db.query(SiteSetting).filter(SiteSetting.key.in_(["guard.mode", "guard.min_core_version"])).delete(synchronize_session=False)
             db.commit()
         finally:
@@ -254,6 +255,52 @@ class GuardServiceTest(unittest.TestCase):
             # 还原 log 模式，避免污染其它测试
             self.client.post("/v1/admin/native-menu/guard-settings", headers=self.headers,
                              json={"mode": "log", "min_core_version": ""})
+
+    def _v2_payload(self, core_id="gcb_test_guard_v2", mutate=None):
+        manifest = {
+            "schema": 2,
+            "core_build_id": core_id,
+            "core_version": "1.0.0",
+            "template_hash": "22" * 32,
+            "guard_hash": "33" * 32,
+            "hook_hash": "55" * 32,
+            "games": ["starry_self"],
+            "watermark": "wm_v2",
+            "build_time": int(time.time()),
+            "params_variant": 12345,
+            "host_certs": [HOST_CERT],
+            "artifacts": {
+                "menu.apk": {"name": "menu.apk", "size": 100, "sha256": "22" * 32},
+                "hook": {"name": "libhook.so", "size": 10, "sha256": "55" * 32},
+                "guard.so": {"name": "libstarryguard.so", "size": 20, "sha256": "33" * 32},
+            },
+        }
+        if mutate:
+            mutate(manifest)
+        sig = self.priv.sign(guard_service.canonical_manifest(manifest)).hex()
+        return {
+            "core_build_id": core_id, "core_version": "1.0.0", "manifest": manifest,
+            "signature": sig, "core_hash": "44" * 32, "verify_key": self.verify_key,
+            "watermark": "wm_v2", "games": ["starry_self"],
+        }
+
+    def test_schema2_manifest_validation(self):
+        ok = self.client.post("/v1/admin/native-menu/guard-builds/register",
+                              headers={"X-Guard-Build-Token": "build-test-token"},
+                              json=self._v2_payload())
+        self.assertEqual(ok.status_code, 200, ok.text)
+        bad_hash = self._v2_payload(mutate=lambda m: m["artifacts"]["guard.so"].__setitem__("sha256", "66" * 32))
+        r1 = self.client.post("/v1/admin/native-menu/guard-builds/register",
+                              headers={"X-Guard-Build-Token": "build-test-token"}, json=bad_hash)
+        self.assertEqual(r1.status_code, 400)
+        bad_size = self._v2_payload(mutate=lambda m: m["artifacts"]["hook"].__setitem__("size", 0))
+        r2 = self.client.post("/v1/admin/native-menu/guard-builds/register",
+                              headers={"X-Guard-Build-Token": "build-test-token"}, json=bad_size)
+        self.assertEqual(r2.status_code, 400)
+        bad_hook = self._v2_payload(mutate=lambda m: m.__setitem__("hook_hash", "zz" * 32))
+        r3 = self.client.post("/v1/admin/native-menu/guard-builds/register",
+                              headers={"X-Guard-Build-Token": "build-test-token"}, json=bad_hook)
+        self.assertEqual(r3.status_code, 400)
 
     def test_log_mode_allows_legacy_without_headers(self):
         self.assertEqual(self.client.post("/v1/admin/native-menu/guard-settings", headers=self.headers,
