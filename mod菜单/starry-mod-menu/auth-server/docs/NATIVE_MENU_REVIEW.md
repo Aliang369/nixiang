@@ -98,7 +98,7 @@ token 必须有效、未撤销、未过期、同游戏同设备（否则 401）�
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | /v1/admin/native-menu/overview | 顶部统计 |
-| GET | /v1/admin/native-menu/games?q=&state=published / pending / all&page=&page_size= | 原生菜单游戏列表（只读本模块的表） |
+| GET | /v1/admin/native-menu/games?q=&state=published / pending / all&page=&page_size= | 原生菜单游戏列表（只读本模块的表）；按 `native_menu_games.created_at DESC, id DESC` 排序，即游戏创建时间倒序、同时间 id 倒序，与旧「游戏列表」一致，不受菜单版本或最近上报时间影响 |
 | POST | /v1/admin/native-menu/games/{game_id}/status | { enabled: true/false } 开启游戏 / 停止游戏（整款游戏总开关） |
 | POST | /v1/admin/native-menu/games/{game_id}/auth-mode | { auth_mode: "off"/"account" } 切换登录模式（免登录 / 账号登录；新菜单无卡密） |
 | GET | /v1/admin/native-menu/vip-levels | 社区后台当前配置的会员等级（Zibll pay_user_vip_*）：[{level, name, enabled}]，供解锁下拉选择 |

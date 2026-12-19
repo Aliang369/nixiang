@@ -1,7 +1,7 @@
 {
   "game": "流放地牢",
   "version": "1.0 / vc3 / com.lfdl.tap（TapTap 渠道；官方热更 JS 3,197,371 B）",
-  "notes": "2026-12-19 新 mod-menu 私有工程 lfdl / XGYX / Guard v2。底包从雷电 emulator-5554 当前安装 TapTap 原版只读拉取并保留在 02_apks；官方热更 JS sha256 1273ceef…（applyResolution 压缩形参名变化，模块/方法名未变）。用户已授权异签名卸载重装且不备份；后台人工审核菜单版本；功能由用户人工实测。最终包已装机，post_install_precheck PASS_TO_HUMAN，待后台审核与人工实测。",
+  "notes": "2026-12-19 新 mod-menu 私有工程 lfdl / XGYX / Guard v2。底包从雷电 emulator-5554 当前安装 TapTap 原版只读拉取并保留在 02_apks；官方热更 JS sha256 1273ceef…（applyResolution 压缩形参名变化，模块/方法名未变）。用户已授权异签名卸载重装且不备份；最终包已装机，post_install_precheck PASS_TO_HUMAN；用户人工实测通过、功能无问题，已交付。",
   "params": {
     "game_id": "lfdl",
     "package": "com.lfdl.tap",
@@ -287,7 +287,7 @@
       "inputs": {
         "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": "fbe0a008ed5a228a06211c7826efb7ba"
       },
-      "note": "最终包已安装到 emulator-5554；post_install_precheck PASS_TO_HUMAN；待后台人工审核与用户人工实测。"
+      "note": "最终包已安装到 emulator-5554；post_install_precheck PASS_TO_HUMAN；2026-12-19 用户人工实测通过、功能无问题。"
     },
     {
       "id": "archive",
@@ -302,7 +302,9 @@
           "path": "E:/nixiang/10_docs/流放地牢/流放地牢_1.0_XGYX_星光版.md"
         }
       ],
-      "status": "pending"
+      "status": "done",
+      "note": "2026-12-19 已归档并推送；用户人工实测通过。",
+      "done_at": "2026-12-19 23:00:00"
     }
   ]
 }

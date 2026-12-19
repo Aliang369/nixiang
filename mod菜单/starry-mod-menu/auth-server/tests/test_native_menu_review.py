@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import unittest
+from datetime import timedelta
 
 _TMP = tempfile.mkdtemp(prefix="native-menu-test-")
 os.environ.setdefault("DATABASE_URL", "sqlite:///%s/t.db" % _TMP)
@@ -27,7 +28,7 @@ from app.database import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import FeatureFlag, Game, MenuTemplate  # noqa: E402
 from app.native_menu_models import NativeMenuGame, NativeMenuVersion  # noqa: E402
-from app.security import create_admin_token  # noqa: E402
+from app.security import create_admin_token, utcnow  # noqa: E402
 from app.services import native_menu_service as svc  # noqa: E402
 
 
@@ -466,6 +467,40 @@ class NativeMenuReviewTest(unittest.TestCase):
         d = self.client.get("/v1/admin/native-menu/versions/%d" % vid, headers=self.headers).json()["data"]
         self.assertEqual(d["feature_count"], 1)
         self.assertEqual(d["blocks"][0]["member_keys"], ["x.input", "x.apply"])
+
+    def test_game_list_sorted_by_game_created_at_not_report_time(self):
+        """游戏列表（新）按游戏创建时间倒序；同时间按 id 倒序，不受最近上报/菜单版本时间影响。"""
+        prefix = "nm_sort_%d_" % id(self)
+        base = utcnow()
+        db = SessionLocal()
+        try:
+            db.add_all([
+                NativeMenuGame(game_id=prefix + "old", name="排序旧游戏", enabled=True, auth_mode="off",
+                               created_at=base - timedelta(days=3), last_reported_at=base),
+                NativeMenuGame(game_id=prefix + "new", name="排序新游戏", enabled=True, auth_mode="off",
+                               created_at=base - timedelta(days=1), last_reported_at=base - timedelta(days=10)),
+                NativeMenuGame(game_id=prefix + "tie_a", name="排序同刻A", enabled=True, auth_mode="off",
+                               created_at=base - timedelta(days=2), last_reported_at=base + timedelta(days=1)),
+                NativeMenuGame(game_id=prefix + "tie_b", name="排序同刻B", enabled=True, auth_mode="off",
+                               created_at=base - timedelta(days=2), last_reported_at=base - timedelta(days=5)),
+            ])
+            db.commit()
+        finally:
+            db.close()
+        try:
+            resp = self.client.get("/v1/admin/native-menu/games", headers=self.headers,
+                                   params={"state": "all", "q": prefix, "page_size": 100})
+            self.assertEqual(resp.status_code, 200, resp.text)
+            got = [x["game_id"] for x in resp.json()["data"]]
+            self.assertEqual(got, [prefix + "new", prefix + "tie_b", prefix + "tie_a", prefix + "old"])
+        finally:
+            db = SessionLocal()
+            try:
+                db.query(NativeMenuGame).filter(NativeMenuGame.game_id.like(prefix + "%")).delete(
+                    synchronize_session=False)
+                db.commit()
+            finally:
+                db.close()
 
 
 if __name__ == "__main__":

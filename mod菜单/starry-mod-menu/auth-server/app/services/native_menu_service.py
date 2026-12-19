@@ -911,7 +911,13 @@ def entitlement(db: Session, game_id: str, fingerprint: str) -> dict:
 
 def list_games(db: Session, q: str = "", state: str = "published",
                page: int = 1, page_size: int = 20) -> tuple[list[dict], int]:
-    rows = db.query(NativeMenuGame).all()
+    # 与旧「游戏列表」一致：按游戏创建时间倒序，同一时间按自增 id 倒序；
+    # 不使用菜单版本/最近上报时间排序。
+    rows = (
+        db.query(NativeMenuGame)
+        .order_by(NativeMenuGame.created_at.desc(), NativeMenuGame.id.desc())
+        .all()
+    )
     counts: dict[str, dict[str, int]] = {}
     for gid, st, cnt in (
         db.query(NativeMenuVersion.game_id, NativeMenuVersion.status, func.count(NativeMenuVersion.id))
@@ -962,7 +968,6 @@ def list_games(db: Session, q: str = "", state: str = "published",
             continue
         out.append(row)
 
-    out.sort(key=lambda r: (r.get("last_reported_at") or "", r.get("game_id") or ""), reverse=True)
     total = len(out)
     page = max(int(page), 1)
     page_size = min(max(int(page_size), 1), 100)
