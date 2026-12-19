@@ -606,10 +606,50 @@ static void DoTeleport(int sceneIndex) {
     LOGI("teleport queued scene=%d", sceneIndex);
 }
 
+/* 各场景默认进入坐标（config.传送位置x/y）：取自 NPC事件.条件1 等游戏自带入口分支的硬编码字面量 */
+struct MapSpawnEntry { int scene; float x; float y; };
+static const MapSpawnEntry kMapSpawns[] = {
+    {1, 617.0f, 292.0f}, {2, 672.0f, 320.0f}, {3, 600.0f, 280.0f},
+    {4, 589.0f, 577.0f}, {5, 4.0f, -43.0f}, {6, 0.0f, -35.0f},
+    {7, -36.0f, -10.0f}, {8, -42.0f, -15.0f}, {9, -38.0f, -11.0f},
+    {10, 1393.0f, 681.0f}, {11, 927.0f, 530.0f}, {12, 934.0f, 501.0f},
+    {13, 0.0f, -20.0f}, {14, 0.0f, -2.0f}, {15, 1.0f, -6.0f},
+    {16, 0.0f, -3.5f}, {17, 798.0f, 222.0f}, {18, 600.0f, 280.0f},
+    {19, 1.0f, -6.0f}, {20, 1.0f, -6.0f}, {21, 1.0f, -6.0f},
+    {22, 0.0f, 2.0f}, {23, 43.0f, 97.0f}, {25, 61.0f, -17.0f},
+    {26, 4.0f, 0.0f}, {27, 3.0f, 1.5f}, {28, -5.0f, 2.0f},
+    {29, 1.0f, -6.0f}, {30, -68.0f, 3.3f}, {31, -35.0f, 2.0f},
+    {32, -22.0f, -2.0f}, {33, 0.0f, 4.0f}, {34, 0.0f, 4.0f},
+    {35, 0.0f, 4.0f}, {37, 3.3f, -9.4f}, {38, -12.0f, 0.0f},
+    {39, -33.0f, -5.0f}, {40, 0.0f, -7.0f}, {41, -12.0f, 0.0f},
+    {43, 0.0f, -5.0f}, {47, -2.5f, 5.4f}, {48, -28.0f, -4.18f},
+    {49, 2.0f, 4.18f}, {50, 2.0f, 4.18f}, {51, 2.0f, 4.18f},
+    {53, -15.0f, -10.0f}, {54, 0.0f, 26.0f}, {56, 0.0f, 26.0f},
+    {57, -14.65f, 18.0f}, {59, -14.65f, 18.0f}, {61, -14.65f, 18.0f},
+    {62, 0.0f, -13.0f}, {64, 0.0f, -13.0f}, {67, 16.0f, -4.0f},
+    {68, -14.0f, -6.0f}, {69, 2.0f, 1.0f}, {74, -14.0f, -6.0f},
+    {75, 16.0f, -4.0f}, {81, 400.0f, 300.0f}, {82, 400.0f, 300.0f},
+};
+
+static bool ApplyMapSpawn(void* cfg, int scene) {
+    for (size_t i = 0; i < sizeof(kMapSpawns) / sizeof(kMapSpawns[0]); i++) {
+        if (kMapSpawns[i].scene == scene) {
+            *(float*)((char*)cfg + 0x50) = kMapSpawns[i].x; /* config.传送位置x */
+            *(float*)((char*)cfg + 0x54) = kMapSpawns[i].y; /* config.传送位置y */
+            LOGI("teleport spawn scene=%d pos=(%.2f,%.2f)", scene, kMapSpawns[i].x, kMapSpawns[i].y);
+            return true;
+        }
+    }
+    return false;
+}
+
 static void ExecuteTeleportNow(int sceneIndex) {
     if (!EnsureApi()) { LOGW("teleport: il2cpp api not ready"); return; }
     void* cfg = EnsureCfgObj();
     if (!cfg) { LOGW("teleport: config object miss"); return; }
+    if (!ApplyMapSpawn(cfg, sceneIndex)) {
+        LOGW("teleport: scene=%d no spawn entry (keep current 传送位置)", sceneIndex);
+    }
     *(int*)((char*)cfg + 0x58) = sceneIndex; /* config.跳转场景id */
     uintptr_t base = g_libBase.load();
     if (!base) return;

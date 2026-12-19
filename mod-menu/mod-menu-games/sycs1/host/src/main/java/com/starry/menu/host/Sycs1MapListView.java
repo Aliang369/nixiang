@@ -10,6 +10,9 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.Locale;
+
 import com.starry.menu.ui.theme.StarTokens;
 
 /** 圣翼传说 创意工坊：地图传送平铺按钮列表（每个地图一张卡，点击直接传送）。 */
@@ -31,7 +34,10 @@ public final class Sycs1MapListView extends View {
     private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final TextPaint hintPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final TextPaint idPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-    private final RectF[] rects = new RectF[MAP_IDS.length];
+    private int[] shownIds = MAP_IDS;
+    private String[] shownNames = MAP_NAMES;
+    private String query = "";
+    private RectF[] rects = new RectF[MAP_IDS.length];
     private int columns = 2;
     private int pressed = -1;
     private boolean downInside;
@@ -55,6 +61,40 @@ public final class Sycs1MapListView extends View {
         setClickable(true);
     }
 
+    /** 按关键词过滤地图卡片（名称子串，英文忽略大小写）。 */
+    public void setQuery(String q) {
+        String nq = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
+        if (nq.equals(query)) return;
+        query = nq;
+        if (query.isEmpty()) {
+            shownIds = MAP_IDS;
+            shownNames = MAP_NAMES;
+        } else {
+            ArrayList<Integer> ids = new ArrayList<Integer>();
+            ArrayList<String> names = new ArrayList<String>();
+            for (int i = 0; i < MAP_NAMES.length; i++) {
+                String nm = MAP_NAMES[i];
+                if (nm != null && nm.toLowerCase(Locale.ROOT).contains(query)) {
+                    ids.add(MAP_IDS[i]);
+                    names.add(nm);
+                }
+            }
+            shownIds = new int[ids.size()];
+            shownNames = new String[names.size()];
+            for (int i = 0; i < ids.size(); i++) {
+                shownIds[i] = ids.get(i).intValue();
+                shownNames[i] = names.get(i);
+            }
+        }
+        rects = new RectF[shownIds.length];
+        for (int i = 0; i < rects.length; i++) rects[i] = new RectF();
+        pressed = -1;
+        requestLayout();
+        invalidate();
+    }
+
+    public int shownCount() { return shownIds.length; }
+
     private float dp(float v) { return v * density; }
 
     private boolean enabled() {
@@ -71,7 +111,7 @@ public final class Sycs1MapListView extends View {
         int top = (int) dp(14f) + (int) dp(34f);
         int itemH = (int) dp(44f);
         int gap = (int) dp(10f);
-        int rows = (MAP_IDS.length + columns - 1) / columns;
+        int rows = (shownIds.length + columns - 1) / columns;
         int height = top + rows * (itemH + gap) + (int) dp(14f);
         setMeasuredDimension(width, Math.max(height, (int) dp(160f)));
     }
@@ -95,7 +135,11 @@ public final class Sycs1MapListView extends View {
         canvas.drawText(hintShown, 0, hintShown.length(), padH, top - hintPaint.ascent() + dp(2f), hintPaint);
 
         float y = top + dp(34f);
-        for (int i = 0; i < MAP_IDS.length; i++) {
+        if (shownIds.length == 0) {
+            canvas.drawText("没有匹配的地图", padH, y - hintPaint.ascent() + dp(8f), hintPaint);
+            return;
+        }
+        for (int i = 0; i < shownIds.length; i++) {
             int col = i % columns;
             int row = i / columns;
             float left = padH + col * (itemW + gap);
@@ -117,7 +161,7 @@ public final class Sycs1MapListView extends View {
             canvas.drawRoundRect(new RectF(r.left + dp(0.5f), r.top + dp(0.5f),
                     r.right - dp(0.5f), r.bottom - dp(0.5f)), dp(13.5f), dp(13.5f), borderPaint);
             titlePaint.setColor(0xFFFBF9FF);
-            String label = MAP_NAMES[i];
+            String label = shownNames[i];
             float maxW = r.width() - dp(28f);
             CharSequence shown = TextUtils.ellipsize(label, titlePaint, maxW, TextUtils.TruncateAt.END);
             float textX = r.left + dp(14f);
@@ -128,7 +172,7 @@ public final class Sycs1MapListView extends View {
     }
 
     private int hit(float x, float y) {
-        for (int i = 0; i < MAP_IDS.length; i++) {
+        for (int i = 0; i < shownIds.length; i++) {
             if (rects[i].contains(x, y)) return i;
         }
         return -1;
@@ -168,11 +212,11 @@ public final class Sycs1MapListView extends View {
     }
 
     private void performClickFor(int idx) {
-        if (idx < 0 || idx >= MAP_IDS.length) return;
+        if (idx < 0 || idx >= shownIds.length) return;
         if (!enabled()) {
             Toast.makeText(context, "请先在「游戏功能」开启「地图传送」", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (gate != null) gate.teleport(MAP_IDS[idx]);
+        if (gate != null) gate.teleport(shownIds[idx]);
     }
 }

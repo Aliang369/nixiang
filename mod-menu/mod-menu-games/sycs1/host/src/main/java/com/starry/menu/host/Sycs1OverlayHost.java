@@ -18,13 +18,18 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.animation.DecelerateInterpolator;
 import android.animation.ValueAnimator;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 
 import java.lang.reflect.Method;
 import com.starry.menu.host.guard.GuardRuntime;
 import com.starry.menu.ui.MenuController;
 import com.starry.menu.ui.WorkshopContent;
 import com.starry.menu.ui.draw.ViewBackdropSource;
+import com.starry.menu.ui.theme.StarTokens;
 import com.starry.menu.ui.view.FloatingOrbView;
 import com.starry.menu.ui.view.MenuOverlayView;
 import com.starry.menu.ui.view.StartupToastHost;
@@ -91,10 +96,35 @@ public final class Sycs1OverlayHost {
         WorkshopContent.install(new WorkshopContent.Provider() {
             @Override
             public View create(Context menuContext) {
-                return new Sycs1MapListView(menuContext, new Sycs1MapListView.Gate() {
+                final Sycs1MapListView mapView = new Sycs1MapListView(menuContext, new Sycs1MapListView.Gate() {
                     @Override public boolean enabled() { return hooksBool("isMapTeleportOn"); }
                     @Override public void teleport(int sceneIndex) { hooksTeleport(sceneIndex); }
                 });
+                LinearLayout box = new LinearLayout(menuContext);
+                box.setOrientation(LinearLayout.VERTICAL);
+                float density = menuContext.getResources().getDisplayMetrics().density;
+                int padH = Math.round(20f * density);
+                int padV = Math.round(10f * density);
+                EditText search = new EditText(menuContext);
+                search.setSingleLine(true);
+                search.setHint("搜索地图（如 森林 / 冰雪 / MainCity）");
+                search.setTextSize(14f);
+                search.setTextColor(StarTokens.INK);
+                search.setHintTextColor(StarTokens.INK_3);
+                search.setBackgroundColor(StarTokens.alpha(0xFFFFFFFF, 0.06f));
+                search.setPadding(padH, padV, padH, padV);
+                search.addTextChangedListener(new TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+                    @Override public void afterTextChanged(Editable s) {
+                        mapView.setQuery(s == null ? "" : s.toString());
+                    }
+                });
+                box.addView(search, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                box.addView(mapView, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                return box;
             }
         });
         sLocalHost.setStartupToastListener(new LocalMenuHost.StartupToastListener() {
