@@ -1,0 +1,48 @@
+{
+  "template_id": "sycs1",
+  "name": "圣翼传说",
+  "package": "com.aiyue.wscq",
+  "source": "mod-menu/mod-menu-games/sycs1/host/.../StarlightCatalog.java",
+  "features": [
+    {
+      "key": "combat.damageRate",
+      "type": "SLIDER",
+      "name": "伤害倍率"
+    },
+    {
+      "key": "combat.invincible",
+      "type": "TOGGLE",
+      "name": "玩家无敌"
+    },
+    {
+      "key": "combat.aoe",
+      "type": "TOGGLE",
+      "name": "全屏攻击"
+    },
+    {
+      "key": "gem.synthesis",
+      "type": "TOGGLE",
+      "name": "宝石百分百合成"
+    },
+    {
+      "key": "equip.socket3",
+      "type": "TOGGLE",
+      "name": "必出3孔"
+    },
+    {
+      "key": "map.teleport",
+      "type": "TOGGLE",
+      "name": "地图传送"
+    },
+    {
+      "key": "roulette.reward",
+      "type": "DROPDOWN",
+      "name": "转盘抽奖自选奖励"
+    },
+    {
+      "key": "roulette.apply",
+      "type": "ACTION",
+      "name": "应用转盘奖励"
+    }
+  ]
+}

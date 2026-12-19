@@ -4,6 +4,7 @@ public enum ItemType {
     TOGGLE,
     SLIDER,
     CHOICE,
+    DROPDOWN,
     INPUT,
     ACTION,
     NOTE

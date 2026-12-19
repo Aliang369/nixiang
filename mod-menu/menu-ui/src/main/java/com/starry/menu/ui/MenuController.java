@@ -258,6 +258,12 @@ public final class MenuController {
         drafts.put(inputItem.id(), safe);
     }
 
+    /** 下拉选择只改草稿，点绑定「应用」才提交（同输入框的草稿语义）。 */
+    public void updateDropdownDraft(MenuItem dropdownItem, String value) {
+        if (dropdownItem == null) return;
+        drafts.put(dropdownItem.id(), value == null ? "" : value);
+    }
+
     public void setFocusedInput(String itemId) {
         focusedInputId = itemId;
     }

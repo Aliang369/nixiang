@@ -165,7 +165,7 @@ public final class LocalMenuHost implements MenuHost {
             double def = item.defaultValue() instanceof Number ? ((Number) item.defaultValue()).doubleValue() : item.min();
             return MenuStateMachine.clampSlider(item, prefs.getFloat(key, (float) def));
         }
-        if (item.type() == ItemType.CHOICE) {
+        if (item.type() == ItemType.CHOICE || item.type() == ItemType.DROPDOWN) {
             String def = String.valueOf(item.defaultValue());
             String stored = prefs.getString(key, def);
             return item.option(stored) != null ? stored : def;
@@ -221,7 +221,7 @@ public final class LocalMenuHost implements MenuHost {
         if (item == null) return null;
         if (item.type() == ItemType.TOGGLE) return Boolean.FALSE;
         if (item.type() == ItemType.SLIDER) return item.min();
-        if (item.type() == ItemType.CHOICE) return item.defaultValue();
+        if (item.type() == ItemType.CHOICE || item.type() == ItemType.DROPDOWN) return item.defaultValue();
         if (item.type() == ItemType.INPUT) return "";
         return item.defaultValue();
     }
@@ -490,7 +490,7 @@ public final class LocalMenuHost implements MenuHost {
             persistValue(item.id(), clamped);
             message = context.getString(R.string.host_slider_changed, item.label(),
                     MenuStateMachine.formatSlider(item, clamped));
-        } else if (item.type() == ItemType.CHOICE) {
+        } else if (item.type() == ItemType.CHOICE || item.type() == ItemType.DROPDOWN) {
             String next = value == null ? "" : String.valueOf(value);
             MenuOption option = item.option(next);
             if (option == null) {

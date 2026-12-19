@@ -36,7 +36,7 @@ MAX_MANIFEST_BYTES = 256 * 1024
 MAX_TABS = 20
 MAX_SECTIONS_PER_TAB = 50
 MAX_ITEMS = 200
-ITEM_TYPES = ("TOGGLE", "SLIDER", "CHOICE", "INPUT", "ACTION", "NOTE")
+ITEM_TYPES = ("TOGGLE", "SLIDER", "CHOICE", "DROPDOWN", "INPUT", "ACTION", "NOTE")
 STATUSES = ("pending", "approved", "rejected", "retired")
 
 
@@ -130,7 +130,7 @@ def _normalize_item(raw: Any, where: str, seen_ids: set[str], seen_actions: set[
     if type_name not in ITEM_TYPES:
         _fail(f"{where}.type 未知: {type_name}")
     action_id = _text(raw.get("actionId"), f"{where}.actionId", max_len=128)
-    if type_name not in ("NOTE", "INPUT") and not action_id.strip():
+    if type_name not in ("NOTE", "INPUT", "DROPDOWN") and not action_id.strip():
         _fail(f"{where}.actionId 不能为空")
     if action_id:
         if action_id in seen_actions:
@@ -147,8 +147,8 @@ def _normalize_item(raw: Any, where: str, seen_ids: set[str], seen_actions: set[
     options_raw = raw.get("options")
     if options_raw is None:
         options_raw = []
-    if not isinstance(options_raw, list) or len(options_raw) > 50:
-        _fail(f"{where}.options 必须为不超过 50 项的数组")
+    if not isinstance(options_raw, list) or len(options_raw) > 200:
+        _fail(f"{where}.options 必须为不超过 200 项的数组")
     options: list[dict] = []
     option_values: set[str] = set()
     for oi, opt in enumerate(options_raw):
@@ -181,6 +181,11 @@ def _normalize_item(raw: Any, where: str, seen_ids: set[str], seen_actions: set[
             _fail(f"{where}: CHOICE 至少需要两个选项")
         if not isinstance(default_value, str) or default_value not in option_values:
             _fail(f"{where}.defaultValue: CHOICE 必须为已有选项 value")
+    elif type_name == "DROPDOWN":
+        if len(options) < 2:
+            _fail(f"{where}: DROPDOWN 至少需要两个选项")
+        if not isinstance(default_value, str) or default_value not in option_values:
+            _fail(f"{where}.defaultValue: DROPDOWN 必须为已有选项 value")
     elif type_name == "INPUT":
         if default_value is None:
             default_value = ""
@@ -279,8 +284,8 @@ def normalize_manifest(raw: Any) -> dict:
     by_id = {item["id"]: item for item in all_items}
     for item in all_items:
         bound = item.get("inputItemId") or ""
-        if bound and (bound not in by_id or by_id[bound]["type"] != "INPUT"):
-            _fail(f"item {item['id']}: inputItemId 必须指向 INPUT 项")
+        if bound and (bound not in by_id or by_id[bound]["type"] not in ("INPUT", "DROPDOWN")):
+            _fail(f"item {item['id']}: inputItemId 必须指向 INPUT 或 DROPDOWN 项")
 
     return {
         "schemaVersion": _int_value(raw.get("schemaVersion"), "manifest.schemaVersion", 1, 0, 100000),
@@ -344,18 +349,18 @@ def _block_signature(members: list[dict]) -> str:
 
 
 def build_feature_blocks(features: list[dict]) -> list[dict]:
-    """把挂在 INPUT 上的 ACTION 合回同一个「功能块」。
+    """把挂在 INPUT / DROPDOWN 上的 ACTION 合回同一个「功能块」。
 
-    本地 MenuContentBody 会把 inputItemId 指向 INPUT 的 ACTION 隐藏，并把它的按钮
-    绑进那张 INPUT 卡片，所以 8 个 MenuItem 在界面上是 7 张卡。这个函数只对
-    INPUT + 绑定 ACTION 这一种情况合并；其它功能仍一项一块。
+    本地 MenuContentBody 会把 inputItemId 指向 INPUT / DROPDOWN 的 ACTION 隐藏，并把它的按钮
+    绑进那张卡片，所以 8 个 MenuItem 在界面上是 7 张卡。这个函数只对
+    INPUT / DROPDOWN + 绑定 ACTION 这两种情况合并；其它功能仍一项一块。
     """
     by_key = {f.get("key"): f for f in features}
     bound: dict[str, list[dict]] = {}
     for f in features:
         if f.get("type") == "ACTION":
             target = f.get("inputItemId") or ""
-            if target and by_key.get(target, {}).get("type") == "INPUT":
+            if target and by_key.get(target, {}).get("type") in ("INPUT", "DROPDOWN"):
                 bound.setdefault(target, []).append(f)
     hidden = {m["key"] for arr in bound.values() for m in arr}
     blocks: list[dict] = []
@@ -364,7 +369,7 @@ def build_feature_blocks(features: list[dict]) -> list[dict]:
         if key in hidden:
             continue
         members = [f]
-        if f.get("type") == "INPUT" and bound.get(key):
+        if f.get("type") in ("INPUT", "DROPDOWN") and bound.get(key):
             members = [f] + bound[key]
         block = dict(f)
         block["member_keys"] = [m.get("key", "") for m in members]

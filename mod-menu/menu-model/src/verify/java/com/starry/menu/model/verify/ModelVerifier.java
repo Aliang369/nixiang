@@ -40,6 +40,7 @@ public final class ModelVerifier {
 
     public static void main(String[] args) {
         verifyManifest();
+        verifyDropdown();
         verifySliderMath();
         verifyStateMachine();
         verifyAccountRules();
@@ -249,6 +250,31 @@ public final class ModelVerifier {
         Announcement c = new Announcement(9, null, null, null, 0);
         check("".equals(c.title()) && "".equals(c.content()) && !c.onceDevice(),
                 "null announcement fields normalized");
+    }
+
+    private static void verifyDropdown() {
+        List<MenuItem> items = new ArrayList<MenuItem>();
+        items.add(MenuItem.builder("t.dropdown", ItemType.DROPDOWN)
+                .label("dropdown").option("0", "A").option("1", "B").option("2", "C")
+                .defaultValue("0").maxLength(64).build());
+        items.add(MenuItem.builder("t.dropApply", ItemType.ACTION).actionId("a.dropApply")
+                .label("apply").buttonLabel("apply").inputItemId("t.dropdown").build());
+        MenuManifest ok = new MenuManifest(1, "verify.game", "Verify", "Menu", "sub", "1.0",
+                Collections.singletonList(new MenuTab("gameplay", "Gameplay", "bolt", "violet", "K", "d", "s",
+                        Collections.singletonList(new MenuSection("main", "Main", items)))));
+        check(ok.validate().isEmpty(), "dropdown manifest validates: " + ok.validate());
+        check(ok.findItem("t.dropdown").type() == ItemType.DROPDOWN, "dropdown type kept");
+        check(ok.findItem("t.dropdown").options().size() == 3, "dropdown options kept");
+        String json = MenuManifestSnapshot.toJson(ok);
+        check(json.contains("\"type\":\"DROPDOWN\""), "dropdown snapshot type");
+        check(json.contains("\"inputItemId\":\"t.dropdown\""), "dropdown bound action snapshot");
+        List<MenuItem> badItems = new ArrayList<MenuItem>();
+        badItems.add(MenuItem.builder("t.dropdown", ItemType.DROPDOWN)
+                .label("dropdown").option("0", "A").option("1", "B").defaultValue("9").build());
+        MenuManifest bad = new MenuManifest(1, "verify.game", "Verify", "Menu", "sub", "1.0",
+                Collections.singletonList(new MenuTab("gameplay", "Gameplay", "bolt", "violet", "K", "d", "s",
+                        Collections.singletonList(new MenuSection("main", "Main", badItems)))));
+        check(!bad.validate().isEmpty(), "dropdown default outside options rejected");
     }
 
     private static MenuManifest referenceManifest() {

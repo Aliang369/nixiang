@@ -1,0 +1,674 @@
+/* ================================================================
+ * 圣翼传说 定制1 (com.aiyue.wscq 7.8.16) — 新 mod-menu 私有 native hook
+ *
+ * 锚点 (file_off，libil2cpp.so md5 69f17ce963a6328cd85ccf4e56c3df52, va = file+0x4000):
+ *   Enemy::GetHurt             0x1333638 insn 0xFC180FEA  伤害倍率/全屏扩散
+ *   PlayerCtr::GetHurt         0x13F8734 insn 0xFC1A0FEA  玩家无敌
+ *   PlayerCtr::FixedUpdate     0x13FA4B0 insn 0x6DBB23E9  帧序/临时难度还原
+ *   EnemyCtr2::FixedUpdate     0x13B9EF8 insn 0x6DBA33ED  全屏活体登记
+ *   Random.Range(int,int)      va 0x26B0E1C (file 0x26ACE1C) 转盘/宝石/3孔拦截
+ *   转盘抽奖.抽奖                va 0x1385870 (file 0x1381870) 转盘上下文
+ *   转盘抽奖.Start              va 0x1384D60 (file 0x1380D60) 探针读取奖励表
+ * ================================================================ */
+#include <jni.h>
+#include <android/log.h>
+#include <atomic>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <dlfcn.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <string>
+#include <vector>
+#include <sys/time.h>
+#include "dobby.h"
+
+#define SYCS1_LOG "[Sycs1]"
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, SYCS1_LOG, __VA_ARGS__)
+#define LOGW(...) __android_log_print(ANDROID_LOG_WARN, SYCS1_LOG, __VA_ARGS__)
+
+static const char* kLib = "libil2cpp.so";
+
+/* ---------------- state ---------------- */
+static std::atomic<int>   g_dmgMul{1};
+static std::atomic<bool>  g_inv{false};
+static std::atomic<bool>  g_aoe{false};
+static std::atomic<bool>  g_gem{false};
+static std::atomic<bool>  g_socket3{false};
+static std::atomic<bool>  g_mapOn{false};
+static std::atomic<int>   g_pendingTeleport{-1};
+static std::atomic<int>   g_rouletteSel{-1};
+static std::atomic<bool>  g_libReady{false};
+static std::atomic<uintptr_t> g_libBase{0};
+
+/* socket3 临时抬高难度门槛字段（下一帧 FixedUpdate 还原） */
+static void* g_savedCfg = nullptr;
+static int   g_savedDiff[21];
+static std::atomic<bool> g_diffDirty{false};
+
+/* ---------------- /proc/self/maps helpers ---------------- */
+static bool IsLibLine(const char* line, const char* lib) {
+    const char* p = strstr(line, lib);
+    if (!p) return false;
+    if (p > line && p[-1] != '/') return false;
+    const char* e = p + strlen(lib);
+    return *e == 0 || *e == '\n' || *e == '\r' || *e == ' ' || *e == '\t';
+}
+
+static bool isLibraryLoaded() {
+    FILE* fp = fopen("/proc/self/maps", "rt");
+    if (!fp) return false;
+    char line[512];
+    bool found = false;
+    while (fgets(line, sizeof(line), fp)) {
+        if (IsLibLine(line, kLib) && strchr(line, '/')) { found = true; break; }
+    }
+    fclose(fp);
+    return found;
+}
+
+static bool LibInfo(char* pathOut, size_t pathCap, uintptr_t* baseOut) {
+    FILE* fp = fopen("/proc/self/maps", "rt");
+    if (!fp) return false;
+    char line[768];
+    bool found = false;
+    uintptr_t bestBase = 0;
+    while (fgets(line, sizeof(line), fp)) {
+        if (!IsLibLine(line, kLib)) continue;
+        unsigned long s = 0, e = 0, off = 0;
+        char perm[8] = {0};
+        if (sscanf(line, "%lx-%lx %7s %lx", &s, &e, perm, &off) != 4) continue;
+        if (off == 0 && !found) {
+            const char* slash = strchr(line, '/');
+            if (slash) {
+                size_t n = strlen(slash);
+                while (n > 0 && (slash[n - 1] == '\n' || slash[n - 1] == '\r' || slash[n - 1] == ' ')) n--;
+                if (n >= pathCap) n = pathCap - 1;
+                memcpy(pathOut, slash, n);
+                pathOut[n] = 0;
+            }
+            bestBase = s;
+            found = true;
+        }
+    }
+    fclose(fp);
+    if (found && baseOut) *baseOut = bestBase;
+    return found;
+}
+
+static void* FileOffToVa(uintptr_t fileOff) {
+    enum { kMaxSeg = 128 };
+    struct Seg { uintptr_t s, e, off; char perm[8]; };
+    Seg segs[kMaxSeg];
+    int n = 0;
+    FILE* fp = fopen("/proc/self/maps", "rt");
+    if (!fp) return nullptr;
+    char line[768];
+    while (fgets(line, sizeof(line), fp)) {
+        if (!IsLibLine(line, kLib)) continue;
+        unsigned long start = 0, end = 0, off = 0;
+        char perm[8] = {0};
+        if (sscanf(line, "%lx-%lx %7s %lx", &start, &end, perm, &off) != 4) continue;
+        if (end <= start || n >= kMaxSeg) continue;
+        segs[n].s = start; segs[n].e = end; segs[n].off = off;
+        memcpy(segs[n].perm, perm, 7); segs[n].perm[7] = 0;
+        n++;
+    }
+    fclose(fp);
+    if (n == 0) return nullptr;
+    bool pref[kMaxSeg] = {};
+    for (int i = 0; i < n; ) {
+        int j = i;
+        uintptr_t hi = segs[i].e;
+        bool good = strchr(segs[i].perm, 'w') || strchr(segs[i].perm, 'x');
+        while (j + 1 < n && segs[j + 1].s <= hi + 0x10000) {
+            j++;
+            if (segs[j].e > hi) hi = segs[j].e;
+            if (strchr(segs[j].perm, 'w') || strchr(segs[j].perm, 'x')) good = true;
+        }
+        if (good) { for (int k = i; k <= j; k++) pref[k] = true; }
+        i = j + 1;
+    }
+    void* pfX = nullptr; size_t pfXSpan = 0;
+    void* pfAny = nullptr; size_t pfSpan = 0;
+    void* anyX = nullptr; size_t anyXSpan = 0;
+    void* any = nullptr; size_t anySpan = 0;
+    for (int i = 0; i < n; i++) {
+        if (segs[i].e <= segs[i].s) continue;
+        if (fileOff < segs[i].off || fileOff - segs[i].off >= (uintptr_t)(segs[i].e - segs[i].s)) continue;
+        const size_t span = (size_t)(segs[i].e - segs[i].s);
+        void* cand = (void*)(segs[i].s + (fileOff - segs[i].off));
+        const bool isX = strchr(segs[i].perm, 'x') != nullptr;
+        if (pref[i]) {
+            if (isX) { if (span > pfXSpan) { pfXSpan = span; pfX = cand; } }
+            if (span > pfSpan) { pfSpan = span; pfAny = cand; }
+        }
+        if (isX) { if (span > anyXSpan) { anyXSpan = span; anyX = cand; } }
+        if (span > anySpan) { anySpan = span; any = cand; }
+    }
+    if (pfX) return pfX;
+    if (pfAny) return pfAny;
+    if (anyX) return anyX;
+    return any;
+}
+
+/* ---------------- readable pointer check (cached maps) ---------------- */
+struct PermRange { uintptr_t s, e; char r; };
+static std::vector<PermRange> g_ranges;
+static std::atomic<long long> g_rangesAt{0};
+static long long NowMs() { struct timeval tv; gettimeofday(&tv, nullptr); return (long long)tv.tv_sec * 1000LL + tv.tv_usec / 1000; }
+static bool IsReadablePtr(void* p) {
+    uintptr_t a = (uintptr_t)p;
+    if (a < 0x10000ULL || a > 0x0000FFFFFFFFFFFFULL) return false;
+    long long now = NowMs();
+    if (now - g_rangesAt.load() > 1000 || g_ranges.empty()) {
+        g_ranges.clear();
+        FILE* fp = fopen("/proc/self/maps", "rt");
+        if (fp) {
+            char line[512];
+            while (fgets(line, sizeof(line), fp)) {
+                unsigned long s = 0, e = 0;
+                char perm[8] = {0};
+                if (sscanf(line, "%lx-%lx %7s", &s, &e, perm) != 3) continue;
+                PermRange pr; pr.s = s; pr.e = e; pr.r = perm[0];
+                g_ranges.push_back(pr);
+            }
+            fclose(fp);
+        }
+        g_rangesAt.store(now);
+    }
+    for (size_t i = 0; i < g_ranges.size(); i++) {
+        if (a >= g_ranges[i].s && a < g_ranges[i].e) return g_ranges[i].r == 'r';
+    }
+    return false;
+}
+static bool OkPtr(void* p) { return p && IsReadablePtr(p); }
+static int ClampI(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+/* ---------------- il2cpp API (dlopen + dlsym, fallback base+rva) ---------------- */
+typedef void* (*fn_domain_get)();
+typedef void** (*fn_domain_assemblies)(void*, size_t*);
+typedef void* (*fn_assembly_image)(void*);
+typedef void* (*fn_class_from_name)(void*, const char*, const char*);
+typedef void* (*fn_class_method)(void*, const char*, int);
+typedef void* (*fn_class_get_type)(void*);
+typedef void* (*fn_type_get_object)(void*);
+typedef void* (*fn_runtime_invoke)(void*, void*, void**, void**);
+typedef void* (*fn_object_get_class)(void*);
+typedef void* (*fn_string_new)(const char*);
+typedef const char* (*fn_class_get_name)(void*);
+typedef void* (*fn_thread_attach)(void*);
+typedef void* (*fn_class_get_methods)(void*, void**);
+typedef const char* (*fn_method_get_name)(void*);
+typedef uint32_t (*fn_method_get_param_count)(void*);
+
+struct Il2Api {
+    fn_domain_get domain_get = nullptr;
+    fn_domain_assemblies domain_assemblies = nullptr;
+    fn_assembly_image assembly_image = nullptr;
+    fn_class_from_name class_from_name = nullptr;
+    fn_class_method class_method = nullptr;
+    fn_class_get_type class_get_type = nullptr;
+    fn_type_get_object type_get_object = nullptr;
+    fn_runtime_invoke runtime_invoke = nullptr;
+    fn_object_get_class object_get_class = nullptr;
+    fn_string_new string_new = nullptr;
+    fn_class_get_name class_get_name = nullptr;
+    fn_thread_attach thread_attach = nullptr;
+    fn_class_get_methods class_get_methods = nullptr;
+    fn_method_get_name method_get_name = nullptr;
+    fn_method_get_param_count method_param_count = nullptr;
+    bool ready = false;
+};
+static Il2Api g_api;
+static void* g_il2Handle = nullptr;
+
+template <typename T>
+static void LoadSym(const char* name, uintptr_t fallback, T* out) {
+    void* p = g_il2Handle ? dlsym(g_il2Handle, name) : nullptr;
+    if (!p && g_libBase.load() && fallback) p = (void*)(g_libBase.load() + fallback);
+    *out = (T)p;
+}
+
+static bool EnsureApi() {
+    if (g_api.ready) return true;
+    char path[512] = {0};
+    uintptr_t base = 0;
+    if (!LibInfo(path, sizeof(path), &base)) return false;
+    g_libBase.store(base);
+    if (!g_il2Handle) {
+        g_il2Handle = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+        if (!g_il2Handle) g_il2Handle = dlopen(kLib, RTLD_NOW | RTLD_NOLOAD);
+    }
+    if (!g_il2Handle) return false;
+    LoadSym("il2cpp_domain_get", 0x1133008, &g_api.domain_get);
+    LoadSym("il2cpp_domain_get_assemblies", 0x1133014, &g_api.domain_assemblies);
+    LoadSym("il2cpp_assembly_get_image", 0x1132ad8, &g_api.assembly_image);
+    LoadSym("il2cpp_class_from_name", 0x1132b10, &g_api.class_from_name);
+    LoadSym("il2cpp_class_get_method_from_name", 0x1132b38, &g_api.class_method);
+    LoadSym("il2cpp_class_get_type", 0x1132bbc, &g_api.class_get_type);
+    LoadSym("il2cpp_type_get_object", 0x11334bc, &g_api.type_get_object);
+    LoadSym("il2cpp_runtime_invoke", 0x113342c, &g_api.runtime_invoke);
+    LoadSym("il2cpp_object_get_class", 0x11333d8, &g_api.object_get_class);
+    LoadSym("il2cpp_string_new", 0x1133448, &g_api.string_new);
+    LoadSym("il2cpp_class_get_name", 0x1132b3c, &g_api.class_get_name);
+    LoadSym("il2cpp_thread_attach", 0x1133464, &g_api.thread_attach);
+    LoadSym("il2cpp_class_get_methods", 0x1132b34, &g_api.class_get_methods);
+    LoadSym("il2cpp_method_get_name", 0x113334c, &g_api.method_get_name);
+    LoadSym("il2cpp_method_get_param_count", 0x113335c, &g_api.method_param_count);
+    bool ok = g_api.domain_get && g_api.domain_assemblies && g_api.assembly_image
+            && g_api.class_from_name && g_api.class_method && g_api.class_get_type
+            && g_api.type_get_object && g_api.runtime_invoke && g_api.object_get_class;
+    if (!ok) { LOGW("il2cpp api incomplete"); return false; }
+    g_api.ready = true;
+    LOGI("il2cpp api ready base=%p", (void*)base);
+    return true;
+}
+
+static void* FindClassAny(const char* ns, const char* name) {
+    if (!EnsureApi()) return nullptr;
+    size_t n = 0;
+    void** asms = g_api.domain_assemblies(g_api.domain_get(), &n);
+    if (!asms) return nullptr;
+    for (size_t i = 0; i < n; i++) {
+        void* img = g_api.assembly_image(asms[i]);
+        if (!img) continue;
+        void* k = g_api.class_from_name(img, ns, name);
+        if (k) return k;
+    }
+    return nullptr;
+}
+
+static void* FindMethod(void* klass, const char* name, int argc) {
+    if (!klass || !g_api.class_method) return nullptr;
+    return g_api.class_method(klass, name, argc);
+}
+
+static void* Invoke(void* method, void* obj, void** params) {
+    if (!method || !g_api.runtime_invoke) return nullptr;
+    void* exc = nullptr;
+    void* ret = g_api.runtime_invoke(method, obj, params, &exc);
+    if (exc) LOGW("runtime_invoke exception=%p", exc);
+    return ret;
+}
+
+static std::string ToUtf8(void* strObj) {
+    if (!strObj || !IsReadablePtr(strObj)) return "";
+    int32_t len = *(int32_t*)((char*)strObj + 0x10);
+    if (len < 0 || len > 4096) return "";
+    const uint16_t* ch = (const uint16_t*)((char*)strObj + 0x14);
+    std::string out;
+    out.reserve((size_t)len);
+    for (int32_t i = 0; i < len; i++) {
+        uint32_t c = ch[i];
+        if (c < 0x80) out.push_back((char)c);
+        else if (c < 0x800) { out.push_back((char)(0xC0 | (c >> 6))); out.push_back((char)(0x80 | (c & 0x3F))); }
+        else { out.push_back((char)(0xE0 | (c >> 12))); out.push_back((char)(0x80 | ((c >> 6) & 0x3F))); out.push_back((char)(0x80 | (c & 0x3F))); }
+    }
+    return out;
+}
+
+static void* g_cfgObj = nullptr;
+static void* EnsureCfgObj() {
+    if (g_cfgObj && IsReadablePtr(g_cfgObj)) return g_cfgObj;
+    if (!EnsureApi()) return nullptr;
+    void* cfgClass = FindClassAny("", "config");
+    if (!cfgClass) { LOGW("config class miss"); return nullptr; }
+    void* res = FindClassAny("UnityEngine", "Resources");
+    if (!res) { LOGW("Resources class miss"); return nullptr; }
+    void* m = FindMethod(res, "FindObjectsOfTypeAll", 1);
+    if (!m) { LOGW("FindObjectsOfTypeAll miss"); return nullptr; }
+    void* typeObj = g_api.type_get_object(g_api.class_get_type(cfgClass));
+    if (!typeObj) { LOGW("config type object miss"); return nullptr; }
+    void* args[1] = { typeObj };
+    void* arr = Invoke(m, nullptr, args);
+    if (!arr || !IsReadablePtr(arr)) { LOGW("FindObjectsOfTypeAll null"); return nullptr; }
+    uintptr_t len = *(uintptr_t*)((char*)arr + 0x18);
+    if (len > 100000) return nullptr;
+    void** vec = (void**)((char*)arr + 0x20);
+    for (uintptr_t i = 0; i < len; i++) {
+        void* o = vec[i];
+        if (!o || !IsReadablePtr(o)) continue;
+        if (g_api.object_get_class(o) == cfgClass) { g_cfgObj = o; return o; }
+    }
+    return nullptr;
+}
+
+static void ExecuteTeleportNow(int sceneIndex);
+
+/* ---------------- old 3 features ---------------- */
+typedef void (*EnemyGetHurt_t)(void* self, int64_t blood, uint8_t is吸血, uint8_t is真伤, uint8_t is暴击, void* fx, void* mi);
+typedef void (*PlayerGetHurt_t)(void* self, float hurt, void* color, void* mi);
+typedef void (*VoidSelf_t)(void* self, void* mi);
+
+static EnemyGetHurt_t  g_origEnemyGetHurt  = nullptr;
+static PlayerGetHurt_t g_origPlayerGetHurt = nullptr;
+static VoidSelf_t      g_origPlayerFixed   = nullptr;
+static VoidSelf_t      g_origEnemyCtr2Fix  = nullptr;
+
+enum : int { kAoeCap = 256, kAoeHitsMax = 0x3F };
+struct AoeEntry { void* ptr; uint32_t stamp; };
+static AoeEntry g_aoeReg[kAoeCap];
+static std::atomic<uint32_t> g_aoeCount{0};
+static std::atomic<uint32_t> g_frameTick{0};
+static std::atomic<bool> g_aoeReenter{false};
+
+static void AoeTouch(void* self) {
+    if (!self) return;
+    const uint32_t n = g_aoeCount.load();
+    const uint32_t t = g_frameTick.load();
+    for (uint32_t i = 0; i < n; i++) {
+        if (g_aoeReg[i].ptr == self) { g_aoeReg[i].stamp = t; return; }
+    }
+    if (n < (uint32_t)kAoeCap) {
+        g_aoeReg[n].ptr = self; g_aoeReg[n].stamp = t; g_aoeCount.store(n + 1); return;
+    }
+    uint32_t oldest = 0;
+    for (uint32_t i = 1; i < n; i++) if (g_aoeReg[i].stamp < g_aoeReg[oldest].stamp) oldest = i;
+    g_aoeReg[oldest].ptr = self; g_aoeReg[oldest].stamp = t;
+}
+
+static void AoeSpread(void* self, int64_t dmg, uint8_t a, uint8_t b, uint8_t c, void* fx, void* mi) {
+    if (!g_origEnemyGetHurt) return;
+    bool expect = false;
+    if (!g_aoeReenter.compare_exchange_strong(expect, true)) return;
+    const uint32_t n = g_aoeCount.load();
+    const uint32_t t = g_frameTick.load();
+    int hits = 0;
+    for (uint32_t i = 0; i < n && hits <= kAoeHitsMax; i++) {
+        void* e = g_aoeReg[i].ptr;
+        if (!e || e == self) continue;
+        if (t - g_aoeReg[i].stamp > 1) continue;
+        if (!IsReadablePtr(e)) continue;
+        g_origEnemyGetHurt(e, dmg, a, b, c, fx, mi);
+        hits++;
+    }
+    g_aoeReenter.store(false);
+}
+
+static void Hooked_EnemyGetHurt(void* self, int64_t blood, uint8_t is吸血, uint8_t is真伤,
+                                uint8_t is暴击, void* fx, void* mi) {
+    if (!g_origEnemyGetHurt) return;
+    const int mul = g_dmgMul.load();
+    int64_t dmg = blood;
+    if (mul > 1 && blood > 0) dmg = blood * (int64_t)mul;
+    g_origEnemyGetHurt(self, dmg, is吸血, is真伤, is暴击, fx, mi);
+    if (dmg >= 1 && g_aoe.load() && !g_aoeReenter.load()) AoeSpread(self, dmg, is吸血, is真伤, is暴击, fx, mi);
+}
+
+static void Hooked_PlayerGetHurt(void* self, float hurt, void* color, void* mi) {
+    if (!g_origPlayerGetHurt) return;
+    if (g_inv.load() && hurt < 0.0f) hurt = 0.0f;
+    g_origPlayerGetHurt(self, hurt, color, mi);
+}
+
+static void Hooked_PlayerFixedUpdate(void* self, void* mi) {
+    g_frameTick.fetch_add(1);
+    int pendingScene = g_pendingTeleport.exchange(-1);
+    if (pendingScene >= 0) ExecuteTeleportNow(pendingScene);
+    if (g_diffDirty.exchange(false)) {
+        void* cfg = g_savedCfg;
+        if (cfg && IsReadablePtr(cfg)) {
+            for (int i = 0; i < 21; i++) ((int*)((char*)cfg + 0x1c4))[i] = g_savedDiff[i];
+        }
+        g_savedCfg = nullptr;
+    }
+    if (g_origPlayerFixed) g_origPlayerFixed(self, mi);
+}
+
+static void Hooked_EnemyCtr2FixedUpdate(void* self, void* mi) {
+    if (g_aoe.load() && OkPtr(self)) AoeTouch(self);
+    if (g_origEnemyCtr2Fix) g_origEnemyCtr2Fix(self, mi);
+}
+
+/* ---------------- Random.Range(int,int) / wheel / gem / socket ---------------- */
+typedef int (*RangeIntInt_t)(int min, int max, void* mi);
+static RangeIntInt_t g_origRangeIntInt = nullptr;
+static std::atomic<bool> g_rangeHooked{false};
+static thread_local int t_wheelForce = -1;
+static thread_local int t_wheelStage = 0;
+static thread_local bool t_wheelFired = false;
+
+typedef void (*VoidSelf_t2)(void* self, void* mi);
+static VoidSelf_t2 g_origWheelDraw = nullptr;
+static std::atomic<bool> g_wheelHooked{false};
+
+enum : uintptr_t {
+    kRetGem100       = 0x12a4658,  /* 确定宝石合成: Random.Range(0,100) */
+    kRetSocketRoll   = 0x13cccf0,  /* ItemOnWorld.AddNewItem: Random.Range(0,100) */
+};
+
+static int Hooked_RangeIntInt(int min, int max, void* mi) {
+    if (t_wheelForce >= 0) {
+        if (t_wheelStage == 1 && min == 0 && max == 10) {
+            int sel = t_wheelForce;
+            int idx = sel <= 8 ? sel : 9;
+            t_wheelStage = (idx == 9) ? 2 : 0;
+            t_wheelFired = true;
+            LOGI("wheel force index=%d (sel=%d)", idx, sel);
+            return idx;
+        }
+        if (t_wheelStage == 2 && min == 0 && max == 100) {
+            t_wheelStage = 0;
+            int r = 81;
+            switch (t_wheelForce) {
+                case 9:  r = 0;  break; /* <2 → 特别奖励A */
+                case 10: r = 2;  break; /* 2..30 → 特别奖励B */
+                case 11: r = 31; break; /* 31..80 → 特别奖励C */
+                default: r = 81; break; /* >=81 → 特别奖励D */
+            }
+            LOGI("wheel force special sel=%d r=%d", t_wheelForce, r);
+            return r;
+        }
+    }
+    uintptr_t base = g_libBase.load();
+    if (base) {
+        uintptr_t lr = (uintptr_t)__builtin_return_address(0);
+        if (lr > base) {
+            uintptr_t off = lr - base;
+            if (off == kRetGem100 && g_gem.load()) {
+                return 0; /* 确定宝石合成: 两段 +1 概率均命中 */
+            }
+            if (off == kRetSocketRoll && g_socket3.load()) {
+                /* 强制 150 级装备孔洞 roll=0 → 3 孔分支；临时抬高难度门槛字段保证第 3 孔落位 */
+                if (!g_diffDirty.load()) {
+                    void* cfg = EnsureCfgObj();
+                    if (cfg && !g_diffDirty.load()) {
+                        g_diffDirty.store(true);
+                        g_savedCfg = cfg;
+                        for (int i = 0; i < 21; i++) {
+                            int v = ((int*)((char*)cfg + 0x1c4))[i];
+                            g_savedDiff[i] = v;
+                            if (v < 3) ((int*)((char*)cfg + 0x1c4))[i] = 3;
+                        }
+                    }
+                }
+                LOGI("socket3 force roll=0");
+                return 0;
+            }
+        }
+    }
+    return g_origRangeIntInt(min, max, mi);
+}
+
+static void Hooked_WheelDraw(void* self, void* mi) {
+    if (!g_origWheelDraw) return;
+    int sel = g_rouletteSel.load();
+    if (sel < 0) { g_origWheelDraw(self, mi); return; }
+    void* cfg = self ? *(void**)((char*)self + 0x98) : nullptr;
+    int oldCount = 0;
+    bool hasCfg = cfg && IsReadablePtr(cfg);
+    if (hasCfg) {
+        oldCount = *(int*)((char*)cfg + 0x140);
+        *(int*)((char*)cfg + 0x140) = 0; /* 抑制 100 次保底覆盖自选结果 */
+    }
+    t_wheelForce = sel;
+    t_wheelStage = 1;
+    t_wheelFired = false;
+    g_origWheelDraw(self, mi);
+    bool fired = t_wheelFired;
+    t_wheelForce = -1;
+    t_wheelStage = 0;
+    t_wheelFired = false;
+    if (hasCfg && IsReadablePtr(cfg)) {
+        int cur = *(int*)((char*)cfg + 0x140);
+        if (!fired) {
+            *(int*)((char*)cfg + 0x140) = oldCount;
+        } else if (cur == 0) {
+            *(int*)((char*)cfg + 0x140) = 0;
+        } else {
+            int nc = oldCount + 1;
+            if (nc >= 100) nc = 0;
+            *(int*)((char*)cfg + 0x140) = nc;
+        }
+    }
+}
+
+
+/* ---------------- hook install ---------------- */
+static bool HookAtFileOff(const char* tag, uintptr_t fileOff, uint32_t expectInsn, void* hook, void** orig) {
+    void* va = FileOffToVa(fileOff);
+    if (!va) { LOGW("%s file_off 0x%lx not mapped", tag, (unsigned long)fileOff); return false; }
+    if (expectInsn) {
+        uint32_t got = 0;
+        memcpy(&got, va, 4);
+        if (got != expectInsn) { LOGW("%s drift got=0x%08X want=0x%08X", tag, got, expectInsn); return false; }
+    }
+    if (DobbyHook(va, hook, orig) != 0) { LOGW("%s dobby fail @0x%lx", tag, (unsigned long)fileOff); return false; }
+    LOGI("%s hooked file_off=0x%lx", tag, (unsigned long)fileOff);
+    return true;
+}
+
+static bool InstallSlot(int slot) {
+    if (!g_libReady.load()) return false;
+    switch (slot) {
+        case 0:
+            if (g_origEnemyGetHurt) return true;
+            return HookAtFileOff("EnemyGetHurt", 0x1333638, 0xFC180FEA, (void*)Hooked_EnemyGetHurt, (void**)&g_origEnemyGetHurt);
+        case 1:
+            if (g_origPlayerGetHurt) return true;
+            return HookAtFileOff("PlayerGetHurt", 0x13F8734, 0xFC1A0FEA, (void*)Hooked_PlayerGetHurt, (void**)&g_origPlayerGetHurt);
+        case 2:
+            if (g_origPlayerFixed) return true;
+            return HookAtFileOff("PlayerFixedUpdate", 0x13FA4B0, 0x6DBB23E9, (void*)Hooked_PlayerFixedUpdate, (void**)&g_origPlayerFixed);
+        case 3:
+            if (g_origEnemyCtr2Fix) return true;
+            return HookAtFileOff("EnemyCtr2FixedUpdate", 0x13B9EF8, 0x6DBA33ED, (void*)Hooked_EnemyCtr2FixedUpdate, (void**)&g_origEnemyCtr2Fix);
+        default: return false;
+    }
+}
+
+static void InstallRangeIfNeeded() {
+    if (g_rangeHooked.load()) return;
+    bool need = g_gem.load() || g_socket3.load() || g_rouletteSel.load() >= 0;
+    if (!need || !g_libReady.load()) return;
+    void* va = FileOffToVa(0x26ACE1C);
+    if (!va) return;
+    uint32_t got = 0; memcpy(&got, va, 4);
+    if (got != 0xA9BE57FE) { LOGW("Random.Range prologue drift 0x%08X", got); return; }
+    if (DobbyHook(va, (void*)Hooked_RangeIntInt, (void**)&g_origRangeIntInt) != 0) {
+        LOGW("Random.Range dobby fail");
+        return;
+    }
+    g_rangeHooked.store(true);
+    LOGI("Random.Range hooked va=%p", va);
+}
+
+static void InstallWheelIfNeeded() {
+    if (!g_libReady.load()) return;
+
+    if (g_rouletteSel.load() < 0) return;
+    if (!g_wheelHooked.load()) {
+        if (HookAtFileOff("转盘抽奖.抽奖", 0x1381870, 0xA9BA7BFD, (void*)Hooked_WheelDraw, (void**)&g_origWheelDraw)) {
+            g_wheelHooked.store(true);
+        }
+    }
+}
+
+static void SyncHooks() {
+    if (!g_libReady.load()) return;
+    if (g_dmgMul.load() > 1 || g_aoe.load()) InstallSlot(0);
+    if (g_inv.load()) InstallSlot(1);
+    if (g_aoe.load()) { InstallSlot(3); }
+    if (g_aoe.load() || g_socket3.load() || g_mapOn.load() || g_pendingTeleport.load() >= 0 || g_diffDirty.load()) InstallSlot(2);
+    InstallRangeIfNeeded();
+    InstallWheelIfNeeded();
+}
+
+/* ---------------- map teleport ---------------- */
+/* UI 线程只登记请求；实际写 config + SceneManager.LoadScene 在 Unity 主线程的 FixedUpdate 回调里执行 */
+static void DoTeleport(int sceneIndex) {
+    if (!g_mapOn.load()) { LOGW("teleport ignored: map feature off"); return; }
+    if (sceneIndex < 0 || sceneIndex > 200) return;
+    g_pendingTeleport.store(sceneIndex);
+    LOGI("teleport queued scene=%d", sceneIndex);
+}
+
+static void ExecuteTeleportNow(int sceneIndex) {
+    if (!EnsureApi()) { LOGW("teleport: il2cpp api not ready"); return; }
+    void* cfg = EnsureCfgObj();
+    if (!cfg) { LOGW("teleport: config object miss"); return; }
+    *(int*)((char*)cfg + 0x58) = sceneIndex; /* config.跳转场景id */
+    uintptr_t base = g_libBase.load();
+    if (!base) return;
+    void* fn = (void*)(base + 0x26C4080);    /* SceneManager::LoadScene(int, MethodInfo*) */
+    LOGI("teleport: config.跳转场景id=%d → SceneManager.LoadScene(72)", sceneIndex);
+    ((void (*)(int, void*))fn)(72, nullptr);
+}
+
+/* ---------------- worker thread ---------------- */
+static std::atomic<bool> g_workerStarted{false};
+static void* WorkerThread(void*) {
+    while (!g_libReady.load()) {
+        if (isLibraryLoaded()) {
+            g_libReady.store(true);
+            LOGI("libil2cpp mapped");
+            break;
+        }
+        usleep(200 * 1000);
+    }
+
+    usleep(1000 * 1000); /* 等 libil2cpp 全部段映射完成再写挂点 */
+    while (true) {
+        SyncHooks();
+        usleep(400 * 1000);
+    }
+    return nullptr;
+}
+
+extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
+    (void)vm; (void)reserved;
+    bool expect = false;
+    if (g_workerStarted.compare_exchange_strong(expect, true)) {
+        pthread_t th;
+        if (pthread_create(&th, nullptr, WorkerThread, nullptr) == 0) pthread_detach(th);
+    }
+    return JNI_VERSION_1_6;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_starry_magic_sycs1_Sycs1Hooks_nativeSync(JNIEnv* env, jclass cls,
+        jint damage, jint invincible, jint aoe, jint gemAlways, jint socket3,
+        jint mapTeleport, jint rouletteSel) {
+    (void)env; (void)cls;
+    int dmg = ClampI(damage, 1, 1000);
+    int sel = ClampI(rouletteSel, -1, 31);
+    g_dmgMul.store(dmg);
+    g_inv.store(invincible != 0);
+    g_aoe.store(aoe != 0);
+    g_gem.store(gemAlways != 0);
+    g_socket3.store(socket3 != 0);
+    g_mapOn.store(mapTeleport != 0);
+    g_rouletteSel.store(sel);
+    LOGI("state dmg=%d inv=%d aoe=%d gem=%d sock3=%d map=%d roulette=%d ready=%d",
+         dmg, invincible ? 1 : 0, aoe ? 1 : 0, gemAlways ? 1 : 0, socket3 ? 1 : 0,
+         mapTeleport ? 1 : 0, sel, g_libReady.load() ? 1 : 0);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_starry_magic_sycs1_Sycs1Hooks_nativeTeleport(JNIEnv* env, jclass cls, jint sceneIndex) {
+    (void)env; (void)cls;
+    DoTeleport((int)sceneIndex);
+}

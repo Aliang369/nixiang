@@ -83,7 +83,8 @@ public final class MenuManifest {
                     }
                     if (!itemIds.add(item.id())) errors.add(prefix + "duplicate item id");
                     if (isEmpty(item.label())) errors.add(prefix + "label is required");
-                    if (item.type() != ItemType.NOTE && item.type() != ItemType.INPUT && isEmpty(item.actionId())) {
+                    if (item.type() != ItemType.NOTE && item.type() != ItemType.INPUT
+                            && item.type() != ItemType.DROPDOWN && isEmpty(item.actionId())) {
                         errors.add(prefix + "actionId is required");
                     }
                     if (!isEmpty(item.actionId()) && !actionIds.add(item.actionId())) {
@@ -92,8 +93,8 @@ public final class MenuManifest {
                     validateItem(item, prefix, errors);
                     if (!isEmpty(item.inputItemId())) {
                         MenuItem bound = findItem(item.inputItemId());
-                        if (bound == null || bound.type() != ItemType.INPUT) {
-                            errors.add(prefix + "inputItemId must reference an input item");
+                        if (bound == null || (bound.type() != ItemType.INPUT && bound.type() != ItemType.DROPDOWN)) {
+                            errors.add(prefix + "inputItemId must reference an input or dropdown item");
                         }
                     }
                 }
@@ -134,6 +135,20 @@ public final class MenuManifest {
                 Set<String> values = new HashSet<String>();
                 for (int i = 0; i < item.options().size(); i++) {
                     if (!values.add(item.options().get(i).value())) {
+                        errors.add(prefix + "duplicate option value");
+                    }
+                }
+                break;
+            case DROPDOWN:
+                if (item.options().size() < 2) errors.add(prefix + "dropdown needs at least two options");
+                if (!(item.defaultValue() instanceof String)) {
+                    errors.add(prefix + "dropdown default must be string");
+                } else if (item.option((String) item.defaultValue()) == null) {
+                    errors.add(prefix + "dropdown default is not an option");
+                }
+                Set<String> dropdownValues = new HashSet<String>();
+                for (int i = 0; i < item.options().size(); i++) {
+                    if (!dropdownValues.add(item.options().get(i).value())) {
                         errors.add(prefix + "duplicate option value");
                     }
                 }

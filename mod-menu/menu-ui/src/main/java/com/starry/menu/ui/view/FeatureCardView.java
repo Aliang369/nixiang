@@ -194,6 +194,30 @@ public final class FeatureCardView extends ViewGroup {
                 });
                 inputActionButton = actionButton;
             }
+        } else if (type == ItemType.DROPDOWN) {
+            GlassDropdown dropdown = new GlassDropdown(context);
+            dropdown.setAccent(accent.accent, accent.bright);
+            dropdown.setMotionEnabled(motion);
+            dropdown.setOptions(menuItem.options(), controller.draftValue(menuItem));
+            dropdown.setListener(new GlassDropdown.Listener() {
+                @Override
+                public void onSelected(GlassDropdown view, String value) {
+                    controller.updateDropdownDraft(item, value);
+                }
+            });
+            control = dropdown;
+            if (boundAction != null) {
+                GlassButton actionButton = new GlassButton(context);
+                actionButton.setLabel(boundAction.buttonLabel());
+                actionButton.setTone(boundAction.tone());
+                actionButton.setListener(new GlassButton.Listener() {
+                    @Override
+                    public void onClick(GlassButton view) {
+                        if (host != null) host.onCardAction(FeatureCardView.this, inputAction);
+                    }
+                });
+                inputActionButton = actionButton;
+            }
         } else if (type == ItemType.ACTION) {
             GlassButton button = new GlassButton(context);
             button.setLabel(menuItem.buttonLabel());
@@ -269,6 +293,7 @@ public final class FeatureCardView extends ViewGroup {
         if (control instanceof GlassSwitch) ((GlassSwitch) control).setMotionEnabled(value);
         if (control instanceof SegmentedControl) ((SegmentedControl) control).setMotionEnabled(value);
         if (control instanceof GlassInput) ((GlassInput) control).setMotionEnabled(value);
+        if (control instanceof GlassDropdown) ((GlassDropdown) control).setMotionEnabled(value);
         if (!value) {
             if (sweepAnim != null) { sweepAnim.cancel(); sweepAnim = null; }
             sweep = 0f;
@@ -318,6 +343,11 @@ public final class FeatureCardView extends ViewGroup {
             if (!input.isFocused()) {
                 input.setFieldValue(controller.draftValue(item));
             }
+        } else if (item.type() == ItemType.DROPDOWN && control instanceof GlassDropdown) {
+            GlassDropdown dropdown = (GlassDropdown) control;
+            dropdown.setSelected(controller.draftValue(item));
+            dropdown.setBusy(busy);
+            dropdown.setInteractive(available);
         } else if (item.type() == ItemType.ACTION && control instanceof GlassButton) {
             GlassButton button = (GlassButton) control;
             button.setBusy(busy);
@@ -525,7 +555,7 @@ public final class FeatureCardView extends ViewGroup {
             right -= controlWidth + dp(10f);
         } else if (item.type() == ItemType.SLIDER) {
             right -= dp(62f) + dp(8f);
-        } else if (item.type() == ItemType.INPUT && inputActionButton != null) {
+        } else if ((item.type() == ItemType.INPUT || item.type() == ItemType.DROPDOWN) && inputActionButton != null) {
             right -= inputActionButton.getMeasuredWidth() + dp(10f);
         }
         return Math.max((int) dp(60f), (int) (right - textLeft()));

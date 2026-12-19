@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sycs1_app_name">圣翼传说</string>
+    <string name="sycs1_catalog_subtitle">定制1 · 本地配置</string>
+    <string name="sycs1_catalog_version">v7.8.16 定制1</string>
+    <string name="sycs1_section_gameplay">全部功能</string>
+    <string name="sycs1_damage_label">伤害倍率</string>
+    <string name="sycs1_damage_desc">1 为原伤害，最高 1000 倍</string>
+    <string name="sycs1_invincible_label">玩家无敌</string>
+    <string name="sycs1_invincible_desc">玩家受到伤害时归零</string>
+    <string name="sycs1_aoe_label">全屏攻击</string>
+    <string name="sycs1_aoe_desc">攻击命中时对周围敌人扩散同一份伤害</string>
+    <string name="sycs1_gem_label">宝石百分百合成</string>
+    <string name="sycs1_gem_desc">宝石合成必成功</string>
+    <string name="sycs1_socket3_label">必出3孔</string>
+    <string name="sycs1_socket3_desc">150 级装备掉落时必出 3 个宝石孔</string>
+    <string name="sycs1_roulette_label">转盘抽奖自选奖励</string>
+    <string name="sycs1_roulette_desc">选中奖励后点应用，大转盘抽到的结果固定为该奖励</string>
+    <string name="sycs1_roulette_apply_label">应用转盘奖励</string>
+    <string name="sycs1_roulette_apply_desc">将选中的奖励设为转盘必出奖励</string>
+    <string name="sycs1_roulette_apply_button">应用</string>
+    <string name="sycs1_map_label">地图传送</string>
+    <string name="sycs1_map_desc">开启后可在「创意工坊」选择地图直接传送</string>
+</resources>

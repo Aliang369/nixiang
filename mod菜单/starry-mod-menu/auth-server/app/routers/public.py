@@ -26,7 +26,9 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..database import get_db
 from ..models import Game, GameChannel, MenuTemplateFeature, UpdateRequest, WishRequest
+from ..native_menu_models import NativeMenuFeaturePolicy, NativeMenuGame, NativeMenuVersion
 from ..schemas import UpdateRequestCreate, WishRequestCreate
+from ..services import native_menu_service as _nm_svc
 from ..security_guard import client_ip
 
 router = APIRouter(prefix="/v1/public", tags=["public"])
@@ -79,12 +81,34 @@ def _channels_of(db: Session, game_ids: list[str]) -> dict[str, list[str]]:
     return out
 
 
-@router.get("/request-games")
-def list_request_games(db: Session = Depends(get_db)):
-    """前台下拉数据：只含【启用 + 未停用更新 + 至少 1 个渠道】的游戏。
+def _request_games_data(db: Session) -> list[dict]:
+    """请求更新游戏列表：【游戏列表(新)】优先 + 旧游戏列表兜底，按 game_id 去重。
 
-    返回结构故意最小化：只给前台需要的三个字段，不暴露 game_id 以外的后台信息。
+    两个列表使用同一资格口径：游戏启用 + 未停用更新 + 至少 1 个渠道。
+    新列表在前；同一 game_id 同时出现在新旧列表时保留新列表那一条（新优先）。
     """
+    data: list[dict] = []
+    seen: set[str] = set()
+
+    nm_rows = (
+        db.query(NativeMenuGame)
+        .filter(
+            NativeMenuGame.enabled.is_(True),
+            NativeMenuGame.request_updates_enabled.is_(True),
+        )
+        .order_by(NativeMenuGame.id.asc())
+        .all()
+    )
+    for g in nm_rows:
+        gid = str(g.game_id or "").strip()
+        if not gid or gid in seen:
+            continue
+        channels = _nm_svc._channels_of_game(g)
+        if not channels:
+            continue
+        seen.add(gid)
+        data.append({"game_id": gid, "name": g.name or gid, "channels": channels})
+
     games = (
         db.query(Game)
         .filter(Game.enabled.is_(True), Game.request_updates_enabled.is_(True))
@@ -92,14 +116,45 @@ def list_request_games(db: Session = Depends(get_db)):
         .all()
     )
     chan_map = _channels_of(db, [g.game_id for g in games])
-    data = []
     for g in games:
+        gid = str(g.game_id or "").strip()
+        if not gid or gid in seen:
+            continue
         channels = chan_map.get(g.game_id) or []
         if not channels:
             # 信息不全（没配渠道）的游戏不在前台展示
             continue
+        seen.add(gid)
         data.append({"game_id": g.game_id, "name": g.name, "channels": channels})
-    return {"ok": True, "data": data}
+
+    return data
+
+
+def _request_game_of(db: Session, game_id: str) -> dict | None:
+    """按提交的 game_id 解析可接收更新请求的游戏（新列表优先，旧列表兜底）。"""
+    gid = str(game_id or "").strip()
+    if not gid:
+        return None
+    nm = db.query(NativeMenuGame).filter(NativeMenuGame.game_id == gid).first()
+    if nm is not None and nm.enabled and nm.request_updates_enabled:
+        channels = _nm_svc._channels_of_game(nm)
+        if channels:
+            return {"game_id": gid, "name": nm.name or gid, "channels": channels}
+    g = db.query(Game).filter(Game.game_id == gid).first()
+    if g is not None and g.enabled and g.request_updates_enabled:
+        channels = _channels_of(db, [g.game_id]).get(g.game_id) or []
+        if channels:
+            return {"game_id": g.game_id, "name": g.name, "channels": channels}
+    return None
+
+
+@router.get("/request-games")
+def list_request_games(db: Session = Depends(get_db)):
+    """前台下拉数据：【游戏列表(新)】优先 + 旧游戏列表合并去重。
+
+    每条只给前台需要的三个字段，不暴露 game_id 以外的后台信息。
+    """
+    return {"ok": True, "data": _request_games_data(db)}
 
 
 @router.post("/request-update")
@@ -110,12 +165,12 @@ def submit_request(
 ):
     _require_submit_token(request)
 
-    game = db.query(Game).filter(Game.game_id == body.game_id).first()
-    if not game or not game.enabled or not game.request_updates_enabled:
+    game = _request_game_of(db, body.game_id)
+    if game is None:
         raise HTTPException(status_code=400, detail="该游戏暂不接收更新请求")
 
     # 渠道必须属于该游戏（防绕过前端直接构造）
-    allowed = (_channels_of(db, [game.game_id]).get(game.game_id) or [])
+    allowed = game["channels"]
     channel = (body.channel or "").strip()
     if channel not in allowed:
         raise HTTPException(status_code=400, detail="渠道无效，请刷新页面重试")
@@ -135,7 +190,7 @@ def submit_request(
         UpdateRequest.created_at < end_utc,
     )
     # 限制一：同一账号 + 同一游戏 → 当天 1 次
-    same_game = today.filter(UpdateRequest.game_id == game.game_id).count()
+    same_game = today.filter(UpdateRequest.game_id == game["game_id"]).count()
     if same_game >= MAX_PER_GAME_PER_DAY:
         raise HTTPException(status_code=429, detail="今天已提交过该游戏的请求，明天再来吧")
     # 限制二：同一账号 → 当天最多 3 个不同游戏
@@ -149,8 +204,8 @@ def submit_request(
         )
 
     row = UpdateRequest(
-        game_id=game.game_id,
-        game_name=game.name,
+        game_id=game["game_id"],
+        game_name=game["name"],
         channel=channel,
         problem=problem,
         wp_user_id=body.wp_user_id,
@@ -277,6 +332,74 @@ def submit_wish(
     }
 
 
+# ---------------------------------------------------------------------------
+# 2026-12-19：星光后台【游戏列表(新)】（原生菜单 native_menu_*）优先
+#   · 同一 game_id 在新列表有记录 → 用新列表的名称；功能取「查看版本」选中版本
+#     里后台勾选「放行」的功能块；下载取新列表该行的 download_url。不回退旧列表。
+#   · 新列表没有该 game_id → 保留原有旧【游戏列表】games 逻辑。
+#   · 版本新旧只看创建时间（created_at DESC, id DESC），不看版本标签 / 最近上报。
+#   · 游戏行总开关 enabled=0 时，社区文章仍返回新列表数据（按 2026-12-19 确认）。
+# ---------------------------------------------------------------------------
+
+def _nm_latest_features(db: Session, game_id: str) -> list[str]:
+    """取新列表某游戏选中版本的功能块标题（只含放行块）。"""
+    v = (
+        db.query(NativeMenuVersion)
+        .filter(NativeMenuVersion.game_id == game_id, NativeMenuVersion.status == "approved")
+        .order_by(NativeMenuVersion.created_at.desc(), NativeMenuVersion.id.desc())
+        .first()
+    )
+    if v is None:
+        # 已发布版本全部停用（或从未发布）→ 按创建时间取最新一份，不看状态
+        v = (
+            db.query(NativeMenuVersion)
+            .filter(NativeMenuVersion.game_id == game_id)
+            .order_by(NativeMenuVersion.created_at.desc(), NativeMenuVersion.id.desc())
+            .first()
+        )
+    if v is None:
+        return []
+    allowed = {
+        str(r.feature_key)
+        for r in db.query(NativeMenuFeaturePolicy)
+        .filter(
+            NativeMenuFeaturePolicy.version_id == v.id,
+            NativeMenuFeaturePolicy.allowed.is_(True),
+        )
+        .all()
+    }
+    if not allowed:
+        return []
+    feats: list[dict] = []
+    for f in _nm_svc._features(v):
+        item = dict(f)
+        item["allowed"] = str(item.get("key") or "") in allowed
+        feats.append(item)
+    labels: list[str] = []
+    for block in _nm_svc.build_feature_blocks(feats):
+        if not block.get("allowed"):
+            continue
+        label = str(block.get("label") or "").strip()
+        if label:
+            labels.append(label)
+    return labels
+
+
+def _nm_info_for(db: Session, rows: list[NativeMenuGame]) -> dict[str, dict]:
+    """把新列表游戏行组装成 game-info(s) 的 data 结构。"""
+    out: dict[str, dict] = {}
+    for row in rows:
+        gid = str(row.game_id or "").strip()
+        if not gid:
+            continue
+        out[gid] = {
+            "game_id": gid,
+            "name": row.name or gid,
+            "features": _nm_latest_features(db, gid),
+        }
+    return out
+
+
 @router.get("/game-info")
 def game_info(game_id: str = "", db: Session = Depends(get_db)):
     """按 game_id 返回游戏名 + 功能列表（后台菜单模板功能，按 feat_num 顺序）。
@@ -288,6 +411,9 @@ def game_info(game_id: str = "", db: Session = Depends(get_db)):
     gid = (game_id or "").strip()
     if not gid:
         raise HTTPException(status_code=400, detail="缺少 game_id")
+    nm = db.query(NativeMenuGame).filter(NativeMenuGame.game_id == gid).first()
+    if nm is not None:
+        return {"ok": True, "data": _nm_info_for(db, [nm])[gid]}
     g = (
         db.query(Game)
         .filter(Game.game_id == gid, Game.enabled.is_(True))
@@ -334,31 +460,41 @@ def game_infos(ids: str = "", db: Session = Depends(get_db)):
     if not gids:
         raise HTTPException(status_code=400, detail="缺少 ids")
 
-    rows = (
-        db.query(Game)
-        .filter(Game.game_id.in_(gids), Game.enabled.is_(True))
+    nm_rows = (
+        db.query(NativeMenuGame)
+        .filter(NativeMenuGame.game_id.in_(gids))
         .all()
     )
-    tpls = sorted(
-        {(r.menu_template or "").strip() for r in rows if (r.menu_template or "").strip()}
-    )
-    feat_map: dict[str, list[str]] = {}
-    if tpls:
-        feats = (
-            db.query(MenuTemplateFeature.template_id, MenuTemplateFeature.name)
-            .filter(MenuTemplateFeature.template_id.in_(tpls))
-            .order_by(MenuTemplateFeature.feat_num.asc())
+    data: dict[str, dict] = {
+        gid: {"name": info["name"], "features": info["features"]}
+        for gid, info in _nm_info_for(db, nm_rows).items()
+    }
+    old_gids = [gid for gid in gids if gid not in data]
+    if old_gids:
+        rows = (
+            db.query(Game)
+            .filter(Game.game_id.in_(old_gids), Game.enabled.is_(True))
             .all()
         )
-        for tid, nm in feats:
-            name = str(nm or "").strip()
-            if name:
-                feat_map.setdefault(str(tid), []).append(name)
+        tpls = sorted(
+            {(r.menu_template or "").strip() for r in rows if (r.menu_template or "").strip()}
+        )
+        feat_map: dict[str, list[str]] = {}
+        if tpls:
+            feats = (
+                db.query(MenuTemplateFeature.template_id, MenuTemplateFeature.name)
+                .filter(MenuTemplateFeature.template_id.in_(tpls))
+                .order_by(MenuTemplateFeature.feat_num.asc())
+                .all()
+            )
+            for tid, nm2 in feats:
+                name = str(nm2 or "").strip()
+                if name:
+                    feat_map.setdefault(str(tid), []).append(name)
 
-    data: dict[str, dict] = {}
-    for r in rows:
-        tpl = (r.menu_template or "").strip()
-        data[r.game_id] = {"name": r.name, "features": feat_map.get(tpl, [])}
+        for r in rows:
+            tpl = (r.menu_template or "").strip()
+            data[r.game_id] = {"name": r.name, "features": feat_map.get(tpl, [])}
     return {"ok": True, "data": data}
 
 
@@ -444,6 +580,16 @@ def game_downloads(game_id: str = "", db: Session = Depends(get_db)):
     gid = (game_id or "").strip()
     if not gid:
         raise HTTPException(status_code=400, detail="缺少 game_id")
+    nm = db.query(NativeMenuGame).filter(NativeMenuGame.game_id == gid).first()
+    if nm is not None:
+        return {
+            "ok": True,
+            "data": {
+                "game_id": nm.game_id,
+                "name": nm.name or nm.game_id,
+                "downloads": _parse_downloads(getattr(nm, "download_url", None)),
+            },
+        }
     g = (
         db.query(Game)
         .filter(Game.game_id == gid, Game.enabled.is_(True))

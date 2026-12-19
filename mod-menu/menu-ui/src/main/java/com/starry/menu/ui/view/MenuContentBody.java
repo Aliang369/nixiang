@@ -22,6 +22,7 @@ import com.starry.menu.model.MenuSection;
 import com.starry.menu.model.MenuTab;
 import com.starry.menu.model.MenuTabIds;
 import com.starry.menu.ui.MenuController;
+import com.starry.menu.ui.WorkshopContent;
 import com.starry.menu.ui.R;
 import com.starry.menu.ui.draw.StarIcons;
 import com.starry.menu.ui.draw.TextLayouts;
@@ -97,6 +98,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     private boolean bannerVisible;
     private boolean portrait;
     private AccountPageView accountPage;
+    private View customWorkshopView;
     private AccountPageView.Listener accountListener;
     private SettingsPageView settingsPage;
     private SettingsPageView.Listener settingsListener;
@@ -160,6 +162,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         this.bannerActionRect.setEmpty();
         this.accountPage = null;
         this.settingsPage = null;
+        this.customWorkshopView = null;
         removeAllViews();
         slots.clear();
         sectionHeaderTops.clear();
@@ -186,12 +189,28 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
             invalidate();
             return;
         }
+        if (menuTab != null && MenuTabIds.WORKSHOP.equals(menuTab.id())) {
+            WorkshopContent.Provider provider = WorkshopContent.provider();
+            if (provider != null) {
+                try {
+                    customWorkshopView = provider.create(context);
+                } catch (Throwable t) {
+                    customWorkshopView = null;
+                }
+                if (customWorkshopView != null) {
+                    addView(customWorkshopView);
+                    requestLayout();
+                    invalidate();
+                    return;
+                }
+            }
+        }
         Map<String, MenuItem> inputs = new HashMap<String, MenuItem>();
         for (int s = 0; s < menuTab.sections().size(); s++) {
             List<MenuItem> items = menuTab.sections().get(s).items();
             for (int i = 0; i < items.size(); i++) {
                 MenuItem item = items.get(i);
-                if (item.type() == ItemType.INPUT) inputs.put(item.id(), item);
+                if (item.type() == ItemType.INPUT || item.type() == ItemType.DROPDOWN) inputs.put(item.id(), item);
             }
         }
         Map<String, MenuItem> inputActions = new HashMap<String, MenuItem>();
@@ -214,7 +233,8 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
                 MenuItem item = section.items().get(i);
                 if (hiddenActionIds.contains(item.id())) continue;
                 FeatureCardView card = new FeatureCardView(context);
-                MenuItem boundAction = item.type() == ItemType.INPUT ? inputActions.get(item.id()) : null;
+                MenuItem boundAction = (item.type() == ItemType.INPUT || item.type() == ItemType.DROPDOWN)
+                        ? inputActions.get(item.id()) : null;
                 card.bind(controller, item, boundAction, palette, motion, this);
         card.setPortrait(portrait);
                 addView(card);
@@ -230,6 +250,7 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
     void refresh() {
         if (showLoginBanner() != bannerVisible) requestLayout();
         if (accountPage != null) accountPage.refresh();
+        if (customWorkshopView != null) customWorkshopView.invalidate();
         for (int i = 0; i < slots.size(); i++) {
             slots.get(i).card.refresh(true);
         }
@@ -314,6 +335,17 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(300f);
             contentHeight = Math.max(viewport, settingsPage.getMeasuredHeight());
+            setMeasuredDimension(width, contentHeight);
+            return;
+        }
+        if (customWorkshopView != null) {
+            noticeLayout = null;
+            noticeRect.setEmpty();
+            noticeCloseRect.setEmpty();
+            customWorkshopView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            int viewport = viewportHeight > 0 ? viewportHeight : (int) dp(300f);
+            contentHeight = Math.max(viewport, customWorkshopView.getMeasuredHeight());
             setMeasuredDimension(width, contentHeight);
             return;
         }
@@ -465,6 +497,9 @@ final class MenuContentBody extends ViewGroup implements FeatureCardView.Host {
         }
         if (settingsPage != null) {
             settingsPage.layout(0, 0, getWidth(), getHeight());
+        }
+        if (customWorkshopView != null) {
+            customWorkshopView.layout(0, 0, getWidth(), getHeight());
         }
         for (int i = 0; i < slots.size(); i++) {
             Slot slot = slots.get(i);
