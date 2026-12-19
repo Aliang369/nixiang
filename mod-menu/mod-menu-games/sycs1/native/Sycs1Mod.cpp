@@ -532,11 +532,12 @@ static void Hooked_GemSynth(void* self, void* mi) {
     float ingrLv = -1.0f;
     void* ingrKlass = nullptr;
     if (it56Before && IsReadablePtr(it56Before)) {
+        EnsureApi();
         ingrLv = *(float*)((char*)it56Before + 0x34);
         ingrKlass = (g_api.object_get_class ? g_api.object_get_class(it56Before) : nullptr);
     }
     int mode = 0;
-    if (g_gem.load() && ingrKlass) {
+    if (g_gem.load() && it56Before) {
         if (ingrLv > 100.0f && ingrLv <= 120.5f) mode = 1;
         else if (ingrLv > 120.5f && ingrLv <= 130.5f) mode = 2;
     }
@@ -545,7 +546,7 @@ static void Hooked_GemSynth(void* self, void* mi) {
     void* selfSaved = self;
     if (g_origGemSynth) g_origGemSynth(self, mi);
     t_gemForceMode = 0;
-    if (!g_gem.load() || !mode || !ingrKlass || !list) return;
+    if (!g_gem.load() || !mode || !list) return;
     void* it56After = IListGet(list, 56);
     void* it60After = IListGet(list, 60);
     void* it61After = IListGet(list, 61);
@@ -561,7 +562,7 @@ static void Hooked_GemSynth(void* self, void* mi) {
     void* target = nullptr;
     if (mode == 1) {
         /* 1级(I, lv120) 必出 2级(II, lv130)：原函数已出 II 就保留，否则替换为同名下一阶 */
-        if (it61After && IsReadablePtr(it61After) && g_api.object_get_class(it61After) == ingrKlass) {
+        if (it61After && IsReadablePtr(it61After) && g_api.object_get_class && g_api.object_get_class(it61After) == ingrKlass) {
             float lv = *(float*)((char*)it61After + 0x34);
             if (lv > 129.0f && lv < 131.0f) return;
         }
@@ -570,7 +571,7 @@ static void Hooked_GemSynth(void* self, void* mi) {
         for (int i = 0; i < cnt; i++) if (IListGet(allList, i) == it56Before) { ingrIdx = i; break; }
         if (ingrIdx >= 0 && ingrIdx + 5 < cnt) {
             void* cand = IListGet(allList, ingrIdx + 5);
-            if (cand && g_api.object_get_class(cand) == ingrKlass) {
+            if (cand && g_api.object_get_class && g_api.object_get_class(cand) == ingrKlass) {
                 float lv = *(float*)((char*)cand + 0x34);
                 if (lv > 129.0f && lv < 131.0f) target = cand;
             }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sycs1_app_name">圣翼传说</string>
+    <string name="sycs1_app_name">圣翼传说（定制1）</string>
     <string name="sycs1_catalog_subtitle">定制1 · 本地配置</string>
     <string name="sycs1_catalog_version">v7.8.16 定制1</string>
     <string name="sycs1_section_gameplay">全部功能</string>
