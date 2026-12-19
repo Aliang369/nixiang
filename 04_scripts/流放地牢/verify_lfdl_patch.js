@@ -7,7 +7,7 @@
 //   node 04_scripts/流放地牢/verify_lfdl_patch.js --hot <设备拉取的 index.js>
 //
 // 默认 bundle 来源：正式包内 assets/assets/main/index.js；官方热更后用 --hot 指向
-// 从设备 /data/app/.../assets/assets/main/index.js（或热更目录）拉取的新 bundle。
+// 从设备热更目录拉取的新 index.js。新菜单版补丁 JS 位于私有 native/LfdlMod.cpp。
 // 判据：输出 VERIFY_OK，退出码 0。
 const assert = require('assert');
 const fs = require('fs');
@@ -18,13 +18,10 @@ const zlib = require('zlib');
 const root = path.resolve(__dirname, '..', '..');
 const cppPath = path.join(
   root,
-  'mod菜单',
-  'starry-mod-menu',
-  'app',
-  'src',
-  'main',
-  'jni',
-  'Games',
+  'mod-menu',
+  'mod-menu-games',
+  'lfdl',
+  'native',
   'LfdlMod.cpp',
 );
 
@@ -35,7 +32,7 @@ function readOption(name) {
 
 const apkPath =
   readOption('--apk') ||
-  path.join(root, '08_output', '流放地牢', '流放地牢_1.0_starry-releaseSigned.apk');
+  path.join(root, '08_output', '流放地牢', '流放地牢_1.0_xgyx-releaseSigned.apk');
 const hotPath = readOption('--hot');
 
 // 最小 ZIP 读取：不依赖外部 unzip（Windows 下 Node 看不见 Git Bash 的 /usr/bin）
@@ -104,7 +101,7 @@ const world = moduleText('SideScrollBattleWorld');
 const components = moduleText('CombatComponents');
 
 assert(systems.includes('t("DamageApplicationSystem",class{update(t)'));
-assert(systems.includes('applyResolution(t,e,i,n,o)'));
+assert(/applyResolution\(t,e,[a-z],[a-z],[a-z]\)/.test(systems));
 assert(systems.includes('t("DeathSystem",class{update(t)'));
 assert(clock.includes('advance(t,e)'));
 assert(clock.includes('maxFrameDeltaSeconds'));

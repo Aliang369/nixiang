@@ -1,213 +1,308 @@
 {
   "game": "流放地牢",
-  "version": "1.0 / vc3 / com.lfdl.tap（TapTap 渠道，直装改包法）",
-  "notes": "2026-12-12 接入。Cocos Creator 3.x：玩法层零 native hook，只对游戏 JS 原型/静态方法做运行时注入（CocosJsBridge.evalOnGLThread 注入 kPatchJsFmt，每 1.5s 幂等重挂）。TapTap 走静态改包法（classes2.dex 四处改点 + Strap 资产载荷引导），不启用 SPI、不做签名伪装。底包 sha256 6c533de9…；正式包 sha256 f56e181c…（203,450,347 B，CN=StarryMagic）。官方热更改变游戏 bundle 后必须跑 anchor 阶段：node 04_scripts/流放地牢/verify_lfdl_patch.js --hot <设备拉取的 index.js>，失败即重抓挂点。装机策略 overlay_only：同签名覆盖安装；设备上若仍是官方签名，覆盖会被系统拒绝，需用户确认数据方案后才可卸载。",
+  "version": "1.0 / vc3 / com.lfdl.tap（TapTap 渠道；官方热更 JS 3,197,371 B）",
+  "notes": "2026-12-19 新 mod-menu 私有工程 lfdl / XGYX / Guard v2。底包从雷电 emulator-5554 当前安装 TapTap 原版只读拉取并保留在 02_apks；官方热更 JS sha256 1273ceef…（applyResolution 压缩形参名变化，模块/方法名未变）。用户已授权异签名卸载重装且不备份；后台人工审核菜单版本；功能由用户人工实测。最终包已装机，post_install_precheck PASS_TO_HUMAN，待后台审核与人工实测。",
   "params": {
     "game_id": "lfdl",
     "package": "com.lfdl.tap",
-    "tag": "Lfdl",
-    "serial": "f9a116a2",
+    "serial": "emulator-5554",
     "version": "1.0",
     "version_code": 3,
+    "base_apk": "02_apks/流放地牢/流放地牢_1.0_tap.apk",
     "base_apk_sha256": "6c533de915e095f75427d33ae3dc844ef53d9637c53b1b60ca65cf79d9d77173",
     "base_apk_md5": "d883f6080c6bf660e744476b7092c70b",
-    "release_apk_sha256": "f56e181cb3e5169a9bb9d95f21b22fbe4f9d7438ed9fce39e12a2c186791f0a5",
-    "tap_cert_der_md5": "adbc803ef6afd19016b8d0ca12c2b600",
-    "so_sha256": "d4109cb296b822e5d811b9caa4f748d48eeee2fab844657623018decdcfda2bd",
-    "classes2_dex_sha256": "ddc464c7721adede30205bac0f71233611b55e02aa7a51276530994e895d2e24",
-    "game_js_sha256": "8431918993d58fe9abb8145e68234ecee6c781489e4acd6c7a14805b51a8dc6a",
-    "hot_bundle_sha256": "a98f145d9e1913a968e187bc96e99405d69a57f31b71bec71f152d5f4ffefd34"
+    "hot_index_sha256": "1273ceef3adc71e27a17381dc73e5c0efdcb59d364a2a36dc3a4f7e00f4d5bbf",
+    "hot_index_size": 3197371,
+    "payload_block_id": "XGYX",
+    "release_apk": "08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk",
+    "release_apk_size": 194672119,
+    "release_apk_md5": "fbe0a008ed5a228a06211c7826efb7ba",
+    "release_apk_sha256": "a39c3ce83c833881ce076e7ad07ca863d410bf146a47ecae195870c1dfdcbb56",
+    "hot_index_md5": "6e1d6d4ff6366d4f7cff7da3aa1160fd",
+    "core_build_id": "gcb_20261219142334_0306db9f",
+    "watermark": "wm_20261219142334_7b59a8",
+    "params_variant": 50781087,
+    "template_hash": "8b20991b6efda8fda0969c34ff8957456b3ae65e8c8e571f16dfe42a0723c19b",
+    "hook_hash": "82960fc5f3b6f05d7c9773c349fc17406991f34d6b6959ded6f7dd4a20e696cd",
+    "guard_hash": "f8053bd0ba6ca3ca20359a980e1280952cf31c64610a01000677895a80ad038a"
   },
-  "env": {
-    "NIXIANG": "E:/nixiang",
-    "SERIAL": "f9a116a2"
-  },
-  "install_policy": "overlay_only",
   "workdir": "E:/nixiang",
   "stages": [
     {
-      "id": "check_apk",
-      "name": "官包核对（02_apks 底包指纹）",
+      "id": "device_ready",
+      "name": "雷电实例只读识别（root + 当前安装原版）",
       "requires": [],
-      "command": "sha256sum 02_apks/流放地牢/流放地牢_1.0_tap.apk && md5sum 02_apks/流放地牢/流放地牢_1.0_tap.apk",
+      "command": "bash 04_scripts/流放地牢/device_ready_lfdl.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "02_apks/流放地牢/流放地牢_1.0_tap.apk"
+          "path": "E:/nixiang/04_scripts/流放地牢/.device_serial"
         }
       ],
       "status": "done",
-      "note": "底包 192,882,197 B；sha256 6c533de9…；证书 CN=dark2 Android Release（DER MD5 adbc803e…）",
-      "done_at": "2026-12-12 21:57:54",
-      "artifacts": {
-        "02_apks/流放地牢/流放地牢_1.0_tap.apk": {
-          "md5": "d883f6080c6bf660e744476b7092c70b"
+      "done_at": "2026-12-19 21:55:19"
+    },
+    {
+      "id": "pull_base",
+      "name": "只读拉取当前安装原版到底包目录并校验",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/流放地牢/pull_original_lfdl.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/流放地牢/流放地牢_1.0_tap.apk"
         }
+      ],
+      "status": "done",
+      "done_at": "2026-12-19 21:56:07",
+      "note": "只读拉取当前安装原版；192,882,197 B，md5 d883f608…，sha256 6c533de9…；按用户当轮要求保留在 02_apks。"
+    },
+    {
+      "id": "inspect_runtime",
+      "name": "只读检查当前安装的运行数据与热更候选",
+      "requires": [
+        "pull_base"
+      ],
+      "command": "bash 04_scripts/流放地牢/inspect_runtime_lfdl.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-19 21:56:37",
+      "artifacts": {},
+      "inputs": {
+        "E:/nixiang/04_scripts/流放地牢/.base_apk_path": "63551b3daf99add72d2d78b986bc53b0"
       }
     },
     {
-      "id": "impl_mod",
-      "name": "功能实现（Mod/Entry/私有 mk 三件套）",
+      "id": "pull_hot",
+      "name": "只读拉取官方热更 JS 与版本清单",
       "requires": [
-        "check_apk"
+        "device_ready"
       ],
-      "command": "ls -l mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlMod.cpp mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlEntry.cpp mod菜单/starry-mod-menu/app/src/main/jni/Android_lfdl.mk",
+      "command": "bash 04_scripts/流放地牢/pull_hot_lfdl.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlMod.cpp"
+          "path": "E:/nixiang/13_scratch/lfdl_hotupdate/assets/main/index.js"
+        }
+      ],
+      "status": "pending",
+      "done_at": "2026-12-19 21:57:55",
+      "cleaned": {
+        "2026-12-19": [
+          "E:/nixiang/13_scratch/lfdl_hotupdate/assets/main/index.js"
+        ]
+      },
+      "note": "分析输入已核验并清理（临时目录零保留）。"
+    },
+    {
+      "id": "extract_inputs",
+      "name": "只读提取原版分析输入（native/dex/JS）",
+      "requires": [
+        "pull_base"
+      ],
+      "command": "bash 04_scripts/流放地牢/extract_inputs_lfdl.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/lfdl_analysis/lib_arm64-v8a_libcocos.so"
+        }
+      ],
+      "status": "pending",
+      "done_at": "2026-12-19 22:00:27",
+      "cleaned": {
+        "2026-12-19": [
+          "E:/nixiang/13_scratch/lfdl_analysis/lib_arm64-v8a_libcocos.so"
+        ]
+      },
+      "note": "分析输入已核验并清理（临时目录零保留）。"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes4.dex：LfdlInitProvider/Loader/Hooks/JsBridge）",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/lfdl/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex"
+        }
+      ],
+      "status": "pending",
+      "done_at": "2026-12-19 22:18:56",
+      "cleaned": {
+        "2026-12-19": [
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex"
+        ]
+      },
+      "note": "构建/登记已完成，生成物已清理；需要重建时重跑本阶段（build_payload 每次生成新 Guard seed）。"
+    },
+    {
+      "id": "build_payload",
+      "name": "菜单 payload（menu.apk + guard/hook so；每次新 seed）",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/lfdl/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/menu.apk"
         },
         {
           "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlEntry.cpp"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/libstarryguard.so"
         },
         {
           "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Android_lfdl.mk"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/liblfdl_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/state.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/host/src/main/cpp/guard_params.h"
+        }
+      ],
+      "status": "pending",
+      "done_at": "2026-12-19 22:23:53",
+      "cleaned": {
+        "2026-12-19": [
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/menu.apk",
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/libstarryguard.so",
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/liblfdl_hook.so",
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/state.json",
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/host/src/main/cpp/guard_params.h"
+        ]
+      },
+      "note": "构建/登记已完成，生成物已清理；需要重建时重跑本阶段（build_payload 每次生成新 Guard seed）。"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "source /e/nixiang/04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" /e/nixiang/mod-menu/tools/pack_guard_payload.py --game-dir /e/nixiang/mod-menu/mod-menu-games/lfdl --game-id lfdl --package com.lfdl.tap --version 1.0.0 --menu-apk /e/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/menu.apk --hook-so /e/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/liblfdl_hook.so --hook-name liblfdl_hook.so --guard-so /e/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/libstarryguard.so --cargo-out /e/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin --pin-out /e/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json"
+        }
+      ],
+      "status": "pending",
+      "done_at": "2026-12-19 22:23:54",
+      "cleaned": {
+        "2026-12-19": [
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin",
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json",
+          "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json"
+        ]
+      },
+      "note": "构建/登记已完成，生成物已清理；需要重建时重跑本阶段（build_payload 每次生成新 Guard seed）。"
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + 签名 + 写入 XGYX + Guard 发布校验",
+      "requires": [
+        "build_bootstrap",
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/lfdl/scripts/assemble_lfdl.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "note": "5 处 JS 挂点全部在原型/静态方法上，零 native hook；so sha256 d4109cb2…",
-      "done_at": "2026-12-12 21:57:54",
+      "done_at": "2026-12-19 22:24:23",
       "artifacts": {
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlMod.cpp": {
-          "md5": "abca37fdda96cd4702ffedebacfec7f2"
-        },
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlEntry.cpp": {
-          "md5": "05b1732191f0b1fc820d4da5351f0588"
-        },
-        "mod菜单/starry-mod-menu/app/src/main/jni/Android_lfdl.mk": {
-          "md5": "2ef56c062c9cc55b67ae4fda52e4ad98"
+        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": {
+          "md5": "fbe0a008ed5a228a06211c7826efb7ba"
         }
       },
       "inputs": {
-        "02_apks/流放地牢/流放地牢_1.0_tap.apk": "d883f6080c6bf660e744476b7092c70b"
-      }
-    },
-    {
-      "id": "anchor",
-      "name": "JS 锚点/行为校验（verify_lfdl_patch.js）",
-      "requires": [
-        "impl_mod"
-      ],
-      "command": "node 04_scripts/流放地牢/verify_lfdl_patch.js",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "10_docs/流放地牢/流放地牢_1.0_星空版实现.md"
-        }
-      ],
-      "status": "done",
-      "note": "判据 VERIFY_OK；官方热更后用 --hot <设备拉取的 index.js> 复验（热更 bundle sha256 a98f145d… 已过）",
-      "done_at": "2026-12-12 21:57:55",
-      "artifacts": {
-        "10_docs/流放地牢/流放地牢_1.0_星空版实现.md": {
-          "md5": "40b24c76c172691f5e72eb08f2259356"
-        }
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex": "00dde743595401f63ad00b8d92f513bc",
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin": "8210e356025fb24d758214a04a45fabb",
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json": "cbd112dc6edd0ba78e520402f2413eda",
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json": "676ea7547d2ba00df3fe9b38100bf9ff"
       },
-      "inputs": {
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlMod.cpp": "abca37fdda96cd4702ffedebacfec7f2",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/LfdlEntry.cpp": "05b1732191f0b1fc820d4da5351f0588",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Android_lfdl.mk": "2ef56c062c9cc55b67ae4fda52e4ad98"
-      }
-    },
-    {
-      "id": "package",
-      "name": "出包（dex 改点 + Strap + 载荷 + 二进制 Manifest + 签名）",
-      "requires": [
-        "anchor"
-      ],
-      "command": "bash 04_scripts/流放地牢/build_lfdl.sh --so mod菜单/starry-mod-menu/libs_lfdl/arm64-v8a/libstarry_magic.so --menu mod菜单/starry-mod-menu/app/build/outputs/apk/release/app-release.apk --out 08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk",
-      "preflight": "bash -n 04_scripts/流放地牢/build_lfdl.sh",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk"
-        }
-      ],
-      "status": "done",
-      "note": "正式包 203,450,347 B；sha256 f56e181c…；CN=StarryMagic",
-      "done_at": "2026-12-12 21:57:55",
-      "artifacts": {
-        "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk": {
-          "md5": "663c1ab30953c3b0fd4cc0e453938475"
-        }
-      }
+      "note": "最终 XGYX 正式包已生成并完成 Guard release verify。"
     },
     {
       "id": "gate",
-      "name": "装机前产物门禁",
+      "name": "发布前门禁（代码清洁 + APK 审计 + Guard v2 + v1/v2/v3）",
       "requires": [
-        "package"
+        "assemble"
       ],
-      "command": "bash 04_scripts/_common/check_release_code_clean.sh --cpp Games/LfdlMod.cpp && bash 04_scripts/_common/check_release_apk.sh --apk 08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk && bash 04_scripts/_common/audit_with_waivers.sh --game 流放地牢 --pkg com.lfdl.tap --apk 08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk",
+      "command": "bash 04_scripts/_common/check_release_code_clean.sh --cpp mod-menu/mod-menu-games/lfdl/native/LfdlMod.cpp && bash 04_scripts/_common/check_release_apk.sh --apk 08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk && source /e/nixiang/04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/guard_build.py verify --apk 08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk --game-dir mod-menu/mod-menu-games/lfdl --game-id lfdl --package com.lfdl.tap --release --apksigner \"$NIXIANG_APKSIGNER\" && \"$NIXIANG_APKSIGNER\" verify --min-sdk-version 21 --verbose 08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk | head -8",
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "note": "代码清洁 ✓；check_release_apk ✓；框架入口审计 5 条已知豁免（10_docs/流放地牢/审计豁免.json）",
-      "done_at": "2026-12-12 21:57:56",
+      "done_at": "2026-12-19 22:24:29",
       "artifacts": {
-        "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk": {
-          "md5": "663c1ab30953c3b0fd4cc0e453938475"
+        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": {
+          "md5": "fbe0a008ed5a228a06211c7826efb7ba"
         }
       },
       "inputs": {
-        "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk": "663c1ab30953c3b0fd4cc0e453938475"
-      }
+        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": "fbe0a008ed5a228a06211c7826efb7ba"
+      },
+      "note": "check_release_code_clean、check_release_apk、guard verify --release、apksigner min-sdk21 v1/v2/v3 全部通过。"
     },
     {
       "id": "install",
-      "name": "装机（overlay_only 覆盖安装 + pre_install_gate）",
+      "name": "装机（用户已授权异签名卸载重装，不备份数据）",
       "requires": [
         "gate"
       ],
-      "command": "bash 04_scripts/流放地牢/install_lfdl.sh --apk 08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk --serial f9a116a2",
+      "command": "LFDL_ALLOW_UNINSTALL=1 bash 04_scripts/流放地牢/install_lfdl.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk"
+          "path": "E:/nixiang/04_scripts/流放地牢/.install_ok"
         }
       ],
       "status": "done",
-      "note": "雷电 emulator-5554 装机；L2 日志 [Lfdl] init ok / engine ready / patch installed 齐全",
-      "done_at": "2026-12-12 21:57:57",
+      "done_at": "2026-12-19 22:24:34",
       "artifacts": {
-        "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk": {
-          "md5": "663c1ab30953c3b0fd4cc0e453938475"
+        "E:/nixiang/04_scripts/流放地牢/.install_ok": {
+          "md5": "0b9d841f69db2d94abb8faa7f560fbc1"
         }
       },
       "inputs": {
-        "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk": "663c1ab30953c3b0fd4cc0e453938475"
-      }
+        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": "fbe0a008ed5a228a06211c7826efb7ba"
+      },
+      "note": "最终包已安装到 emulator-5554；post_install_precheck PASS_TO_HUMAN；待后台人工审核与用户人工实测。"
     },
     {
       "id": "archive",
-      "name": "收官归档（文档 + 状态 + 白名单提交推送）",
+      "name": "归档（现行文档、状态、收尾提交）",
       "requires": [
         "install"
       ],
-      "command": "bash 04_scripts/_common/archive_scoped_git.sh --message \"流放地牢 1.0 收尾：热更重打正式包 + 门禁 + 清理\" --path 04_scripts/流放地牢 --path 10_docs/流放地牢 --path 10_docs/_state/games/流放地牢.md",
+      "command": "true",
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/流放地牢/流放地牢_1.0_星空版实现.md"
+          "path": "E:/nixiang/10_docs/流放地牢/流放地牢_1.0_XGYX_星光版.md"
         }
       ],
-      "status": "done",
-      "note": "清理七处 + 文档收敛 + 提交推送 origin/main",
-      "done_at": "2026-12-12 22:35:01",
-      "artifacts": {
-        "10_docs/流放地牢/流放地牢_1.0_星空版实现.md": {
-          "md5": "635ef63043f8685aad486aaa440aa863"
-        }
-      },
-      "inputs": {
-        "08_output/流放地牢/流放地牢_1.0_starry-releaseSigned.apk": "663c1ab30953c3b0fd4cc0e453938475"
-      }
+      "status": "pending"
     }
   ]
 }

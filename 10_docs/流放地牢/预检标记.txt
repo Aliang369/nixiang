@@ -1,0 +1,5 @@
+pkg|com.lfdl.tap
+menu_load|payload: verified core=|guard available=true
+menu_shown|LfdlOverlay: attached to com.cocos.game.AppActivity
+hook_hit|\[Lfdl\].*patch installed
+auth_ok|guard available=true core=

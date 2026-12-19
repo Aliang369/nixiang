@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lfdl_app_name">流放地牢</string>
+    <string name="lfdl_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="lfdl_catalog_version">v1.0.0</string>
+    <string name="lfdl_section_gameplay">全部功能</string>
+    <string name="lfdl_invincible_label">无敌</string>
+    <string name="lfdl_invincible_desc">玩家受到伤害时清零，并将生命回满</string>
+    <string name="lfdl_damage_label">伤害倍率</string>
+    <string name="lfdl_damage_desc">1 为原倍率，最高 100 倍</string>
+    <string name="lfdl_speed_label">战斗速度</string>
+    <string name="lfdl_speed_desc">1 为原速，最高 5 倍</string>
+    <string name="lfdl_no_ads_label">免广告</string>
+    <string name="lfdl_no_ads_desc">跳过激励视频广告并直接返回成功</string>
+</resources>
