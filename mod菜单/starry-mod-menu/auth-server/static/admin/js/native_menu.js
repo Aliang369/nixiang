@@ -190,9 +190,12 @@ async function nmLoadGames() {
     nmPage = nmMeta.page || nmPage;
     body.innerHTML = nmGames.map((g, i) => `
       <tr>
-        <td class="muted">${(nmMeta.page - 1) * nmMeta.page_size + i + 1}</td>
+        <td class="muted">${nmMeta.total - ((nmMeta.page - 1) * nmMeta.page_size + i)}</td>
         <td><strong>${escapeHtml(g.name || g.game_id)}</strong></td>
         <td><code>${escapeHtml(g.game_id)}</code></td>
+        <td>${(g.channels && g.channels.length)
+          ? g.channels.map(c => '<span class="tag">' + escapeHtml(c) + '</span>').join(' ')
+          : '<span class="muted">—</span>'}</td>
         <td>${nmGameStateTag(g)}</td>
         <td>${nmAuthModeTag(g)}</td>
         <td>${nmRequestUpdatesTag(g)}</td>
@@ -204,12 +207,12 @@ async function nmLoadGames() {
           <button class="btn sm ghost" onclick="nmOpenEditGame(decodeURIComponent('${nmEnc(g.game_id)}'))">编辑</button>
           <button class="btn sm ghost" onclick="nmOpenGameRowMenu(event, decodeURIComponent('${nmEnc(g.game_id)}'))">操作 ▾</button>
         </td>
-      </tr>`).join('') || '<tr><td colspan="11" class="empty">' + (q ? '无匹配游戏' : '暂无符合条件的游戏') + '</td></tr>';
+      </tr>`).join('') || '<tr><td colspan="12" class="empty">' + (q ? '无匹配游戏' : '暂无符合条件的游戏') + '</td></tr>';
     renderPager('nm-games-pager', nmMeta,
       'nmPage=nmPage-1;nmLoadGames()',
       'nmPage=nmPage+1;nmLoadGames()');
   } catch (e) {
-    body.innerHTML = '<tr><td colspan="11" class="empty">' + escapeHtml(e.message || '加载失败') + '</td></tr>';
+    body.innerHTML = '<tr><td colspan="12" class="empty">' + escapeHtml(e.message || '加载失败') + '</td></tr>';
     toast(e.message);
   }
 }

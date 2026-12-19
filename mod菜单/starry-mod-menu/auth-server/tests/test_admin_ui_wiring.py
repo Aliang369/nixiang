@@ -225,8 +225,15 @@ class AdminUiWiringTest(unittest.TestCase):
         self.assertIn('data-nmtab="pending"', self.html)
         self.assertIn("nm-view-games", self.ids)
         self.assertIn("nm-view-pending", self.ids)
-        self.assertIn("<th>序号</th><th>游戏名</th><th>game_id</th>", self.html)
-        self.assertIn("nmMeta.page - 1) * nmMeta.page_size + i + 1", _read("js", "native_menu.js"), "游戏列表序号应跨页连续")
+        self.assertIn("<th>序号</th><th>游戏名</th><th>game_id</th><th>渠道</th><th>游戏状态</th>", self.html,
+                      "游戏列表（新）缺少「渠道」列")
+        js_native = _read("js", "native_menu.js")
+        self.assertIn("nmMeta.total - ((nmMeta.page - 1) * nmMeta.page_size + i)", js_native,
+                      "游戏列表序号应按总条数倒序（5→1）且跨页连续")
+        self.assertIn("g.channels.map(c => '<span class=\"tag\">' + escapeHtml(c) + '</span>').join(' ')", js_native,
+                      "游戏列表（新）未把游戏渠道渲染成标签")
+        self.assertIn('colspan="12"', js_native, "游戏列表（新）空态/错误态列数应为 12")
+        self.assertIn("native_menu.js?v=11", self.html, "渠道与倒序序号改动后应刷新 native_menu.js 缓存版本")
         self.assertIn("page === 'nativemenu'", self.html)
         self.assertIn("loadNativeMenuPage()", self.html)
         self.assertIn("native_menu.js", self.html)
