@@ -349,7 +349,7 @@ static VoidSelf_t      g_origPlayerFixed   = nullptr;
 static VoidSelf_t      g_origEnemyCtr2Fix  = nullptr;
 
 enum : int { kAoeCap = 256, kAoeHitsMax = 0x3F };
-struct AoeEntry { void* ptr; uint32_t stamp; };
+struct AoeEntry { void* ptr; void* klass; uint32_t stamp; };
 static AoeEntry g_aoeReg[kAoeCap];
 static std::atomic<uint32_t> g_aoeCount{0};
 static std::atomic<uint32_t> g_frameTick{0};
@@ -357,17 +357,18 @@ static std::atomic<bool> g_aoeReenter{false};
 
 static void AoeTouch(void* self) {
     if (!self) return;
+    void* klass = g_api.object_get_class ? g_api.object_get_class(self) : nullptr;
     const uint32_t n = g_aoeCount.load();
     const uint32_t t = g_frameTick.load();
     for (uint32_t i = 0; i < n; i++) {
-        if (g_aoeReg[i].ptr == self) { g_aoeReg[i].stamp = t; return; }
+        if (g_aoeReg[i].ptr == self) { g_aoeReg[i].klass = klass; g_aoeReg[i].stamp = t; return; }
     }
     if (n < (uint32_t)kAoeCap) {
-        g_aoeReg[n].ptr = self; g_aoeReg[n].stamp = t; g_aoeCount.store(n + 1); return;
+        g_aoeReg[n].ptr = self; g_aoeReg[n].klass = klass; g_aoeReg[n].stamp = t; g_aoeCount.store(n + 1); return;
     }
     uint32_t oldest = 0;
     for (uint32_t i = 1; i < n; i++) if (g_aoeReg[i].stamp < g_aoeReg[oldest].stamp) oldest = i;
-    g_aoeReg[oldest].ptr = self; g_aoeReg[oldest].stamp = t;
+    g_aoeReg[oldest].ptr = self; g_aoeReg[oldest].klass = klass; g_aoeReg[oldest].stamp = t;
 }
 
 static void AoeSpread(void* self, int64_t dmg, uint8_t a, uint8_t b, uint8_t c, void* fx, void* mi) {
@@ -382,6 +383,8 @@ static void AoeSpread(void* self, int64_t dmg, uint8_t a, uint8_t b, uint8_t c, 
         if (!e || e == self) continue;
         if (t - g_aoeReg[i].stamp > 1) continue;
         if (!IsReadablePtr(e)) continue;
+        if (g_aoeReg[i].klass && g_api.object_get_class
+                && g_api.object_get_class(e) != g_aoeReg[i].klass) continue;
         g_origEnemyGetHurt(e, dmg, a, b, c, fx, mi);
         hits++;
     }
@@ -394,8 +397,9 @@ static void Hooked_EnemyGetHurt(void* self, int64_t blood, uint8_t is吸血, uin
     const int mul = g_dmgMul.load();
     int64_t dmg = blood;
     if (mul > 1 && blood > 0) dmg = blood * (int64_t)mul;
+    const bool nested = g_aoeReenter.load();
     g_origEnemyGetHurt(self, dmg, is吸血, is真伤, is暴击, fx, mi);
-    if (dmg >= 1 && g_aoe.load() && !g_aoeReenter.load()) AoeSpread(self, dmg, is吸血, is真伤, is暴击, fx, mi);
+    if (dmg >= 1 && g_aoe.load() && !nested) AoeSpread(self, dmg, is吸血, is真伤, is暴击, fx, mi);
 }
 
 static void Hooked_PlayerGetHurt(void* self, float hurt, void* color, void* mi) {
@@ -406,8 +410,7 @@ static void Hooked_PlayerGetHurt(void* self, float hurt, void* color, void* mi) 
 
 static void Hooked_PlayerFixedUpdate(void* self, void* mi) {
     g_frameTick.fetch_add(1);
-    int pendingScene = g_pendingTeleport.exchange(-1);
-    if (pendingScene >= 0) ExecuteTeleportNow(pendingScene);
+    g_aoeReenter.store(false); /* 帧边界自愈：避免异常展开导致全屏扩散标志永久卡住 */
     if (g_diffDirty.exchange(false)) {
         void* cfg = g_savedCfg;
         if (cfg && IsReadablePtr(cfg)) {
@@ -416,6 +419,9 @@ static void Hooked_PlayerFixedUpdate(void* self, void* mi) {
         g_savedCfg = nullptr;
     }
     if (g_origPlayerFixed) g_origPlayerFixed(self, mi);
+    /* 先跑完本帧玩家逻辑再切场景，避免 LoadScene 销毁当前 PlayerCtr 后还调用其原函数 */
+    int pendingScene = g_pendingTeleport.exchange(-1);
+    if (pendingScene >= 0) ExecuteTeleportNow(pendingScene);
 }
 
 static void Hooked_EnemyCtr2FixedUpdate(void* self, void* mi) {
@@ -606,29 +612,35 @@ static void DoTeleport(int sceneIndex) {
     LOGI("teleport queued scene=%d", sceneIndex);
 }
 
-/* 各场景默认进入坐标（config.传送位置x/y）：取自 NPC事件.条件1 等游戏自带入口分支的硬编码字面量 */
+/* 各场景默认进入坐标（config.传送位置x/y），取自游戏自带入口：
+ *  - NPC事件.条件1 各 NPC 传送分支字面量（含 str xzr = (0,0)）
+ *  - 大秘境层数按钮CS.进入大秘境(22)、女管家cs.神石传送、最终大道cs.进入天庭/进入古或今困难面板、
+ *    兔年活动cs.进入活动地图(36)、小队管理cs.<小队操作>(42)、天宫cs.下凡/进入空间站、
+ *    魔塔面板cs.选择层数并挑战(58)、齐天大圣团本cs.进入花果山(78)、空间站外廊cs.星球传送(85)、
+ *    PlayerCtr/传送门 回城(23) 等 */
 struct MapSpawnEntry { int scene; float x; float y; };
 static const MapSpawnEntry kMapSpawns[] = {
-    {1, 617.0f, 292.0f}, {2, 672.0f, 320.0f}, {3, 600.0f, 280.0f},
-    {4, 589.0f, 577.0f}, {5, 4.0f, -43.0f}, {6, 0.0f, -35.0f},
-    {7, -36.0f, -10.0f}, {8, -42.0f, -15.0f}, {9, -38.0f, -11.0f},
-    {10, 1393.0f, 681.0f}, {11, 927.0f, 530.0f}, {12, 934.0f, 501.0f},
-    {13, 0.0f, -20.0f}, {14, 0.0f, -2.0f}, {15, 1.0f, -6.0f},
-    {16, 0.0f, -3.5f}, {17, 798.0f, 222.0f}, {18, 600.0f, 280.0f},
-    {19, 1.0f, -6.0f}, {20, 1.0f, -6.0f}, {21, 1.0f, -6.0f},
-    {22, 0.0f, 2.0f}, {23, 43.0f, 97.0f}, {25, 61.0f, -17.0f},
-    {26, 4.0f, 0.0f}, {27, 3.0f, 1.5f}, {28, -5.0f, 2.0f},
-    {29, 1.0f, -6.0f}, {30, -68.0f, 3.3f}, {31, -35.0f, 2.0f},
-    {32, -22.0f, -2.0f}, {33, 0.0f, 4.0f}, {34, 0.0f, 4.0f},
-    {35, 0.0f, 4.0f}, {37, 3.3f, -9.4f}, {38, -12.0f, 0.0f},
-    {39, -33.0f, -5.0f}, {40, 0.0f, -7.0f}, {41, -12.0f, 0.0f},
-    {43, 0.0f, -5.0f}, {47, -2.5f, 5.4f}, {48, -28.0f, -4.18f},
-    {49, 2.0f, 4.18f}, {50, 2.0f, 4.18f}, {51, 2.0f, 4.18f},
-    {53, -15.0f, -10.0f}, {54, 0.0f, 26.0f}, {56, 0.0f, 26.0f},
-    {57, -14.65f, 18.0f}, {59, -14.65f, 18.0f}, {61, -14.65f, 18.0f},
-    {62, 0.0f, -13.0f}, {64, 0.0f, -13.0f}, {67, 16.0f, -4.0f},
-    {68, -14.0f, -6.0f}, {69, 2.0f, 1.0f}, {74, -14.0f, -6.0f},
-    {75, 16.0f, -4.0f}, {81, 400.0f, 300.0f}, {82, 400.0f, 300.0f},
+    {1, 617.0f, 292.0f}, {2, 672.0f, 320.0f}, {3, 600.0f, 280.0f}, {4, 589.0f, 577.0f},
+    {5, 4.0f, -43.0f}, {6, 0.0f, -35.0f}, {7, -36.0f, -10.0f}, {8, -42.0f, -15.0f},
+    {9, -38.0f, -11.0f}, {10, 1393.0f, 681.0f}, {11, 927.0f, 530.0f}, {12, 934.0f, 501.0f},
+    {13, 0.0f, -20.0f}, {14, 0.0f, -2.0f}, {15, 1.0f, -6.0f}, {16, 0.0f, -3.5f},
+    {17, 0.0f, 0.0f}, {18, 0.0f, 0.0f}, {19, 1.0f, -6.0f}, {20, 1.0f, -6.0f},
+    {21, 1.0f, -6.0f}, {22, 0.0f, 2.0f}, {23, 43.0f, 97.0f}, {25, 61.0f, -17.0f},
+    {26, 4.0f, 0.0f}, {27, 3.0f, 1.5f}, {28, -5.0f, 2.0f}, {29, 1.0f, 1.0f},
+    {30, -68.0f, 3.3f}, {31, -35.0f, 2.0f}, {32, -22.0f, -2.0f}, {33, 0.0f, 4.0f},
+    {34, 0.0f, 4.0f}, {35, 0.0f, 0.0f}, {36, 0.0f, 0.0f}, {37, 3.3f, -9.4f},
+    {38, 0.0f, 0.0f}, {39, -33.0f, -5.0f}, {40, 0.0f, -7.0f}, {41, -12.0f, 0.0f},
+    {42, 0.0f, 0.0f}, {43, 0.0f, -5.0f}, {44, 0.0f, 0.0f}, {45, 0.0f, 0.0f},
+    {46, 0.0f, 0.0f}, {47, -2.5f, 5.4f}, {48, -28.0f, -4.2f}, {49, 2.0f, 4.2f},
+    {50, 0.0f, 0.0f}, {51, 0.0f, 0.0f}, {52, 0.0f, 0.0f}, {53, -15.0f, -10.0f},
+    {54, 0.0f, 26.0f}, {55, 0.0f, 0.0f}, {56, 0.0f, 0.0f}, {57, -14.7f, 18.0f},
+    {58, 0.0f, 0.0f}, {59, 0.0f, 0.0f}, {60, 0.0f, 0.0f}, {61, 0.0f, 0.0f},
+    {62, 0.0f, -13.0f}, {63, 0.0f, 0.0f}, {64, 0.0f, 0.0f}, {65, 0.0f, 0.0f},
+    {66, 0.0f, 0.0f}, {67, 0.0f, 0.0f}, {68, -14.0f, -6.0f}, {69, 2.0f, 1.0f},
+    {70, 10.0f, 0.0f}, {71, 0.0f, 0.0f}, {73, 0.0f, 0.0f}, {74, 0.0f, 0.0f},
+    {75, 16.0f, -4.0f}, {76, 0.0f, 0.0f}, {77, 0.0f, 0.0f}, {78, 0.0f, 0.0f},
+    {79, 0.0f, 0.0f}, {80, 0.0f, 0.0f}, {81, 0.0f, 0.0f}, {82, 400.0f, 300.0f},
+    {83, 0.0f, 0.0f}, {84, 0.0f, 0.0f}, {85, 0.0f, 0.0f},
 };
 
 static bool ApplyMapSpawn(void* cfg, int scene) {
@@ -643,6 +655,8 @@ static bool ApplyMapSpawn(void* cfg, int scene) {
     return false;
 }
 
+/* 与游戏自带 NPC/大秘境/神石传送一致：写 config.传送位置x/y 与 跳转场景id，再直接 LoadScene(目标场景)；
+ * 不走 跳转场景(72) 清理协程，也不在玩家原 FixedUpdate 之前切场景（避免销毁 self 后再调用原函数卡死）。 */
 static void ExecuteTeleportNow(int sceneIndex) {
     if (!EnsureApi()) { LOGW("teleport: il2cpp api not ready"); return; }
     void* cfg = EnsureCfgObj();
@@ -654,8 +668,9 @@ static void ExecuteTeleportNow(int sceneIndex) {
     uintptr_t base = g_libBase.load();
     if (!base) return;
     void* fn = (void*)(base + 0x26C4080);    /* SceneManager::LoadScene(int, MethodInfo*) */
-    LOGI("teleport: config.跳转场景id=%d → SceneManager.LoadScene(72)", sceneIndex);
-    ((void (*)(int, void*))fn)(72, nullptr);
+    LOGI("teleport: config.传送位置=(%.2f,%.2f) config.跳转场景id=%d → SceneManager.LoadScene(%d)",
+         *(float*)((char*)cfg + 0x50), *(float*)((char*)cfg + 0x54), sceneIndex, sceneIndex);
+    ((void (*)(int, void*))fn)(sceneIndex, nullptr);
 }
 
 /* ---------------- worker thread ---------------- */
