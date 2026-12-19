@@ -437,6 +437,167 @@ static thread_local int t_wheelForce = -1;
 static thread_local int t_wheelStage = 0;
 static thread_local bool t_wheelFired = false;
 
+/* 宝石合成：Async 入口 hook 记录原料等级并修正结果；Random.Range 钩子里按目标值返回 */
+typedef void (*GemSynth_t)(void* self, void* mi);
+static GemSynth_t g_origGemSynth = nullptr;
+static std::atomic<bool> g_gemSynthHooked{false};
+static thread_local int t_gemForceMode = 0; /* 1=1级原料强制升2级，2=2级原料强制升特殊 */
+
+static void* IListGet(void* list, int idx) {
+    if (!list || !IsReadablePtr(list)) return nullptr;
+    void* arr = *(void**)((char*)list + 0x10);
+    int size = *(int*)((char*)list + 0x18);
+    if (!arr || !IsReadablePtr(arr) || idx < 0 || idx >= size) return nullptr;
+    void* o = *(void**)((char*)arr + 0x20 + (size_t)idx * sizeof(void*));
+    return (o && IsReadablePtr(o)) ? o : nullptr;
+}
+static int IListSize(void* list) {
+    if (!list || !IsReadablePtr(list)) return 0;
+    void* arr = *(void**)((char*)list + 0x10);
+    int size = *(int*)((char*)list + 0x18);
+    if (!arr || !IsReadablePtr(arr) || size < 0 || size > 100000) return 0;
+    return size;
+}
+static void IListSet(void* list, int idx, void* v) {
+    if (!list || !IsReadablePtr(list)) return;
+    void* arr = *(void**)((char*)list + 0x10);
+    int size = *(int*)((char*)list + 0x18);
+    if (!arr || !IsReadablePtr(arr) || idx < 0 || idx >= size) return;
+    *(void**)((char*)arr + 0x20 + (size_t)idx * sizeof(void*)) = v;
+}
+static int IntListGet(void* list, int idx) {
+    if (!list || !IsReadablePtr(list)) return 0;
+    void* arr = *(void**)((char*)list + 0x10);
+    int size = *(int*)((char*)list + 0x18);
+    if (!arr || !IsReadablePtr(arr) || idx < 0 || idx >= size) return 0;
+    return *(int*)((char*)arr + 0x20 + (size_t)idx * 4);
+}
+static void IntListSet(void* list, int idx, int v) {
+    if (!list || !IsReadablePtr(list)) return;
+    void* arr = *(void**)((char*)list + 0x10);
+    int size = *(int*)((char*)list + 0x18);
+    if (!arr || !IsReadablePtr(arr) || idx < 0 || idx >= size) return;
+    *(int*)((char*)arr + 0x20 + (size_t)idx * 4) = v;
+}
+
+/* 游戏 确定宝石合成 用 config.BOSS死亡时间[0] 做哈希门槛：hash<0xA7C6 时把结果级别强制为1(仍出同阶)。
+ * 在保持低 4 位十进制计数不变的前提下，把该值微调 10000 的倍数直到哈希通过。 */
+static void GemFixSeed() {
+    void* cfg = EnsureCfgObj();
+    if (!cfg || !IsReadablePtr(cfg)) return;
+    void* list = *(void**)((char*)cfg + 0x70);
+    if (!list || !IsReadablePtr(list)) return;
+    void* arr = *(void**)((char*)list + 0x10);
+    int size = *(int*)((char*)list + 0x18);
+    if (!arr || !IsReadablePtr(arr) || size <= 0) return;
+    uint32_t* vec = (uint32_t*)((char*)arr + 0x20);
+    uint32_t v = vec[0];
+    uint32_t h = v * 0x0BCBE61Du; h = (h >> 5) | (h << 27);
+    if (h >= 0xA7C6u) return;
+    for (uint32_t k = 1; k <= 100; k++) {
+        uint32_t nv = v + k * 10000u;
+        uint32_t hh = nv * 0x0BCBE61Du; hh = (hh >> 5) | (hh << 27);
+        if (hh >= 0xA7C6u) { vec[0] = nv; LOGI("gem seed hash fixed %u -> %u", v, nv); return; }
+    }
+}
+
+static void* GemPickInRange(void* allList, int lo, int hi, void* itemKlass, float targetLv) {
+    int cnt = IListSize(allList);
+    if (hi >= cnt) hi = cnt - 1;
+    if (lo < 0) lo = 0;
+    int foundTmp[128]; int n = 0;
+    for (int i = lo; i <= hi; i++) {
+        void* o = IListGet(allList, i);
+        if (!o) continue;
+        if (itemKlass && g_api.object_get_class && g_api.object_get_class(o) != itemKlass) continue;
+        float lv = *(float*)((char*)o + 0x34);
+        float d = lv - targetLv; if (d < 0) d = -d;
+        if (d < 1.0f) { if (n < 128) foundTmp[n++] = i; }
+    }
+    if (n == 0) return nullptr;
+    uint32_t seed = (uint32_t)NowMs() ^ ((uint32_t)(uintptr_t)allList >> 4);
+    return IListGet(allList, foundTmp[seed % (uint32_t)n]);
+}
+
+static void Hooked_GemSynth(void* self, void* mi) {
+    void* inv = self ? *(void**)((char*)self + 0x60) : nullptr;
+    void* list = (inv && IsReadablePtr(inv)) ? *(void**)((char*)inv + 0x18) : nullptr;
+    void* numList = (inv && IsReadablePtr(inv)) ? *(void**)((char*)inv + 0x20) : nullptr;
+    void* it56Before = IListGet(list, 56);
+    void* it60Before = IListGet(list, 60);
+    void* it61Before = IListGet(list, 61);
+    int n56Before = IntListGet(numList, 56);
+    int n60Before = IntListGet(numList, 60);
+    int n61Before = IntListGet(numList, 61);
+    float ingrLv = -1.0f;
+    void* ingrKlass = nullptr;
+    if (it56Before && IsReadablePtr(it56Before)) {
+        ingrLv = *(float*)((char*)it56Before + 0x34);
+        ingrKlass = (g_api.object_get_class ? g_api.object_get_class(it56Before) : nullptr);
+    }
+    int mode = 0;
+    if (g_gem.load() && ingrKlass) {
+        if (ingrLv > 100.0f && ingrLv <= 120.5f) mode = 1;
+        else if (ingrLv > 120.5f && ingrLv <= 130.5f) mode = 2;
+    }
+    if (mode) GemFixSeed();
+    t_gemForceMode = mode;
+    void* selfSaved = self;
+    if (g_origGemSynth) g_origGemSynth(self, mi);
+    t_gemForceMode = 0;
+    if (!g_gem.load() || !mode || !ingrKlass || !list) return;
+    void* it56After = IListGet(list, 56);
+    void* it60After = IListGet(list, 60);
+    void* it61After = IListGet(list, 61);
+    int n56After = IntListGet(numList, 56);
+    int n60After = IntListGet(numList, 60);
+    int n61After = IntListGet(numList, 61);
+    bool success = (it61After != it61Before) || (n61After != n61Before)
+            || (it56After != it56Before) || (n56After != n56Before)
+            || (it60After != it60Before) || (n60After != n60Before);
+    if (!success) return;
+    void* allitems = *(void**)((char*)selfSaved + 0x78);
+    void* allList = (allitems && IsReadablePtr(allitems)) ? *(void**)((char*)allitems + 0x18) : nullptr;
+    void* target = nullptr;
+    if (mode == 1) {
+        /* 1级(I, lv120) 必出 2级(II, lv130)：原函数已出 II 就保留，否则替换为同名下一阶 */
+        if (it61After && IsReadablePtr(it61After) && g_api.object_get_class(it61After) == ingrKlass) {
+            float lv = *(float*)((char*)it61After + 0x34);
+            if (lv > 129.0f && lv < 131.0f) return;
+        }
+        int cnt = IListSize(allList);
+        int ingrIdx = -1;
+        for (int i = 0; i < cnt; i++) if (IListGet(allList, i) == it56Before) { ingrIdx = i; break; }
+        if (ingrIdx >= 0 && ingrIdx + 5 < cnt) {
+            void* cand = IListGet(allList, ingrIdx + 5);
+            if (cand && g_api.object_get_class(cand) == ingrKlass) {
+                float lv = *(float*)((char*)cand + 0x34);
+                if (lv > 129.0f && lv < 131.0f) target = cand;
+            }
+        }
+        if (!target) target = GemPickInRange(allList, 202, 211, ingrKlass, 130.0f);
+        if (target) {
+            IListSet(list, 61, target);
+            IntListSet(numList, 61, 1);
+            LOGI("gem synth force I -> II lv=130");
+        }
+    } else if (mode == 2) {
+        /* 2级(II, lv130) 必出下一阶(特殊宝石 lv150) */
+        target = GemPickInRange(allList, 261, 350, ingrKlass, 150.0f);
+        if (target) {
+            IListSet(list, 61, target);
+            IntListSet(numList, 61, 1);
+            LOGI("gem synth force II -> special lv=150");
+        }
+    }
+    if (target && g_libBase.load()) {
+        void* mgr = *(void**)((char*)selfSaved + 0x70);
+        if (mgr && IsReadablePtr(mgr)) {
+            ((void (*)(void*, void*))(g_libBase.load() + 0x13C6F50))(mgr, nullptr);
+        }
+    }
+}
+
 typedef void (*VoidSelf_t2)(void* self, void* mi);
 static VoidSelf_t2 g_origWheelDraw = nullptr;
 static std::atomic<bool> g_wheelHooked{false};
@@ -468,6 +629,10 @@ static int Hooked_RangeIntInt(int min, int max, void* mi) {
             LOGI("wheel force special sel=%d r=%d", t_wheelForce, r);
             return r;
         }
+    }
+    if (t_gemForceMode && min == 0 && max == 100) {
+        int r = (t_gemForceMode == 1) ? 0 : 50;
+        return r;
     }
     uintptr_t base = g_libBase.load();
     if (base) {
@@ -582,6 +747,13 @@ static void InstallRangeIfNeeded() {
     LOGI("Random.Range hooked va=%p", va);
 }
 
+static void InstallGemSynthIfNeeded() {
+    if (!g_libReady.load() || g_gemSynthHooked.load() || !g_gem.load()) return;
+    if (HookAtFileOff("GemSynth", 0x129F83C, 0xFC1A0FE8, (void*)Hooked_GemSynth, (void**)&g_origGemSynth)) {
+        g_gemSynthHooked.store(true);
+    }
+}
+
 static void InstallWheelIfNeeded() {
     if (!g_libReady.load()) return;
 
@@ -600,6 +772,7 @@ static void SyncHooks() {
     if (g_aoe.load()) { InstallSlot(3); }
     if (g_aoe.load() || g_socket3.load() || g_mapOn.load() || g_pendingTeleport.load() >= 0 || g_diffDirty.load()) InstallSlot(2);
     InstallRangeIfNeeded();
+    InstallGemSynthIfNeeded();
     InstallWheelIfNeeded();
 }
 
@@ -631,9 +804,9 @@ static const MapSpawnEntry kMapSpawns[] = {
     {34, 0.0f, 4.0f}, {35, 0.0f, 0.0f}, {36, 0.0f, 0.0f}, {37, 3.3f, -9.4f},
     {38, 0.0f, 0.0f}, {39, -33.0f, -5.0f}, {40, 0.0f, -7.0f}, {41, -12.0f, 0.0f},
     {42, 0.0f, 0.0f}, {43, 0.0f, -5.0f}, {44, 0.0f, 0.0f}, {45, 0.0f, 0.0f},
-    {46, 0.0f, 0.0f}, {47, -2.5f, 5.4f}, {48, -28.0f, -4.2f}, {49, 2.0f, 4.2f},
+    {46, 0.0f, 0.0f}, {47, -2.5f, 5.4f}, {48, -28.0f, -4.18f}, {49, 2.0f, 4.18f},
     {50, 0.0f, 0.0f}, {51, 0.0f, 0.0f}, {52, 0.0f, 0.0f}, {53, -15.0f, -10.0f},
-    {54, 0.0f, 26.0f}, {55, 0.0f, 0.0f}, {56, 0.0f, 0.0f}, {57, -14.7f, 18.0f},
+    {54, 0.0f, 26.0f}, {55, 0.0f, 0.0f}, {56, 0.0f, 0.0f}, {57, -14.72f, 18.0f},
     {58, 0.0f, 0.0f}, {59, 0.0f, 0.0f}, {60, 0.0f, 0.0f}, {61, 0.0f, 0.0f},
     {62, 0.0f, -13.0f}, {63, 0.0f, 0.0f}, {64, 0.0f, 0.0f}, {65, 0.0f, 0.0f},
     {66, 0.0f, 0.0f}, {67, 0.0f, 0.0f}, {68, -14.0f, -6.0f}, {69, 2.0f, 1.0f},

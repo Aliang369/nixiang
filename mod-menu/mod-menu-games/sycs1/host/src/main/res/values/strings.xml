@@ -11,7 +11,7 @@
     <string name="sycs1_aoe_label">全屏攻击</string>
     <string name="sycs1_aoe_desc">攻击命中时对周围敌人扩散同一份伤害</string>
     <string name="sycs1_gem_label">宝石百分百合成</string>
-    <string name="sycs1_gem_desc">宝石合成必成功</string>
+    <string name="sycs1_gem_desc">宝石合成必升到下一级（1级→2级，2级→特殊宝石）</string>
     <string name="sycs1_socket3_label">必出3孔</string>
     <string name="sycs1_socket3_desc">150 级装备掉落时必出 3 个宝石孔</string>
     <string name="sycs1_roulette_label">转盘抽奖自选奖励</string>
