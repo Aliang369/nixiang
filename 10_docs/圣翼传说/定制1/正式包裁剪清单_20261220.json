@@ -1,24 +1,24 @@
 {
   "game_dir": "E:/nixiang/08_output/圣翼传说",
   "keep": "圣翼传说_7.8.16_定制1_xgyx-releaseSigned.apk",
-  "keep_size": 229390543,
-  "keep_md5": "6a0e3cbd4e178004708f896b20c71cae",
+  "keep_size": 229391147,
+  "keep_md5": "acffa9c942a2e6a2144219d8d30073d5",
   "mode": "--apply",
   "removed": [
     {
       "name": "圣翼传说_7.8.16_定制1_xgyx-signed.apk",
       "size": 228408111,
-      "md5": "ce75849d3ae6239665c2d9ac58697942"
+      "md5": "77c92d90e30955eeb783c9315cc47370"
     },
     {
       "name": "圣翼传说_7.8.16_定制1_xgyx-signed.apk.idsig",
       "size": 1807899,
-      "md5": "f3784623696061a9f32d42b8f57f0b77"
+      "md5": "4fa08b78dca501d8020f4bbae849dee9"
     },
     {
       "name": "圣翼传说_7.8.16_定制1_xgyx-unsigned.apk",
-      "size": 228386649,
-      "md5": "7554f0035c8dfdecc3f26d1d3eead2ef"
+      "size": 228386707,
+      "md5": "704f462e2dfe9d2662cecf4d172c49b7"
     }
   ],
   "removed_count": 3

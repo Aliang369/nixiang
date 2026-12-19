@@ -2,8 +2,11 @@ package com.starry.menu.host;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.MotionEvent;
@@ -38,6 +41,15 @@ public final class Sycs1MapListView extends View {
     private String[] shownNames = MAP_NAMES;
     private String query = "";
     private RectF[] rects = new RectF[MAP_IDS.length];
+    private final Rect clipRect = new Rect();
+    private final RectF tmpRect = new RectF();
+    private LinearGradient hlShader;
+    private float hlShaderW = -1f;
+    private float hlShaderH = -1f;
+    private boolean hlShaderOn = true;
+    private int padH, inner, gap, itemH, layoutTop;
+    private float itemW, gridY;
+    private int layoutWidth = -1;
     private int columns = 2;
     private int pressed = -1;
     private boolean downInside;
@@ -86,8 +98,11 @@ public final class Sycs1MapListView extends View {
                 shownNames[i] = names.get(i);
             }
         }
-        rects = new RectF[shownIds.length];
-        for (int i = 0; i < rects.length; i++) rects[i] = new RectF();
+        if (rects.length != shownIds.length) {
+            rects = new RectF[shownIds.length];
+            for (int i = 0; i < rects.length; i++) rects[i] = new RectF();
+        }
+        layoutWidth = -1;
         pressed = -1;
         requestLayout();
         invalidate();
@@ -101,18 +116,40 @@ public final class Sycs1MapListView extends View {
         return gate != null && gate.enabled();
     }
 
+    /** 计算列数/行高并为全部卡片生成命中矩形（按宽度缓存，绘制时只画可见行）。 */
+    private void buildLayout(int width) {
+        if (width == layoutWidth && rects.length == shownIds.length) return;
+        layoutWidth = width;
+        padH = (int) dp(20f);
+        inner = Math.max(1, width - padH * 2);
+        columns = inner >= (int) dp(300f) ? 3 : (inner >= (int) dp(200f) ? 2 : 1);
+        gap = (int) dp(10f);
+        itemH = (int) dp(44f);
+        layoutTop = (int) dp(14f);
+        gridY = layoutTop + dp(34f);
+        itemW = (inner - gap * (columns - 1)) / (float) columns;
+        if (rects.length != shownIds.length) {
+            rects = new RectF[shownIds.length];
+            for (int i = 0; i < rects.length; i++) rects[i] = new RectF();
+        }
+        float rowStep = itemH + gap;
+        for (int i = 0; i < shownIds.length; i++) {
+            int col = i % columns;
+            int row = i / columns;
+            float left = padH + col * (itemW + gap);
+            float top = gridY + row * rowStep;
+            rects[i].set(left, top, left + itemW, top + itemH);
+        }
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels;
-        int padH = (int) dp(20f);
-        int inner = Math.max(1, width - padH * 2);
-        columns = inner >= (int) dp(300f) ? 3 : (inner >= (int) dp(200f) ? 2 : 1);
-        int top = (int) dp(14f) + (int) dp(34f);
-        int itemH = (int) dp(44f);
-        int gap = (int) dp(10f);
+        layoutWidth = -1;
+        buildLayout(width);
         int rows = (shownIds.length + columns - 1) / columns;
-        int height = top + rows * (itemH + gap) + (int) dp(14f);
+        int height = layoutTop + rows * (itemH + gap) + (int) dp(14f);
         setMeasuredDimension(width, Math.max(height, (int) dp(160f)));
     }
 
@@ -120,54 +157,69 @@ public final class Sycs1MapListView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         int width = getWidth();
-        int padH = (int) dp(20f);
-        int inner = Math.max(1, width - padH * 2);
-        int gap = (int) dp(10f);
-        float itemW = (inner - gap * (columns - 1)) / (float) columns;
-        int itemH = (int) dp(44f);
-        int top = (int) dp(14f);
+        buildLayout(width);
         boolean on = enabled();
 
         hintPaint.setColor(on ? StarTokens.INK_2 : StarTokens.DANGER_STRONG);
         String hint = on ? "点击地图卡片直接传送（使用游戏自带场景切换）"
                 : "请先在「游戏功能」开启「地图传送」";
         CharSequence hintShown = TextUtils.ellipsize(hint, hintPaint, inner, TextUtils.TruncateAt.END);
-        canvas.drawText(hintShown, 0, hintShown.length(), padH, top - hintPaint.ascent() + dp(2f), hintPaint);
+        canvas.drawText(hintShown, 0, hintShown.length(), padH, layoutTop - hintPaint.ascent() + dp(2f), hintPaint);
 
-        float y = top + dp(34f);
         if (shownIds.length == 0) {
-            canvas.drawText("没有匹配的地图", padH, y - hintPaint.ascent() + dp(8f), hintPaint);
+            canvas.drawText("没有匹配的地图", padH, gridY - hintPaint.ascent() + dp(8f), hintPaint);
             return;
         }
-        for (int i = 0; i < shownIds.length; i++) {
-            int col = i % columns;
-            int row = i / columns;
-            float left = padH + col * (itemW + gap);
-            float ctop = y + row * (itemH + gap);
-            RectF r = rects[i];
-            r.set(left, ctop, left + itemW, ctop + itemH);
-            int save = canvas.saveLayerAlpha(r.left, r.top, r.right, r.bottom, on ? 255 : 110, Canvas.ALL_SAVE_FLAG);
-            bgPaint.setShader(null);
-            bgPaint.setColor(pressed == i ? StarTokens.alpha(StarTokens.BRAND, 0.32f)
-                    : StarTokens.alpha(0xFFFFFFFF, 0.055f));
-            canvas.drawRoundRect(r, dp(14f), dp(14f), bgPaint);
-            bgPaint.setShader(new android.graphics.LinearGradient(0f, r.top, 0f, r.top + dp(20f),
-                    new int[] { StarTokens.alpha(0xFFFFFFFF, 0.07f), 0x00FFFFFF }, null,
-                    android.graphics.Shader.TileMode.CLAMP));
-            canvas.drawRoundRect(r, dp(14f), dp(14f), bgPaint);
-            bgPaint.setShader(null);
-            borderPaint.setColor(pressed == i ? StarTokens.alpha(StarTokens.BRAND_SOFT, 0.8f)
-                    : StarTokens.alpha(0xFFFFFFFF, 0.14f));
-            canvas.drawRoundRect(new RectF(r.left + dp(0.5f), r.top + dp(0.5f),
-                    r.right - dp(0.5f), r.bottom - dp(0.5f)), dp(13.5f), dp(13.5f), borderPaint);
-            titlePaint.setColor(0xFFFBF9FF);
-            String label = shownNames[i];
-            float maxW = r.width() - dp(28f);
-            CharSequence shown = TextUtils.ellipsize(label, titlePaint, maxW, TextUtils.TruncateAt.END);
-            float textX = r.left + dp(14f);
-            float baseY = r.centerY() - (titlePaint.descent() + titlePaint.ascent()) / 2f;
-            canvas.drawText(shown, 0, shown.length(), textX, baseY, titlePaint);
-            canvas.restoreToCount(save);
+        /* 只绘制落在当前裁剪区内的可见行；卡片不再 saveLayer + 每帧新建渐变/缩略分配 */
+        int rows = (shownIds.length + columns - 1) / columns;
+        float rowStep = itemH + gap;
+        canvas.getClipBounds(clipRect);
+        if (clipRect.bottom <= gridY || clipRect.top >= gridY + rows * rowStep) return;
+        int firstRow = Math.max(0, (int) Math.floor((clipRect.top - gridY) / rowStep));
+        int lastRow = Math.min(rows - 1, (int) Math.floor((clipRect.bottom - gridY) / rowStep));
+        float alphaMul = on ? 1f : 0.45f;
+        if (hlShader == null || hlShaderOn != on || hlShaderW != itemW || hlShaderH != itemH) {
+            hlShader = new LinearGradient(0f, 0f, 0f, dp(20f),
+                    new int[] { StarTokens.alpha(0xFFFFFFFF, 0.07f * alphaMul), 0x00FFFFFF }, null,
+                    Shader.TileMode.CLAMP);
+            hlShaderW = itemW;
+            hlShaderH = itemH;
+            hlShaderOn = on;
+        }
+        float radius = dp(14f);
+        float radiusInner = dp(13.5f);
+        float inset = dp(0.5f);
+        float textPad = dp(14f);
+        float textClipPad = dp(10f);
+        for (int row = firstRow; row <= lastRow; row++) {
+            float ctop = gridY + row * rowStep;
+            for (int col = 0; col < columns; col++) {
+                int i = row * columns + col;
+                if (i >= shownIds.length) break;
+                float left = padH + col * (itemW + gap);
+                boolean press = pressed == i;
+                bgPaint.setShader(null);
+                bgPaint.setColor(press ? StarTokens.alpha(StarTokens.BRAND, 0.32f * alphaMul)
+                        : StarTokens.alpha(0xFFFFFFFF, 0.055f * alphaMul));
+                tmpRect.set(left, ctop, left + itemW, ctop + itemH);
+                canvas.drawRoundRect(tmpRect, radius, radius, bgPaint);
+                canvas.save();
+                canvas.translate(left, ctop);
+                bgPaint.setShader(hlShader);
+                canvas.drawRoundRect(0f, 0f, itemW, itemH, radius, radius, bgPaint);
+                canvas.restore();
+                bgPaint.setShader(null);
+                borderPaint.setColor(press ? StarTokens.alpha(StarTokens.BRAND_SOFT, 0.8f * alphaMul)
+                        : StarTokens.alpha(0xFFFFFFFF, 0.14f * alphaMul));
+                tmpRect.set(left + inset, ctop + inset, left + itemW - inset, ctop + itemH - inset);
+                canvas.drawRoundRect(tmpRect, radiusInner, radiusInner, borderPaint);
+                titlePaint.setColor(StarTokens.alpha(0xFFFBF9FF, 0.96f * alphaMul));
+                float baseY = ctop + itemH / 2f - (titlePaint.descent() + titlePaint.ascent()) / 2f;
+                int save = canvas.save();
+                canvas.clipRect(left + textClipPad, ctop + dp(4f), left + itemW - textClipPad, ctop + itemH - dp(4f));
+                canvas.drawText(shownNames[i], left + textPad, baseY, titlePaint);
+                canvas.restoreToCount(save);
+            }
         }
     }
 
