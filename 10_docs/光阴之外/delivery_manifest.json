@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-12-19T10:33:51+00:00",
+  "generated_at": "2026-12-19T11:09:23+00:00",
   "game": "光阴之外",
   "version": "1.0.5",
   "package": "com.shbq.gyzw.ppyx",
@@ -14,10 +14,10 @@
     "assemble": "done",
     "device_ready": "done",
     "install": "done",
-    "archive": "done"
+    "archive": "pending"
   },
-  "source_commit": "71f81d0362036065c54a7b2b3f5522a4b8ed6fda",
-  "source_tree": "f31702afde3f6ae2b604e86e47e6501dc20d8887",
+  "source_commit": "2790e55953a578769f41628307c44f40aa4de5bb",
+  "source_tree": "d88a846eb53f00a061e4a9f9294be0318c3d2217",
   "apk": {
     "path": "08_output/光阴之外/光阴之外_1.0.5_xgyx-releaseSigned.apk",
     "available": true,
@@ -137,10 +137,10 @@
     {
       "stage": "install",
       "path": "04_scripts/光阴之外/.install_ok",
-      "recorded_md5": "5c6f2d27be1a8a86cc96e674297d9794",
+      "recorded_md5": "383d8116dda285cc1062b98db23fb0c0",
       "available": true,
-      "current_md5": "5c6f2d27be1a8a86cc96e674297d9794",
-      "current_sha256": "80f4d6102b110fa9269e142444f7f6b20d95950990671a59bce38fd01977063e",
+      "current_md5": "383d8116dda285cc1062b98db23fb0c0",
+      "current_sha256": "6f82b26fc120a657c9bf075a5bafebf0addcdd9cd4e1a7099fa4ec5b512edc65",
       "matches_recorded_md5": true
     }
   ],

@@ -1,6 +1,6 @@
 // ============================================================================
 //  植物大战僵尸2 4.3.2 TapTap — 星光版私有 native hook（libzwdzjs2_hook.so）
-//  挂点由 4.3.2 libSrc.so（sha256 b4597f68...）静态分析确定，序言逐一校验。
+//  挂点由 4.3.2 libSrc.so（APK b4597f68... / 热更 77b58d1f...）静态分析确定，序言逐一校验。
 // ============================================================================
 #include <android/log.h>
 #include <jni.h>
@@ -339,7 +339,7 @@ static void Hooked_CdReady(void* self) {
     if (g_origCdReady) g_origCdReady(self);
 }
 
-// 4.3.2 0x5b18bb0：读 PackageInfo.signatures 校验；恒返回 0。
+// 4.3.2 anti_hack（APK 0x5b18bb0 / 热更 0x5b1aad4）：读 PackageInfo.signatures 校验；恒返回 0。
 static int Hooked_AntiHack() {
     return 0;
 }
@@ -360,13 +360,13 @@ static const struct HookSlotDef {
     {"board_draw", 0x24d9d84, 0xa914fbfd, (void*)Hooked_BoardDraw, (void**)&g_origBoardDraw},
 };
 static const struct HookSlotDef kSlotsFiles[] = {
-    {"set_cooldown", 0x57cdda0, 0xd10143ff, (void*)Hooked_SetCooldown, (void**)&g_origSetCooldown},
-    {"get_packet_cd", 0x57cdd48, 0xa9be7bfd, (void*)Hooked_GetPacketCd, (void**)&g_origGetPacketCd},
-    {"get_start_cd", 0x57cde5c, 0xa9be7bfd, (void*)Hooked_GetStartCd, (void**)&g_origGetStartCd},
-    {"set_start_cd", 0x57cdeb4, 0xd10143ff, (void*)Hooked_SetStartCd, (void**)&g_origSetStartCd},
-    {"cd_start_real", 0x458e3a4, 0xd10143ff, (void*)Hooked_CdStartReal, (void**)&g_origCdStartReal},
-    {"cd_ready", 0x458e664, 0xa9be7bfd, (void*)Hooked_CdReady, (void**)&g_origCdReady},
-    {"board_draw", 0x24da064, 0xa914fbfd, (void*)Hooked_BoardDraw, (void**)&g_origBoardDraw},
+    {"set_cooldown", 0x57cdf9c, 0xd10143ff, (void*)Hooked_SetCooldown, (void**)&g_origSetCooldown},
+    {"get_packet_cd", 0x57cdf44, 0xa9be7bfd, (void*)Hooked_GetPacketCd, (void**)&g_origGetPacketCd},
+    {"get_start_cd", 0x57ce058, 0xa9be7bfd, (void*)Hooked_GetStartCd, (void**)&g_origGetStartCd},
+    {"set_start_cd", 0x57ce0b0, 0xd10143ff, (void*)Hooked_SetStartCd, (void**)&g_origSetStartCd},
+    {"cd_start_real", 0x458e5a0, 0xd10143ff, (void*)Hooked_CdStartReal, (void**)&g_origCdStartReal},
+    {"cd_ready", 0x458e860, 0xa9be7bfd, (void*)Hooked_CdReady, (void**)&g_origCdReady},
+    {"board_draw", 0x24da17c, 0xa914fbfd, (void*)Hooked_BoardDraw, (void**)&g_origBoardDraw},
 };
 static const HookSlotDef* ActiveSlots() { return g_variantFiles.load() ? kSlotsFiles : kSlotsApk; }
 static const int kSlotsCount = 7;
@@ -415,7 +415,7 @@ static bool InstallAntiHackOnce() {
     std::lock_guard<std::mutex> lk(g_installMutex);
     if (g_antiHackHooked.load()) return true;
     g_lastFatal = false;
-    uintptr_t rva = g_variantFiles.load() ? 0x5b1a834 : 0x5b18bb0;
+    uintptr_t rva = g_variantFiles.load() ? 0x5b1aad4 : 0x5b18bb0;
     if (!HookAtRva("anti_hack", rva, 0xa9be7bfd, (void*)Hooked_AntiHack, (void**)&g_origAntiHack)) {
         LOGW(TPL_LOG " anti_hack not installed (retry)");
         return false;
@@ -429,7 +429,7 @@ static void ResolveToluaAfterLib() {
     if (g_toluaToUserType) return;
     void* h = dlopen(TPL_TARGET_LIB, RTLD_NOW | RTLD_NOLOAD);
     if (h) g_toluaToUserType = reinterpret_cast<ToluaToUserType_t>(dlsym(h, "tolua_tousertype"));
-    if (!g_toluaToUserType) g_toluaToUserType = reinterpret_cast<ToluaToUserType_t>(FileOffToVa(TPL_TARGET_LIB, g_variantFiles.load() ? 0x5732634 : 0x5730930));
+    if (!g_toluaToUserType) g_toluaToUserType = reinterpret_cast<ToluaToUserType_t>(FileOffToVa(TPL_TARGET_LIB, g_variantFiles.load() ? 0x5732830 : 0x5730930));
     LOGI(TPL_LOG " tolua_tousertype %s", g_toluaToUserType ? "resolved" : "missing");
 }
 

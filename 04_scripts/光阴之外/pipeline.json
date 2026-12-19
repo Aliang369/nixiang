@@ -206,10 +206,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 03:20:59",
+      "done_at": "2026-12-19 19:09:08",
       "artifacts": {
         "E:/nixiang/04_scripts/光阴之外/.install_ok": {
-          "md5": "5c6f2d27be1a8a86cc96e674297d9794"
+          "md5": "383d8116dda285cc1062b98db23fb0c0"
         }
       },
       "inputs": {
@@ -225,12 +225,7 @@
       ],
       "command": "true",
       "verify": [],
-      "status": "done",
-      "done_at": "2026-12-19 03:35:21",
-      "artifacts": {},
-      "inputs": {
-        "E:/nixiang/04_scripts/光阴之外/.install_ok": "5c6f2d27be1a8a86cc96e674297d9794"
-      }
+      "status": "pending"
     }
   ]
 }

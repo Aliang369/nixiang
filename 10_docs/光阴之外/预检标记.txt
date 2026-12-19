@@ -1,0 +1,5 @@
+pkg|com.shbq.gyzw.ppyx
+menu_load|payload: verified core=|guard available=true
+menu_shown|GyzwOverlay: attached to org.cocos2dx.javascript.AppActivity
+hook_hit|\[Gyzw\].*(hooked se::evalString|splice #)
+auth_ok|guard available=true core=
