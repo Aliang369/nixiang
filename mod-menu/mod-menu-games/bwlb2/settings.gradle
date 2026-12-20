@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'bwlb2-menu'
+include ':menu-model', ':menu-ui', ':host'
+project(':menu-model').projectDir = file('../../menu-model')
+project(':menu-ui').projectDir = file('../../menu-ui')
+project(':host').projectDir = file('host')

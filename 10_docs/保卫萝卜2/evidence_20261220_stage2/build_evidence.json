@@ -1,0 +1,46 @@
+{
+  "stage": "bwlb2_stage2",
+  "date": "2026-12-20",
+  "game_id": "bwlb2",
+  "core_build_id": "gcb_20261220104737_3aa6babc",
+  "core_version": "1.0.0",
+  "games": [
+    "bwlb2"
+  ],
+  "watermark": "wm_20261220104737_b8d441",
+  "params_variant": 984005308,
+  "layer_order": [
+    2,
+    1,
+    7,
+    5,
+    3,
+    11,
+    9,
+    10,
+    0,
+    6,
+    4,
+    8
+  ],
+  "layer_order_valid_12_permutation": true,
+  "host_certs": [
+    "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d"
+  ],
+  "registered": true,
+  "release_apk": {
+    "path": "08_output/保卫萝卜2/保卫萝卜2_5.2.8_xgyx-releaseSigned.apk",
+    "size": 131580587,
+    "md5": "ce296aacd0ecb288e946d969203c6af0",
+    "sha256": "52a23e334175dcd46ff2c10b77a2b19510f9abfa736abd85afbe274d994708a2"
+  },
+  "template_hash": "f1237e9bf316342e8ba1f900a1518d7bb4d04cd9d92a6b264ce42c8556225b4f",
+  "hook_sha256": "b5e9e4a8183b5944bcdf3ecb16a9497fd46c15ba930369b39588df45a36349b6",
+  "guard_sha256": "ee79d0a9b38e1a8fde1c8e56e5636ca823bca34abde640b782eb6f61d2b12b26",
+  "install": {
+    "device_serial": "f9a116a2",
+    "device_base_apk_md5": "ce296aacd0ecb288e946d969203c6af0",
+    "matched": true
+  },
+  "manual_function_test": "NOT PROVEN - pending user manual test; no automated test performed"
+}
