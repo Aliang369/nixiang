@@ -121,16 +121,12 @@
         "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "973ca970d82624f69bcda695d9353dd1",
         "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": "32e7521b94d76fe0dfafad59682fa81b"
       },
-      "note": "2026-12-20 修复重建：Guard prepare 新 seed；menu.apk md5=65c45dbb68b67a856d124dc3225ebc04；libbwlb3_hook.so md5=e0df74c3e2f8732029f0533f10aaddb4；libstarryguard.so md5=19a73522a7edf3f15795e621e11617ff；hook 改为 libgame 映射后启动即装 9/9。",
+      "note": "2026-12-20 修复重建：Guard prepare 新 seed；menu.apk md5=65c45dbb68b67a856d124dc3225ebc04；libbwlb3_hook.so md5=e0df74c3e2f8732029f0533f10aaddb4；libstarryguard.so md5=19a73522a7edf3f15795e621e11617ff；hook 改为 libgame 映射后启动即装 9/9。\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk; 原 md5=65c45dbb68b67a856d124dc3225ebc04",
       "cleaned": {
         "2026-12-20": [
-          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk"
+          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk",
+          "mod-menu\\mod-menu-games\\bwlb3\\build\\payload\\menu.apk"
         ]
-      },
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk": {
-          "md5": "65c45dbb68b67a856d124dc3225ebc04"
-        }
       }
     },
     {
@@ -148,20 +144,13 @@
       ],
       "status": "done",
       "done_at": "2026-12-20 21:45:17",
-      "note": "auto-register OK: core_build_id=gcb_20261220134440_74451f10 / watermark=wm_20261220134440_2dd956 / status=active；schema 2 manifest 已签名；package=com.feiyu.carrot3.m4399。",
+      "note": "auto-register OK: core_build_id=gcb_20261220134440_74451f10 / watermark=wm_20261220134440_2dd956 / status=active；schema 2 manifest 已签名；package=com.feiyu.carrot3.m4399。\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin; 原 md5=16ef47dd3463add00c5440395985f358",
       "cleaned": {
         "2026-12-20": [
           "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin",
-          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk"
+          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk",
+          "mod-menu\\mod-menu-games\\bwlb3\\build\\payload\\cargo.bin"
         ]
-      },
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin": {
-          "md5": "16ef47dd3463add00c5440395985f358"
-        }
-      },
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk": "65c45dbb68b67a856d124dc3225ebc04"
       }
     },
     {
@@ -183,16 +172,12 @@
         "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "973ca970d82624f69bcda695d9353dd1",
         "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": "32e7521b94d76fe0dfafad59682fa81b"
       },
-      "note": "classes8.dex 23340 B（4399 原版已有 classes7.dex，避让）；含 Bwlb3InitProvider/Bwlb3PayloadLoader/Bwlb3Hooks/Bwlb3ResourceContext。",
+      "note": "classes8.dex 23340 B（4399 原版已有 classes7.dex，避让）；含 Bwlb3InitProvider/Bwlb3PayloadLoader/Bwlb3Hooks/Bwlb3ResourceContext。\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex; 原 md5=f154eb4363d0ce06983b0099a08cb8ad",
       "cleaned": {
         "2026-12-20": [
-          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex"
+          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex",
+          "mod-menu\\mod-menu-games\\bwlb3\\build\\bootstrap\\classes8.dex"
         ]
-      },
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex": {
-          "md5": "f154eb4363d0ce06983b0099a08cb8ad"
-        }
       }
     },
     {
@@ -222,10 +207,6 @@
         "E:/nixiang/08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk": {
           "md5": "95e1164dc921c964b1ad03a21cb0c01a"
         }
-      },
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin": "16ef47dd3463add00c5440395985f358",
-        "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex": "f154eb4363d0ce06983b0099a08cb8ad"
       }
     },
     {
@@ -238,7 +219,6 @@
       "status": "done",
       "note": "ALL PASS：release 包/源码清洁/框架隔离/pre_install_gate PASS=1 SKIP=3/zipalign/apksigner/Guard release verify/结构断言（classes8）。",
       "done_at": "2026-12-20 21:49:20",
-      "artifacts": {},
       "inputs": {
         "E:/nixiang/08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk": "95e1164dc921c964b1ad03a21cb0c01a"
       }
@@ -281,7 +261,6 @@
       "status": "done",
       "note": "PASS_TO_HUMAN：9/9 hook 安装（install pass ok=9/9）、菜单弹出、空转 3 分钟无崩溃并进入登录场景；证据 09_test/保卫萝卜3/precheck_20261220_215106。",
       "done_at": "2026-12-20 21:54:13",
-      "artifacts": {},
       "inputs": {
         "E:/nixiang/04_scripts/保卫萝卜3/.install_ok": "8bb26ba1f4dff51a9ed18b34a41626bd"
       }

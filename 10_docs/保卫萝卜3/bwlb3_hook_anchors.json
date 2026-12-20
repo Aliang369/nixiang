@@ -3,211 +3,109 @@
   "package": "com.feiyu.carrot3.m4399",
   "versionName": "6.4.1",
   "versionCode": 9251,
-  "apk": "02_apks/保卫萝卜3/保卫萝卜3_6.4.1_斌哥改包.apk",
-  "apk_sha256": "e0c2bdc25d8b87f25b22573918da10843d4e27a96566e8e2f586fef00ebe5a1a",
+  "game_id": "bwlb3",
   "libgame_sha256": "a216380d9d146b5dac7ab0d4752fbb882cd3687d99b44cd9ac1a77dd89e31325",
-  "libwbmod_sha256": "fa966f0d97d1fd1cf50c9017fec62a7c556bc2b7cd31f02e786a133c6775abef",
-  "runtime_snapshot": {
-    "pid": 14830,
-    "device": "emulator-5554",
-    "text_base": "0x40002395f000",
-    "rw3_base": "0x4000239ef000",
-    "ctx_ptr": "0x798393741800",
-    "state_table_ptr": "0x798349a21400",
-    "note": "runtime VAs are per-launch; only text offsets, ctx offsets and libgame RVAs are stable anchors"
-  },
-  "wb_tcfg": {
-    "rw3_offset": "0x3f00",
-    "count": 670,
-    "total": 46674
-  },
-  "feature_records": {
-    "rw3_offset": "0x3726c",
-    "stride": "0x3f0",
-    "fields": {
-      "id": "0x04",
-      "name": "0x08",
-      "desc": "0x88"
-    }
-  },
+  "final_apk": "08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk",
+  "final_apk_md5": "95e1164dc921c964b1ad03a21cb0c01a",
+  "final_apk_sha256": "c5fafdbb9ccbe4adbc7320404f87cc05e29e2bae733d4030d3e9061c54b96127",
+  "install_policy": "启动即装：libgame 映射后立即安装全部 9 个 hook，禁止 AnyFeatureOn 门控",
+  "not_ported": [
+    "0xaadfe4 (WB slot3 事件型 +50000 金币入口)"
+  ],
   "features": [
     {
-      "id": 134,
+      "slot": 1,
       "name": "百倍伤害",
-      "desc": "自定义炮塔伤害倍率（1-100倍）",
-      "slot": 1
+      "control": "combat.damageMultiplier",
+      "type": "slider",
+      "range": "1-100",
+      "default": 1
     },
     {
-      "id": 135,
+      "slot": 2,
       "name": "萝卜无敌",
-      "desc": "萝卜免疫怪物啃咬",
-      "slot": 2
+      "control": "combat.invincible",
+      "type": "toggle",
+      "default": false
     },
     {
-      "id": 136,
+      "slot": 3,
       "name": "无限金币",
-      "desc": "局内波次金币充足，自动补充消费",
-      "slot": 3
+      "control": "economy.infiniteGold",
+      "type": "toggle",
+      "default": false
     },
     {
-      "id": 137,
+      "slot": 4,
       "name": "全屏攻击",
-      "desc": "炮塔无视射程限制全图索敌攻击",
-      "slot": 4
+      "control": "combat.fullRange",
+      "type": "toggle",
+      "default": false
     }
   ],
   "hooks": [
     {
-      "id": 1,
+      "tag": "slot1_damage",
+      "rva": "0x864cc8",
       "feature": "百倍伤害",
       "slot": 1,
-      "libgame_rva": "0x864cc8",
-      "original12_hex": "ff8302d1e82300fdfb2700f9",
-      "handler_text_off": "0x4230",
-      "orig_ctx_off": "0x12c0",
-      "trampoline_this_run": "0x79844f3380a4"
+      "original12_hex": "ff8302d1e82300fdfb2700f9"
     },
     {
-      "id": 2,
+      "tag": "slot2_hit_a",
+      "rva": "0xaaf2c0",
       "feature": "萝卜无敌",
       "slot": 2,
-      "libgame_rva": "0xaaf2c0",
-      "original12_hex": "ff8304d1fc6f0ca9fa670da9",
-      "handler_text_off": "0x45f0",
-      "orig_ctx_off": "0x12c8",
-      "trampoline_this_run": "0x79844f3380c0"
+      "original12_hex": "ff8304d1fc6f0ca9fa670da9"
     },
     {
-      "id": 3,
+      "tag": "slot2_hit_b",
+      "rva": "0xaaef58",
       "feature": "萝卜无敌",
       "slot": 2,
-      "libgame_rva": "0xaaef58",
-      "original12_hex": "ff8302d1fc6f04a9fa6705a9",
-      "handler_text_off": "0x4850",
-      "orig_ctx_off": "0x12d0",
-      "trampoline_this_run": "0x79844f3380dc"
+      "original12_hex": "ff8302d1fc6f04a9fa6705a9"
     },
     {
-      "id": 4,
+      "tag": "slot2_sup",
+      "rva": "0xaafe18",
       "feature": "萝卜无敌",
       "slot": 2,
-      "libgame_rva": "0xaafe18",
-      "original12_hex": "ff4302d1fa6704a9f85f05a9",
-      "handler_text_off": "0x4ab0",
-      "orig_ctx_off": "0x12d8",
-      "trampoline_this_run": "0x79844f3380f8"
+      "original12_hex": "ff4302d1fa6704a9f85f05a9"
     },
     {
-      "id": 5,
+      "tag": "slot3_gold_tick",
+      "rva": "0x10ca674",
       "feature": "无限金币",
       "slot": 3,
-      "libgame_rva": "0xaadfe4",
-      "original12_hex": "ff4303d1e83300fdfc6f07a9",
-      "handler_text_off": "0x4b50",
-      "orig_ctx_off": "0x12e0",
-      "trampoline_this_run": "0x79844f338114"
+      "original12_hex": "fd7bbfa9fd030091771cff97"
     },
     {
-      "id": 6,
-      "feature": "无限金币",
-      "slot": 3,
-      "libgame_rva": "0x10ca674",
-      "original12_hex": "fd7bbfa9fd030091771cff97",
-      "handler_text_off": "0x52d0",
-      "orig_ctx_off": "0x12f0",
-      "trampoline_this_run": "0x79844f338130",
-      "note": "Dobby relocates the original bl: literal1=0x400021891858 (blr x17), literal2=0x4000218ca680 (site+12)"
-    },
-    {
-      "id": 7,
+      "tag": "slot4_range",
+      "rva": "0xa68704",
       "feature": "全屏攻击",
       "slot": 4,
-      "libgame_rva": "0xa68704",
-      "original12_hex": "ff4302d1eb2b036de923046d",
-      "handler_text_off": "0x5440",
-      "orig_ctx_off": "0x12e8",
-      "trampoline_this_run": "0x79844f338158"
+      "original12_hex": "ff4302d1eb2b036de923046d"
     },
     {
-      "id": 8,
+      "tag": "aux_anti",
+      "rva": "0x760fa0",
       "feature": "反作弊旁路",
-      "slot": "any 1-4 (slot1>1 or others>0)",
-      "libgame_rva": "0x760fa0",
-      "original12_hex": "ff0302d1fc6f02a9fa6703a9",
-      "handler_text_off": "0x4170",
-      "orig_ctx_off": "0x12f8",
-      "trampoline_this_run": "0x79844f338088"
-    },
-    {
-      "id": 9,
-      "feature": "无slot辅助",
       "slot": null,
-      "libgame_rva": "0xaf4a70",
-      "original12_hex": "ff0301d1f65701a9f44f02a9",
-      "handler_text_off": "0x3d80",
-      "orig_ctx_off": "0x1300",
-      "trampoline_this_run": "0x79844f338050"
+      "original12_hex": "ff0302d1fc6f02a9fa6703a9"
     },
     {
-      "id": 10,
-      "feature": "无slot辅助",
+      "tag": "aux_clear",
+      "rva": "0xaf4a70",
+      "feature": "反篡改校验入口",
       "slot": null,
-      "libgame_rva": "0xaf49e0",
-      "original12_hex": "f44fbea9fd7b01a9fd430091",
-      "handler_text_off": "0x3e60",
-      "orig_ctx_off": "0x1308",
-      "trampoline_this_run": "0x79844f33806c"
-    }
-  ],
-  "helpers": [
-    {
-      "ctx_off": "0x1310",
-      "libgame_rva": "0x758f3c"
+      "original12_hex": "ff0301d1f65701a9f44f02a9"
     },
     {
-      "ctx_off": "0x1318",
-      "libgame_rva": "0xaa18b0",
-      "note": "add gold helper (strings: 增加金币数...)"
-    },
-    {
-      "ctx_off": "0x1320",
-      "libgame_rva": "0x554aa0",
-      "note": "encoded int wrapper constructor"
-    },
-    {
-      "ctx_off": "0x1328",
-      "libgame_rva": "0xaa4960",
-      "note": "monster death/cleanup helper (string: 怪物死亡)"
-    },
-    {
-      "ctx_off": "0x1330",
-      "libgame_rva": "0x74a4dc",
-      "note": "object method: sets [x0+0x368]=1, calls virtuals"
-    },
-    {
-      "ctx_off": "0x1338",
-      "libgame_rva": "0xb9c4d0",
-      "note": "Lua bridge getter (resource name not directly read)"
-    },
-    {
-      "ctx_off": "0x1340",
-      "libgame_rva": "0xb9c508",
-      "note": "Lua bridge setter"
-    },
-    {
-      "ctx_off": "0x1348",
-      "libgame_rva": "0xb98fe0",
-      "note": "stone_add_count - max(stone_sub_count,0)"
-    },
-    {
-      "ctx_off": "0x1350",
-      "libgame_rva": "0xb9904c",
-      "note": "max(stone_sub_count,0)"
-    },
-    {
-      "ctx_off": "0x1358",
-      "libgame_rva": "0xb99074",
-      "note": "write stone_add_count"
+      "tag": "aux_ret",
+      "rva": "0xaf49e0",
+      "feature": "反篡改辅助校验",
+      "slot": null,
+      "original12_hex": "f44fbea9fd7b01a9fd430091"
     }
   ]
 }
