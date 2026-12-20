@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-20T11:29:04+00:00",
+  "game": "保卫萝卜2",
+  "version": "5.2.8",
+  "package": "com.carrot.iceworld",
+  "pipeline_state": "04_scripts/保卫萝卜2/pipeline.json",
+  "pipeline_status": {
+    "check_apk": "done",
+    "device_ready": "done",
+    "install": "done",
+    "launch_check": "failed",
+    "bwlb2_fetch_official": "done",
+    "bwlb2_build_payload": "done",
+    "bwlb2_pack_payload": "done",
+    "bwlb2_build_bootstrap": "done",
+    "bwlb2_assemble": "done",
+    "bwlb2_static_gates": "done",
+    "bwlb2_install": "done"
+  },
+  "source_commit": "ce138cd16187bd743907636fb661003a046bd7ea",
+  "source_tree": "a1952b834dbfc5b96965e60d537e06bf2124591c",
+  "apk": {
+    "path": "08_output/保卫萝卜2/保卫萝卜2_5.2.8_xgyx-releaseSigned.apk",
+    "available": true,
+    "size": 131580587,
+    "md5": "ce296aacd0ecb288e946d969203c6af0",
+    "sha256": "52a23e334175dcd46ff2c10b77a2b19510f9abfa736abd85afbe274d994708a2"
+  },
+  "artifacts": [
+    {
+      "stage": "device_ready",
+      "path": "04_scripts/保卫萝卜2/.device_serial",
+      "recorded_md5": "0bc47570b06495af1a544933783b7037",
+      "available": true,
+      "current_md5": "0bc47570b06495af1a544933783b7037",
+      "current_sha256": "cbe27de68d4d3b09f6c7d5b249441193c24b6a21737d78c5c810a7b8386a337a",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "04_scripts/保卫萝卜2/.install_ok",
+      "recorded_md5": "afc522e942333ac0a5db1dbd615b4e84",
+      "available": true,
+      "current_md5": "afc522e942333ac0a5db1dbd615b4e84",
+      "current_sha256": "0ff6f0061f2a0a3b4f3e5937e34594387e12f295a95bc86329dfe438d2522339",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "bwlb2_fetch_official",
+      "path": "04_scripts/保卫萝卜2/official_apk.json",
+      "recorded_md5": "e1cddf25089e3fbecf22f93f2e00c778",
+      "available": true,
+      "current_md5": "e1cddf25089e3fbecf22f93f2e00c778",
+      "current_sha256": "725f2f720ffec803828d0a0712415780384d2ed7cd9796fd7d86d3b27ff0dd4a",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "bwlb2_fetch_official",
+      "path": "02_apks/保卫萝卜2/保卫萝卜2_5.2.8_official.apk",
+      "recorded_md5": "74f380f2053175b1284d26b55df08a25",
+      "available": true,
+      "current_md5": "74f380f2053175b1284d26b55df08a25",
+      "current_sha256": "8be0b318ff3abc9d9aced9750f5b1a7537d40d7e8227281ccda7ed403919493d",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "bwlb2_assemble",
+      "path": "08_output/保卫萝卜2/保卫萝卜2_5.2.8_xgyx-releaseSigned.apk",
+      "recorded_md5": "ce296aacd0ecb288e946d969203c6af0",
+      "available": true,
+      "current_md5": "ce296aacd0ecb288e946d969203c6af0",
+      "current_sha256": "52a23e334175dcd46ff2c10b77a2b19510f9abfa736abd85afbe274d994708a2",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "bwlb2_install",
+      "path": "04_scripts/保卫萝卜2/.bwlb2_install_ok",
+      "recorded_md5": "41a493d01c1037753471646e4aa01db5",
+      "available": true,
+      "current_md5": "41a493d01c1037753471646e4aa01db5",
+      "current_sha256": "6f50c595edc50905656b32dc22af2b18438da796f46bc2adc075c415f18f2f60",
+      "matches_recorded_md5": true
+    }
+  ],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
