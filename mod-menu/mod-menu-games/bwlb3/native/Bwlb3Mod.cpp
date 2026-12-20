@@ -265,7 +265,10 @@ static void* WatchThread(void*) {
         usleep(20000);
     }
     for (;;) {
-        if (g_libReady.load() && AnyFeatureOn() && !g_hooksInstalled.load()) InstallAllHooks();
+        // 启动即装全部 hook（对齐斌哥包 10 个 hook 在模块加载时无条件安装）：
+        // 不能等 AnyFeatureOn()——0xaf4a70/0xaf49e0 反篡改校验在开局加载阶段就执行，
+        // 四项默认关闭时若未装辅助 hook，游戏会卡在加载阶段并于数秒后崩在 libgame 0x109218c。
+        if (g_libReady.load() && !g_hooksInstalled.load()) InstallAllHooks();
         usleep(100000);
     }
     return nullptr;
@@ -290,5 +293,5 @@ Java_com_starry_magic_bwlb3_Bwlb3Hooks_nativeSync(JNIEnv* env, jclass cls, jint 
     g_inv.store(inv != 0);
     g_range.store(range != 0);
     LOGI(TPL_LOG " state dmg=%d inv=%d gold=%d range=%d", d, inv != 0 ? 1 : 0, goldNow ? 1 : 0, range != 0 ? 1 : 0);
-    if (g_libReady.load() && AnyFeatureOn() && !g_hooksInstalled.load()) InstallAllHooks();
+    if (g_libReady.load() && !g_hooksInstalled.load()) InstallAllHooks();
 }

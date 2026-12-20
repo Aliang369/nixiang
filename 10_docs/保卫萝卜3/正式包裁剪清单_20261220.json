@@ -1,24 +1,24 @@
 {
   "game_dir": "E:/nixiang/08_output/保卫萝卜3",
   "keep": "保卫萝卜3_6.4.1_xgyx-releaseSigned.apk",
-  "keep_size": 849445923,
-  "keep_md5": "9433b88e983efe6656a159c3496745a8",
+  "keep_size": 849445779,
+  "keep_md5": "95e1164dc921c964b1ad03a21cb0c01a",
   "mode": "--apply",
   "removed": [
     {
       "name": "保卫萝卜3_6.4.1_bwlb3-signed.apk",
       "size": 848366999,
-      "md5": "0de0a2d3352b11d69319e66d34c0b4ed"
+      "md5": "0468dbc2b241fe2e4b47b66938e8b4ec"
     },
     {
       "name": "保卫萝卜3_6.4.1_bwlb3-signed.apk.idsig",
       "size": 6690331,
-      "md5": "20728efafae7771e43792c2c968a4d21"
+      "md5": "94edadb227ec7af32e0e94d14675a41f"
     },
     {
       "name": "保卫萝卜3_6.4.1_bwlb3-unsigned.apk",
-      "size": 847372882,
-      "md5": "8e07611ff2fcae92b9c180e24ff16bc4"
+      "size": 847372935,
+      "md5": "62f72c8a27529da78c41a652cf7b7ded"
     }
   ],
   "removed_count": 3
