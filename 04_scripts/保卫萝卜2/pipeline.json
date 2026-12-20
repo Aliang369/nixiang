@@ -1,0 +1,87 @@
+{
+  "game": "保卫萝卜2",
+  "version": "5.2.8",
+  "notes": "2026-12-20 用户提供 02_apks/保卫萝卜2/保卫萝卜2_5.2.8_斌哥改包.apk（com.carrot.iceworld，vc822，arm64-v8a）。本轮只做真机直装（f9a116a2 / OPD2404 / Android 16）：不改包、不逆向、不做功能验收。install_policy=overlay_only：只做覆盖安装，不卸载。",
+  "install_policy": "overlay_only",
+  "params": {
+    "package": "com.carrot.iceworld",
+    "version_code": 822,
+    "version_name": "5.2.8",
+    "serial": "f9a116a2",
+    "apk": "02_apks/保卫萝卜2/保卫萝卜2_5.2.8_斌哥改包.apk",
+    "apk_md5": "f8e1c3141eda98f17d0dbc4ab9379411",
+    "apk_sha256": "ed88631931a740d45c97782483582fc06474b9a5397b02ddbebc64bd7a3de60f",
+    "apk_size": 147054685,
+    "signer_sha256": "11491cb602665c768f565bc2ae530bddbdf8365af5628d9fdb5ced80238b5eba",
+    "launch_activity": "com.carrot.iceworld.Agreement"
+  },
+  "workdir": "/Users/aliang/Documents/nixiang",
+  "stages": [
+    {
+      "id": "check_apk",
+      "name": "输入 APK 身份核对（02_apks 用户提供 5.2.8 斌哥改包）",
+      "requires": [],
+      "command": "bash 04_scripts/保卫萝卜2/bwl2_check_apk.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-20 16:33:33",
+      "artifacts": {}
+    },
+    {
+      "id": "device_ready",
+      "name": "真机就绪（唯一在线设备 f9a116a2，OPD2404 / Android 16）",
+      "requires": [],
+      "command": "bash 04_scripts/保卫萝卜2/bwl2_device_ready.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "04_scripts/保卫萝卜2/.device_serial"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-20 16:34:08",
+      "artifacts": {
+        "04_scripts/保卫萝卜2/.device_serial": {
+          "md5": "0bc47570b06495af1a544933783b7037"
+        }
+      }
+    },
+    {
+      "id": "install",
+      "name": "真机直装（-r -d 覆盖安装，不卸载）+ base.apk md5 闭环",
+      "requires": [
+        "check_apk",
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/保卫萝卜2/bwl2_install.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "04_scripts/保卫萝卜2/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-20 16:36:05",
+      "artifacts": {
+        "04_scripts/保卫萝卜2/.install_ok": {
+          "md5": "afc522e942333ac0a5db1dbd615b4e84"
+        }
+      },
+      "inputs": {
+        "04_scripts/保卫萝卜2/.device_serial": "0bc47570b06495af1a544933783b7037"
+      }
+    },
+    {
+      "id": "launch_check",
+      "name": "启动观察（可逆启动一次；启动即崩只记失败，不改安装结论）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/保卫萝卜2/bwl2_launch_check.sh",
+      "verify": [],
+      "status": "failed",
+      "failed_at": "2026-12-20 16:36:20",
+      "error": "命令退出码 1（详见日志尾部）"
+    }
+  ]
+}
