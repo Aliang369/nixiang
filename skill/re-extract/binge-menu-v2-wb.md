@@ -101,25 +101,16 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 4. 判有无热更：有 `<hash>.dat` 里的 `HotFix.dll` ⇒ IL 穷举字段写点；纯 IL2CPP ⇒ 直接读 `wb_hook_items` 表（§4.0）
 5. 改 IL 时记住"首执行前才有效"；走 Dobby 挂点则用运行时 12B 跳桩复核
 
-## 6. WBQuartz 变体（2026-12-20 保卫萝卜1 2.0.19 实测；新形态）
+## 6. WBQuartz 变体（运行期解密子模块型）
 
-**识别**：`libwbmod.so` 约 3.2 MB、只导出 `JNI_OnLoad`、文件态无 `WBTCFG01`；`classes*.dex` 有 `bin/wb/*`；Java `WBText.get→native wbAllBytes()`，`WB` 的 native 方法含 `cheatNative(I)` / `cheatValue(II)` / `nativeApiCall(ILjava/lang/String;)` / `statNative()`。与 §0–§5 的旧 WB（文件态 `WBTCFG01` / `wb_hook_items`）不同。
+**识别**：`libwbmod.so` 约 3.2 MB（不同包略有出入）、文件态无 `WBTCFG01`；`classes*.dex` 有 `bin/wb/*`；Java `WBText.get→native wbAllBytes()`，`WB` 的 native 方法含 `cheatNative(I)` / `cheatValue(II)` / `nativeApiCall(ILjava/lang/String;)` / `statNative()`。与 §0–§5 的旧 WB（文件态 `WBTCFG01` / `wb_hook_items`）不同。具体游戏的包名、版本、RVA、偏移、槽位与抓点表只记在 `10_docs/{游戏}/`；本技能只保留可复用的方法与判据。
 
-**抓法（可复用）**
-1. 读 `/proc/<pid>/maps`：libwbmod 周边出现 r--p 匿名段（.rodata/.text/PLT）与 rw-p（data）；`toybox dd if=/proc/<pid>/mem ... iflag=skip_bytes,count_bytes` 按十进制地址整段 dump（root；`/system/bin/dd` 是 toolbox，不支持 iflag）。
-2. 在 rw 段搜 `WBTCFG01`（本次 anon_rw3+0x34c0，count=665/total=46256）→ `04_scripts/_common/decode_wbtcfg.py <dump> --offset 0x34c0`；只解出 UI 文案，功能列表在别处。
-3. 功能列表：Java `WBModals.STATE.features`（ServerFeature: id/name/intro/slotId/uiKind/minVal/maxVal/defVal/curOn/curVal/active/vaultDecrypted…）；未登录时 `active=false, slotId=0, uiKind=-1`。native ctx 的 feature 记录在 rw 段（4 条 ×0x3f0：+4 id、+8 name、+0x88 desc）。
-4. 内部名解密：子模块 .text 里 `bl <lookup>`（本次 0x400022969640）前 `adrp+add x0`=密文、`mov w1`=len、`mov w2`+`movk w2,lsl#16`=seed。算法：`state=seed; for i,b: state=state*0x19660d+0x3c6ef35f; plain[i]=b^((i*0x5d)&0xff)^(state>>16)`。本次 503 个名里前 17 个是游戏符号：libgame.so, dm_shared, is_boss, creep_clear, dm_rm_creep, add_money, add_mystone, get_mystone, pet_add, save_all, subhp, hurt, chk_money, get_money, render, in_range, chk_dex。**这些是 WB 内部标签，libgame.so dynstr 里没有，别当 ELF 符号去查。**
-5. 7 个 hook 注册 `0x400022963270(descriptor, handler, &ctx.orig)`：subhp→0x…3770→ctx+0xe90；hurt→0x…3830→0xe98；chk_money→0x…3950→0xea8；get_money→0x…39f0→0xea0；render→0x…3ab0→0xeb0；in_range→0x…3c60→0xeb8；chk_dex→0x…3e30→0xec0（恒返回 0）。handler 里的 slot 检查 `0x4000229697f0(n)` 直接给 slot 号。ctx 配置字段（max_dmg / off_dmg=0x104 / off_money=0xb0 / off_range=0x324 / full_range=9999 / gold_cap=99999 / gem_add=50000 / pet_add=999 等）在 heap ctx+0xf10..0xf44。
-6. **先让用户登录并开启功能，再抓**：未登录时 `cheatNative(1..4)` 返回 -3、ctx+e90..f08 全 0、libgame .text 与磁盘一致（此时 init 线程在 `/proc/self/maps` 找 libgame 的 `rwx` 映射；**别据此判断“雷电无法装钩”**）。用户登录并开启功能后，同一雷电环境实测已装钩：libgame 内存被拆成多段 r--p，r0 与磁盘逐字节 diff = **83 字节 / 7 处各 12B 内联桩**；ctx+e90..ec0 为 heap 上的 orig trampoline（复制原前 12B + `ldr x17,literal; br x17` 回 site+12，literal 可核对）。**装钩抓点 = dump libgame r0 与磁盘 diff → 解 `adrp x17,…; add x17,x17,#imm; br x17` → 目标即 §5 的 handler；ctx orig 槽回跳校验。** 本次 7 个 site（libgame RVA）：subhp 0x23aebc / hurt 0x2e4b20 / chk_money 0x227cd0 / get_money 0x227d90 / render 0x384a88 / in_range 0x2dda20 / chk_dex 0x2e7340。
-7. 辅助：frida 17 默认无 Java bridge；要用 frida 16.x 的 server+Python（本次 16.7.19）才能 `Java.use('bin.wb.WBModals')` / 调 `WB.cheatNative`。
-
-### 6.1 保卫萝卜3 6.4.1（com.feiyu.carrot3.m4399，WBQuartz 同构，10 hooks，2026-12-20 实测）
-
-- 同构判据：`libwbmod.so` 3,201,528 B、文件态无 WBTCFG01、dex 的 `classes8.dex` 有 `bin.wb`；运行期匿名段大小同保卫萝卜1（ro 0x41000/text 0x83000/PLT 0xa000/rw 0x52000/bss 0x1cc000），但地址与段内偏移不同：本次 text 基址 `0x40002395f000`，rw3 基址 `0x4000239ef000`；WBTCFG01 在 `rw3+0x3f00`（count=670/total=46674）。**重开进程地址会变，只把 text 偏移与 libgame RVA 当锚点。**
-- 功能记录：`rw3+0x3726c` 起 4 条 ×0x3f0（+0x04 id/+0x08 name/+0x88 desc）：134 百倍伤害、135 萝卜无敌、136 无限金币、137 全屏攻击。
-- 本版 `text+0xa060` 解密出的主要是 **hex 序言签名**（48/24/30B），不是内部名；`text+0x31c0` 按签名在 libgame 中匹配目标，`text+0x3900` 安装 hook。ctx（0x13a8 B）内 `+0x72/+0x176/+0x27a/+0x37e/+0x68a/+0x78e/+0x10b2/+0x11b6` 等就是 ASCII hex 签名（另有 2 个签名来自 rodata 解密）。`install_hook` 共 10 次调用。
-- 状态读取：`text+0xa210(slot)`=数值，`text+0xa180(slot)`=启用(bool)，slot 1..30；状态表指针 `*(rw3+0x357b8)`。
-- 10 个 hook（handler text 偏移 → libgame RVA / ctx orig 槽）：`0x4230→0x864cc8/0x12c0`(slot1 百倍伤害)；`0x45f0→0xaaf2c0/0x12c8`、`0x4850→0xaaef58/0x12d0`、`0x4ab0→0xaafe18/0x12d8`(slot2 萝卜无敌)；`0x4b50→0xaadfe4/0x12e0`、`0x52d0→0x10ca674/0x12f0`(slot3 无限金币)；`0x5440→0xa68704/0x12e8`(slot4 全屏攻击)；`0x4170→0x760fa0/0x12f8`(slot1>1 或 slot2/3/4>0 则跳过，目标串「疑似作弊」)；`0x3d80→0xaf4a70/0x1300`、`0x3e60→0xaf49e0/0x1308`(无 slot 辅助，后者恒返 0x8000)。
-- 语义要点：slot1 handler 把解码后的伤害值乘 slot1 值（2..100 才生效，乘积上限 1e8，值1不改）；slot2 三 hook 在启用时跳过萝卜 HP 原逻辑并触发 `ctx+0x1328`(引「怪物死亡」)清怪；slot3 的 `0x4b50` 走 `ctx+0x1318`(引「增加金币数」)加 50000，`0x52d0` 每 180 次把金币类资源抬到 9,999,999、宝石类 `stone_add_count` 抬到 sub+999999；slot4 在 orig 后强制返回 1。ctx helper：`+0x1320`=加密数值封装器；`+0x1348/0x1350/0x1358`=stone_add_count/sub 读取与写。
-- **新坑**：Dobby 对 `bl` 开头的函数（本次 `0x10ca674`）的 trampoline 会把第 3 条指令重定位为 `ldr x17,lit; blr x17`（lit=0x400021891858）再 `ldr/br` 回 `site+12`，所以不能拿“前 12B 与磁盘逐字节相同”当唯一通过条件。完整表与复现命令见 `10_docs/保卫萝卜3/保卫萝卜3_6.4.1_斌哥抓点.md`。
+**抓法（可复用；偏移和数量每包现场读取，不跨游戏套用）**
+1. 读 `/proc/<pid>/maps`：libwbmod 周边会出现 r--p 匿名段（子模块 rodata/text/PLT）与 rw-p（data/bss），段大小在不同游戏可能相同或不同；`toybox dd if=/proc/<pid>/mem ... iflag=skip_bytes,count_bytes` 按十进制地址整段 dump（root；`/system/bin/dd` 是 toolbox，不支持 iflag）。
+2. 在匿名 rw 段搜 `WBTCFG01` → `04_scripts/_common/decode_wbtcfg.py <dump> --offset <off>`；只解出 UI 文案，功能列表在别处。
+3. 功能列表优先 Java `WBModals.STATE.features`（ServerFeature: id/name/intro/slotId/uiKind/minVal/maxVal/defVal/curOn/curVal/active/vaultDecrypted…）；未登录时 `active=false, slotId=0, uiKind=-1`。也可从 native rw 段的 feature 记录读（结构与偏移按现场 dump 定位，不要写死固定 stride/偏移）。
+4. 字符串解密函数常见形态：`bl <decrypt>` 前 `adrp+add x0`=密文、`mov w1`=len、`mov w2`+`movk w2,lsl#16`=seed；算法 `state=seed; for i,b: state=state*0x19660d+0x3c6ef35f; plain[i]=b^((i*0x5d)&0xff)^(state>>16)`。新版可能解出的是 hex 序言签名而不是内部名，按调用点上下文判断。
+5. 状态读取：子模块里一般有 `get_value(slot)` 与 `is_enabled(slot)` 两个小函数（从 handler 调用点反推地址），slot 范围可能 1..30；状态表指针在 rw 段全局。状态表是编码/带校验结构，不能当明文直接读。
+6. **先让用户登录并开启功能，再抓**：未登录/未开启时 hook 可能未安装，`cheatNative` 可能返回负值且 ctx orig 槽全 0；别据此判断“雷电无法装钩”。登录开启后 dump 游戏库 RX 内存与磁盘逐字节 diff → 12B 内联桩（通常 `adrp x17; add x17,x17,#imm; br x17`）→ 解出匿名 text 区 handler。再在匿名 text 中搜引用该 handler 地址的 `adrp+add` 定位注册代码 → 安装调用 `(x0=target, x1=handler, x2=&ctx.orig)`；target 可用原函数序言签名匹配回磁盘 RVA（序言签名常以 ASCII hex 存在 ctx，或用 rodata 解密）。ctx orig 槽指向 heap trampoline（复制原前 12B + `ldr x17,literal; br x17` 回 site+12），可作回跳校验。
+7. 辅助：frida 17 默认无 Java bridge；要读 Java 状态用 frida 16.x 的 server+Python。
+8. **坑**：Dobby 对以 `bl` 开头的目标函数，trampoline 可能把该 `bl` 重定位为 `ldr x17,literal; blr x17` 再跳回 `site+12`，因此“前 12B 逐字节等于磁盘”不能作为唯一通过条件；按实际反汇编核对 literal。匿名段基址、handler 偏移、ctx 布局、hook 数量随包/版本变化，全部以该游戏文档和现场 dump 为准。
