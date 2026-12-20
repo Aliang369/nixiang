@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.text.TextPaint;
@@ -41,7 +40,6 @@ public final class Sycs1MapListView extends View {
     private String[] shownNames = MAP_NAMES;
     private String query = "";
     private RectF[] rects = new RectF[MAP_IDS.length];
-    private final Rect clipRect = new Rect();
     private final RectF tmpRect = new RectF();
     private LinearGradient hlShader;
     private float hlShaderW = -1f;
@@ -170,13 +168,10 @@ public final class Sycs1MapListView extends View {
             canvas.drawText("没有匹配的地图", padH, gridY - hintPaint.ascent() + dp(8f), hintPaint);
             return;
         }
-        /* 只绘制落在当前裁剪区内的可见行；卡片不再 saveLayer + 每帧新建渐变/缩略分配 */
+        /* 全量绘制 83 张卡：硬件加速下 View 的 DisplayList 只录制一次，ScrollView 滚动只平移
+         * RenderNode，不再回调 onDraw；按可见区裁剪会导致首屏之外的卡片没录制、滚动后空白。 */
         int rows = (shownIds.length + columns - 1) / columns;
         float rowStep = itemH + gap;
-        canvas.getClipBounds(clipRect);
-        if (clipRect.bottom <= gridY || clipRect.top >= gridY + rows * rowStep) return;
-        int firstRow = Math.max(0, (int) Math.floor((clipRect.top - gridY) / rowStep));
-        int lastRow = Math.min(rows - 1, (int) Math.floor((clipRect.bottom - gridY) / rowStep));
         float alphaMul = on ? 1f : 0.45f;
         if (hlShader == null || hlShaderOn != on || hlShaderW != itemW || hlShaderH != itemH) {
             hlShader = new LinearGradient(0f, 0f, 0f, dp(20f),
@@ -191,7 +186,7 @@ public final class Sycs1MapListView extends View {
         float inset = dp(0.5f);
         float textPad = dp(14f);
         float textClipPad = dp(10f);
-        for (int row = firstRow; row <= lastRow; row++) {
+        for (int row = 0; row < rows; row++) {
             float ctop = gridY + row * rowStep;
             for (int col = 0; col < columns; col++) {
                 int i = row * columns + col;

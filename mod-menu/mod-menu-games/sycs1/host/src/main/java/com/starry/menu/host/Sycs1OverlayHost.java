@@ -16,6 +16,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.animation.ValueAnimator;
 import android.text.Editable;
@@ -150,8 +151,10 @@ public final class Sycs1OverlayHost {
         sSensorManager = (SensorManager) app.getSystemService(Context.SENSOR_SERVICE);
         sAccelerometer = sSensorManager == null ? null : sSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityCreated(Activity activity, Bundle savedInstanceState) { }
-            @Override public void onActivityStarted(Activity activity) { }
+            @Override public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                enableHwAccel(activity);
+            }
+            @Override public void onActivityStarted(Activity activity) { enableHwAccel(activity); }
             @Override public void onActivityResumed(Activity activity) { maybeAttach(activity); }
             @Override public void onActivityPaused(Activity activity) { }
             @Override public void onActivityStopped(Activity activity) { }
@@ -167,6 +170,25 @@ public final class Sycs1OverlayHost {
         if (activity == null) return false;
         String name = activity.getClass().getName();
         return name.startsWith("com.unity3d.player.");
+    }
+
+    /** 官方 UnityPlayerActivity 在清单里写了 hardwareAccelerated=false，窗口默认软件渲染；
+     *  自绘菜单加在它的 DecorView 上会每帧在主线程 CPU 光栅化（真机 116ms/帧）。
+     *  在窗口 addView 之前（onActivityCreated/onActivityStarted）补上 FLAG_HARDWARE_ACCELERATED。 */
+    private static void enableHwAccel(Activity activity) {
+        if (!isGameActivity(activity)) return;
+        try {
+            android.view.Window w = activity.getWindow();
+            if (w == null) return;
+            if ((w.getAttributes().flags & WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED) == 0) {
+                w.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+                boolean appHw = (activity.getApplicationInfo().flags
+                        & android.content.pm.ApplicationInfo.FLAG_HARDWARE_ACCELERATED) != 0;
+                Log.i(TAG, "hw accel flag set on " + activity.getClass().getSimpleName() + " appHw=" + appHw);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "hw accel flag failed: " + t);
+        }
     }
 
     private static boolean hooksBool(String method) {

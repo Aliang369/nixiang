@@ -237,6 +237,15 @@ static bool EnsureApi() {
     char path[512] = {0};
     uintptr_t base = 0;
     if (!LibInfo(path, sizeof(path), &base)) return false;
+    /* LibInfo 取 maps 第一条 off==0 的 libil2cpp 映射；真机 Android 14 上那可能是不可执行的
+     * 只读副本（base+RVA 直调落到 r--p 页 SIGSEGV，lr-base 判定失效），不是可执行主映像。
+     * 统一改用 FileOffToVa 的主映像簇：off==0 段地址即主映像 ELF 装载基址。 */
+    uintptr_t mainBase = (uintptr_t)FileOffToVa(0);
+    if (!mainBase) {
+        void* loadScene = FileOffToVa(0x26C0080); /* LoadScene RVA 0x26C4080 的 file_off */
+        if (loadScene) mainBase = (uintptr_t)loadScene - 0x26C4080;
+    }
+    if (mainBase) base = mainBase;
     g_libBase.store(base);
     if (!g_il2Handle) {
         g_il2Handle = dlopen(path, RTLD_NOW | RTLD_LOCAL);
@@ -842,8 +851,8 @@ static void ExecuteTeleportNow(int sceneIndex) {
     uintptr_t base = g_libBase.load();
     if (!base) return;
     void* fn = (void*)(base + 0x26C4080);    /* SceneManager::LoadScene(int, MethodInfo*) */
-    LOGI("teleport: config.传送位置=(%.2f,%.2f) config.跳转场景id=%d → SceneManager.LoadScene(%d)",
-         *(float*)((char*)cfg + 0x50), *(float*)((char*)cfg + 0x54), sceneIndex, sceneIndex);
+    LOGI("teleport: config.传送位置=(%.2f,%.2f) config.跳转场景id=%d → SceneManager.LoadScene(%d) fn=%p",
+         *(float*)((char*)cfg + 0x50), *(float*)((char*)cfg + 0x54), sceneIndex, sceneIndex, fn);
     ((void (*)(int, void*))fn)(sceneIndex, nullptr);
 }
 
