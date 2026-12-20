@@ -92,7 +92,7 @@
       "done_at": "2026-12-20 19:05:14",
       "artifacts": {
         "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": {
-          "md5": "e0658d882346e6446a80ed38572ab97d"
+          "md5": "973ca970d82624f69bcda695d9353dd1"
         },
         "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": {
           "md5": "32e7521b94d76fe0dfafad59682fa81b"
@@ -118,7 +118,7 @@
       "status": "done",
       "done_at": "2026-12-20 19:05:51",
       "inputs": {
-        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "e0658d882346e6446a80ed38572ab97d",
+        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "973ca970d82624f69bcda695d9353dd1",
         "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": "32e7521b94d76fe0dfafad59682fa81b"
       },
       "note": "4399渠道最终构建：Guard prepare 新 seed；menu.apk md5=41f00bfc6d70297464ef52ded7a8eeda；libbwlb3_hook.so md5=be9dcbd7f460f03069cb9f1e705101ea；libstarryguard.so md5=f9ff4f66457d3a81f6fbc6fb019683b7。",
@@ -167,7 +167,7 @@
       "status": "done",
       "done_at": "2026-12-20 19:06:19",
       "inputs": {
-        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "e0658d882346e6446a80ed38572ab97d",
+        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "973ca970d82624f69bcda695d9353dd1",
         "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": "32e7521b94d76fe0dfafad59682fa81b"
       },
       "note": "classes8.dex 23340 B（4399 原版已有 classes7.dex，避让）；含 Bwlb3InitProvider/Bwlb3PayloadLoader/Bwlb3Hooks/Bwlb3ResourceContext。",
