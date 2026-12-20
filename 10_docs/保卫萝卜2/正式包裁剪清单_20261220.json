@@ -1,0 +1,9 @@
+{
+  "game_dir": "/Users/aliang/Documents/nixiang/08_output/保卫萝卜2",
+  "keep": "保卫萝卜2_5.2.8_xgyx-releaseSigned.apk",
+  "keep_size": 131580587,
+  "keep_md5": "ce296aacd0ecb288e946d969203c6af0",
+  "mode": "--apply",
+  "removed": [],
+  "removed_count": 0
+}

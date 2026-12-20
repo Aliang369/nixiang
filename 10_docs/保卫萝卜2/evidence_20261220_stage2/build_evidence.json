@@ -42,5 +42,6 @@
     "device_base_apk_md5": "ce296aacd0ecb288e946d969203c6af0",
     "matched": true
   },
-  "manual_function_test": "NOT PROVEN - pending user manual test; no automated test performed"
+  "manual_function_test": "PASS - user manual test confirmed all four functions work; no automated test performed",
+  "delivery": "delivered; unique final APK retained; seven-directory cleanup complete"
 }

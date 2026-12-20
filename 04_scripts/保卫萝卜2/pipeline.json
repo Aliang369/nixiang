@@ -1,7 +1,7 @@
 {
   "game": "保卫萝卜2",
   "version": "5.2.8",
-  "notes": "2026-12-20 用户提供 02_apks/保卫萝卜2/保卫萝卜2_5.2.8_斌哥改包.apk（com.carrot.iceworld，vc822，arm64-v8a）。本轮只做真机直装（f9a116a2 / OPD2404 / Android 16）：不改包、不逆向、不做功能验收。install_policy=overlay_only：只做覆盖安装，不卸载。 | 2026-12-20 第二阶段：官方原版 5.2.8 已从真机只读拉取；bwlb2 私有新 mod-menu 四项功能正式包已构建并通过静态/Guard 门禁。功能测试由用户人工进行。",
+  "notes": "2026-12-20 用户提供 02_apks/保卫萝卜2/保卫萝卜2_5.2.8_斌哥改包.apk（com.carrot.iceworld，vc822，arm64-v8a）。本轮只做真机直装（f9a116a2 / OPD2404 / Android 16）：不改包、不逆向、不做功能验收。install_policy=overlay_only：只做覆盖安装，不卸载。 | 2026-12-20 第二阶段：官方原版 5.2.8 已从真机只读拉取；bwlb2 私有新 mod-menu 四项功能正式包已构建并通过静态/Guard 门禁。功能测试由用户人工进行。 | 2026-12-20 收官：用户人工实测四项通过；唯一正式包 131580587 B / md5 ce296aac… / sha256 52a23e33…；裁剪清单 10_docs/保卫萝卜2/正式包裁剪清单_20261220.json；七处零残留；delivered。",
   "install_policy": "uninstall_only",
   "params": {
     "package": "com.carrot.iceworld",
@@ -44,7 +44,10 @@
     "hook_hash": "b5e9e4a8183b5944bcdf3ecb16a9497fd46c15ba930369b39588df45a36349b6",
     "guard_hash": "ee79d0a9b38e1a8fde1c8e56e5636ca823bca34abde640b782eb6f61d2b12b26",
     "hook_so_md5": "7e9d73c344eaadc8681934c19d303f38",
-    "menu_apk_md5": "3ddf5ea6321b0a44ee3dfd8c114b9a32"
+    "menu_apk_md5": "3ddf5ea6321b0a44ee3dfd8c114b9a32",
+    "delivery_status": "delivered",
+    "delivery_manifest": "10_docs/保卫萝卜2/正式包裁剪清单_20261220.json",
+    "user_manual_test": "pass"
   },
   "workdir": "/Users/aliang/Documents/nixiang",
   "stages": [
@@ -55,8 +58,7 @@
       "command": "bash 04_scripts/保卫萝卜2/bwl2_check_apk.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-20 16:33:33",
-      "artifacts": {}
+      "done_at": "2026-12-20 16:33:33"
     },
     {
       "id": "device_ready",
@@ -173,21 +175,16 @@
       ],
       "status": "done",
       "done_at": "2026-12-20 18:55:44",
-      "artifacts": {
-        "mod-menu/mod-menu-games/bwlb2/build/payload/menu.apk": {
-          "md5": "3ddf5ea6321b0a44ee3dfd8c114b9a32"
-        },
-        "mod-menu/mod-menu-games/bwlb2/build/payload/libbwlb2_hook.so": {
-          "md5": "7e9d73c344eaadc8681934c19d303f38"
-        },
-        "mod-menu/mod-menu-games/bwlb2/build/payload/libstarryguard.so": {
-          "md5": "976f406a855eb784bc08fb61255ed9a4"
-        }
-      },
       "inputs": {
         "04_scripts/保卫萝卜2/official_apk.json": "e1cddf25089e3fbecf22f93f2e00c778",
         "02_apks/保卫萝卜2/保卫萝卜2_5.2.8_official.apk": "74f380f2053175b1284d26b55df08a25"
-      }
+      },
+      "cleaned": {
+        "2026-12-20": [
+          "mod-menu/mod-menu-games/bwlb2/build"
+        ]
+      },
+      "note": "2026-12-20 收尾清理: mod-menu/mod-menu-games/bwlb2/build/payload/menu.apk; 原 md5=3ddf5ea6321b0a44ee3dfd8c114b9a32\n2026-12-20 收尾清理: mod-menu/mod-menu-games/bwlb2/build/payload/libbwlb2_hook.so; 原 md5=7e9d73c344eaadc8681934c19d303f38\n2026-12-20 收尾清理: mod-menu/mod-menu-games/bwlb2/build/payload/libstarryguard.so; 原 md5=976f406a855eb784bc08fb61255ed9a4"
     },
     {
       "id": "bwlb2_pack_payload",
@@ -208,19 +205,12 @@
       ],
       "status": "done",
       "done_at": "2026-12-20 18:55:45",
-      "artifacts": {
-        "mod-menu/mod-menu-games/bwlb2/build/payload/cargo.bin": {
-          "md5": "fc72d273b30be6e028ff762e53ff0562"
-        },
-        "mod-menu/mod-menu-games/bwlb2/build/payload/starry_guard_pin.json": {
-          "md5": "71b1046868d9023253c6586087dc5d4d"
-        }
+      "cleaned": {
+        "2026-12-20": [
+          "mod-menu/mod-menu-games/bwlb2/build"
+        ]
       },
-      "inputs": {
-        "mod-menu/mod-menu-games/bwlb2/build/payload/menu.apk": "3ddf5ea6321b0a44ee3dfd8c114b9a32",
-        "mod-menu/mod-menu-games/bwlb2/build/payload/libbwlb2_hook.so": "7e9d73c344eaadc8681934c19d303f38",
-        "mod-menu/mod-menu-games/bwlb2/build/payload/libstarryguard.so": "976f406a855eb784bc08fb61255ed9a4"
-      }
+      "note": "2026-12-20 收尾清理: mod-menu/mod-menu-games/bwlb2/build/payload/cargo.bin; 原 md5=fc72d273b30be6e028ff762e53ff0562\n2026-12-20 收尾清理: mod-menu/mod-menu-games/bwlb2/build/payload/starry_guard_pin.json; 原 md5=71b1046868d9023253c6586087dc5d4d"
     },
     {
       "id": "bwlb2_build_bootstrap",
@@ -237,15 +227,16 @@
       ],
       "status": "done",
       "done_at": "2026-12-20 18:55:45",
-      "artifacts": {
-        "mod-menu/mod-menu-games/bwlb2/build/bootstrap/classes4.dex": {
-          "md5": "2112726637b58eb9d2a5565513a98708"
-        }
-      },
       "inputs": {
         "04_scripts/保卫萝卜2/official_apk.json": "e1cddf25089e3fbecf22f93f2e00c778",
         "02_apks/保卫萝卜2/保卫萝卜2_5.2.8_official.apk": "74f380f2053175b1284d26b55df08a25"
-      }
+      },
+      "cleaned": {
+        "2026-12-20": [
+          "mod-menu/mod-menu-games/bwlb2/build"
+        ]
+      },
+      "note": "2026-12-20 收尾清理: mod-menu/mod-menu-games/bwlb2/build/bootstrap/classes4.dex; 原 md5=2112726637b58eb9d2a5565513a98708"
     },
     {
       "id": "bwlb2_assemble",
@@ -267,11 +258,6 @@
         "08_output/保卫萝卜2/保卫萝卜2_5.2.8_xgyx-releaseSigned.apk": {
           "md5": "ce296aacd0ecb288e946d969203c6af0"
         }
-      },
-      "inputs": {
-        "mod-menu/mod-menu-games/bwlb2/build/payload/cargo.bin": "fc72d273b30be6e028ff762e53ff0562",
-        "mod-menu/mod-menu-games/bwlb2/build/payload/starry_guard_pin.json": "71b1046868d9023253c6586087dc5d4d",
-        "mod-menu/mod-menu-games/bwlb2/build/bootstrap/classes4.dex": "2112726637b58eb9d2a5565513a98708"
       }
     },
     {
@@ -283,7 +269,6 @@
       "command": "bash 04_scripts/保卫萝卜2/bwlb2_static_gates.sh",
       "status": "done",
       "done_at": "2026-12-20 18:56:33",
-      "artifacts": {},
       "inputs": {
         "08_output/保卫萝卜2/保卫萝卜2_5.2.8_xgyx-releaseSigned.apk": "ce296aacd0ecb288e946d969203c6af0"
       }
@@ -311,7 +296,8 @@
       },
       "inputs": {
         "04_scripts/保卫萝卜2/.device_serial": "0bc47570b06495af1a544933783b7037"
-      }
+      },
+      "note": "用户 2026-12-20 人工实测四项功能全部通过，无问题；未做自动化功能测试；唯一正式包已裁剪并保留。"
     }
   ]
 }
