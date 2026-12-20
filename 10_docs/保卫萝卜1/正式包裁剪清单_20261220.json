@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/保卫萝卜1",
+  "keep": "保卫萝卜1_2.0.19_xgyx-releaseSigned.apk",
+  "keep_size": 92064203,
+  "keep_md5": "a67e57ae07f735c93252231866cc326a",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "保卫萝卜1_2.0.19_bwlb-signed.apk",
+      "size": 90980118,
+      "md5": "4fe42882d279c9acf93df1668e154f67"
+    },
+    {
+      "name": "保卫萝卜1_2.0.19_bwlb-signed.apk.idsig",
+      "size": 726555,
+      "md5": "a89e41f796306d7ed6bda51215bdcb35"
+    },
+    {
+      "name": "保卫萝卜1_2.0.19_bwlb-unsigned.apk",
+      "size": 90796989,
+      "md5": "bf3879643089b8cff2ff5f9de5f9a32f"
+    }
+  ],
+  "removed_count": 3
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bwlb_app_name">保卫萝卜1</string>
+    <string name="bwlb_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="bwlb_catalog_version">v1.0.0</string>
+    <string name="bwlb_section_gameplay">全部功能</string>
+    <string name="bwlb_damage_label">百倍伤害</string>
+    <string name="bwlb_damage_desc">自定义炮塔伤害倍率（1-100倍）</string>
+    <string name="bwlb_invincible_label">萝卜无敌</string>
+    <string name="bwlb_invincible_desc">怪物撞击萝卜不扣血并保持满血</string>
+    <string name="bwlb_gold_label">无限金币</string>
+    <string name="bwlb_gold_desc">局内金币保持 99999，并同步增加宝石与宠物资源</string>
+    <string name="bwlb_range_label">全屏攻击</string>
+    <string name="bwlb_range_desc">所有炮塔无视距离全屏攻击怪物</string>
+</resources>
