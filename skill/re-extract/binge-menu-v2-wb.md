@@ -100,3 +100,16 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 3. 搜 `WBTCFG01`（文件态优先，否则 dump `.bss`）⇒ `decode_wbtcfg.py` 全量解文案 ⇒ 得到功能名
 4. 判有无热更：有 `<hash>.dat` 里的 `HotFix.dll` ⇒ IL 穷举字段写点；纯 IL2CPP ⇒ 直接读 `wb_hook_items` 表（§4.0）
 5. 改 IL 时记住"首执行前才有效"；走 Dobby 挂点则用运行时 12B 跳桩复核
+
+## 6. WBQuartz 变体（2026-12-20 保卫萝卜1 2.0.19 实测；新形态）
+
+**识别**：`libwbmod.so` 约 3.2 MB、只导出 `JNI_OnLoad`、文件态无 `WBTCFG01`；`classes*.dex` 有 `bin/wb/*`；Java `WBText.get→native wbAllBytes()`，`WB` 的 native 方法含 `cheatNative(I)` / `cheatValue(II)` / `nativeApiCall(ILjava/lang/String;)` / `statNative()`。与 §0–§5 的旧 WB（文件态 `WBTCFG01` / `wb_hook_items`）不同。
+
+**抓法（可复用）**
+1. 读 `/proc/<pid>/maps`：libwbmod 周边出现 r--p 匿名段（.rodata/.text/PLT）与 rw-p（data）；`toybox dd if=/proc/<pid>/mem ... iflag=skip_bytes,count_bytes` 按十进制地址整段 dump（root；`/system/bin/dd` 是 toolbox，不支持 iflag）。
+2. 在 rw 段搜 `WBTCFG01`（本次 anon_rw3+0x34c0，count=665/total=46256）→ `04_scripts/_common/decode_wbtcfg.py <dump> --offset 0x34c0`；只解出 UI 文案，功能列表在别处。
+3. 功能列表：Java `WBModals.STATE.features`（ServerFeature: id/name/intro/slotId/uiKind/minVal/maxVal/defVal/curOn/curVal/active/vaultDecrypted…）；未登录时 `active=false, slotId=0, uiKind=-1`。native ctx 的 feature 记录在 rw 段（4 条 ×0x3f0：+4 id、+8 name、+0x88 desc）。
+4. 内部名解密：子模块 .text 里 `bl <lookup>`（本次 0x400022969640）前 `adrp+add x0`=密文、`mov w1`=len、`mov w2`+`movk w2,lsl#16`=seed。算法：`state=seed; for i,b: state=state*0x19660d+0x3c6ef35f; plain[i]=b^((i*0x5d)&0xff)^(state>>16)`。本次 503 个名里前 17 个是游戏符号：libgame.so, dm_shared, is_boss, creep_clear, dm_rm_creep, add_money, add_mystone, get_mystone, pet_add, save_all, subhp, hurt, chk_money, get_money, render, in_range, chk_dex。**这些是 WB 内部标签，libgame.so dynstr 里没有，别当 ELF 符号去查。**
+5. 7 个 hook 注册 `0x400022963270(descriptor, handler, &ctx.orig)`：subhp→0x…3770→ctx+0xe90；hurt→0x…3830→0xe98；chk_money→0x…3950→0xea8；get_money→0x…39f0→0xea0；render→0x…3ab0→0xeb0；in_range→0x…3c60→0xeb8；chk_dex→0x…3e30→0xec0（恒返回 0）。handler 里的 slot 检查 `0x4000229697f0(n)` 直接给 slot 号。ctx 配置字段（max_dmg / off_dmg=0x104 / off_money=0xb0 / off_range=0x324 / full_range=9999 / gold_cap=99999 / gem_add=50000 / pet_add=999 等）在 heap ctx+0xf10..0xf44。
+6. **卡点**：初始化线程（pthread_create 运行 0x400022960e30）会扫 `/proc/self/maps`，只认名字含 `libgame.so` 且 **perms 以 `rwx` 开头** 的映射。雷电（x86_64+houdini）arm64 库只有 `r--p/rw-p`（经验 exp-20261127-houdini-no-x-segment）→ 扫描不命中，ctx+0xe90.. 全 0、libgame .text 与磁盘一致=未装钩。临时 mprotect 该段 rwxp + 重置 init 标志重跑，仍未完成（2026-12-20 实测）。另外未登录时 `cheatNative` 返回 -3，临时把 0x400022a26620=1 / 0x400022a267ac=1 也只到 -4/-6。→ **要拿 libgame RVA，要么真实 arm64 设备登录后读 ctx+orig 槽，要么静态按语义定位（靠 off_* 字段偏移约束）。**
+7. 辅助：frida 17 默认无 Java bridge；要用 frida 16.x 的 server+Python（本次 16.7.19）才能 `Java.use('bin.wb.WBModals')` / 调 `WB.cheatNative`。
