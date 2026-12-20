@@ -86,10 +86,15 @@ static bool InRanges(const std::vector<Range>& rs, uintptr_t a, size_t len) {
     return false;
 }
 
+// Android 14 arm64（Scudo TBI）：堆指针高 8 位带 tag（如 0xb400007d...），/proc/self/maps 列的是未打 tag 的地址。
+// 范围比较前必须去掉高 8 位，否则 OkRange 恒 false，所有 SafeRead/SafeWrite 静默失效。
+static inline uintptr_t UntagPtr(uintptr_t p) { return p & 0x00FFFFFFFFFFFFFFULL; }
+
 static bool OkRange(void* obj, size_t off, size_t len, bool write) {
     if (!obj) return false;
-    uintptr_t addr = reinterpret_cast<uintptr_t>(obj) + off;
-    if (addr < reinterpret_cast<uintptr_t>(obj)) return false;
+    uintptr_t base = UntagPtr(reinterpret_cast<uintptr_t>(obj));
+    uintptr_t addr = base + off;
+    if (addr < base) return false;
     std::lock_guard<std::mutex> lk(g_mapMutex);
     if (g_readRanges.empty()) ReloadMapsLocked();
     const std::vector<Range>& rs = write ? g_writeRanges : g_readRanges;
@@ -100,17 +105,17 @@ static bool OkRange(void* obj, size_t off, size_t len, bool write) {
 
 static int32_t SafeReadI32(void* obj, size_t off, int32_t defv) {
     if (!OkRange(obj, off, 4, false)) return defv;
-    return *reinterpret_cast<volatile int32_t*>(reinterpret_cast<uintptr_t>(obj) + off);
+    return *reinterpret_cast<volatile int32_t*>(UntagPtr(reinterpret_cast<uintptr_t>(obj)) + off);
 }
 
 static void SafeWriteI32(void* obj, size_t off, int32_t v) {
     if (!OkRange(obj, off, 4, true)) return;
-    *reinterpret_cast<volatile int32_t*>(reinterpret_cast<uintptr_t>(obj) + off) = v;
+    *reinterpret_cast<volatile int32_t*>(UntagPtr(reinterpret_cast<uintptr_t>(obj)) + off) = v;
 }
 
 static void SafeWriteU8(void* obj, size_t off, uint8_t v) {
     if (!OkRange(obj, off, 1, true)) return;
-    *reinterpret_cast<volatile uint8_t*>(reinterpret_cast<uintptr_t>(obj) + off) = v;
+    *reinterpret_cast<volatile uint8_t*>(UntagPtr(reinterpret_cast<uintptr_t>(obj)) + off) = v;
 }
 
 // ---- 致命信号兜底（Dobby 装钩/读序言保护区）----
