@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bwlb3_app_name">保卫萝卜3</string>
+    <string name="bwlb3_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="bwlb3_catalog_version">v1.0.0</string>
+    <string name="bwlb3_section_gameplay">全部功能</string>
+    <string name="bwlb3_damage_label">百倍伤害</string>
+    <string name="bwlb3_damage_desc">自定义炮塔伤害倍率（1-100倍）</string>
+    <string name="bwlb3_invincible_label">萝卜无敌</string>
+    <string name="bwlb3_invincible_desc">萝卜免疫怪物啃咬</string>
+    <string name="bwlb3_gold_label">无限金币</string>
+    <string name="bwlb3_gold_desc">局内波次金币充足，自动补充消费</string>
+    <string name="bwlb3_range_label">全屏攻击</string>
+    <string name="bwlb3_range_desc">炮塔无视射程限制全图索敌攻击</string>
+</resources>
