@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-20T16:42:41+00:00",
+  "game": "保卫萝卜4",
+  "version": "1.4.1 / vc37851 / com.feiyu.luobo4.m4399（4399渠道）",
+  "package": "com.feiyu.luobo4.m4399",
+  "pipeline_state": "04_scripts/保卫萝卜4/pipeline.json",
+  "pipeline_status": {
+    "device_ready": "done",
+    "fetch_official": "done",
+    "build_payload": "done",
+    "pack_payload": "done",
+    "build_bootstrap": "done",
+    "assemble": "done",
+    "static_gates": "done",
+    "install": "done",
+    "post_install_precheck": "done"
+  },
+  "source_commit": "a6ee14a906b41b29316642f7aa183bec36870a55",
+  "source_tree": "4f961e32148f59ddfb9069366e3b12696078ed4d",
+  "apk": {
+    "path": "08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk",
+    "available": true,
+    "size": 2062891325,
+    "md5": "466bdb989aba7f69ae40d84c985b1b70",
+    "sha256": "3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16"
+  },
+  "artifacts": [
+    {
+      "stage": "device_ready",
+      "path": "04_scripts/保卫萝卜4/.device_serial",
+      "recorded_md5": "3e4571c14722b029184fcec22c987b65",
+      "available": true,
+      "current_md5": "3e4571c14722b029184fcec22c987b65",
+      "current_sha256": "0115c661660f4cd9f62719a1c0f968c833c3295da9713cc8b6d915f739be272e",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "fetch_official",
+      "path": "04_scripts/保卫萝卜4/official_apk.json",
+      "recorded_md5": "f3001fe78d615f6a59997d90c9cfbeea",
+      "available": true,
+      "current_md5": "f3001fe78d615f6a59997d90c9cfbeea",
+      "current_sha256": "84ab7dd648d425af4da55db7b3004b47be29f6f2460f736795d7d1e7440d014c",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "fetch_official",
+      "path": "02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk",
+      "recorded_md5": "a8e2b6469a1621fb56e71503d7f188fa",
+      "available": true,
+      "current_md5": "a8e2b6469a1621fb56e71503d7f188fa",
+      "current_sha256": "91f11c4e62aa44bb25135bd18b9f1c974a0d31d36629ca27810e941a71cdf6b6",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "assemble",
+      "path": "08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk",
+      "recorded_md5": "466bdb989aba7f69ae40d84c985b1b70",
+      "available": true,
+      "current_md5": "466bdb989aba7f69ae40d84c985b1b70",
+      "current_sha256": "3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "04_scripts/保卫萝卜4/.install_ok",
+      "recorded_md5": "135066917ef15b282eccdabfea3ab927",
+      "available": true,
+      "current_md5": "135066917ef15b282eccdabfea3ab927",
+      "current_sha256": "fd74726f0f1d48536dd462ae2ae2f6a0c5e15f1fb9ecf334a0d82afe27ff1e50",
+      "matches_recorded_md5": true
+    }
+  ],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
