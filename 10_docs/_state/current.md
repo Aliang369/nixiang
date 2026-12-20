@@ -5,14 +5,14 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 129 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 130 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
-| [保卫萝卜1](games/保卫萝卜1.md) | 2026-12-20 | 🟡 2.0.19 斌哥 WBQuartz 抓点（阶段1）：四项功能的内部函数名/字段偏移/语义已得，libgame RVA 未得（未登录门禁 + 雷电转译无 rwx 段，WBQuartz 未装钩）；待用户提供官方原版 |
+| [保卫萝卜1](games/保卫萝卜1.md) | 2026-12-20 | 🟡 2.0.19 斌哥 WBQuartz 抓点（阶段1完成，含 RVA）：subhp 0x23aebc（百倍伤害）、hurt 0x2e4b20（萝卜无敌）、chk_money 0x227cd0 / get_money 0x227d90 / render 0x384a88（无限金币）、in_range 0x2dda20（全屏攻击）、chk_dex 0x2e7340（辅助）；待用户提供官方原版 |
 | [光阴之外](games/光阴之外.md) | 2026-12-19 | 🟡 1.0.5 TapTap 官方原版：XGYX 签名块 + 薄引导星光版已交付，热更 0.0.0.37 四锚点 splice、TapTap 网页登录、四项功能与放行门控已实机验证 |
 | [封神阿拉德](games/封神阿拉德.md) | 2026-12-14 | 🟡 星空版 v1b 已实现并同签名覆盖装机：无敌/无限技能/伤害倍率三项在单人 PvE 经用户实测通过；下一阶段做组队/PvP 门控与收尾 |
 | [幻想九霄](games/幻想九霄.md) | 2026-12-09 | 🟡 1.0.212 TapTap 星光版：HotFix.dll 40fc3162，强制走位 4 点 IL 补丁，so d79f0bb9；雷电与小米真机验证通过 |
