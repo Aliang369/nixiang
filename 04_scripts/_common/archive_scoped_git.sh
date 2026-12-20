@@ -20,8 +20,6 @@ REQUIRE_CLEAN_PATHS=0
 # 路径级 `git add` 会把别的会话未提交的改动一起带走（2026-09-30 实际发生过一次：
 # 提交 9aed48b9 混入伊莫会话 17 行证书常量），故这里做硬门禁，只允许内容级暂存。
 SHARED_FILES=(
-  # 2026-10-28 已随「删除运行时签名伪装」删除；条目保留无害（路径不存在 ⇒ 永不匹配），供历史对照。
-  "mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic/sign/SignSpoof.java"
   "10_docs/_state/current.md"
   "10_docs/_state/底包再获取台账.md"
 )
@@ -56,7 +54,6 @@ usage() {
                真提交前先跑一次，避免「提交完才发现范围不对」。
   - --require-clean-paths: 白名单路径仍有未暂存改动时直接停止；用于防止混有其它会话改动的共享文件被路径级 add 误带。
   - 共享文件硬门禁: 下列多会话共享文件永远不做路径级 git add（只能内容级暂存后 --staged-only）：
-      mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic/sign/SignSpoof.java
       10_docs/_state/current.md
       10_docs/_state/底包再获取台账.md
     这些文件出现在**暂存区**时自动放行，**不需要**额外传 --path；

@@ -12,10 +12,6 @@
 | 包内 `Lcom/taptap/sdk/*` **可直接搜到**（未加密、未藏进 payload） | **改包法**：静态改游戏 dex 的验签门闩与登录入口 | 见下方「改包法四步」 |
 | TapSDK 在加密 payload / 壳内动态装载，**搜不到也改不了** | **运行时 SPI**：本游戏的 `GameHookImpl` 调 `TapLoginForceWeb` | `com.starry.magic.games/<game_id>/GameHookImpl.java` |
 
-**签名/完整性校验**：签名处理统一走**改包法（静态改 dex）**。运行时签名伪装（`SignSpoof`）已于 2026-10-28 整体删除，**不要复活**——
-它依赖隐藏 API 豁免，**Android 14 user 版真机必失败**（小米 M2102K1AC 实测 `E StarrySignSpoof: exemptHiddenApis(meta) failed`；只有雷电 userdebug 能过）。
-蛋壳战机 1.2.1 首版误用旧法，用户当场点出——不要再犯。
-
 - **改包法里的签名回灌是必需步骤**：把 `TapSignKit.getSign(Context)Ljava/lang/String;` 整段替换成官方证书指纹常量（`const-string` 官方
   `cert.der` 的 MD5），见下方四步表第 4 行。不回灌 ⇒ native `TapSDK-TapSdkCore` 初始化返回 1001「包名、签名错误」，登录链路直接断。
 - **判据**：`TapSignKit.getSign` 的返回值等于官方证书指纹（官方证书从原包 `META-INF` 取 DER 算 MD5，命令见本文「官方证书指纹提取」节）。
@@ -92,9 +88,6 @@ public final class GameHookImpl implements GameHook {
 | 3 | 登录入口恒 Web | 绿梦：`LoginActivityImpl` 两处 handler → `WebHandler`；蛋壳战机：`DefaultTapLoginFragmentProvider.provide` 在 `aget v2,v3,v2` 后插 `const/4 v2, 0x3` |
 | 4 | 签名回灌（必需） | `TapSignKit.getSign(Context)Ljava/lang/String;` 整段替换为 `const-string vX, "<官方 cert.der 的 MD5>"`（官方证书从原包 META-INF 取）。实测：不回灌 ⇒ native `TapSDK-TapSdkCore` 初始化返回 1001「包名、签名错误」，登录链路直接断（群侠传：幸存者 0.2.3.10，2026-11-15）；回灌后复测结论写实测 |
 
-> 下面「登录诊断与授权边界」「三种 SDK 版本」保留为历史/按版本核对材料；其中 `SignSpoof`、`ClientLoginUtils` 等固定改法
-> **不再作为新包的默认操作**（签名回灌除外，它是必需步骤），先看本节。
-
 > 如果登录已经进到游戏登录服务器并返回错误码，先看 [server-rejection-triage.md](server-rejection-triage.md)，不要先把问题归因到 TapTap SSO 或 root 检测。
 
 ---
@@ -162,12 +155,10 @@ smali patch：恒抛 `ActivityNotFoundException("starry_force_web_login")`
 
 否则 SDK 内部签名校验仍会失败。
 
-## 官方证书指纹提取（原 SignSpoof 自检流程，2026-10-15 起）— 运行时类已删除（2026-10-28）
+## 官方证书指纹提取
 
-> ⚠️ `SignSpoof` 的**运行时**机制已从源码删除（类文件不在了，Android 14 user 版真机也必失败），不得复活。
 > 但**官方证书指纹本身仍是改包法的必需输入**：第 4 步要把官方 `cert.der` 的 MD5 写进 `TapSignKit.getSign`，
 > 下面这套 `openssl` 命令就是取该 MD5 的标准手法，新包照用。
-> 另加一条判据：装机后 `StarrySignSpoof` 日志行数必须为 **0**（确认运行时伪装没有复活）。
 
 改签包后 TapTap 用**本机 PackageManager 里的签名**去服务端核对，不一致即报：
 `TapInitializer: 应用的包名、签名（certificate fingerprint）未在 TapTap 开发者中心正确配置`
@@ -187,7 +178,7 @@ apksigner verify --print-certs <官方.apk> | grep "MD5 digest"    # ② 必须�
 # ③ Java 源里 XXX_CERT_B64 各段拼起来 base64 解码后的 md5 也必须相等
 ```
 
-装机后判据（改包法包）：`StarrySignSpoof` 日志 **0 行**（运行时伪装未复活），且上述三条报错消失、`TapSignKit.getSign` 返回值等于 ① 的 MD5。
+装机后判据（改包法包）：上述三条报错消失、`TapSignKit.getSign` 返回值等于 ① 的 MD5。
 
 > 先例：见 `10_docs/保卫向日葵/审计_20261015.md` §3.3（727 B DER 逐字节相同，md5 `63e2fa89…`）。
 

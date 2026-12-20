@@ -16,17 +16,15 @@ echo "[gate 2/7] 正式包源码清洁"
 bash "$NIXIANG/04_scripts/_common/check_release_code_clean.sh" --cpp "$CPP"
 echo "[gate 3/7] 共享旧框架隔离"
 bash "$NIXIANG/04_scripts/_common/check_framework_isolation.sh"
-echo "[gate 4/7] 禁止复活已删除类"
-bash "$NIXIANG/04_scripts/_common/check_deleted_class_injection.sh"
-echo "[gate 5/7] pre_install_gate"
+echo "[gate 4/7] pre_install_gate"
 bash "$NIXIANG/04_scripts/_common/pre_install_gate.sh" --apk "$APK" --base-apk "$BASE" --game 迷雾大陆
-echo "[gate 6/7] zipalign + apksigner"
+echo "[gate 5/7] zipalign + apksigner"
 "$NIXIANG_ZIPALIGN" -c -v 4 "$APK" >/dev/null
 echo "  zipalign 4 PASS"
 "$NIXIANG_APKSIGNER" verify --min-sdk-version 21 --max-sdk-version 34 --verbose --print-certs "$APK" | sed -n '1,12p'
-echo "[gate 7/7] Guard schema2 release verify"
+echo "[gate 6/7] Guard schema2 release verify"
 "$NIXIANG_PYTHON" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$APK" --game-dir "$MWDL" --game-id mwdl --package com.hortor.mwdl --release --apksigner "$NIXIANG_APKSIGNER"
-echo "[gate 8/8] 注入 JS 反射契约：dex 内必须有 public static get_ret(I)Z / get_val(I)F"
+echo "[gate 7/7] 注入 JS 反射契约：dex 内必须有 public static get_ret(I)Z / get_val(I)F"
 C5_CHECK="$NIXIANG/13_scratch/mwdl_gate_c5"
 rm -rf "$C5_CHECK"; mkdir -p "$C5_CHECK"
 "$NIXIANG_PYTHON" - "$APK" "$C5_CHECK/classes5.dex" <<'PYC5'

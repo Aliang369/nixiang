@@ -107,7 +107,7 @@ bash 04_scripts/_common/pre_install_gate.sh \
 | 查9 | so / metadata 配套（IL2CPP 直装包：只换一边 = 混搭 ⇒ FAIL） | 2026-10-19 | `SO_META_CHECK=0` |
 | 查10 | 菜单 dex 新鲜度（dex 内 `starry-menu:<commit>` 必须等于当前 Java 源码 HEAD） | 2026-10-26 | 见下方「菜单 dex 新鲜度门禁」 |
 | ~~查11~~ | ~~**加固凭证**：`09_test/<游戏>/harden/<apk_md5>.stamp` 与 APK md5 对应~~ **已删除**（2026-10-27 下线 → 2026-11-27 连同参数与停用件一并移除） | 2026-10-27 下线<br>2026-11-27 删除 | 无（`--allow-no-harden/--harden-reason` 已不认；`harden_gate.sh`/`harden_coverage.py` 已删） |
-| 查12 | **TapTap 落地关**：探针＝dex 内 TapTap 登录/验签强信号（`GatekeeperRepository` / `com/taptap/sdk/kit` / `com/taptap/sdk/login`；斜杠形式，不误命中框架的点号常量），全不命中 ⇒ SKIP。① manifest 不得挂 `SignSpoofAppComponentFactory`（UTF-8 与 UTF-16LE 双编码匹配；挂着必崩；`StarryAppComponentFactory` 是合法入口，不判）⇒ FAIL。② 落地证据：框架 dex（含 `com/starry/magic/games`）内出现本包名 ⇒ SPI 落地 PASS；传 `--base-apk` 时链路 dex 任一与底包不同 ⇒ 改包法落地 PASS；有 base 却全同且无 SPI ⇒ FAIL；无 `--base-apk` ⇒ WARN | 2026-10-28<br>2026-11-27 重写 | `TAP_MODE_CHECK=0`（须在装机报告写明理由） |
+| 查12 | **TapTap 落地关**：探针＝dex 内 TapTap 登录/验签强信号（`GatekeeperRepository` / `com/taptap/sdk/kit` / `com/taptap/sdk/login`；斜杠形式，不误命中框架的点号常量），全不命中 ⇒ SKIP。落地证据：框架 dex（含 `com/starry/magic/games`）内出现本包名 ⇒ SPI 落地 PASS；传 `--base-apk` 时链路 dex 任一与底包不同 ⇒ 改包法落地 PASS；有 base 却全同且无 SPI ⇒ FAIL；无 `--base-apk` ⇒ WARN | 2026-10-28<br>2026-11-27 重写 | `TAP_MODE_CHECK=0`（须在装机报告写明理由） |
 
 > 查11 已删除（加固体系整体移除，详见 `AGENTS.md` §6）；三款历史待办（冒险与征途/勇士之心/无限升级 `去加固_待办_20261027.md`）仅作历史记录。查12 依据＝用户 2026-10-28 定案「TapTap 验签/网页登录一律改包法」；落地证据只认两种：框架 dex 含本包名（SPI）或链路 dex 与底包有差异（改包法），manifest 按 UTF-8/UTF-16LE 双编码匹配。
 
@@ -398,7 +398,7 @@ tar -xf out.tar -C <dest>
 
    **三条共享文件硬规则**：
 
-   a. **共享文件禁止路径级 add**：`10_docs/_state/current.md`、`10_docs/_state/底包再获取台账.md` 是多会话同时改的文件（`SignSpoof.java` 已于 2026-10-28 删除，不得再作示例/路径）。
+   a. **共享文件禁止路径级 add**：`10_docs/_state/current.md`、`10_docs/_state/底包再获取台账.md` 是多会话同时改的文件。
    只能先内容级暂存再提交：
    ```bash
    # 内容级暂存：只把本会话的块写进索引，他人改动原样留在工作区

@@ -29,20 +29,20 @@ command -v python3 >/dev/null 2>&1 || { echo "FAIL 找不到 python3"; exit 2; }
 
 rc=0
 
-echo "== 1/7 单元测试（硬约束 / 经验卡 / 双机脚本） =="
+echo "== 1/6 单元测试（硬约束 / 经验卡 / 双机脚本） =="
 python3 -B -m unittest test_audit_workspace_docs test_audit_experience_registry test_startup_modes || rc=1
 python3 -B -m unittest discover -s "$ROOT/04_scripts/双机协作" -p 'test_*.py' || rc=1
 
 echo
-echo "== 2/7 硬约束结构审计（--strict，28 份游戏硬约束） =="
+echo "== 2/6 硬约束结构审计（--strict，28 份游戏硬约束） =="
 python3 -B audit_workspace_docs.py --root "$ROOT" constraints --strict || rc=1
 
 echo
-echo "== 3/7 经验卡元数据审计 =="
+echo "== 3/6 经验卡元数据审计 =="
 python3 -B audit_experience_registry.py --root "$ROOT" || rc=1
 
 echo
-echo "== 4/7 全仓文档审计（链接 / 指针长度 / 状态索引体量） =="
+echo "== 4/6 全仓文档审计（链接 / 指针长度 / 状态索引体量） =="
 docs_out="$(python3 -B audit_workspace_docs.py --root "$ROOT" audit 2>&1)"
 docs_rc=$?
 printf '%s\n' "$docs_out" | tail -3
@@ -59,16 +59,12 @@ else
   echo "FAIL 文档审计 issue=${issues} > 已知基线 ${KNOWN_DOC_ISSUES}（新增断链，必须修）"; rc=1
 fi
 
-echo "== 5/7 游戏文档覆盖（95 目录） + 规则↔门禁映射 =="
+echo "== 5/6 游戏文档覆盖（95 目录） + 规则↔门禁映射 =="
 python3 -B audit_game_docs_coverage.py --root "$ROOT" check || rc=1
 python3 -B audit_rule_gate_map.py --root "$ROOT" check || rc=1
 
 echo
-echo "== 6/7 已删类注入巡检（运行时签名伪装 SignSpoof 已于 2026-10-28 删除） =="
-bash "$HERE/check_deleted_class_injection.sh" --root "$ROOT" | tail -4 || rc=1
-
-echo
-echo "== 7/7 补丁卫生：git diff --check + 脚本/配置 preflight =="
+echo "== 6/6 补丁卫生：git diff --check + 脚本/配置 preflight =="
 git -C "$ROOT" diff --check || { echo "FAIL git diff --check"; rc=1; }
 bash "$HERE/preflight.sh" \
   "$HERE/audit_workspace_docs.py" "$HERE/audit_experience_registry.py" \

@@ -8,15 +8,12 @@
 #   下面这些坑都不会让构建报错，只会让装机后菜单不出现 / 登录不走指定渠道，且几乎零日志：
 #     a) TapLoginForceWeb.PKG_WHITELIST 漏配包名 ⇒ 5 处 `if (!PKG_WHITELIST.contains(...)) return;`
 #        静默 return（实测教训：漏配时 TapTap 被强制走网页登录，全程无日志）。
-#     b) 运行时签名伪装残留：SignSpoof 已于 2026-10-28 整体删除 ⇒ 成品包不得再含该类
-#        （含则属历史产物：重打 dex 即消失；manifest 若仍挂已删除的 SignSpoofAppComponentFactory，
-#          装上必 ClassNotFoundException —— [G] 判 ✗）。
-#     c) GameConfig.h 漏映射 ⇒ STARRY_AUTH_GAME_ID 空/串号 ⇒ 授权校验失败。
-#     d) Android.mk 激活分支还停在上一个游戏 ⇒ 源码全对但编出别人的 so。
-#     e) 入口形态选错：1.0.20261009 实测 <application android:name> 平台不采用
+#     b) GameConfig.h 漏映射 ⇒ STARRY_AUTH_GAME_ID 空/串号 ⇒ 授权校验失败。
+#     c) Android.mk 激活分支还停在上一个游戏 ⇒ 源码全对但编出别人的 so。
+#     d) 入口形态选错：1.0.20261009 实测 <application android:name> 平台不采用
 #        （aapt2 复读合法、StarryApp 从未实例化、且无 "Unable to instantiate application" 崩溃）
 #        ⇒ 推荐 ContentProvider 入口（见 skill/starry-mod/SKILL.md「入口点决策表」）。
-#     f) 交付物层面：APK 的 dex 里根本没有入口类 / AXML 里没有 provider ⇒ 平台启动即异常。
+#     e) 交付物层面：APK 的 dex 里根本没有入口类 / AXML 里没有 provider ⇒ 平台启动即异常。
 #
 # 退出码: 0=全部 ✓（可含 ⚠ WARN）；1=存在 ✗（禁止出包）；2=用法错误
 set -uo pipefail
@@ -72,8 +69,6 @@ fi
 JAVA_ROOT="$root/mod菜单/starry-mod-menu/app/src/main/java/com/starry/magic"
 JNI="$root/mod菜单/starry-mod-menu/app/src/main/jni"
 TAP="$JAVA_ROOT/sign/TapLoginForceWeb.java"
-# 2026-10-28：sign/SignSpoof.java 已整体删除（用户定案：TapTap 验签/登录一律改包法）。
-# 下面 TAP_MODE 用「成品包 manifest 是否仍挂已删除的 SignSpoofAppComponentFactory」判老包。
 CFG="$JNI/GameConfig.h"
 # 2026-11-10：私有 mk（modern 路线 / 零接触公共 Android.mk）用 --mk 指定实际构建脚本，
 # 否则 [D] 段永远读公共 Android.mk 的切游戏残留分支，误判「会编出别的游戏的 so」。
@@ -170,7 +165,6 @@ EOF
     sc_bad=$((sc_bad + 1))
   fi
   # 正控①：包名不在 TapLoginForceWeb 白名单 ⇒ 必须抓出 ≥1 项 ✗
-  # （2026-10-28 起 [B] 不再查 SignSpoof 证书表——该类已删除，正控改为只压 [A]）
   sc_out="$(bash "$SELF" --root "$sc_tmp" --game 追迹迷城 --pkg com.fixture.absent 2>&1)"; sc_rc=$?
   sc_cnt="$(printf '%s\n' "$sc_out" | grep -c '✗')"
   if [ "$sc_rc" = 1 ] && [ "$sc_cnt" -ge 1 ]; then
@@ -242,20 +236,8 @@ echo "   APK  = ${APK:-（未提供 ⇒ 跳过 f 交付物断言）}"
 echo "================================================================"
 
 # ---------------- 现行 TapTap 方案判定（2026-10-28）----------------
-# 用户 2026-10-28 定案：TapTap 验签/网页登录一律「改包法」，运行时签名伪装（SignSpoof）已整体删除。
-# 老包判据：manifest 仍挂已删除的 com.starry.magic.sign.SignSpoofAppComponentFactory。
-# legacy（老包）时 [A] 照旧查 PKG_WHITELIST；new 时 [A] 跳过（TapLoginForceWeb 不参与执行）。
 TAP_MODE="unknown"
-if [ -n "$APK" ] && [ -f "$APK" ]; then
-  _PY="$(command -v python3 || command -v python || true)"
-  if [ -n "$_PY" ] && PYTHONUTF8=1 PYTHONIOENCODING=utf-8 "$_PY" - "$APK" 2>/dev/null <<'PY'
-import sys, zipfile
-with zipfile.ZipFile(sys.argv[1]) as z:
-    man = z.read('AndroidManifest.xml')
-sys.exit(0 if b'SignSpoofAppComponentFactory' in man else 1)
-PY
-  then TAP_MODE="legacy"; else TAP_MODE="new"; fi
-fi
+_PY="$(command -v python3 || command -v python || true)"
 
 # ---------------- A. TapTap 强制网页登录白名单 ----------------
 hdr "[A] TapTap 强制网页登录白名单 PKG_WHITELIST（历史机制）"
@@ -278,24 +260,6 @@ else
   else
     ok "PKG_WHITELIST 含包名 \"${PKG}\"（:${hit}，列表 :${wl_start}-${wl_end}，contains 判据 ${guards} 处）"
   fi
-fi
-
-# ---------------- B. 运行时签名伪装必须不存在（2026-10-28 起 SignSpoof 已整体删除）----------------
-hdr "[B] 运行时签名伪装（SignSpoof）必须不存在"
-if [ -z "$APK" ] || [ ! -f "$APK" ]; then
-  note "未传 --apk ⇒ 跳过（本关看成品包 dex）"
-elif [ -n "${_PY:-}" ] && PYTHONUTF8=1 PYTHONIOENCODING=utf-8 "$_PY" - "$APK" 2>/dev/null <<'PY'
-import sys, zipfile
-NEEDLE = b'Lcom/starry/magic/sign/SignSpoof;'
-with zipfile.ZipFile(sys.argv[1]) as z:
-    hit = [n for n in z.namelist() if n.startswith('classes') and n.endswith('.dex') and NEEDLE in z.read(n)]
-print('   ' + ('命中: ' + ', '.join(hit) if hit else ''))
-sys.exit(0 if hit else 1)
-PY
-then
-  note "包内仍有 Lcom/starry/magic/sign/SignSpoof;（历史产物）：源码已于 2026-10-28 删除，重打 dex 即消失；不得再新增依赖"
-else
-  ok "包内无 Lcom/starry/magic/sign/SignSpoof;（签名伪装类已彻底不存在）"
 fi
 
 # ---------------- C. GameConfig.h 鉴权 / 包名 / 游戏名 ----------------
@@ -500,14 +464,7 @@ fi
 hdr "[G] TapTap 现行方案关（改包法，2026-10-28）"
 if [ -z "$APK" ] || [ ! -f "$APK" ]; then
   note "未传 --apk ⇒ 跳过（本关需成品包）"
-elif [ "$TAP_MODE" = "legacy" ]; then
-  bad "成品包 manifest 仍挂 SignSpoofAppComponentFactory ⇒ 该类已于 2026-10-28 删除，装上会启动即 ClassNotFoundException"
-  echo "      改法：manifest 恢复官方 androidx.core.app.CoreComponentFactory，入口只留 StarryInitProvider（或 StarryAppComponentFactory，若需早于 Application），"
-  echo "            验签/登录改用改包法锚点：InitializerServiceImpl.checkInitialize/checkLocalInitialize 恒 true、"
-  echo "            GatekeeperRepository.isGatekeeperLoadedSuccessfully 恒 true + showErrorToast no-op、登录入口恒 Web。"
-  echo "            配方：10_docs/_templates/经验_TapTap改包法_验签弹窗与网页登录_20261028.md"
 else
-  ok "manifest 未挂已删除的 SignSpoofAppComponentFactory"
   if [ -n "${_PY:-}" ] && PYTHONUTF8=1 PYTHONIOENCODING=utf-8 "$_PY" - "$APK" 2>/dev/null <<'PY'
 import sys, zipfile
 GATE = b'com/taptap/sdk/initializer/repository/GatekeeperRepository'

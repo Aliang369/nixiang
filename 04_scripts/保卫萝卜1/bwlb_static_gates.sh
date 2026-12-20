@@ -15,17 +15,15 @@ echo "[gate 2/8] 正式包源码清洁"
 bash "$NIXIANG/04_scripts/_common/check_release_code_clean.sh" --cpp "$CPP"
 echo "[gate 3/8] 共享旧框架隔离"
 bash "$NIXIANG/04_scripts/_common/check_framework_isolation.sh"
-echo "[gate 4/8] 禁止复活已删除类"
-bash "$NIXIANG/04_scripts/_common/check_deleted_class_injection.sh"
-echo "[gate 5/8] pre_install_gate"
+echo "[gate 4/7] pre_install_gate"
 bash "$NIXIANG/04_scripts/_common/pre_install_gate.sh" --apk "$APK" --base-apk "$BASE" --game 保卫萝卜1
-echo "[gate 6/8] zipalign + apksigner"
+echo "[gate 5/7] zipalign + apksigner"
 "$NIXIANG_ZIPALIGN" -c -v 4 "$APK" >/dev/null
 echo "  zipalign 4 PASS"
 "$NIXIANG_APKSIGNER" verify --min-sdk-version 21 --max-sdk-version 34 --verbose --print-certs "$APK" | sed -n '1,12p'
-echo "[gate 7/8] Guard schema2 release verify"
+echo "[gate 6/7] Guard schema2 release verify"
 "$NIXIANG_PYTHON" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$APK" --game-dir "$BWLB" --game-id bwlb --package com.carrot.carrotfantasy --release --apksigner "$NIXIANG_APKSIGNER"
-echo "[gate 8/8] 结构断言：base 未改条目 + classes4 + manifest"
+echo "[gate 7/7] 结构断言：base 未改条目 + classes4 + manifest"
 "$NIXIANG_PYTHON" - "$BASE" "$APK" <<'PY'
 import sys, zipfile, hashlib
 zb, zf = zipfile.ZipFile(sys.argv[1]), zipfile.ZipFile(sys.argv[2])

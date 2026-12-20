@@ -54,7 +54,7 @@ Codex 用 `.agents/skills/` 短入口；其他客户端或未命中时看 `skill
 - 新游戏/版本 → `skill/re-analyze/SKILL.md`，只过环境看 `environment-min-path.md`；提取/热更 → `skill/re-extract/SKILL.md`；原生库 → `skill/ida-plugin-flow/SKILL.md`，按问题触发。
 - 功能 → `skill/re-implement/SKILL.md`，保留调用计数证据、§22 五步与 §24 指纹要求；改框架须用户先同意。
 - 出包/切换 → `skill/starry-mod/SKILL.md`；已有包只重打 dex/APK，只改 Java/dex 不重编 native，复用正式包 `STARRY_INSTALL_ONLY=1`。直装不得只换 `libil2cpp.so`，验收含一次经确认的干净安装。
-- TapTap 先读 `skill/re-analyze/login/taptap-web-login.md` 现行口径，按 SDK 可达性二选一。强制网页登录仅走游戏 SPI，禁加包名白名单、改 `StarryApp`/`StarryInitProvider`、复活 `SignSpoof`；两份 R8 均须 `-keepnames com.starry.magic.games.**`（`check_framework_isolation.sh`）。
+- TapTap 先读 `skill/re-analyze/login/taptap-web-login.md` 现行口径，按 SDK 可达性二选一。强制网页登录仅走游戏 SPI，禁加包名白名单、改 `StarryApp`/`StarryInitProvider`；两份 R8 均须 `-keepnames com.starry.magic.games.**`（`check_framework_isolation.sh`）。
 - 症状 → `skill/diagnosis-index.md` → `skill/re-lessons/SKILL.md`；接手/日常/工具按需查 `PLAYBOOK.md`、`WORKFLOW.md`、`TOOLBOOK.md`（`10_docs/tools/01–07`）。
 
 ## 4. 授权、安全边界与用户操作纪律
@@ -96,4 +96,4 @@ Codex 用 `.agents/skills/` 短入口；其他客户端或未命中时看 `skill
 
 平台入口只放短指针，不复制政策。模板查 `10_docs/_templates/README.md`，全量索引查 `_state/archive_index.md`。规则下移须有现行入口、专题或门禁承接；长篇缘由（>约 3 KB）进 `10_docs/_state/规范变更日志.md` 并留指针。该日志只追加；旧编号仅追溯 `_state/规则编号索引.md`。
 
-- **规范/技能优化会话全自动**（2026-10-04 定「不审批」）：优化会话可直接改 `skill/`、`.agents/skills/`、`AGENTS.md`、`_templates/`、`04_scripts/_common/`（`pipeline.sh` 仍走指纹锁）、`mod菜单/**` 的文档与游戏私有脚本；**`Main.cpp`／`MainModern.cpp`／`GameConfig.h`／公共 `Android.mk` 仍禁改**；`SignSpoof.java` 与 `SignSpoofAppComponentFactory` 已于 2026-10-28 删除，恢复须用户当轮指令。每笔改动须 ① 自查 `code-review-checklist.md` ② 跑 `preflight.sh`；**政策/门禁/规则变化**另在《规范变更日志》追加一行，普通脚本修复由 commit message 说明。**游戏执行会话（拆包/hook/装机）仍禁改上述文件**——撤的是审批流，不是防线。
+- **规范/技能优化会话全自动**（2026-10-04 定「不审批」）：优化会话可直接改 `skill/`、`.agents/skills/`、`AGENTS.md`、`_templates/`、`04_scripts/_common/`（`pipeline.sh` 仍走指纹锁）、`mod菜单/**` 的文档与游戏私有脚本；**`Main.cpp`／`MainModern.cpp`／`GameConfig.h`／公共 `Android.mk` 仍禁改**；每笔改动须 ① 自查 `code-review-checklist.md` ② 跑 `preflight.sh`；**政策/门禁/规则变化**另在《规范变更日志》追加一行，普通脚本修复由 commit message 说明。**游戏执行会话（拆包/hook/装机）仍禁改上述文件**——撤的是审批流，不是防线。

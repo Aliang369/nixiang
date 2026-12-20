@@ -8,7 +8,7 @@
 
 ## 0. 结论先行
 
-新版易盾不要把时间花在 `SignSpoof`、替换旧 `libnesec.so`、保留 v1 证书 payload 这些回灌绕过上。真实 DEX 通常以 ART `InMemoryDexFile` 存在，正确路线是：
+真实 DEX 通常以 ART `InMemoryDexFile` 存在，正确路线是：
 
 ```text
 定位正确 ClassLoader

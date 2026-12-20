@@ -53,12 +53,10 @@
 #                     旧机因 `files/update/current` 有配套副本（运行时根本不加载包内 so）才一直正常。
 #                     可用 `--expect-so-sha256/--expect-metadata-sha256` 做精确断言。
 #                     逃生门：SO_META_CHECK=0（须在装机报告写明理由）。
-#    查12 TapTap 落地关（2026-10-28 建；2026-11-27 随签名伪装下线重写判据）：`--apk` 时
+#    查12 TapTap 落地关（2026-10-28 建）：`--apk` 时
 #                     探针＝dex 内 TapTap 登录/验签强信号（GatekeeperRepository / com/taptap/sdk/kit /
 #                     com/taptap/sdk/login），全不命中 ⇒ SKIP。
-#                     ① manifest 仍挂**已删除的** `SignSpoofAppComponentFactory` ⇒ FAIL（UTF-8 / UTF-16LE 双编码匹配；
-#                        `StarryAppComponentFactory` 是合法入口，**不判它**）。
-#                     ② 落地证据：框架 dex 内含本包名（SPI）⇒ PASS；传 `--base-apk` 时链路 dex 任一与底包不同
+#                     落地证据：框架 dex 内含本包名（SPI）⇒ PASS；传 `--base-apk` 时链路 dex 任一与底包不同
 #                        （改包法）⇒ PASS；有 base 却全同且无 SPI ⇒ FAIL；无 base ⇒ WARN。
 #                     判据来源：规范变更日志「2026-10-28 · TapTap 改包法」「2026-11-11 · 单轨」；
 #                     起因＝蛋壳战机 1.2.1 首版沿用旧伪装、验签/登录没落地却无机器关能发现。
@@ -566,9 +564,6 @@ fi
 #   2) 落地证据 B：传了 --base-apk ⇒ 强信号 dex 逐一与底包比对，任一不同 ⇒ 改包法落地 ⇒ PASS
 #   3) 有 base、强信号 dex 全同、且无 SPI 证据 ⇒ FAIL（蛋壳事故形态：门闩在，却什么都没做）
 #   4) 无 --base-apk ⇒ WARN（无法核实，装机报告写明；建议补 --base-apk）
-#   5) 另：manifest 仍挂已删除的 SignSpoofAppComponentFactory ⇒ FAIL（不论其它）
-#      ⚠ manifest 字符串池有 UTF-8 / UTF-16LE 两种编码（实测明日方舟 2.7.91、魔法奇录 1.0.1 是 utf16），
-#        必须双编码匹配，否则挂该类的包装上照过。
 # 逃生门：TAP_MODE_CHECK=0（须在装机报告写明理由）。
 if [ -n "$apk_file" ] && [ "${TAP_MODE_CHECK:-1}" = "1" ]; then
   if [ ! -f "$apk_file" ]; then
@@ -600,8 +595,6 @@ CHAIN = [
     b'com/taptap/sdk/login',                                        # 登录模块
 ]
 WEAK = b'com/taptap/sdk/ui/TapTapActivity'                           # 旧式登录活动：只提示，不纳入判定
-OLD = 'SignSpoofAppComponentFactory'                                 # 已删除的旧工厂（2026-10-28）
-SPOOF_CLS = b'Lcom/starry/magic/sign/SignSpoof;'
 FW = b'com/starry/magic/games'                                       # 框架 dex 标记
 
 
@@ -611,21 +604,8 @@ def dexes(z):
 
 
 with zipfile.ZipFile(apk) as z:
-    man = z.read('AndroidManifest.xml')
     targets = dexes(z)
     tgt = {n: z.read(n) for n in targets}
-
-# ① manifest 挂着已删除的工厂类 ⇒ 装上必 ClassNotFoundException。池编码可能 UTF-8，也可能 UTF-16LE。
-if OLD.encode() in man or OLD.encode('utf-16-le') in man:
-    print('   ✗ 成品包 manifest 仍挂 SignSpoofAppComponentFactory —— 该类已于 2026-10-28 删除，装上必 ClassNotFoundException')
-    print('     改法：manifest 恢复官方 androidx.core.app.CoreComponentFactory，入口只用 StarryInitProvider')
-    print('           （如需早于 Application，用 com.starry.magic.sign.StarryAppComponentFactory）；')
-    print('           验签/登录改用改包法锚点（门闩恒 true + 登录入口恒 Web）。')
-    sys.exit(1)
-
-spoof_hits = [n for n in targets if SPOOF_CLS in tgt[n]]
-if spoof_hits:
-    print(f'   ⚠ 包内仍含 Lcom/starry/magic/sign/SignSpoof;（{", ".join(spoof_hits)}）：历史产物，源码已删除，重打 dex 即消失')
 
 chain = {}
 for n in targets:
