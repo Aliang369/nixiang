@@ -1,0 +1,50 @@
+# 修复后最终候选包启动预检与首屏悬浮球挂载证据（2026-12-21）
+# 原始日志：09_test/保卫萝卜4/precheck_20261221_002457（收尾清理）；仅为启动/菜单层证据，不代替用户玩法验收
+# 关键时序：Bwlb4InitProvider 初始化 -> 首个 U8 SplashActivity 挂载 -> game SplashActivity 挂载 -> AppActivity 挂载
+
+12-21 00:24:56.912 29380 29380 I Bwlb4   : payload: verify start sourceDir=/data/app/~~Y9uOpsZzrEA7hHoRH1pviw==/com.feiyu.luobo4.m4399-lXZMtfyeVsl53QllyUlWVw==/base.apk
+12-21 00:24:56.952 29380 29380 I Bwlb4   : payload: verified core=gcb_20261220161845_da6eb8d4 version=1.0.0 wm=wm_20261220161845_41065d
+12-21 00:24:56.953 29380 29380 I Bwlb4   : payload: extracted menu=672910 hook=413312
+12-21 00:24:56.955 29380 29380 I Bwlb4   : [Bwlb4] hook so loaded
+12-21 00:24:56.955 29380 29380 I Bwlb4   : payload: hook loaded
+12-21 00:24:56.956 29380 29402 I Bwlb4   : [Bwlb4] libgame mapped
+12-21 00:24:56.960 29380 29380 I Bwlb4   : payload: resources loaded appName=保卫萝卜4
+12-21 00:24:56.968 29380 29402 I Bwlb4   : [Bwlb4] lua api load=0x4000219aca54 pcall=0x4000219a1108 gettop=0x40002199c834 settop=0x40002199c844 resultint=0x40002199df58
+12-21 00:24:56.978 29380 29402 I Bwlb4   : [Bwlb4] lua_capture hooked @rva 0x6326b8 va=0x400020e326b8
+12-21 00:24:56.981 29380 29402 I Bwlb4   : [Bwlb4] native_render hooked @rva 0x62bc68 va=0x400020e2bc68
+12-21 00:24:56.983 29380 29402 I Bwlb4   : [Bwlb4] aux_noop_a hooked @rva 0x62ed3c va=0x400020e2ed3c
+12-21 00:24:56.985 29380 29402 I Bwlb4   : [Bwlb4] aux_protect_state hooked @rva 0x980904 va=0x400021180904
+12-21 00:24:56.986 29380 29402 I Bwlb4   : [Bwlb4] aux_protect_check hooked @rva 0x986134 va=0x400021186134
+12-21 00:24:56.988 29380 29402 I Bwlb4   : [Bwlb4] aux_force_flag hooked @rva 0x989490 va=0x400021189490
+12-21 00:24:56.990 29380 29402 I Bwlb4   : [Bwlb4] aux_suppress_report hooked @rva 0x989520 va=0x400021189520
+12-21 00:24:56.990 29380 29402 I Bwlb4   : [Bwlb4] install pass ok=7/7
+12-21 00:24:57.003 29380 29380 I Bwlb4Overlay: guard available=true core=gcb_20261220161845_da6eb8d4 hostCert=83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d
+12-21 00:24:57.006 29380 29380 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-21 00:24:57.014 29380 29380 I Bwlb4Overlay: overlay host initialized
+12-21 00:24:57.014 29380 29380 I Bwlb4   : payload: overlay init ok
+12-21 00:24:57.088 29380 29380 I Bwlb4Overlay: attached to com.u8.sdk.SplashActivity
+12-21 00:24:57.197   360   377 I ActivityTaskManager: Displayed com.feiyu.luobo4.m4399/com.u8.sdk.SplashActivity for user 0: +989ms
+12-21 00:24:57.754 29380 29380 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-21 00:24:57.754 29380 29380 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-21 00:24:58.103 29380 29380 I Bwlb4Overlay: layout root=1920x1080 orb=42,292 orbVis=0 parent=true
+12-21 00:24:59.148 29380 29380 I Bwlb4Overlay: attached to com.feiyu.luobo4.SplashActivity
+12-21 00:24:59.188   360   377 I ActivityTaskManager: Displayed com.feiyu.luobo4.m4399/com.feiyu.luobo4.SplashActivity for user 0: +78ms
+12-21 00:25:00.154 29380 29380 I Bwlb4Overlay: layout root=1920x1080 orb=42,292 orbVis=0 parent=true
+12-21 00:25:02.308 29380 29380 I Bwlb4Overlay: attached to com.feiyu.luobo4.AppActivity
+12-21 00:25:02.506 29380 29438 I Bwlb4   : [Bwlb4] lua state captured 0x75377643f380
+12-21 00:25:03.350 29380 29380 I Bwlb4Overlay: layout root=1920x1080 orb=42,292 orbVis=0 parent=true
+12-21 00:25:03.370   360   377 I ActivityTaskManager: Displayed com.feiyu.luobo4.m4399/com.feiyu.luobo4.AppActivity for user 0: +1s225ms
+12-21 00:25:04.768 29380 29438 I Bwlb4   : [Bwlb4] lua bootstrap ready
+12-21 00:27:31.459 29380 29380 I Bwlb4Overlay: orb clicked
+12-21 00:27:31.771 29380 29380 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-21 00:27:31.772 29380 29380 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-21 00:27:42.590 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-21 00:27:42.590 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-21 00:27:42.922 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-21 00:27:43.063 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-21 00:27:54.852 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=0 range=1
+12-21 00:27:54.853 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=0 range=1
+12-21 00:27:56.010 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-21 00:27:56.010 29380 29380 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+
+# 预检最终判定：PASS_TO_HUMAN

@@ -1,7 +1,7 @@
 {
   "schema": "bwlb4-stage2-evidence-v1",
-  "captured_date": "2026-12-20",
-  "status": "built_installed_precheck_passed_awaiting_user_manual_test",
+  "captured_date": "2026-12-21",
+  "status": "built_installed_precheck_passed_startup_overlay_fixed_awaiting_user_visual_confirm",
   "official_input": {
     "path": "02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk",
     "size": 2061955948,
@@ -60,18 +60,18 @@
   },
   "final_apk": {
     "path": "08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk",
-    "size": 2062891397,
-    "md5": "618aa983ced7496f26aeced49fc052b6",
-    "sha256": "118bee9d8fbf6bdf9859c5a55a506e52b2f46279ad44f7e4c6a21d8b8764f102",
+    "size": 2062891325,
+    "md5": "466bdb989aba7f69ae40d84c985b1b70",
+    "sha256": "3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16",
     "signer_cert_sha256": "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d",
     "signature_schemes": "v1/v2/v3",
     "zipalign_4": true
   },
   "payload": {
     "menu_apk": {
-      "size": 672982,
-      "md5": "cfd65eb37324a013c4ae4de6edb36ca4",
-      "sha256": "444b6af25ea77142ddf74348b63238dddd69a9cf760af890f597459f4d2bdb1d"
+      "size": 672910,
+      "md5": "2485a3b29c9b7fc7db2313b75d69961b",
+      "sha256": "e687f4f89e3e2a769e305bf83a00737b34218738256352ee2a4ba7ad894ce747"
     },
     "libbwlb4_hook.so": {
       "size": 413312,
@@ -80,44 +80,44 @@
     },
     "libstarryguard.so": {
       "size": 417000,
-      "md5": "ff86069c21910c280ef4606a299855a6",
-      "sha256": "08df4ee1c4f80ec3a504fd3019cfe1f91cc7f01086db5e30c37216ca259ae49f"
+      "md5": "cd51ac91d9ab903ea6c59eb2da44925b",
+      "sha256": "dd17504db3bdc00e9b89a6db45f8d48f276f1ebf17ae9074aa35a2b4392f347d"
     }
   },
   "guard_v2": {
-    "core_build_id": "gcb_20261220154815_21dcddae",
+    "core_build_id": "gcb_20261220161845_da6eb8d4",
     "core_version": "1.0.0",
     "games": [
       "bwlb4"
     ],
-    "watermark": "wm_20261220154815_0ec65f",
-    "params_variant": 568122798,
+    "watermark": "wm_20261220161845_41065d",
+    "params_variant": 3664689364,
     "layer_order": [
-      11,
       7,
       0,
-      5,
-      4,
-      6,
-      10,
       2,
-      9,
-      1,
       8,
-      3
+      4,
+      9,
+      5,
+      3,
+      11,
+      10,
+      6,
+      1
     ],
     "layer_order_is_12_permutation": true,
-    "template_hash": "444b6af25ea77142ddf74348b63238dddd69a9cf760af890f597459f4d2bdb1d",
+    "template_hash": "e687f4f89e3e2a769e305bf83a00737b34218738256352ee2a4ba7ad894ce747",
     "hook_hash": "d1be6d3114b310ea20f1f450c902c2fac4a8b9d41aaf19a2e1e18addba2ce08f",
-    "guard_hash": "08df4ee1c4f80ec3a504fd3019cfe1f91cc7f01086db5e30c37216ca259ae49f",
-    "core_hash": "cec6a38b0171e12c62ccef42dad9e81ac3e8507415255a4555d8cf2fa7ca9d68",
+    "guard_hash": "dd17504db3bdc00e9b89a6db45f8d48f276f1ebf17ae9074aa35a2b4392f347d",
+    "core_hash": "5d4a7968c24301605dcb34d41266f01867ce15ca085ddba652dc84215e2c91a0",
     "host_certs": [
       "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d"
     ],
     "schema": 2,
     "registered": true,
     "register_status": "active",
-    "registered_at": "2026-12-20T15:48:56+00:00",
+    "registered_at": "2026-12-20T16:19:23+00:00",
     "seed_omitted": true
   },
   "gates": {
@@ -127,32 +127,30 @@
   "install": {
     "serial": "emulator-5554",
     "authorized_uninstall_no_backup": true,
-    "verified_device_apk_md5": "618aa983ced7496f26aeced49fc052b6",
+    "verified_device_apk_md5": "466bdb989aba7f69ae40d84c985b1b70",
     "matches_local_final": true
   },
   "precheck": {
     "result": "PASS_TO_HUMAN",
     "idle_minutes": 3,
-    "key_log_lines": [
-      "12-20 23:54:37.322 27695 27695 I Bwlb4   : payload: verified core=gcb_20261220154815_21dcddae version=1.0.0 wm=wm_20261220154815_0ec65f",
-      "12-20 23:54:37.361 27695 27718 I Bwlb4   : [Bwlb4] install pass ok=7/7",
-      "12-20 23:54:42.868 27695 27751 I Bwlb4   : [Bwlb4] lua state captured 0x75377643f380",
-      "12-20 23:54:45.172 27695 27751 I Bwlb4   : [Bwlb4] lua bootstrap ready",
-      "12-20 23:54:37.382 27695 27695 I Bwlb4Overlay: guard available=true core=gcb_20261220154815_21dcddae hostCert=83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d",
-      "12-20 23:54:42.665 27695 27695 I Bwlb4Overlay: attached to com.feiyu.luobo4.AppActivity",
-      "12-20 23:55:09.542 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1"
-    ],
-    "note": "启动预检不证明四项玩法效果；未执行自动化玩法测试，等待用户人工测试。",
-    "evidence_file": "10_docs/保卫萝卜4/evidence_20261220_stage2/precheck_excerpt.txt",
-    "raw_precheck_dir_before_cleanup": "09_test/保卫萝卜4/precheck_20261220_235437"
+    "evidence_file": "10_docs/保卫萝卜4/evidence_20261221_stage2/precheck_excerpt.txt",
+    "note": "启动预检不证明四项玩法效果；四项玩法由用户手测。本轮修复验证了悬浮球挂载到进程首个 resumed Activity（com.u8.sdk.SplashActivity），早于首个界面 Displayed。"
   },
   "manual_test": {
-    "status": "awaiting_user",
+    "status": "user_confirmed_four_features_ok_before_overlay_fix",
+    "user_statement": "功能都没问题，但打开程序首屏未第一时间显示悬浮球",
     "features": [
       "百倍伤害",
       "萝卜无敌",
       "无限金币",
       "全屏攻击"
-    ]
+    ],
+    "note": "用户已人工确认上一版本四项功能正常；本次仅修改宿主悬浮球挂载时机与 Guard 参数，待用户查看修复包首屏悬浮球显示"
+  },
+  "startup_overlay": {
+    "issue": "修复前悬浮球仅匹配 com.feiyu.luobo4.AppActivity；冷启动先经过 com.u8.sdk.SplashActivity 与 com.feiyu.luobo4.SplashActivity，导致首屏无悬浮球",
+    "fix": "Bwlb4OverlayHost 改为在进程内首个 resumed Activity 挂载（排除 finishing/destroyed），切换 Activity 时迁移",
+    "verified": "修复后日志：00:24:56.912 provider 验签开始，00:24:56.990 install pass ok=7/7，00:24:57.088 attached to com.u8.sdk.SplashActivity，00:24:57.197 Displayed com.u8.sdk.SplashActivity；00:24:59.148 attached to com.feiyu.luobo4.SplashActivity，00:24:59.188 Displayed；00:25:02.308 attached to AppActivity",
+    "policy": "后续新菜单私有宿主不得按单一游戏主 Activity 类名筛选悬浮球挂载；在进程首个 resumed Activity 挂载，并更新预检 marker/规范文档"
   }
 }

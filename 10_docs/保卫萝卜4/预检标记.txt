@@ -1,5 +1,5 @@
 pkg|com.feiyu.luobo4.m4399
 menu_load|payload: overlay init ok|guard available=true
-menu_shown|Bwlb4Overlay.*attached to com.feiyu.luobo4.AppActivity
+menu_shown|Bwlb4Overlay.*attached to com\.feiyu\.luobo4\.
 hook_hit|\[Bwlb4\].*(install pass|hooked @rva|lua bootstrap ready|lua state captured)
 auth_ok|guard available=true core=

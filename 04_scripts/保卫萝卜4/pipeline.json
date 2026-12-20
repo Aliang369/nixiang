@@ -1,7 +1,7 @@
 {
   "game": "保卫萝卜4",
   "version": "1.4.1 / vc37851 / com.feiyu.luobo4.m4399（4399渠道）",
-  "notes": "2026-12-20 最终候选：官方原版 libgame.so 与斌哥包逐字节一致；bwlb4 私有工程独立实现 Lua 注入与 7/7 hook，无 WB 壳。最终包 md5 618aa983ced7496f26aeced49fc052b6 / sha256 118bee9d8fbf6bdf9859c5a55a506e52b2f46279ad44f7e4c6a21d8b8764f102；Guard gcb_20261220154815_21dcddae active；流水线 9/9 done、static_gates ALL PASS、装机并 PASS_TO_HUMAN；四项功能待用户人工实测，未做自动化玩法测试。",
+  "notes": "2026-12-21 bwlb4 修复：用户人工确认四项功能正常；首屏悬浮球原只匹配 AppActivity，现改为进程首个 resumed Activity（含 com.u8.sdk.SplashActivity / com.feiyu.luobo4.SplashActivity）即挂载并迁移。修复后重新构建/登记 Guard gcb_20261220161845_da6eb8d4 active，正式包 md5 466bdb989aba7f69ae40d84c985b1b70 / sha256 3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16；流水线 9/9 done、static_gates ALL PASS、装机并 PASS_TO_HUMAN。未做自动化玩法测试，待用户查看首屏悬浮球显示。",
   "params": {
     "game_id": "bwlb4",
     "package": "com.feiyu.luobo4.m4399",
@@ -14,29 +14,29 @@
     "official_signer_sha256": "bfc3040da933ad4cf94bc396cf579b4b6fdba348d11835ad5e6c12a133f2b46e",
     "release_apk": "08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk",
     "channel": "4399",
-    "install_state": "awaiting_user_manual_test",
-    "release_apk_size": 2062891397,
-    "release_apk_md5": "618aa983ced7496f26aeced49fc052b6",
-    "release_apk_sha256": "118bee9d8fbf6bdf9859c5a55a506e52b2f46279ad44f7e4c6a21d8b8764f102",
-    "core_build_id": "gcb_20261220154815_21dcddae",
-    "watermark": "wm_20261220154815_0ec65f",
-    "template_hash": "444b6af25ea77142ddf74348b63238dddd69a9cf760af890f597459f4d2bdb1d",
+    "install_state": "overlay_fix_installed_pending_user_visual_confirm",
+    "release_apk_size": 2062891325,
+    "release_apk_md5": "466bdb989aba7f69ae40d84c985b1b70",
+    "release_apk_sha256": "3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16",
+    "core_build_id": "gcb_20261220161845_da6eb8d4",
+    "watermark": "wm_20261220161845_41065d",
+    "template_hash": "e687f4f89e3e2a769e305bf83a00737b34218738256352ee2a4ba7ad894ce747",
     "hook_hash": "d1be6d3114b310ea20f1f450c902c2fac4a8b9d41aaf19a2e1e18addba2ce08f",
-    "guard_hash": "08df4ee1c4f80ec3a504fd3019cfe1f91cc7f01086db5e30c37216ca259ae49f",
-    "params_variant": 568122798,
+    "guard_hash": "dd17504db3bdc00e9b89a6db45f8d48f276f1ebf17ae9074aa35a2b4392f347d",
+    "params_variant": 3664689364,
     "layer_order": [
-      11,
       7,
       0,
-      5,
-      4,
-      6,
-      10,
       2,
-      9,
-      1,
       8,
-      3
+      4,
+      9,
+      5,
+      3,
+      11,
+      10,
+      6,
+      1
     ],
     "guard_registered": true
   },
@@ -116,17 +116,20 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 23:48:37",
-      "inputs": {
-        "E:/nixiang/04_scripts/保卫萝卜4/official_apk.json": "f3001fe78d615f6a59997d90c9cfbeea",
-        "E:/nixiang/02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk": "a8e2b6469a1621fb56e71503d7f188fa"
-      },
       "cleaned": {
         "2026-12-20": [
           "mod-menu\\mod-menu-games\\bwlb4\\build\\payload\\menu.apk"
+        ],
+        "2026-12-21": [
+          "mod-menu\\mod-menu-games\\bwlb4\\build\\payload\\menu.apk"
         ]
       },
-      "note": "2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/payload/menu.apk; 原 md5=cfd65eb37324a013c4ae4de6edb36ca4"
+      "note": "2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/payload/menu.apk; 原 md5=cfd65eb37324a013c4ae4de6edb36ca4\n2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/payload/menu.apk; 原 md5=2485a3b29c9b7fc7db2313b75d69961b",
+      "done_at": "2026-12-21 00:19:09",
+      "inputs": {
+        "E:/nixiang/04_scripts/保卫萝卜4/official_apk.json": "f3001fe78d615f6a59997d90c9cfbeea",
+        "E:/nixiang/02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk": "a8e2b6469a1621fb56e71503d7f188fa"
+      }
     },
     {
       "id": "pack_payload",
@@ -142,13 +145,16 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 23:48:59",
       "cleaned": {
         "2026-12-20": [
           "mod-menu\\mod-menu-games\\bwlb4\\build\\payload\\cargo.bin"
+        ],
+        "2026-12-21": [
+          "mod-menu\\mod-menu-games\\bwlb4\\build\\payload\\cargo.bin"
         ]
       },
-      "note": "2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/payload/cargo.bin; 原 md5=63d3de575bd2624e60e21f16ea6eedc1"
+      "note": "2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/payload/cargo.bin; 原 md5=63d3de575bd2624e60e21f16ea6eedc1\n2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/payload/cargo.bin; 原 md5=c5ec97ded6c7f34a5dda8fc0d4e31f5c",
+      "done_at": "2026-12-21 00:19:26"
     },
     {
       "id": "build_bootstrap",
@@ -164,17 +170,20 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 23:10:51",
-      "inputs": {
-        "E:/nixiang/04_scripts/保卫萝卜4/official_apk.json": "f3001fe78d615f6a59997d90c9cfbeea",
-        "E:/nixiang/02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk": "a8e2b6469a1621fb56e71503d7f188fa"
-      },
       "cleaned": {
         "2026-12-20": [
           "mod-menu\\mod-menu-games\\bwlb4\\build\\bootstrap\\classes4.dex"
+        ],
+        "2026-12-21": [
+          "mod-menu\\mod-menu-games\\bwlb4\\build\\bootstrap\\classes4.dex"
         ]
       },
-      "note": "2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/bootstrap/classes4.dex; 原 md5=f7cee8f8cfc91dcf8839bfa1fec69fa7"
+      "note": "2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/bootstrap/classes4.dex; 原 md5=f7cee8f8cfc91dcf8839bfa1fec69fa7\n2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/bwlb4/build/bootstrap/classes4.dex; 原 md5=f7cee8f8cfc91dcf8839bfa1fec69fa7",
+      "done_at": "2026-12-21 00:19:48",
+      "inputs": {
+        "E:/nixiang/04_scripts/保卫萝卜4/official_apk.json": "f3001fe78d615f6a59997d90c9cfbeea",
+        "E:/nixiang/02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk": "a8e2b6469a1621fb56e71503d7f188fa"
+      }
     },
     {
       "id": "assemble",
@@ -191,10 +200,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 23:51:44",
+      "done_at": "2026-12-21 00:22:24",
       "artifacts": {
         "E:/nixiang/08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk": {
-          "md5": "618aa983ced7496f26aeced49fc052b6"
+          "md5": "466bdb989aba7f69ae40d84c985b1b70"
         }
       }
     },
@@ -206,9 +215,9 @@
       ],
       "command": "bash 04_scripts/保卫萝卜4/bwlb4_static_gates.sh",
       "status": "done",
-      "done_at": "2026-12-20 23:52:54",
+      "done_at": "2026-12-21 00:23:28",
       "inputs": {
-        "E:/nixiang/08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk": "618aa983ced7496f26aeced49fc052b6"
+        "E:/nixiang/08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk": "466bdb989aba7f69ae40d84c985b1b70"
       }
     },
     {
@@ -227,14 +236,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 23:53:56",
+      "done_at": "2026-12-21 00:24:25",
       "artifacts": {
         "E:/nixiang/04_scripts/保卫萝卜4/.install_ok": {
-          "md5": "731166889d0183d4e103d31b9a2a0589"
+          "md5": "135066917ef15b282eccdabfea3ab927"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk": "618aa983ced7496f26aeced49fc052b6",
+        "E:/nixiang/08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk": "466bdb989aba7f69ae40d84c985b1b70",
         "E:/nixiang/04_scripts/保卫萝卜4/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },
@@ -246,9 +255,9 @@
       ],
       "command": "bash 04_scripts/_common/post_install_precheck.sh --game 保卫萝卜4 --serial emulator-5554 --idle-min 3",
       "status": "done",
-      "done_at": "2026-12-20 23:57:45",
+      "done_at": "2026-12-21 00:28:03",
       "inputs": {
-        "E:/nixiang/04_scripts/保卫萝卜4/.install_ok": "731166889d0183d4e103d31b9a2a0589"
+        "E:/nixiang/04_scripts/保卫萝卜4/.install_ok": "135066917ef15b282eccdabfea3ab927"
       }
     }
   ],

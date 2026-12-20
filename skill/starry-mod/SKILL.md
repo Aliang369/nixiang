@@ -322,6 +322,15 @@ bash 04_scripts/_common/starry_prefs_edit.sh --seed-features 5,7,8,9,10,11,12 [-
 
 ## 分发与装机红线（强制，适用于所有游戏）
 
+### 悬浮球首屏最早挂载入口（2026-12-21 起，新私有菜单宿主）
+
+新菜单的私有 `OverlayHost` 不得只按游戏主 Activity 类名（如 `AppActivity` / `CarrotFantasy` 白名单）挂悬浮球：进程启动经常先经过 SDK `SplashActivity`、游戏 `SplashActivity`、`Agreement` 或权限页；此时 `InitProvider` 已完成 Guard 校验、native hook 安装和菜单初始化，但白名单会让悬浮球等到主 Activity 才出现，首屏整段没有球。规则：
+
+1. Guard/菜单初始化保持在 `InitProvider`（早于首个 Activity）完成，不新增启动 Activity、不改官方 Application。
+2. `ActivityLifecycleCallbacks.onActivityResumed` 收到本进程**首个可挂载 Activity**（非 null、非 finishing/destroyed）即挂载，不做 Activity 类名白名单；切换 Activity 时先 detach 旧根再挂新根。
+3. 预检 `menu_shown` 标记不锁死主 Activity（用 `OverlayTag.*attached to ` 或包名前缀）；验收同时看 `attached to <首个 Activity>` 的时间早于/同步于该 Activity 的 `Displayed`。
+4. 先例（含冷启时序与日志）：见 `10_docs/保卫萝卜4/保卫萝卜4_1.4.1_斌哥抓点.md` §6.6。
+
 ### 分发自检：文档说修了 ≠ 用户拿到的包修了
 
 「源码已修 + 本机验证」不等于用户手里的包已修。**任何游戏**对外分发前逐条执行：

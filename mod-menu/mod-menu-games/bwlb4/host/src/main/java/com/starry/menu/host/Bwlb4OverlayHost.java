@@ -111,14 +111,16 @@ public final class Bwlb4OverlayHost {
         Log.i(TAG, "overlay host initialized");
     }
 
-    private static boolean isGameActivity(Activity activity) {
-        if (activity == null) return false;
-        String name = activity.getClass().getName();
-        return name.equals("com.feiyu.luobo4.AppActivity") || name.endsWith(".AppActivity");
+    /**
+     * 菜单已在 Bwlb4InitProvider 阶段完成 Guard 校验并初始化；进程内首个 resume 的 Activity
+     * （含 SplashActivity/Agreement/权限页）即可挂载悬浮球，不得只等游戏主 Activity 类名。
+     */
+    private static boolean isAttachableActivity(Activity activity) {
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed();
     }
 
     private static void maybeAttach(Activity activity) {
-        if (sClosed || !isGameActivity(activity)) return;
+        if (sClosed || !isAttachableActivity(activity)) return;
         if (sActivity == activity && sRoot != null && sRoot.getParent() != null) return;
         detachCurrent();
         sActivity = activity;
