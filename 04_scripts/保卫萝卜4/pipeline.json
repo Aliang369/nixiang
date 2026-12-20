@@ -1,7 +1,7 @@
 {
   "game": "保卫萝卜4",
   "version": "1.4.1 / vc37851 / com.feiyu.luobo4.m4399（4399渠道）",
-  "notes": "2026-12-21 bwlb4 修复：用户人工确认四项功能正常；首屏悬浮球原只匹配 AppActivity，现改为进程首个 resumed Activity（含 com.u8.sdk.SplashActivity / com.feiyu.luobo4.SplashActivity）即挂载并迁移。修复后重新构建/登记 Guard gcb_20261220161845_da6eb8d4 active，正式包 md5 466bdb989aba7f69ae40d84c985b1b70 / sha256 3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16；流水线 9/9 done、static_gates ALL PASS、装机并 PASS_TO_HUMAN。未做自动化玩法测试，待用户查看首屏悬浮球显示。",
+  "notes": "2026-12-21 保卫萝卜4 bwlb4 已交付：用户人工测试确认四项功能与启动首屏悬浮球正常（未自动化玩法测试）；唯一正式包 md5 466bdb989aba7f69ae40d84c985b1b70 / sha256 3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16；Guard gcb_20261220161845_da6eb8d4 active；流水线 9/9 done、static_gates ALL PASS、启动预检 PASS_TO_HUMAN；收尾清理完成。",
   "params": {
     "game_id": "bwlb4",
     "package": "com.feiyu.luobo4.m4399",
@@ -14,7 +14,7 @@
     "official_signer_sha256": "bfc3040da933ad4cf94bc396cf579b4b6fdba348d11835ad5e6c12a133f2b46e",
     "release_apk": "08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk",
     "channel": "4399",
-    "install_state": "overlay_fix_installed_pending_user_visual_confirm",
+    "install_state": "delivered",
     "release_apk_size": 2062891325,
     "release_apk_md5": "466bdb989aba7f69ae40d84c985b1b70",
     "release_apk_sha256": "3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16",
@@ -38,7 +38,8 @@
       6,
       1
     ],
-    "guard_registered": true
+    "guard_registered": true,
+    "user_manual_acceptance": "four_features_and_startup_overlay_ok_2026-12-21"
   },
   "workdir": "E:/nixiang",
   "stages": [

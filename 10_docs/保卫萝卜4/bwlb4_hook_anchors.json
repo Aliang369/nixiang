@@ -1,0 +1,178 @@
+{
+  "schema": "bwlb4-hook-anchors-v1",
+  "game": "保卫萝卜4",
+  "package": "com.feiyu.luobo4.m4399",
+  "channel": "4399",
+  "versionName": "1.4.1",
+  "versionCode": 37851,
+  "game_id": "bwlb4",
+  "official_apk": {
+    "path": "02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk",
+    "size": 2061955948,
+    "md5": "a8e2b6469a1621fb56e71503d7f188fa",
+    "sha256": "91f11c4e62aa44bb25135bd18b9f1c974a0d31d36629ca27810e941a71cdf6b6"
+  },
+  "libgame_sha256": "ce6828b6f354d1f6ada574dfed87948228bdefaf7fdbe6a3e685df0a2897885d",
+  "final_apk": {
+    "path": "08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk",
+    "size": 2062891325,
+    "md5": "466bdb989aba7f69ae40d84c985b1b70",
+    "sha256": "3f4a7acb3a7b2db0720d5e65937ab9280544de21a4201f502d78b5dbe93e9c16"
+  },
+  "features": [
+    {
+      "slot": 1,
+      "control": "combat.damageMultiplier",
+      "name": "百倍伤害",
+      "type": "slider",
+      "range": [
+        1,
+        100
+      ],
+      "default": 1
+    },
+    {
+      "slot": 2,
+      "control": "combat.invincible",
+      "name": "萝卜无敌",
+      "type": "toggle",
+      "default": false
+    },
+    {
+      "slot": 3,
+      "control": "economy.infiniteGold",
+      "name": "无限金币",
+      "type": "toggle",
+      "default": false
+    },
+    {
+      "slot": 4,
+      "control": "combat.fullRange",
+      "name": "全屏攻击",
+      "type": "toggle",
+      "default": false
+    }
+  ],
+  "hooks": [
+    {
+      "tag": "native_render",
+      "rva": "0x62bc68",
+      "original_first_12b": "fd7bbfa9fd030091f6721694",
+      "behavior": "四项总同步：先调原 nativeRender，再在 Lua 所属线程节流执行 bootstrap 并写 _G.__bwlb4_st={d,i,g,r} 后调 _G.__bwlb4_apply()",
+      "when_feature_off": "原函数照常执行，不写状态/不调 Lua"
+    },
+    {
+      "tag": "aux_noop_a",
+      "rva": "0x62ed3c",
+      "original_first_12b": "fd7bbfa9fd03009146671494",
+      "behavior": "返回第一个参数（原函数调用两个虚方法的短函数）",
+      "when_feature_off": "固定配套旁路"
+    },
+    {
+      "tag": "lua_capture",
+      "rva": "0x6326b8",
+      "original_first_12b": "ffc305d1fd7b11a9fc6f12a9",
+      "behavior": "由 bwlb4_capture.S 保存 x0..x8/q0..q7/x18/x29/x30，取 [x0+0x28] 登记 Lua 状态与所属线程后尾跳原函数",
+      "when_feature_off": "原函数照常执行"
+    },
+    {
+      "tag": "aux_protect_state",
+      "rva": "0x980904",
+      "original_first_12b": "ffc300d1fd7b01a9f44f02a9",
+      "behavior": "向 [a0&0x00ffffffffffffff+0x24] 写 0x8000 并返回 0x8000",
+      "when_feature_off": "固定配套旁路"
+    },
+    {
+      "tag": "aux_protect_check",
+      "rva": "0x986134",
+      "original_first_12b": "ff8306d1fd7b14a9fc6f15a9",
+      "behavior": "写 [a0&0x00ffffffffffffff+0x24]=0x8000；写成功返回 4，否则返回 0",
+      "when_feature_off": "固定配套旁路"
+    },
+    {
+      "tag": "aux_force_flag",
+      "rva": "0x989490",
+      "original_first_12b": "fd7bbea9f44f01a9fd030091",
+      "behavior": "恒返回 0x8000",
+      "when_feature_off": "固定配套旁路"
+    },
+    {
+      "tag": "aux_suppress_report",
+      "rva": "0x989520",
+      "original_first_12b": "ffc302d1fd7b07a9f74300f9",
+      "behavior": "返回第一个参数，抑制上报路径",
+      "when_feature_off": "固定配套旁路"
+    }
+  ],
+  "lua_api_rvas": {
+    "loadbuffer": "0x11aca54",
+    "pcall": "0x11a1108",
+    "gettop": "0x119c834",
+    "settop": "0x119c844",
+    "tointeger": "0x119df58"
+  },
+  "lua_targets": [
+    {
+      "feature": "百倍伤害",
+      "state": "d",
+      "targets": [
+        "Goods.subCurrHP",
+        "Goods.subNextHP"
+      ]
+    },
+    {
+      "feature": "萝卜无敌",
+      "state": "i",
+      "targets": [
+        "ChessBoard.updateCarrotHp",
+        "ChessBoard.addCarrot",
+        "terminalPoint 血量单位元表 subValue"
+      ]
+    },
+    {
+      "feature": "无限金币",
+      "state": "g",
+      "targets": [
+        "MoneyDataValidator.validate",
+        "_validator.validate",
+        "GameLayer.addGameLayerMoney",
+        "GameLayer.getMoney",
+        "GameLayer.checkInitMoney",
+        "GameLayer.loadMoneyDataFromLocal"
+      ]
+    },
+    {
+      "feature": "全屏攻击",
+      "state": "r",
+      "targets": [
+        "Tower.isInRange"
+      ]
+    }
+  ],
+  "guard_v2": {
+    "core_build_id": "gcb_20261220161845_da6eb8d4",
+    "watermark": "wm_20261220161845_41065d",
+    "params_variant": 3664689364,
+    "layer_order": [
+      7,
+      0,
+      2,
+      8,
+      4,
+      9,
+      5,
+      3,
+      11,
+      10,
+      6,
+      1
+    ],
+    "schema": 2,
+    "register_status": "active"
+  },
+  "startup_overlay": {
+    "entry": "进程首个可挂载 resumed Activity（含 SplashActivity/启动页）",
+    "attached_to_first_activity": "com.u8.sdk.SplashActivity @ 2026-12-21 00:24:57.088",
+    "first_activity_displayed": "2026-12-21 00:24:57.197"
+  }
+}

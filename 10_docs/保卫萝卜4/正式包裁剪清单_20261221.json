@@ -4,22 +4,6 @@
   "keep_size": 2062891325,
   "keep_md5": "466bdb989aba7f69ae40d84c985b1b70",
   "mode": "--apply",
-  "removed": [
-    {
-      "name": "保卫萝卜4_1.4.1_bwlb4-signed.apk",
-      "size": 2061804601,
-      "md5": "4a2e3360fe687179a78a619700d1fa72"
-    },
-    {
-      "name": "保卫萝卜4_1.4.1_bwlb4-signed.apk.idsig",
-      "size": 16242203,
-      "md5": "57cf0ec8fd69cb786949b83a61536023"
-    },
-    {
-      "name": "保卫萝卜4_1.4.1_bwlb4-unsigned.apk",
-      "size": 2059634354,
-      "md5": "94adbfdb30fe0c6bc0bc9c390fc91f6b"
-    }
-  ],
-  "removed_count": 3
+  "removed": [],
+  "removed_count": 0
 }
