@@ -106,11 +106,24 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 **识别**：`libwbmod.so` 约 3.2 MB（不同包略有出入）、文件态无 `WBTCFG01`；`classes*.dex` 有 `bin/wb/*`；Java `WBText.get→native wbAllBytes()`，`WB` 的 native 方法含 `cheatNative(I)` / `cheatValue(II)` / `nativeApiCall(ILjava/lang/String;)` / `statNative()`。与 §0–§5 的旧 WB（文件态 `WBTCFG01` / `wb_hook_items`）不同。具体游戏的包名、版本、RVA、偏移、槽位与抓点表只记在 `10_docs/{游戏}/`；本技能只保留可复用的方法与判据。
 
 **抓法（可复用；偏移和数量每包现场读取，不跨游戏套用）**
-1. 读 `/proc/<pid>/maps`：libwbmod 周边会出现 r--p 匿名段（子模块 rodata/text/PLT）与 rw-p（data/bss），段大小在不同游戏可能相同或不同；`toybox dd if=/proc/<pid>/mem ... iflag=skip_bytes,count_bytes` 按十进制地址整段 dump（root；`/system/bin/dd` 是 toolbox，不支持 iflag）。
+1. 读 `/proc/<pid>/maps`：libwbmod 周边会出现 r--p 匿名段（子模块 rodata/text/PLT）与 rw-p（data/bss），段大小在不同游戏可能相同或不同；`toybox dd if=/proc/<pid>/mem ... iflag=skip_bytes,count_bytes` 按十进制地址整段 dump（root；`/system/bin/dd` 是 toolbox，不支持 iflag）。Windows 下大段二进制先写设备 `/data/local/tmp/` 再 `adb pull`，不要经 PowerShell/adb exec-out 文本管道，否则 LF 可能被转成 CRLF 使字节数增加。
 2. 在匿名 rw 段搜 `WBTCFG01` → `04_scripts/_common/decode_wbtcfg.py <dump> --offset <off>`；只解出 UI 文案，功能列表在别处。
 3. 功能列表优先 Java `WBModals.STATE.features`（ServerFeature: id/name/intro/slotId/uiKind/minVal/maxVal/defVal/curOn/curVal/active/vaultDecrypted…）；未登录时 `active=false, slotId=0, uiKind=-1`。也可从 native rw 段的 feature 记录读（结构与偏移按现场 dump 定位，不要写死固定 stride/偏移）。
 4. 字符串解密函数常见形态：`bl <decrypt>` 前 `adrp+add x0`=密文、`mov w1`=len、`mov w2`+`movk w2,lsl#16`=seed；算法 `state=seed; for i,b: state=state*0x19660d+0x3c6ef35f; plain[i]=b^((i*0x5d)&0xff)^(state>>16)`。新版可能解出的是 hex 序言签名而不是内部名，按调用点上下文判断。
 5. 状态读取：子模块里一般有 `get_value(slot)` 与 `is_enabled(slot)` 两个小函数（从 handler 调用点反推地址），slot 范围可能 1..30；状态表指针在 rw 段全局。状态表是编码/带校验结构，不能当明文直接读。
 6. **先让用户登录并开启功能，再抓**：未登录/未开启时 hook 可能未安装，`cheatNative` 可能返回负值且 ctx orig 槽全 0；别据此判断“雷电无法装钩”。登录开启后 dump 游戏库 RX 内存与磁盘逐字节 diff → 12B 内联桩（通常 `adrp x17; add x17,x17,#imm; br x17`）→ 解出匿名 text 区 handler。再在匿名 text 中搜引用该 handler 地址的 `adrp+add` 定位注册代码 → 安装调用 `(x0=target, x1=handler, x2=&ctx.orig)`；target 可用原函数序言签名匹配回磁盘 RVA（序言签名常以 ASCII hex 存在 ctx，或用 rodata 解密）。ctx orig 槽指向 heap trampoline（复制原前 12B + `ldr x17,literal; br x17` 回 site+12），可作回跳校验。
-7. 辅助：frida 17 默认无 Java bridge；要读 Java 状态用 frida 16.x 的 server+Python。
+7. 辅助：frida 17 默认无内置 Java bridge；可用 `01_tools/phantom-frida/src/node_modules/frida-java-bridge` 经 `frida.Compiler` 打包 agent（入口 `import Java from 'frida-java-bridge'`），做法见 `04_scripts/敢达争锋对决/gdzfdj_javabridge_set.py`；也可用 frida 16.x 的 server+Python。
 8. **坑**：Dobby 对以 `bl` 开头的目标函数，trampoline 可能把该 `bl` 重定位为 `ldr x17,literal; blr x17` 再跳回 `site+12`，因此“前 12B 逐字节等于磁盘”不能作为唯一通过条件；按实际反汇编核对 literal。匿名段基址、handler 偏移、ctx 布局、hook 数量随包/版本变化，全部以该游戏文档和现场 dump 为准。
+
+## 7. WBQuartz + Lua 注入型（2026-12-20 实测，跨游戏判据）
+
+**适用判据**：游戏是 Cocos2d-x + Lua，WBQuartz 的 `nativeRender` handler 同时读取全部菜单槽位，并把槽值格式化进一段脚本字符串；解密后出现 `_G.__wb_st`、`__wb_sync_*`、`lua`/`Lua` 调用链。此时四项功能的真实修改点通常不在 native handler 本体，继续只反汇编原生桩会把同步器误当玩法实现。
+
+1. **先确认菜单槽位与原生同步器**：运行期读 `ServerFeature`/`ON`/`VALUES`，再对 `libgame.so` 做内存-磁盘 diff。`nativeRender` 的 handler 若逐个读 slot1..N、钳制数值并把槽值作为整数参数传入一段字符串，优先检查它调用前的字符串解密结果。
+2. **识别 Lua 执行桥**：解密模板若形如 `_G.__wb_st={d=%d,...}; ... __wb_sync_*`，顺 handler 的调用目标看通用 `run_lua(ctx, state, script, out)` 小函数。其内部通常按顺序调用一组来自 `ctx` 的 Lua API 回调（加载 buffer → pcall → 读栈结果 → 恢复栈），并在成功/失败时恢复栈顶。无需先拿到 Lua 符号名：调用序列和脚本成功后的标志变化即可确认桥。
+3. **从 ctx 直接取待安装脚本**：`nativeRender` handler 除 `__wb_st` 同步模板外，还会从 `ctx+偏移` 取若干 NUL 结尾的 Lua 字符串，在门控位满足且完成位为 0 时逐段执行；脚本返回 1 才置完成位。dump ctx 头部，找连续字符串指针；逐指针读进程内存到首个 `\0` 即得原文。**脚本原文与成功标志是抓点证据**，不要只留反汇编伪代码。
+4. **读清状态映射**：反汇编同步 handler，确认 `__wb_st` 各字段如何由 slot 得出（滑条钳制、开关布尔化）以及周期/状态变化触发条件。随后在 Lua 原文中找对应字段的消费点；通常同一段脚本会先中和反作弊/校验类，再包装真正的游戏方法，必须把“保护绕过”和“玩法修改”分开记录。
+5. **确认安装而非仅提取**：脚本可能依赖战斗场景才加载的类，初次读取可能 `return 0`。看每个脚本的门控位与完成位；四段均完成后，Lua 原文中的类/方法名才是可落地的修改点。必要时只请用户进入对应场景，不自动化玩法验收。
+6. **第二阶段的实现对象**：记录的是游戏 Lua 类、方法、字段与状态语义（例如血量/金币/射程入口），不是 WB 的 ctx 偏移或匿名 VA。新菜单应实现等价 Lua 修改与自身桥接；不要把 WB 壳/服务器当依赖。
+
+**实例**：保卫萝卜4 1.4.1 的四段脚本、`nativeRender` 同步器与原生保护桩见 `10_docs/保卫萝卜4/保卫萝卜4_1.4.1_斌哥抓点.md`；本技能不保存游戏私有偏移。
