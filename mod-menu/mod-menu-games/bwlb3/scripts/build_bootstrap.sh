@@ -34,5 +34,5 @@ while IFS= read -r f; do printf '%s\n' "$(w "$f")" >> "$CLS_ARGV"; done < "$CLS_
 "$JAVA_BIN" -cp "$(w "$D8_JAR")" com.android.tools.r8.D8 --min-api 21 --lib "$(w "$AJAR")" --output "$(w "$STAGE/out")" "@$(w "$CLS_ARGV")"
 [ -f "$STAGE/out/classes.dex" ] || { echo "ERROR: d8 produced no classes.dex" >&2; exit 1; }
 mkdir -p "$BWLB3/build/bootstrap"
-cp -f "$STAGE/out/classes.dex" "$BWLB3/build/bootstrap/classes7.dex"
-echo "[bootstrap] done → $BWLB3/build/bootstrap/classes7.dex ($(wc -c < "$BWLB3/build/bootstrap/classes7.dex") B)"
+cp -f "$STAGE/out/classes.dex" "$BWLB3/build/bootstrap/classes8.dex"
+echo "[bootstrap] done → $BWLB3/build/bootstrap/classes8.dex ($(wc -c < "$BWLB3/build/bootstrap/classes8.dex") B)"

@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 APK="$NIXIANG/08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk"
-BASE="$NIXIANG/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official.apk"
+BASE="$NIXIANG/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk"
 CPP="$NIXIANG/mod-menu/mod-menu-games/bwlb3/native/Bwlb3Mod.cpp"
 BWLB3="$NIXIANG/mod-menu/mod-menu-games/bwlb3"
 for f in "$APK" "$BASE" "$CPP"; do [ -s "$f" ] || { echo "ERROR: missing $f" >&2; exit 1; }; done
@@ -24,8 +24,8 @@ echo "[gate 6/8] zipalign + apksigner"
 echo "  zipalign 4 PASS"
 "$NIXIANG_APKSIGNER" verify --min-sdk-version 21 --max-sdk-version 34 --verbose --print-certs "$APK" | sed -n '1,12p'
 echo "[gate 7/8] Guard schema2 release verify"
-"$NIXIANG_PYTHON" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$APK" --game-dir "$BWLB3" --game-id bwlb3 --package com.feiyu.carrot3 --release --apksigner "$NIXIANG_APKSIGNER"
-echo "[gate 8/8] 结构断言：base 未改条目 + classes7 + manifest"
+"$NIXIANG_PYTHON" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$APK" --game-dir "$BWLB3" --game-id bwlb3 --package com.feiyu.carrot3.m4399 --release --apksigner "$NIXIANG_APKSIGNER"
+echo "[gate 8/8] 结构断言：base 未改条目 + classes8 + manifest"
 "$NIXIANG_PYTHON" - "$BASE" "$APK" <<'PY'
 import sys, zipfile, hashlib
 zb, zf = zipfile.ZipFile(sys.argv[1]), zipfile.ZipFile(sys.argv[2])
@@ -36,12 +36,12 @@ for info in zb.infolist():
         continue
     if n not in zf_names: raise SystemExit('missing entry: ' + n)
     if hashlib.sha256(zb.read(n)).digest() != hashlib.sha256(zf.read(n)).digest(): raise SystemExit('changed: ' + n)
-c7 = zf.read('classes7.dex')
+c7 = zf.read('classes8.dex')
 for t in (b'Bwlb3InitProvider', b'Bwlb3PayloadLoader', b'Bwlb3Hooks', b'bwlb3_app_name'):
-    if t not in c7: raise SystemExit('classes7.dex missing ' + t.decode())
-if b'SignSpoof' in c7 or b'StarryInitProvider' in c7: raise SystemExit('legacy marker in classes7.dex')
+    if t not in c7: raise SystemExit('classes8.dex missing ' + t.decode())
+if b'SignSpoof' in c7 or b'StarryInitProvider' in c7: raise SystemExit('legacy marker in classes8.dex')
 lib = zf.read('lib/arm64-v8a/libgame.so')
 if hashlib.sha256(lib).hexdigest() != 'a216380d9d146b5dac7ab0d4752fbb882cd3687d99b44cd9ac1a77dd89e31325': raise SystemExit('libgame.so sha256 mismatch')
-print('structure assertions PASS: all untouched entries identical, classes7 markers ok, libgame sha256 ok')
+print('structure assertions PASS: all untouched entries identical, classes8 markers ok, libgame sha256 ok')
 PY
 echo "[gate] ALL PASS"

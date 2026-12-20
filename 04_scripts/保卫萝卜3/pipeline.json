@@ -1,40 +1,41 @@
 {
   "game": "保卫萝卜3",
-  "version": "6.4.1 / vc9251 / com.feiyu.carrot3",
-  "notes": "阶段2已构建并通过静态门禁，待用户确认安装（用户选择先不安装）。官方原版 com.feiyu.carrot3 6.4.1/vc9251 的 libgame.so sha256 a216380d… 与斌哥 m4399 包内一致，10 个抓点 RVA 复用；私有工程 bwlb3（game_id=bwlb3），菜单四项：百倍伤害 1–100 默认 1，其余 toggle；native libbwlb3_hook.so 9 处 Dobby。最终包 834,789,956 B / md5 e23d1b73… / sha256 e368d8bf…；Guard core gcb_20261220105111_cbd166d5 active；流水线 7/9 done，install 与 post_install_precheck pending。",
+  "version": "6.4.1 / vc9251 / com.feiyu.carrot3.m4399（4399渠道）",
+  "notes": "4399渠道最终构建：用户纠正 TapTap 渠道无法登录，雷电现装 4399 官方原版 com.feiyu.carrot3.m4399（6.4.1/vc9251，848374986 B，md5 32e7521b…，sha256 d10ba198…）；官方 libgame.so sha256 a216380d… 与斌哥 m4399 包内一致，10 RVA 复用；game_id 仍按用户指定 bwlb3；私有工程 bwlb3 重新构建（官方已有 classes7.dex，引导使用 classes8.dex）。最终包 849445923 B / md5 9433b88e… / sha256 b4132e60…；Guard core gcb_20261220110526_2dea237f active；流水线 7/9 done，install 与 post_install_precheck pending（用户选择先不安装）。",
   "params": {
     "game_id": "bwlb3",
-    "package": "com.feiyu.carrot3",
+    "package": "com.feiyu.carrot3.m4399",
     "serial": "emulator-5554",
     "version_name": "6.4.1",
     "version_code": 9251,
-    "base_apk": "02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official.apk",
-    "base_md5": "66cab5167b8b4471e16320ae2fb17fdf",
-    "base_sha256": "f132fe79f46b0e7bcf60d0327885f2217f46da6360a5daad2a7c165ae5825245",
+    "base_apk": "02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk",
+    "base_md5": "32e7521b94d76fe0dfafad59682fa81b",
+    "base_sha256": "d10ba1985b91341eb8f11aed338ca7acd63b9b78d18d286db6bcf3ff4baa097d",
     "official_signer_sha256": "954b8860c8d1a8532addb61ae9158bceaa782ec9aeb1c1aff7ae89b7574aa25f",
     "release_apk": "08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk",
-    "release_apk_size": 834789956,
-    "release_apk_md5": "e23d1b737f297dc8c58e8e31ae49893f",
-    "release_apk_sha256": "e368d8bf9a88fe4776c56429645659c0f02e986296ebc23972306df6c2b4067e",
-    "core_build_id": "gcb_20261220105111_cbd166d5",
-    "watermark": "wm_20261220105111_c40494",
-    "template_hash": "9e62bc81104a27559d0e011cbd4cd449517cefa3b046999185111501583a078e",
+    "channel": "4399",
+    "release_apk_size": 849445923,
+    "release_apk_md5": "9433b88e983efe6656a159c3496745a8",
+    "release_apk_sha256": "b4132e609f078642cb03e7d8639c63f32be7e1634cb554a335c1475133251069",
+    "core_build_id": "gcb_20261220110526_2dea237f",
+    "watermark": "wm_20261220110526_f3a890",
+    "template_hash": "67e561b7fe08b96b3d420c96517e2dc771cacec82cb6ddb7cfd9f1a462dcc942",
     "hook_hash": "d50e2e364eb0b661e98c0b8c9dc586550750cff5f69462555ea4d4c7e49e87c1",
-    "guard_hash": "675c27bcc78cbc267e7a91f01199ade3e41074ce636c134695b47dfecd68f03c",
-    "params_variant": 3419498197,
+    "guard_hash": "ba0e723df219983d53f063071dbd5cb841f31f0c06214b1068641df8e91c3760",
+    "params_variant": 770319231,
     "layer_order": [
-      0,
-      9,
-      11,
-      3,
-      1,
-      4,
-      6,
-      10,
-      5,
-      8,
       2,
-      7
+      8,
+      7,
+      11,
+      6,
+      9,
+      4,
+      5,
+      1,
+      10,
+      3,
+      0
     ],
     "guard_registered": true,
     "install_state": "pending_user_confirmation"
@@ -53,7 +54,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 18:47:51",
+      "done_at": "2026-12-20 19:05:03",
       "artifacts": {
         "E:/nixiang/04_scripts/保卫萝卜3/.device_serial": {
           "md5": "3e4571c14722b029184fcec22c987b65"
@@ -84,17 +85,17 @@
         },
         {
           "type": "file_exists",
-          "path": "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official.apk"
+          "path": "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 18:49:16",
+      "done_at": "2026-12-20 19:05:14",
       "artifacts": {
         "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": {
-          "md5": "ca354586de952a8d02e0eac626c4f75c"
+          "md5": "e0658d882346e6446a80ed38572ab97d"
         },
-        "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official.apk": {
-          "md5": "66cab5167b8b4471e16320ae2fb17fdf"
+        "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": {
+          "md5": "32e7521b94d76fe0dfafad59682fa81b"
         }
       },
       "inputs": {
@@ -115,12 +116,12 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 18:51:30",
+      "done_at": "2026-12-20 19:05:51",
       "inputs": {
-        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "ca354586de952a8d02e0eac626c4f75c",
-        "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official.apk": "66cab5167b8b4471e16320ae2fb17fdf"
+        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "e0658d882346e6446a80ed38572ab97d",
+        "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": "32e7521b94d76fe0dfafad59682fa81b"
       },
-      "note": "Guard prepare 生成新 seed；host menu.apk md5=09668f8696abff6aa22596c58e996c2b；libbwlb3_hook.so md5=be9dcbd7f460f03069cb9f1e705101ea；libstarryguard.so md5=bea613d14c6d8b67d832df2bd735d134。修复 Bwlb3MenuHost/Bwlb3PayloadLoader 类名后二次构建，最终核心见 state.json。",
+      "note": "4399渠道最终构建：Guard prepare 新 seed；menu.apk md5=41f00bfc6d70297464ef52ded7a8eeda；libbwlb3_hook.so md5=be9dcbd7f460f03069cb9f1e705101ea；libstarryguard.so md5=f9ff4f66457d3a81f6fbc6fb019683b7。",
       "cleaned": {
         "2026-12-20": [
           "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk"
@@ -133,7 +134,7 @@
       "requires": [
         "build_payload"
       ],
-      "command": "bash -lc 'source 04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/pack_guard_payload.py --game-dir mod-menu/mod-menu-games/bwlb3 --game-id bwlb3 --package com.feiyu.carrot3 --version 1.0.0 --menu-apk mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk --hook-so mod-menu/mod-menu-games/bwlb3/build/payload/libbwlb3_hook.so --hook-name libbwlb3_hook.so --guard-so mod-menu/mod-menu-games/bwlb3/build/payload/libstarryguard.so --cargo-out mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin --pin-out mod-menu/mod-menu-games/bwlb3/build/payload/starry_guard_pin.json'",
+      "command": "bash -lc 'source 04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/pack_guard_payload.py --game-dir mod-menu/mod-menu-games/bwlb3 --game-id bwlb3 --package com.feiyu.carrot3.m4399 --version 1.0.0 --menu-apk mod-menu/mod-menu-games/bwlb3/build/payload/menu.apk --hook-so mod-menu/mod-menu-games/bwlb3/build/payload/libbwlb3_hook.so --hook-name libbwlb3_hook.so --guard-so mod-menu/mod-menu-games/bwlb3/build/payload/libstarryguard.so --cargo-out mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin --pin-out mod-menu/mod-menu-games/bwlb3/build/payload/starry_guard_pin.json'",
       "verify": [
         {
           "type": "file_exists",
@@ -141,8 +142,8 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 18:51:44",
-      "note": "auto-register OK: core_build_id=gcb_20261220105111_cbd166d5 / watermark=wm_20261220105111_c40494 / status=active；schema 2 manifest 已签名。",
+      "done_at": "2026-12-20 19:08:02",
+      "note": "auto-register OK: core_build_id=gcb_20261220110526_2dea237f / watermark=wm_20261220110526_f3a890 / status=active；schema 2 manifest 已签名；package=com.feiyu.carrot3.m4399。",
       "cleaned": {
         "2026-12-20": [
           "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin",
@@ -152,7 +153,7 @@
     },
     {
       "id": "build_bootstrap",
-      "name": "薄引导 classes7.dex（Bwlb3InitProvider/PayloadLoader/Hooks/ResourceContext + 共享 GuardBoot）",
+      "name": "薄引导 classes8.dex（Bwlb3InitProvider/PayloadLoader/Hooks/ResourceContext + 共享 GuardBoot）",
       "requires": [
         "fetch_official"
       ],
@@ -160,19 +161,19 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes7.dex"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 18:50:56",
+      "done_at": "2026-12-20 19:06:19",
       "inputs": {
-        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "ca354586de952a8d02e0eac626c4f75c",
-        "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official.apk": "66cab5167b8b4471e16320ae2fb17fdf"
+        "E:/nixiang/04_scripts/保卫萝卜3/official_apk.json": "e0658d882346e6446a80ed38572ab97d",
+        "E:/nixiang/02_apks/保卫萝卜3/保卫萝卜3_6.4.1_official_4399.apk": "32e7521b94d76fe0dfafad59682fa81b"
       },
-      "note": "classes7.dex 23340 B；含 Bwlb3InitProvider/Bwlb3PayloadLoader/Bwlb3Hooks/Bwlb3ResourceContext。",
+      "note": "classes8.dex 23340 B（4399 原版已有 classes7.dex，避让）；含 Bwlb3InitProvider/Bwlb3PayloadLoader/Bwlb3Hooks/Bwlb3ResourceContext。",
       "cleaned": {
         "2026-12-20": [
-          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes7.dex"
+          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex"
         ]
       }
     },
@@ -191,16 +192,18 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 18:53:02",
+      "failed_at": "2026-12-20 19:07:39",
+      "error": "命令退出码 1（详见日志尾部）",
+      "done_at": "2026-12-20 19:09:40",
       "artifacts": {
         "E:/nixiang/08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk": {
-          "md5": "e23d1b737f297dc8c58e8e31ae49893f"
+          "md5": "9433b88e983efe6656a159c3496745a8"
         }
       },
-      "note": "官方 base 仅替换 Manifest；新增 classes7.dex/libstarryguard.so/assets/starry_guard_pin.json；其余条目与 base sha256 逐项一致；Guard verify --release 通过。",
+      "note": "4399 base 仅替换 Manifest（authority com.feiyu.carrot3.m4399.starryinit）；新增 classes8.dex/libstarryguard.so/assets/starry_guard_pin.json；其余条目与 base sha256 逐项一致；Guard verify --release 通过。",
       "cleaned": {
         "2026-12-20": [
-          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes7.dex",
+          "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/bootstrap/classes8.dex",
           "E:/nixiang/mod-menu/mod-menu-games/bwlb3/build/payload/cargo.bin"
         ]
       }
@@ -213,11 +216,11 @@
       ],
       "command": "bash 04_scripts/保卫萝卜3/bwlb3_static_gates.sh",
       "status": "done",
-      "done_at": "2026-12-20 18:53:56",
+      "done_at": "2026-12-20 19:10:29",
       "inputs": {
-        "E:/nixiang/08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk": "e23d1b737f297dc8c58e8e31ae49893f"
+        "E:/nixiang/08_output/保卫萝卜3/保卫萝卜3_6.4.1_xgyx-releaseSigned.apk": "9433b88e983efe6656a159c3496745a8"
       },
-      "note": "ALL PASS：release 包/源码清洁/框架隔离/pre_install_gate PASS=1 SKIP=3/zipalign/apksigner/Guard release verify/结构断言。"
+      "note": "ALL PASS：release 包/源码清洁/框架隔离/pre_install_gate PASS=1 SKIP=3/zipalign/apksigner/Guard release verify/结构断言（classes8）。"
     },
     {
       "id": "install",
@@ -235,7 +238,7 @@
         }
       ],
       "status": "pending",
-      "note": "用户 2026-12-20 在安装确认中选择「先不安装，只保留产物」；待用户后续确认后再执行。"
+      "note": "用户此前选择先不安装；渠道更正后未自动安装。需用户确认后执行（会卸载 4399 官方原版、清数据、不备份）。"
     },
     {
       "id": "post_install_precheck",

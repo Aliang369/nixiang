@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按条目流式复制官方底包，替换 Manifest，新增 classes7.dex / libstarryguard.so / pin。"""
+"""按条目流式复制官方底包，替换 Manifest，新增 classes8.dex / libstarryguard.so / pin。"""
 import argparse, re, shutil, sys, zipfile
 zipfile.ZIP64_LIMIT = 0xFFFFFFFF
 SIG_RE = re.compile(r"^META-INF/(?:MANIFEST\.MF|.*\.(?:SF|RSA|DSA|EC))$", re.I)
@@ -24,14 +24,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--classes7", required=True)
+    ap.add_argument("--classes8", required=True)
     ap.add_argument("--guard-so", required=True)
     ap.add_argument("--pin", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     repl = {"AndroidManifest.xml": open(a.manifest, "rb").read()}
     new_entries = [
-        ("classes7.dex", open(a.classes7, "rb").read()),
+        ("classes8.dex", open(a.classes8, "rb").read()),
         ("lib/arm64-v8a/libstarryguard.so", open(a.guard_so, "rb").read()),
         ("assets/starry_guard_pin.json", open(a.pin, "rb").read()),
     ]

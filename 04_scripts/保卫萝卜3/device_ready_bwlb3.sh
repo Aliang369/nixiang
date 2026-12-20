@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
 SERIAL="${BWLB3_SERIAL:-emulator-5554}"
-PKG="com.feiyu.carrot3"
+PKG="com.feiyu.carrot3.m4399"
 ADB_BIN="${ADB_BIN:-adb}"
 command -v "$ADB_BIN" >/dev/null || { echo "ERROR: adb missing" >&2; exit 1; }
 "$ADB_BIN" -s "$SERIAL" get-state >/dev/null || { echo "ERROR: device $SERIAL not online" >&2; exit 1; }

@@ -7,9 +7,9 @@ NIXIANG="$(cd "$BWLB3/../../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 GAME="保卫萝卜3"
 VERSION="6.4.1"
-PKG="com.feiyu.carrot3"
-BASE="$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_official.apk"
-EXPECT_BASE_MD5="66cab5167b8b4471e16320ae2fb17fdf"
+PKG="com.feiyu.carrot3.m4399"
+BASE="$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_official_4399.apk"
+EXPECT_BASE_MD5="32e7521b94d76fe0dfafad59682fa81b"
 OUT="$NIXIANG/08_output/$GAME"
 UNSIGNED="$OUT/${GAME}_${VERSION}_bwlb3-unsigned.apk"
 SIGNED="$OUT/${GAME}_${VERSION}_bwlb3-signed.apk"
@@ -21,7 +21,7 @@ APKTOOL_JAR="$NIXIANG/01_tools/apktool/apktool.jar"
 AAPT2="$NIXIANG_BUILD_TOOLS/aapt2.exe"; [ -f "$AAPT2" ] || AAPT2="$NIXIANG_BUILD_TOOLS/aapt2"
 JAVA_BIN="$NIXIANG_JAVA17/bin/java.exe"; [ -f "$JAVA_BIN" ] || JAVA_BIN="$NIXIANG_JAVA17/bin/java"
 PY="${NIXIANG_PYTHON:-python}"
-D8_BOOT="$BWLB3/build/bootstrap/classes7.dex"
+D8_BOOT="$BWLB3/build/bootstrap/classes8.dex"
 PAYLOAD="$BWLB3/build/payload/menu.apk"
 GUARD_SO="$BWLB3/build/payload/libstarryguard.so"
 CARGO="$BWLB3/build/payload/cargo.bin"
@@ -80,7 +80,7 @@ PY
 
 echo "[2/8] merge APK"
 "$PY" "$BWLB3/scripts/merge_apk_bwlb3.py" --base "$BASE" --manifest "$WORK/work/AndroidManifest.xml" \
-  --classes7 "$D8_BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
+  --classes8 "$D8_BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
 
 echo "[3/8] zipalign + sign"
 "$NIXIANG_ZIPALIGN" -f -p 4 "$UNSIGNED" "$WORK/work/aligned.apk"
@@ -112,22 +112,22 @@ for info in zb.infolist():
         raise SystemExit("missing entry in final: " + n)
     if hashlib.sha256(zb.read(n)).digest() != hashlib.sha256(zf.read(n)).digest():
         raise SystemExit("untouched entry changed: " + n)
-for n in ("classes7.dex", "lib/arm64-v8a/libstarryguard.so", "assets/starry_guard_pin.json"):
+for n in ("classes8.dex", "lib/arm64-v8a/libstarryguard.so", "assets/starry_guard_pin.json"):
     if n not in zf_names:
         raise SystemExit("missing new entry: " + n)
-c7 = zf.read("classes7.dex")
+c7 = zf.read("classes8.dex")
 for token in (b"Bwlb3InitProvider", b"Bwlb3PayloadLoader", b"Bwlb3Hooks", b"bwlb3_app_name"):
     if token not in c7:
-        raise SystemExit("classes7.dex missing " + token.decode())
+        raise SystemExit("classes8.dex missing " + token.decode())
 if b"SignSpoof" in c7 or b"StarryInitProvider" in c7:
-    raise SystemExit("classes7.dex contains legacy markers")
+    raise SystemExit("classes8.dex contains legacy markers")
 lib = zf.read("lib/arm64-v8a/libgame.so")
 if hashlib.sha256(lib).hexdigest() != "a216380d9d146b5dac7ab0d4752fbb882cd3687d99b44cd9ac1a77dd89e31325":
     raise SystemExit("libgame.so sha256 mismatch")
-print("verify: all untouched entries identical, markers ok, classes7=%d libgame_sha256=%s" % (len(c7), hashlib.sha256(lib).hexdigest()[:16]))
+print("verify: all untouched entries identical, markers ok, classes8=%d libgame_sha256=%s" % (len(c7), hashlib.sha256(lib).hexdigest()[:16]))
 PY
 "$AAPT2" dump xmltree --file AndroidManifest.xml "$FINAL" > "$WORK/work/final_manifest.txt"
-grep -q 'com.feiyu.carrot3.starryinit' "$WORK/work/final_manifest.txt" || { echo "ERROR: provider authority missing" >&2; exit 1; }
+grep -q 'com.feiyu.carrot3.m4399.starryinit' "$WORK/work/final_manifest.txt" || { echo "ERROR: provider authority missing" >&2; exit 1; }
 grep -q 'com.starry.magic.bwlb3.Bwlb3InitProvider' "$WORK/work/final_manifest.txt" || { echo "ERROR: provider class missing" >&2; exit 1; }
 grep -q 'com.feiyu.carrot3.CarrotApplication' "$WORK/work/final_manifest.txt" || { echo "ERROR: official Application unexpectedly changed" >&2; exit 1; }
 grep -q 'com.feiyu.carrot3.CarrotFantasy' "$WORK/work/final_manifest.txt" || { echo "ERROR: CarrotFantasy activity missing" >&2; exit 1; }

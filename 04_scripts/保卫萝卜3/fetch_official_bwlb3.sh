@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG_ROOT/04_scripts/_common/env.sh"
 
-PKG="${PKG:-com.feiyu.carrot3}"
+PKG="${PKG:-com.feiyu.carrot3.m4399}"
 GAME="保卫萝卜3"
 SERIAL="${SERIAL:-emulator-5554}"
 ADB_BIN="${ADB_BIN:-adb}"
@@ -30,7 +30,7 @@ REMOTE_APK="$(printf '%s\n' "$PACKAGE_PATHS" | sed -n '1p')"
 case "$REMOTE_APK" in /data/app/*) ;; *) echo "错误: 非预期安装路径: $REMOTE_APK" >&2; exit 1 ;; esac
 
 OUT_DIR="$NIXIANG_ROOT/02_apks/$GAME"
-OUT="$OUT_DIR/${GAME}_${VERSION_NAME}_official.apk"
+OUT="$OUT_DIR/${GAME}_${VERSION_NAME}_official_4399.apk"
 mkdir -p "$OUT_DIR"
 REMOTE_MD5="$("$ADB_BIN" -s "$SERIAL" shell "su -c 'md5sum $REMOTE_APK'" 2>/dev/null | tr -d '\r\n' | awk '{print $1}')"
 [ -n "$REMOTE_MD5" ] || { echo "错误: 无法读取设备 APK md5" >&2; exit 1; }
@@ -73,7 +73,7 @@ with zipfile.ZipFile(p) as z:
     so_count = sum(1 for n in names if n.startswith('lib/') and n.endswith('.so'))
     bad = [n for n in names if n.rsplit('/',1)[-1] in ('libstarry_magic.so','libwbmod.so','libSDKloading.so','libtoolChecker.so')]
 data = {
-  'package': 'com.feiyu.carrot3', 'game': '保卫萝卜3', 'channel': 'official_device', 'kind': 'official_from_device',
+  'package': 'com.feiyu.carrot3.m4399', 'game': '保卫萝卜3', 'channel': 'official_4399', 'kind': 'official_from_device',
   'apk_path': apk, 'apk_exists': p.is_file(), 'version_name': vn, 'version_code': int(vc) if vc.isdigit() else vc,
   'installer': installer, 'primary_cpu_abi': abi, 'serial': serial, 'remote_path': remote,
   'size': os.stat(p).st_size, 'sha256': hashlib.sha256(raw).hexdigest(), 'md5': hashlib.md5(raw).hexdigest(),
