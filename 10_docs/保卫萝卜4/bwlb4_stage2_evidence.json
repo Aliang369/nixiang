@@ -1,0 +1,158 @@
+{
+  "schema": "bwlb4-stage2-evidence-v1",
+  "captured_date": "2026-12-20",
+  "status": "built_installed_precheck_passed_awaiting_user_manual_test",
+  "official_input": {
+    "path": "02_apks/保卫萝卜4/保卫萝卜4_1.4.1_official.apk",
+    "size": 2061955948,
+    "md5": "a8e2b6469a1621fb56e71503d7f188fa",
+    "sha256": "91f11c4e62aa44bb25135bd18b9f1c974a0d31d36629ca27810e941a71cdf6b6",
+    "package": "com.feiyu.luobo4.m4399",
+    "versionName": "1.4.1",
+    "versionCode": 37851,
+    "signer_cert_sha256": "bfc3040da933ad4cf94bc396cf579b4b6fdba348d11835ad5e6c12a133f2b46e",
+    "libgame_sha256": "ce6828b6f354d1f6ada574dfed87948228bdefaf7fdbe6a3e685df0a2897885d",
+    "libgame_matches_binge_mod": true
+  },
+  "implementation": {
+    "game_id": "bwlb4",
+    "private_project": "mod-menu/mod-menu-games/bwlb4",
+    "template_modified": false,
+    "other_games_modified": false,
+    "bootstrap_dex": "classes4.dex",
+    "provider": "com.starry.magic.bwlb4.Bwlb4InitProvider",
+    "menu_items": [
+      {
+        "id": "combat.damageMultiplier",
+        "type": "SLIDER",
+        "range": [
+          1,
+          100
+        ],
+        "default": 1
+      },
+      {
+        "id": "combat.invincible",
+        "type": "TOGGLE",
+        "default": false
+      },
+      {
+        "id": "economy.infiniteGold",
+        "type": "TOGGLE",
+        "default": false
+      },
+      {
+        "id": "combat.fullRange",
+        "type": "TOGGLE",
+        "default": false
+      }
+    ],
+    "native_hook": "libbwlb4_hook.so",
+    "native_rvas": [
+      "0x62bc68",
+      "0x62ed3c",
+      "0x6326b8",
+      "0x980904",
+      "0x986134",
+      "0x989490",
+      "0x989520"
+    ]
+  },
+  "final_apk": {
+    "path": "08_output/保卫萝卜4/保卫萝卜4_1.4.1_xgyx-releaseSigned.apk",
+    "size": 2062891397,
+    "md5": "618aa983ced7496f26aeced49fc052b6",
+    "sha256": "118bee9d8fbf6bdf9859c5a55a506e52b2f46279ad44f7e4c6a21d8b8764f102",
+    "signer_cert_sha256": "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d",
+    "signature_schemes": "v1/v2/v3",
+    "zipalign_4": true
+  },
+  "payload": {
+    "menu_apk": {
+      "size": 672982,
+      "md5": "cfd65eb37324a013c4ae4de6edb36ca4",
+      "sha256": "444b6af25ea77142ddf74348b63238dddd69a9cf760af890f597459f4d2bdb1d"
+    },
+    "libbwlb4_hook.so": {
+      "size": 413312,
+      "md5": "27f35f0e46ea9cfd8d5c99f15121720f",
+      "sha256": "d1be6d3114b310ea20f1f450c902c2fac4a8b9d41aaf19a2e1e18addba2ce08f"
+    },
+    "libstarryguard.so": {
+      "size": 417000,
+      "md5": "ff86069c21910c280ef4606a299855a6",
+      "sha256": "08df4ee1c4f80ec3a504fd3019cfe1f91cc7f01086db5e30c37216ca259ae49f"
+    }
+  },
+  "guard_v2": {
+    "core_build_id": "gcb_20261220154815_21dcddae",
+    "core_version": "1.0.0",
+    "games": [
+      "bwlb4"
+    ],
+    "watermark": "wm_20261220154815_0ec65f",
+    "params_variant": 568122798,
+    "layer_order": [
+      11,
+      7,
+      0,
+      5,
+      4,
+      6,
+      10,
+      2,
+      9,
+      1,
+      8,
+      3
+    ],
+    "layer_order_is_12_permutation": true,
+    "template_hash": "444b6af25ea77142ddf74348b63238dddd69a9cf760af890f597459f4d2bdb1d",
+    "hook_hash": "d1be6d3114b310ea20f1f450c902c2fac4a8b9d41aaf19a2e1e18addba2ce08f",
+    "guard_hash": "08df4ee1c4f80ec3a504fd3019cfe1f91cc7f01086db5e30c37216ca259ae49f",
+    "core_hash": "cec6a38b0171e12c62ccef42dad9e81ac3e8507415255a4555d8cf2fa7ca9d68",
+    "host_certs": [
+      "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d"
+    ],
+    "schema": 2,
+    "registered": true,
+    "register_status": "active",
+    "registered_at": "2026-12-20T15:48:56+00:00",
+    "seed_omitted": true
+  },
+  "gates": {
+    "pipeline": "9/9 done",
+    "static_gates": "ALL PASS (check_release_apk / check_release_code_clean / check_framework_isolation / pre_install_gate / zipalign / apksigner v1-v3 / guard_build verify --release / structure assertions)"
+  },
+  "install": {
+    "serial": "emulator-5554",
+    "authorized_uninstall_no_backup": true,
+    "verified_device_apk_md5": "618aa983ced7496f26aeced49fc052b6",
+    "matches_local_final": true
+  },
+  "precheck": {
+    "result": "PASS_TO_HUMAN",
+    "idle_minutes": 3,
+    "key_log_lines": [
+      "12-20 23:54:37.322 27695 27695 I Bwlb4   : payload: verified core=gcb_20261220154815_21dcddae version=1.0.0 wm=wm_20261220154815_0ec65f",
+      "12-20 23:54:37.361 27695 27718 I Bwlb4   : [Bwlb4] install pass ok=7/7",
+      "12-20 23:54:42.868 27695 27751 I Bwlb4   : [Bwlb4] lua state captured 0x75377643f380",
+      "12-20 23:54:45.172 27695 27751 I Bwlb4   : [Bwlb4] lua bootstrap ready",
+      "12-20 23:54:37.382 27695 27695 I Bwlb4Overlay: guard available=true core=gcb_20261220154815_21dcddae hostCert=83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d",
+      "12-20 23:54:42.665 27695 27695 I Bwlb4Overlay: attached to com.feiyu.luobo4.AppActivity",
+      "12-20 23:55:09.542 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1"
+    ],
+    "note": "启动预检不证明四项玩法效果；未执行自动化玩法测试，等待用户人工测试。",
+    "evidence_file": "10_docs/保卫萝卜4/evidence_20261220_stage2/precheck_excerpt.txt",
+    "raw_precheck_dir_before_cleanup": "09_test/保卫萝卜4/precheck_20261220_235437"
+  },
+  "manual_test": {
+    "status": "awaiting_user",
+    "features": [
+      "百倍伤害",
+      "萝卜无敌",
+      "无限金币",
+      "全屏攻击"
+    ]
+  }
+}

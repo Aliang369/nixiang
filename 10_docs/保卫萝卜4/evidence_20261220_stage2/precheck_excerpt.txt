@@ -1,0 +1,53 @@
+# 最终候选包启动预检证据摘录（2026-12-20）
+# 原始终端日志：09_test/保卫萝卜4/precheck_20261220_235437（收尾按规范清理）
+# 仅摘录 Bwlb4/Bwlb4Overlay 证据行；不包含四项玩法功能验收结论
+
+12-20 23:54:37.281 27695 27695 I Bwlb4   : payload: verify start sourceDir=/data/app/~~iiaLgeufdSo9WLtvQMjkSA==/com.feiyu.luobo4.m4399-ANMkxlr-fMZtBcu0CD3AQw==/base.apk
+12-20 23:54:37.322 27695 27695 I Bwlb4   : payload: verified core=gcb_20261220154815_21dcddae version=1.0.0 wm=wm_20261220154815_0ec65f
+12-20 23:54:37.322 27695 27695 I Bwlb4   : payload: extracted menu=672982 hook=413312
+12-20 23:54:37.324 27695 27695 I Bwlb4   : [Bwlb4] hook so loaded
+12-20 23:54:37.324 27695 27695 I Bwlb4   : payload: hook loaded
+12-20 23:54:37.326 27695 27718 I Bwlb4   : [Bwlb4] libgame mapped
+12-20 23:54:37.331 27695 27695 I Bwlb4   : payload: resources loaded appName=保卫萝卜4
+12-20 23:54:37.336 27695 27718 I Bwlb4   : [Bwlb4] lua api load=0x4000219aca54 pcall=0x4000219a1108 gettop=0x40002199c834 settop=0x40002199c844 resultint=0x40002199df58
+12-20 23:54:37.347 27695 27718 I Bwlb4   : [Bwlb4] lua_capture hooked @rva 0x6326b8 va=0x400020e326b8
+12-20 23:54:37.350 27695 27718 I Bwlb4   : [Bwlb4] native_render hooked @rva 0x62bc68 va=0x400020e2bc68
+12-20 23:54:37.353 27695 27718 I Bwlb4   : [Bwlb4] aux_noop_a hooked @rva 0x62ed3c va=0x400020e2ed3c
+12-20 23:54:37.355 27695 27718 I Bwlb4   : [Bwlb4] aux_protect_state hooked @rva 0x980904 va=0x400021180904
+12-20 23:54:37.357 27695 27718 I Bwlb4   : [Bwlb4] aux_protect_check hooked @rva 0x986134 va=0x400021186134
+12-20 23:54:37.359 27695 27718 I Bwlb4   : [Bwlb4] aux_force_flag hooked @rva 0x989490 va=0x400021189490
+12-20 23:54:37.361 27695 27718 I Bwlb4   : [Bwlb4] aux_suppress_report hooked @rva 0x989520 va=0x400021189520
+12-20 23:54:37.361 27695 27718 I Bwlb4   : [Bwlb4] install pass ok=7/7
+12-20 23:54:37.382 27695 27695 I Bwlb4Overlay: guard available=true core=gcb_20261220154815_21dcddae hostCert=83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d
+12-20 23:54:37.389 27695 27695 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-20 23:54:37.398 27695 27695 I Bwlb4Overlay: overlay host initialized
+12-20 23:54:37.398 27695 27695 I Bwlb4   : payload: overlay init ok
+12-20 23:54:38.084 27695 27695 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-20 23:54:38.084 27695 27695 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-20 23:54:42.665 27695 27695 I Bwlb4Overlay: attached to com.feiyu.luobo4.AppActivity
+12-20 23:54:42.868 27695 27751 I Bwlb4   : [Bwlb4] lua state captured 0x75377643f380
+12-20 23:54:43.709 27695 27695 I Bwlb4Overlay: layout root=1920x1080 orb=42,292 orbVis=0 parent=true
+12-20 23:54:45.172 27695 27751 I Bwlb4   : [Bwlb4] lua bootstrap ready
+12-20 23:54:55.999 27695 27695 I Bwlb4Overlay: orb clicked
+12-20 23:54:56.328 27695 27695 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-20 23:54:56.328 27695 27695 I Bwlb4   : [Bwlb4] state dmg=1 inv=0 gold=0 range=0
+12-20 23:55:09.542 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:55:09.542 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:55:09.862 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:55:10.003 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:56:09.097 27695 27695 I Bwlb4Overlay: orb clicked
+12-20 23:56:09.260 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:56:09.407 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:56:25.250 27695 27695 I Bwlb4Overlay: orb clicked
+12-20 23:56:25.423 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:56:25.546 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:56:42.872 27695 27695 I Bwlb4Overlay: orb clicked
+12-20 23:56:43.016 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:56:43.136 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:57:06.654 27695 27695 I Bwlb4Overlay: orb clicked
+12-20 23:57:06.965 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+12-20 23:57:07.131 27695 27695 I Bwlb4   : [Bwlb4] state dmg=100 inv=1 gold=1 range=1
+
+# pipeline 判定
+✓ PASS_TO_HUMAN —— so 加载/菜单弹出/空转 3 分钟无崩溃，装机层证据齐
+✓ PASS_TO_HUMAN —— so 加载/菜单弹出/空转 3 分钟无崩溃，装机层证据齐

@@ -224,13 +224,13 @@
     "invoke_site": "libgame RVA 0x62bc68 handler (wb_text+0x3b90)",
     "state_source": "libgame RVA 0x6326b8 handler (wb_text+0x3af0) caches [x0+0x28] at ctx+0x3e8",
     "ctx_callbacks": {
-      "load_or_exec_0x410": "0x4000219aca54",
+      "loadbuffer_0x410": "0x4000219aca54",
       "pcall_0x418": "0x4000219a1108",
-      "check_0x420": "0x40002199c834",
-      "restore_0x428": "0x40002199c844",
-      "result_0x430": "0x40002199df58"
+      "gettop_0x420": "0x40002199c834",
+      "settop_0x428": "0x40002199c844",
+      "tointeger_0x430": "0x40002199df58"
     },
-    "callback_role_note": "角色按 handler 0x62ed0 的调用序列判断，非导出符号名。",
+    "callback_role_note": "角色由 handler 0x62ed0 的调用序列与回调入口指令确认（loadbuffer/pcall/gettop/settop/tointeger）；0x430 返回整数结果，不是字符串指针。",
     "sync_template_plaintext": "_G.__wb_st={d=%d,i=%d,g=%d,r=%d};if _G.__wb_sync_c then _G.__wb_sync_c(_G._gl and _G._gl.chessBoard) end;if _G.__wb_sync_g then _G.__wb_sync_g() end",
     "sync_template_sha256": "61288f0283db0b7e99b99fb91a9e326444e32f4738fade6ae2998f4c86d54f2b",
     "effective_values": "d=max(1,slot1) capped to 1..100；i/g/r = slot2/3/4 > 0 的布尔值。",
