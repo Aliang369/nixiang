@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kyzt_app_name">旷野征途</string>
+    <string name="kyzt_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="kyzt_catalog_version">v5.6 · 星光版</string>
+    <string name="kyzt_section_economy">资源</string>
+    <string name="kyzt_section_combat">战斗</string>
+    <string name="kyzt_gold_label">金币+9999</string>
+    <string name="kyzt_gold_desc">点击一次，金币 +9999（需已有存档）</string>
+    <string name="kyzt_diamond_label">钻石+9999</string>
+    <string name="kyzt_diamond_desc">点击一次，钻石 +9999（需已有存档）</string>
+    <string name="kyzt_point_label">积分+9999</string>
+    <string name="kyzt_point_desc">点击一次，积分 +9999（需已有存档）</string>
+    <string name="kyzt_plus9999">+9999</string>
+    <string name="kyzt_speed_label">游戏加速</string>
+    <string name="kyzt_speed_desc">游戏时间倍率 1.8 倍</string>
+    <string name="kyzt_invincible_label">玩家无敌</string>
+    <string name="kyzt_invincible_desc">玩家受到的伤害归零</string>
+    <string name="kyzt_damage100_label">百倍伤害</string>
+    <string name="kyzt_damage100_desc">玩家造成的伤害放大 100 倍</string>
+    <string name="kyzt_noad_label">免广告</string>
+    <string name="kyzt_noad_desc">跳过广告播放并按正常流程发放奖励</string>
+</resources>

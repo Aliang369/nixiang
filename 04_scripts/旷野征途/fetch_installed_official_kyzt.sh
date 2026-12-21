@@ -54,14 +54,15 @@ OUT_DIR="$NIXIANG_ROOT/02_apks/$GAME"
 OUT="$OUT_DIR/${GAME}_${VERSION_NAME}_taptap_official.apk"
 TMP="$OUT.part"
 mkdir -p "$OUT_DIR"
+if [ -d "$TMP" ]; then rmdir "$TMP" 2>/dev/null || true; fi
 rm -f "$TMP"
-trap 'rm -f "$TMP"' EXIT
+trap 'if [ -f "$TMP" ]; then rm -f "$TMP"; fi' EXIT
 
 NEED_PULL=1
 if [[ -e "$OUT" ]]; then
   # 已有同名输入：先比设备侧 md5（只读），一致则不重拉、不覆盖
   DEV_MD5="$("$ADB_BIN" -s "$SERIAL" shell "su -c 'md5sum $REMOTE_APK'" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
-  LOCAL_MD5="$(md5 -q "$OUT")"
+  LOCAL_MD5="$(md5 -q "$OUT" 2>/dev/null || md5sum "$OUT" | awk '{print $1}')"
   if [[ -n "$DEV_MD5" && "$DEV_MD5" == "$LOCAL_MD5" ]]; then
     echo "[fetch] 已存在且与设备一致，不覆盖: $OUT"
     NEED_PULL=0

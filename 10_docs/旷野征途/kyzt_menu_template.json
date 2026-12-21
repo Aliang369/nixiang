@@ -2,14 +2,47 @@
   "template_id": "kyzt",
   "name": "旷野征途",
   "package": "com.xf.kyzt",
-  "source": "Games/旷野征途Entry.cpp GameMod_Get",
+  "game_id": "kyzt",
+  "source": "mod-menu/mod-menu-games/kyzt/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 5.6",
   "features": [
-    {"feat_num": 1, "name": "金币+9999"},
-    {"feat_num": 2, "name": "钻石+9999"},
-    {"feat_num": 3, "name": "积分+9999"},
-    {"feat_num": 5, "name": "游戏加速"},
-    {"feat_num": 6, "name": "玩家无敌"},
-    {"feat_num": 7, "name": "百倍伤害"},
-    {"feat_num": 8, "name": "免广告"}
+    {
+      "key": "economy.gold9999",
+      "name": "金币+9999",
+      "type": "ACTION"
+    },
+    {
+      "key": "economy.diamond9999",
+      "name": "钻石+9999",
+      "type": "ACTION"
+    },
+    {
+      "key": "economy.point9999",
+      "name": "积分+9999",
+      "type": "ACTION"
+    },
+    {
+      "key": "gameplay.speed",
+      "name": "游戏加速",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "combat.invincible",
+      "name": "玩家无敌",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "combat.damage100",
+      "name": "百倍伤害",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "ads.noAds",
+      "name": "免广告",
+      "type": "TOGGLE",
+      "default": false
+    }
   ]
 }
