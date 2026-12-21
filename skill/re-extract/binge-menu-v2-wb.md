@@ -127,3 +127,23 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 6. **第二阶段的实现对象**：记录的是游戏 Lua 类、方法、字段与状态语义（例如血量/金币/射程入口），不是 WB 的 ctx 偏移或匿名 VA。新菜单应实现等价 Lua 修改与自身桥接；不要把 WB 壳/服务器当依赖。
 
 **实例**：保卫萝卜4 1.4.1 的四段脚本、`nativeRender` 同步器与原生保护桩见 `10_docs/保卫萝卜4/保卫萝卜4_1.4.1_斌哥抓点.md`；本技能不保存游戏私有偏移。
+
+## 8. WBQuartz 2.0（BWP2 签名块 cargo 型，2026-12-21 实测）
+
+**识别**：APK `lib/` 内**没有** `libwbmod.so`；dex 同时出现 `bin/wb/*` 与 `com/bw/lsxy/*`（`Boot`/`Cargo`/`PayloadLoader`/`SdkTpBoot`）；APK Signing Block 自定义 ID 对里是 `BWP2` 容器：常见 `1ZWB`（含 `classes.dex` 小 stub、`libwbmod.so`、`wb_logo.png`）与 `DSWB`（含 `sdk_classes.dex`、`arm64/libtoolchecker.so`、`arm64/libmsy-sdk.so`、`sdk_bridge.dex`）。`libwbmod.so` 文件态无 `WBTCFG01`（运行期解密子模块到匿名段）。
+
+**入口链**：`GameApplication.onCreate → com.bw.lsxy.SdkTpBoot.install(app)`；`GameActivity.onCreate → Cargo.bootstrap + bin.wb.WB.tpStart + Cargo.afterBg`。`Boot` 读自身 APK 的签名块扫 BWP2、把 `libwbmod.so` 等解到 `code_cache/bw/`，`PayloadLoader.load("wbmod")` 加载；`WB.tpStart(context)` 内对 Activity 调 `WB.init(activity)`。
+
+**BWP2 解析（脚本化即可，不依赖`.so`）**：`magic "BWP2" + u32 ver`；随后连续 entry：`u32 nameLen | name | u32 flag | u64 compLen | u64 rawLen | data`（`compLen==rawLen` 为 stored，否则 raw deflate `-15`）；到文件尾结束。
+
+**雷电/模拟器启动闪退绕过**：Android 14 x86_64+houdini 上，斌哥包常在 `libmsaoaidsec.so`（OAID SDK，线程名 `wpsdk-ad-req-*`）经 houdini 触发 SIGSEGV（fault≈0x4，backtrace 全在 `libhoudini`）。root 下把已解压 `/data/app/.../lib/arm64/libmsaoaidsec.so` 备份后替换为只导出 `JNI_OnLoad`（返回 `JNI_VERSION_1_6`、不注册 native）的 arm64 stub（`chown system:system`、`chmod 755`、`chcon u:object_r:apk_data_file:s0`），游戏可继续到主界面（OAID 抛 `UnsatisfiedLinkError` 被 SDK 吞掉，不崩）。无 root 真机通常不需要此步。
+
+**抓点要点**
+1. 菜单为**账号云控**：未登录时 `WBModals.STATE.features` 为 `active=false/slotId=0/uiKind=-1/vaultDecrypted=false`，`WB.nativeApiCall(1, ...)` 返回 `logged_in:false`，`cheatNative(slot)` 返回负值（如 -3）。登录宝盒账号后 `active=true`、`slotId/uiKind/minVal/maxVal/defVal` 才有效，`vaultDecrypted=true`。`WB.statNative()` 返回 `s<slot>:<on>:<value>|...` 可直接核对；`WB.cheatNative(slot)` 会切换并返回该槽新值（关时 0，开关开时 1，滑条开时为值/max）。
+2. 比对对象是**运行时实际加载的游戏库**：`/proc/<pid>/maps` 显示路径可能是 `data/data/<pkg>/app_libs/.../libX.so`（启动时从热更/下载目录复制），与 APK 内 `lib/` 同名文件**不是同一份**（大小/md5 可能不同）。先按 maps 路径把磁盘文件拉出来，再对文本段逐字节 diff。
+3. 功能开启后，游戏库文本段出现 N×12B 的 Dobby 内联桩（`adrp x17; add x17,x17,#imm; br x17`），跳向 libwbmod 匿名子模块的 handler；**关闭功能不会卸桩**（hook 常驻，handler 运行时查槽状态表决定是否生效），所以不能用 `cheatNative` 开关反推归属。
+4. 归属方法：解每个 handler 前 ~0x800 字节，找槽判定 helper（读 native 槽状态表、按 `slot*0x28` 取记录的小函数）调用前的 `mov w0,#slot`；同一 handler 可能出现多个槽（多槽复用）。不调用槽 helper 的 handler 多为共享包装（读对象字段+调原函数+记统计），标 COMMON，不硬塞进功能。
+5. 槽状态表在 rw 段全局指针指向的堆里，记录是 XOR/校验编码（handler 内 `eor`+常数校验后解码），不要当明文直接读；以 Java `statNative`/`cheatNative` 返回为准。
+6. 菜单文案用 `frida-java-bridge` 调 `WBText.get(i)` 全量取（本次 420 槽内 ~418 条非空）；`nativeApiCall(1/2)` 可拿 bootstrap JSON 看自带的 game_name/terms/routes/features 字段。
+
+> 单游戏的包名、版本、RVA、handler 地址与槽位表只记在 `10_docs/{游戏}/`（先例：`10_docs/异环/异环_1.6.0_斌哥抓点.md`），本技能不保存游戏私有数值。

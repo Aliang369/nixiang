@@ -1,0 +1,1208 @@
+{
+ "game": "异环",
+ "package": "com.hottagames.yh.laohu",
+ "version": "1.6.0",
+ "version_code": 160,
+ "abi": "arm64-v8a",
+ "capture_date": "2026-12-21",
+ "binge_apk": {
+  "path": "02_apks/异环/异环_1.6.0_binge.apk",
+  "size": 1765538931,
+  "md5": "ccaa22b6f02e32e5bd6db1a3af2f3058",
+  "sha256": "cebf7578fd075982347d43dbf4fd0dfbda0560c449d8c2152636d39a3c734503",
+  "signer_dn": "CN=binge2.keystore, OU=binge2, O=binge2, L=binge2, ST=binge2, C=binge2",
+  "signer_sha256": "11491cb602665c768f565bc2ae530bddbdf8365af5628d9fdb5ced80238b5eba"
+ },
+ "shell": {
+  "family": "WBQuartz 2.0 (新版WB菜单/运行期解密子模块)",
+  "signing_block_cargos": {
+   "1ZWB": {
+    "ver": 3,
+    "entries": [
+     "classes.dex(140B stub)",
+     "libwbmod.so(3254776B)",
+     "wb_logo.png(75416B)"
+    ]
+   },
+   "DSWB": {
+    "ver": 4,
+    "entries": [
+     "sdk_classes.dex",
+     "arm64/libtoolchecker.so",
+     "arm64/libmsy-sdk.so",
+     "sdk_bridge.dex"
+    ]
+   }
+  },
+  "libwbmod_in_apk": "signature block 1ZWB (not lib/)",
+  "libwbmod_size": 3254776,
+  "wbtext_native": "WBText.wbAllBytes",
+  "wb_native": [
+   "cheatNative",
+   "cheatValue",
+   "nativeApiCall",
+   "nativeApiInit",
+   "nativeFetchAvatar",
+   "nativePollEvent",
+   "nativeSetFilesDir",
+   "statNative"
+  ],
+  "menu_loader": "com.bw.lsxy.Boot/Cargo/PayloadLoader + SdkTpBoot; GameActivity.onCreate -> Cargo.bootstrap + WB.tpStart"
+ },
+ "loaded_libUnreal": {
+  "path_on_device": "/data/user/0/com.hottagames.yh.laohu/app_libs/HT/So/arm64-v8a/libUnreal.so",
+  "saved_as": "02_apks/异环/异环_1.6.0_app_libs_libUnreal.so",
+  "size": 274266112,
+  "md5": "37341b8183bb51ee502f09fa0152feaa",
+  "sha256": "d3c612d71624ce4c37945fbf7f323f65fcba7ea6b0ff544ea425cc355f351c56",
+  "note": "运行时实际加载的是 app_libs 热更版，不是 APK 内 lib/arm64-v8a/libUnreal.so (274267072 B, md5 b946a5a038ae5d97920ee023a3b62a86)"
+ },
+ "features": [
+  {
+   "slot": 1,
+   "id": 182,
+   "name": "玩家无敌",
+   "intro": "开启后免疫客户端所受伤害",
+   "ui_kind": 0,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "cur_on_at_capture": true,
+   "cur_val_at_capture": 1
+  },
+  {
+   "slot": 2,
+   "id": 183,
+   "name": "百倍伤害",
+   "intro": "自定义攻击伤害",
+   "ui_kind": 1,
+   "min": 1,
+   "max": 100,
+   "def": 100,
+   "cur_on_at_capture": true,
+   "cur_val_at_capture": 57
+  },
+  {
+   "slot": 3,
+   "id": 184,
+   "name": "无限连跳",
+   "intro": "开启后长按或连按跳跃键可在空中无限连续跳跃飞天",
+   "ui_kind": 0,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "cur_on_at_capture": true,
+   "cur_val_at_capture": 1
+  },
+  {
+   "slot": 4,
+   "id": 185,
+   "name": "移动速度",
+   "intro": "自定义角色移动速度倍率（1-5倍），关闭或调回1立即恢复",
+   "ui_kind": 1,
+   "min": 1,
+   "max": 5,
+   "def": 5,
+   "cur_on_at_capture": true,
+   "cur_val_at_capture": 3
+  },
+  {
+   "slot": 5,
+   "id": 186,
+   "name": "无限技能",
+   "intro": "开启后清除客户端技能冷却显示与消耗限制",
+   "ui_kind": 0,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "cur_on_at_capture": true,
+   "cur_val_at_capture": 1
+  },
+  {
+   "slot": 6,
+   "id": 187,
+   "name": "全屏攻击",
+   "intro": "开启后扩大我方近战与范围判定至全屏，原地攻击命中四周全部敌人",
+   "ui_kind": 0,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "cur_on_at_capture": true,
+   "cur_val_at_capture": 1
+  }
+ ],
+ "hooks": [
+  {
+   "rva": "0x2efac48",
+   "file_off": "0x2efac48",
+   "handler": "0x40002277cf30",
+   "slots": [
+    2
+   ],
+   "disk_prologue12": "fd7bbaa9fc6f01a9fd030091",
+   "mem_stub12": "f123fdd031c23c9120021fd6"
+  },
+  {
+   "rva": "0x55ef104",
+   "file_off": "0x55ef104",
+   "handler": "0x400022776fe0",
+   "slots": [
+    3
+   ],
+   "disk_prologue12": "e80f1efcfdfb00a9fd230091",
+   "mem_stub12": "11ecfbf031823f9120021fd6"
+  },
+  {
+   "rva": "0x55ef350",
+   "file_off": "0x55ef350",
+   "handler": "0x400022777380",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "fd7bbea9f30b00f9fd030091",
+   "mem_stub12": "31ecfb9031020e9120021fd6"
+  },
+  {
+   "rva": "0x55ef4a0",
+   "file_off": "0x55ef4a0",
+   "handler": "0x400022777470",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "fd7bbea9f30b00f9fd030091",
+   "mem_stub12": "31ecfb9031c2119120021fd6"
+  },
+  {
+   "rva": "0x56505c0",
+   "file_off": "0x56505c0",
+   "handler": "0x400022777560",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "ec0f19fcebab006de9a3016d",
+   "mem_stub12": "11e9fbf03182159120021fd6"
+  },
+  {
+   "rva": "0x56516fc",
+   "file_off": "0x56516fc",
+   "handler": "0x4000227778b0",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "fd7bbea9f30b00f9fd030091",
+   "mem_stub12": "11e9fbd031c2229120021fd6"
+  },
+  {
+   "rva": "0x68983c4",
+   "file_off": "0x68983c4",
+   "handler": "0x4000227787c0",
+   "slots": [
+    5,
+    6
+   ],
+   "disk_prologue12": "ffc301d1fd7b02a9fd830091",
+   "mem_stub12": "f156fb9031021f9120021fd6"
+  },
+  {
+   "rva": "0x6916a40",
+   "file_off": "0x6916a40",
+   "handler": "0x40002277a410",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "fd7bbda9f50b00f9fd030091",
+   "mem_stub12": "1153fb903142109120021fd6"
+  },
+  {
+   "rva": "0x9690684",
+   "file_off": "0x9690684",
+   "handler": "0x4000227750a0",
+   "slots": [
+    1,
+    6
+   ],
+   "disk_prologue12": "ff0301d1fd7b01a9fd430091",
+   "mem_stub12": "11e7f9b03182029120021fd6"
+  },
+  {
+   "rva": "0x9699010",
+   "file_off": "0x9699010",
+   "handler": "0x400022774200",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ff4301d1e80b00fdfd7b02a9",
+   "mem_stub12": "b1e6f9f03102089120021fd6"
+  },
+  {
+   "rva": "0x96a26fc",
+   "file_off": "0x96a26fc",
+   "handler": "0x400022774460",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "e923bd6dfd7b01a9fd430091",
+   "mem_stub12": "71e6f9d03182119120021fd6"
+  },
+  {
+   "rva": "0x96a2814",
+   "file_off": "0x96a2814",
+   "handler": "0x4000227749a0",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "e80f1dfcfd7b01a9fd430091",
+   "mem_stub12": "71e6f9d03182269120021fd6"
+  },
+  {
+   "rva": "0x96a596c",
+   "file_off": "0x96a596c",
+   "handler": "0x40002277c7d0",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "ff4307d1eca300fdeb2b156d",
+   "mem_stub12": "91e6f9f031421f9120021fd6"
+  },
+  {
+   "rva": "0x96a6614",
+   "file_off": "0x96a6614",
+   "handler": "0x40002277c7f0",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "ffc303d1fd7b0aa9fd830291",
+   "mem_stub12": "91e6f9d031c21f9120021fd6"
+  },
+  {
+   "rva": "0x96a6da4",
+   "file_off": "0x96a6da4",
+   "handler": "0x40002277b5d0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff0306d1e88b00fdfd7b12a9",
+   "mem_stub12": "91e6f9b03142179120021fd6"
+  },
+  {
+   "rva": "0x96a72ec",
+   "file_off": "0x96a72ec",
+   "handler": "0x40002277a180",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "e80f19fcfd7b01a9fd430091",
+   "mem_stub12": "71e6f9f03102069120021fd6"
+  },
+  {
+   "rva": "0x96a9ba4",
+   "file_off": "0x96a9ba4",
+   "handler": "0x40002277b6d0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ffc306d1e923156dfd7b16a9",
+   "mem_stub12": "71e6f9d031421b9120021fd6"
+  },
+  {
+   "rva": "0x96aa1f4",
+   "file_off": "0x96aa1f4",
+   "handler": "0x40002277b7d0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ffc303d1e85300fdfd7b0ba9",
+   "mem_stub12": "71e6f9b031421f9120021fd6"
+  },
+  {
+   "rva": "0x96aa8a0",
+   "file_off": "0x96aa8a0",
+   "handler": "0x40002277b8d0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ea0f18fce923016dfd7b02a9",
+   "mem_stub12": "71e6f9b03142239120021fd6"
+  },
+  {
+   "rva": "0x96ab808",
+   "file_off": "0x96ab808",
+   "handler": "0x40002277b9d0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff0306d1e88b00fdfd7b12a9",
+   "mem_stub12": "71e6f9903142279120021fd6"
+  },
+  {
+   "rva": "0x96abd9c",
+   "file_off": "0x96abd9c",
+   "handler": "0x40002277bad0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff8304d1eb2b0a6de9230b6d",
+   "mem_stub12": "71e6f99031422b9120021fd6"
+  },
+  {
+   "rva": "0x96ac320",
+   "file_off": "0x96ac320",
+   "handler": "0x40002277c810",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "fd7bbba9f90b00f9fd030091",
+   "mem_stub12": "71e6f9903142209120021fd6"
+  },
+  {
+   "rva": "0x96ac948",
+   "file_off": "0x96ac948",
+   "handler": "0x40002277bbd0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff0306d1e923116dfd7b12a9",
+   "mem_stub12": "51e6f9f031422f9120021fd6"
+  },
+  {
+   "rva": "0x96acf40",
+   "file_off": "0x96acf40",
+   "handler": "0x40002277bcd0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff4307d1e923166dfd7b17a9",
+   "mem_stub12": "51e6f9f03142339120021fd6"
+  },
+  {
+   "rva": "0x96ad56c",
+   "file_off": "0x96ad56c",
+   "handler": "0x40002277bdd0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff0307d1e923156dfd7b16a9",
+   "mem_stub12": "51e6f9d03142379120021fd6"
+  },
+  {
+   "rva": "0x96adc28",
+   "file_off": "0x96adc28",
+   "handler": "0x40002277bed0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff4307d1eab300fde923176d",
+   "mem_stub12": "51e6f9d031423b9120021fd6"
+  },
+  {
+   "rva": "0x96ae530",
+   "file_off": "0x96ae530",
+   "handler": "0x40002277c830",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "ff4303d1fd7b09a9fd430291",
+   "mem_stub12": "51e6f9d031c2209120021fd6"
+  },
+  {
+   "rva": "0x96aec10",
+   "file_off": "0x96aec10",
+   "handler": "0x40002277c5d0",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ff0303d1fd7b09a9fd430291",
+   "mem_stub12": "51e6f9d03142179120021fd6"
+  },
+  {
+   "rva": "0x96b1118",
+   "file_off": "0x96b1118",
+   "handler": "0x40002277bfd0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "e80f19fcfd7b01a9fd430091",
+   "mem_stub12": "31e6f9d031423f9120021fd6"
+  },
+  {
+   "rva": "0x96b18c4",
+   "file_off": "0x96b18c4",
+   "handler": "0x40002277c0d0",
+   "slots": [
+    "COMMON"
+   ],
+   "disk_prologue12": "ff8305d1e88300fdfdfb10a9",
+   "mem_stub12": "31e6f9f03142039120021fd6"
+  },
+  {
+   "rva": "0x96b1e60",
+   "file_off": "0x96b1e60",
+   "handler": "0x40002277c1d0",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ffc305d1e923106dfd7b11a9",
+   "mem_stub12": "31e6f9f03142079120021fd6"
+  },
+  {
+   "rva": "0x96b2540",
+   "file_off": "0x96b2540",
+   "handler": "0x40002277c2d0",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ff0306d1e923116dfd7b12a9",
+   "mem_stub12": "31e6f9d031420b9120021fd6"
+  },
+  {
+   "rva": "0x96b2a40",
+   "file_off": "0x96b2a40",
+   "handler": "0x40002277c850",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "fd7bbda9f50b00f9fd030091",
+   "mem_stub12": "31e6f9d03142219120021fd6"
+  },
+  {
+   "rva": "0x96b2cb4",
+   "file_off": "0x96b2cb4",
+   "handler": "0x40002277c3d0",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ff8303d1e923096dfd7b0aa9",
+   "mem_stub12": "31e6f9d031420f9120021fd6"
+  },
+  {
+   "rva": "0x96b305c",
+   "file_off": "0x96b305c",
+   "handler": "0x40002277c6d0",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ff0303d1fd7b0aa9fd830291",
+   "mem_stub12": "31e6f9b031421b9120021fd6"
+  },
+  {
+   "rva": "0x96b330c",
+   "file_off": "0x96b330c",
+   "handler": "0x40002277c4d0",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ff8305d1e88300fdfd7b11a9",
+   "mem_stub12": "31e6f9b03142139120021fd6"
+  },
+  {
+   "rva": "0x96b383c",
+   "file_off": "0x96b383c",
+   "handler": "0x40002277c870",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "ff4303d1e84300fdfd7b09a9",
+   "mem_stub12": "31e6f9b031c2219120021fd6"
+  },
+  {
+   "rva": "0x979401c",
+   "file_off": "0x979401c",
+   "handler": "0x40002277df90",
+   "slots": [
+    4
+   ],
+   "disk_prologue12": "ffc305d1e88300fdfd7b11a9",
+   "mem_stub12": "31dff9b031423e9120021fd6"
+  },
+  {
+   "rva": "0x9795cb0",
+   "file_off": "0x9795cb0",
+   "handler": "0x4000227781c0",
+   "slots": [
+    5,
+    6
+   ],
+   "disk_prologue12": "fd7bbba9fc0b00f9fd030091",
+   "mem_stub12": "f1def9f03102079120021fd6"
+  },
+  {
+   "rva": "0x97a6f74",
+   "file_off": "0x97a6f74",
+   "handler": "0x400022777e00",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "ffc307d1fd7b1ba9fdc30691",
+   "mem_stub12": "71def9b03102389120021fd6"
+  },
+  {
+   "rva": "0x97ad684",
+   "file_off": "0x97ad684",
+   "handler": "0x4000227779e0",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "fd7bbea9f30b00f9fd030091",
+   "mem_stub12": "31def9d03182279120021fd6"
+  },
+  {
+   "rva": "0x97ad6f4",
+   "file_off": "0x97ad6f4",
+   "handler": "0x400022777bf0",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "fd7bbea9f30b00f9fd030091",
+   "mem_stub12": "31def9d031c22f9120021fd6"
+  },
+  {
+   "rva": "0x97c7810",
+   "file_off": "0x97c7810",
+   "handler": "0x400022778620",
+   "slots": [
+    5,
+    6
+   ],
+   "disk_prologue12": "ff8302d1fd7b04a9fd030191",
+   "mem_stub12": "71ddf9b03182189120021fd6"
+  },
+  {
+   "rva": "0x97c7ce0",
+   "file_off": "0x97c7ce0",
+   "handler": "0x400022778480",
+   "slots": [
+    5,
+    6
+   ],
+   "disk_prologue12": "ff0303d1fd7b07a9fdc30191",
+   "mem_stub12": "71ddf9b03102129120021fd6"
+  },
+  {
+   "rva": "0x97ee4f8",
+   "file_off": "0x97ee4f8",
+   "handler": "0x400022779340",
+   "slots": [
+    6
+   ],
+   "disk_prologue12": "ff8302d1ea3300fde923076d",
+   "mem_stub12": "31dcf9f031020d9120021fd6"
+  },
+  {
+   "rva": "0x97ee650",
+   "file_off": "0x97ee650",
+   "handler": "0x4000227791f0",
+   "slots": [
+    6
+   ],
+   "disk_prologue12": "fd7bbda9f65701a9fd030091",
+   "mem_stub12": "31dcf9f031c2079120021fd6"
+  },
+  {
+   "rva": "0x97ee758",
+   "file_off": "0x97ee758",
+   "handler": "0x400022779470",
+   "slots": [
+    6
+   ],
+   "disk_prologue12": "ef3bb66ded33016deb2b026d",
+   "mem_stub12": "31dcf9f031c2119120021fd6"
+  },
+  {
+   "rva": "0x980440c",
+   "file_off": "0x980440c",
+   "handler": "0x4000227788f0",
+   "slots": [
+    6
+   ],
+   "disk_prologue12": "e80f1dfcfd7b01a9fd430091",
+   "mem_stub12": "91dbf99031c2239120021fd6"
+  },
+  {
+   "rva": "0x980ff2c",
+   "file_off": "0x980ff2c",
+   "handler": "0x4000227756f0",
+   "slots": [
+    2,
+    6
+   ],
+   "disk_prologue12": "ef3bb66ded33016deb2b026d",
+   "mem_stub12": "11dbf9d031c21b9120021fd6"
+  },
+  {
+   "rva": "0x98128dc",
+   "file_off": "0x98128dc",
+   "handler": "0x400022778a10",
+   "slots": [
+    6
+   ],
+   "disk_prologue12": "ef3bb66ded33016deb2b026d",
+   "mem_stub12": "11dbf9d03142289120021fd6"
+  },
+  {
+   "rva": "0x98197d0",
+   "file_off": "0x98197d0",
+   "handler": "0x400022779090",
+   "slots": [
+    6
+   ],
+   "disk_prologue12": "ffc301d1e81b00fdfdfb03a9",
+   "mem_stub12": "f1daf9903142029120021fd6"
+  },
+  {
+   "rva": "0x9f68150",
+   "file_off": "0x9f68150",
+   "handler": "0x400022776430",
+   "slots": [
+    3
+   ],
+   "disk_prologue12": "fd7bbea9f30b00f9fd030091",
+   "mem_stub12": "51a0f9d031c2109120021fd6"
+  },
+  {
+   "rva": "0x9f69dd8",
+   "file_off": "0x9f69dd8",
+   "handler": "0x400022775320",
+   "slots": [
+    1,
+    2,
+    6
+   ],
+   "disk_prologue12": "08c045391f0d007141000054",
+   "mem_stub12": "51a0f99031820c9120021fd6"
+  },
+  {
+   "rva": "0x9f74d00",
+   "file_off": "0x9f74d00",
+   "handler": "0x4000227751a0",
+   "slots": [
+    1,
+    6
+   ],
+   "disk_prologue12": "ea0f1cfce9a3006dfdfb01a9",
+   "mem_stub12": "f19ff9b03182069120021fd6"
+  },
+  {
+   "rva": "0x9fcb194",
+   "file_off": "0x9fcb194",
+   "handler": "0x400022777650",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "e923bd6dfd7b01a9fd430091",
+   "mem_stub12": "519df9903142199120021fd6"
+  },
+  {
+   "rva": "0xa791854",
+   "file_off": "0xa791854",
+   "handler": "0x400022774680",
+   "slots": [
+    1
+   ],
+   "disk_prologue12": "ea0f1cfce9a3006dfdfb01a9",
+   "mem_stub12": "f15ef9f031021a9120021fd6"
+  },
+  {
+   "rva": "0xbfca434",
+   "file_off": "0xbfca434",
+   "handler": "0x400022777780",
+   "slots": [
+    5
+   ],
+   "disk_prologue12": "e80f1efcfdfb00a9fd230091",
+   "mem_stub12": "519df8b031021e9120021fd6"
+  },
+  {
+   "rva": "0xbfe4984",
+   "file_off": "0xbfe4984",
+   "handler": "0x400022776070",
+   "slots": [
+    3
+   ],
+   "disk_prologue12": "fd7bbca9f70b00f9fd030091",
+   "mem_stub12": "719cf8d031c2019120021fd6"
+  },
+  {
+   "rva": "0xbfe4b18",
+   "file_off": "0xbfe4b18",
+   "handler": "0x4000227767c0",
+   "slots": [
+    3
+   ],
+   "disk_prologue12": "fd7bbda9f65701a9fd030091",
+   "mem_stub12": "719cf8d031021f9120021fd6"
+  },
+  {
+   "rva": "0xbfe5378",
+   "file_off": "0xbfe5378",
+   "handler": "0x4000227768f0",
+   "slots": [
+    3
+   ],
+   "disk_prologue12": "fd7bbea9f44f01a9fd030091",
+   "mem_stub12": "719cf8b031c2239120021fd6"
+  },
+  {
+   "rva": "0xbfe5448",
+   "file_off": "0xbfe5448",
+   "handler": "0x4000227769f0",
+   "slots": [
+    3
+   ],
+   "disk_prologue12": "e923bc6dfd7b01a9fd430091",
+   "mem_stub12": "719cf8b031c2279120021fd6"
+  },
+  {
+   "rva": "0xbfe5550",
+   "file_off": "0xbfe5550",
+   "handler": "0x400022776ca0",
+   "slots": [
+    3
+   ],
+   "disk_prologue12": "fd7bbca9f70b00f9fd030091",
+   "mem_stub12": "719cf8b03182329120021fd6"
+  },
+  {
+   "rva": "0xc2a19ac",
+   "file_off": "0xc2a19ac",
+   "handler": "0x40002277a280",
+   "slots": [
+    1,
+    2
+   ],
+   "disk_prologue12": "fd459e97401340f9400000b4",
+   "mem_stub12": "b186f8b031020a9120021fd6"
+  }
+ ],
+ "hooks_by_slot": {
+  "2": [
+   {
+    "rva": "0x2efac48",
+    "handler": "0x40002277cf30",
+    "disk_prologue12": "fd7bbaa9fc6f01a9fd030091"
+   },
+   {
+    "rva": "0x96a596c",
+    "handler": "0x40002277c7d0",
+    "disk_prologue12": "ff4307d1eca300fdeb2b156d"
+   },
+   {
+    "rva": "0x96a6614",
+    "handler": "0x40002277c7f0",
+    "disk_prologue12": "ffc303d1fd7b0aa9fd830291"
+   },
+   {
+    "rva": "0x96a72ec",
+    "handler": "0x40002277a180",
+    "disk_prologue12": "e80f19fcfd7b01a9fd430091"
+   },
+   {
+    "rva": "0x96ac320",
+    "handler": "0x40002277c810",
+    "disk_prologue12": "fd7bbba9f90b00f9fd030091"
+   },
+   {
+    "rva": "0x96ae530",
+    "handler": "0x40002277c830",
+    "disk_prologue12": "ff4303d1fd7b09a9fd430291"
+   },
+   {
+    "rva": "0x96b2a40",
+    "handler": "0x40002277c850",
+    "disk_prologue12": "fd7bbda9f50b00f9fd030091"
+   },
+   {
+    "rva": "0x96b383c",
+    "handler": "0x40002277c870",
+    "disk_prologue12": "ff4303d1e84300fdfd7b09a9"
+   },
+   {
+    "rva": "0x980ff2c",
+    "handler": "0x4000227756f0",
+    "disk_prologue12": "ef3bb66ded33016deb2b026d"
+   },
+   {
+    "rva": "0x9f69dd8",
+    "handler": "0x400022775320",
+    "disk_prologue12": "08c045391f0d007141000054"
+   },
+   {
+    "rva": "0xc2a19ac",
+    "handler": "0x40002277a280",
+    "disk_prologue12": "fd459e97401340f9400000b4"
+   }
+  ],
+  "3": [
+   {
+    "rva": "0x55ef104",
+    "handler": "0x400022776fe0",
+    "disk_prologue12": "e80f1efcfdfb00a9fd230091"
+   },
+   {
+    "rva": "0x9f68150",
+    "handler": "0x400022776430",
+    "disk_prologue12": "fd7bbea9f30b00f9fd030091"
+   },
+   {
+    "rva": "0xbfe4984",
+    "handler": "0x400022776070",
+    "disk_prologue12": "fd7bbca9f70b00f9fd030091"
+   },
+   {
+    "rva": "0xbfe4b18",
+    "handler": "0x4000227767c0",
+    "disk_prologue12": "fd7bbda9f65701a9fd030091"
+   },
+   {
+    "rva": "0xbfe5378",
+    "handler": "0x4000227768f0",
+    "disk_prologue12": "fd7bbea9f44f01a9fd030091"
+   },
+   {
+    "rva": "0xbfe5448",
+    "handler": "0x4000227769f0",
+    "disk_prologue12": "e923bc6dfd7b01a9fd430091"
+   },
+   {
+    "rva": "0xbfe5550",
+    "handler": "0x400022776ca0",
+    "disk_prologue12": "fd7bbca9f70b00f9fd030091"
+   }
+  ],
+  "5": [
+   {
+    "rva": "0x55ef350",
+    "handler": "0x400022777380",
+    "disk_prologue12": "fd7bbea9f30b00f9fd030091"
+   },
+   {
+    "rva": "0x55ef4a0",
+    "handler": "0x400022777470",
+    "disk_prologue12": "fd7bbea9f30b00f9fd030091"
+   },
+   {
+    "rva": "0x56505c0",
+    "handler": "0x400022777560",
+    "disk_prologue12": "ec0f19fcebab006de9a3016d"
+   },
+   {
+    "rva": "0x56516fc",
+    "handler": "0x4000227778b0",
+    "disk_prologue12": "fd7bbea9f30b00f9fd030091"
+   },
+   {
+    "rva": "0x68983c4",
+    "handler": "0x4000227787c0",
+    "disk_prologue12": "ffc301d1fd7b02a9fd830091"
+   },
+   {
+    "rva": "0x9795cb0",
+    "handler": "0x4000227781c0",
+    "disk_prologue12": "fd7bbba9fc0b00f9fd030091"
+   },
+   {
+    "rva": "0x97a6f74",
+    "handler": "0x400022777e00",
+    "disk_prologue12": "ffc307d1fd7b1ba9fdc30691"
+   },
+   {
+    "rva": "0x97ad684",
+    "handler": "0x4000227779e0",
+    "disk_prologue12": "fd7bbea9f30b00f9fd030091"
+   },
+   {
+    "rva": "0x97ad6f4",
+    "handler": "0x400022777bf0",
+    "disk_prologue12": "fd7bbea9f30b00f9fd030091"
+   },
+   {
+    "rva": "0x97c7810",
+    "handler": "0x400022778620",
+    "disk_prologue12": "ff8302d1fd7b04a9fd030191"
+   },
+   {
+    "rva": "0x97c7ce0",
+    "handler": "0x400022778480",
+    "disk_prologue12": "ff0303d1fd7b07a9fdc30191"
+   },
+   {
+    "rva": "0x9fcb194",
+    "handler": "0x400022777650",
+    "disk_prologue12": "e923bd6dfd7b01a9fd430091"
+   },
+   {
+    "rva": "0xbfca434",
+    "handler": "0x400022777780",
+    "disk_prologue12": "e80f1efcfdfb00a9fd230091"
+   }
+  ],
+  "6": [
+   {
+    "rva": "0x68983c4",
+    "handler": "0x4000227787c0",
+    "disk_prologue12": "ffc301d1fd7b02a9fd830091"
+   },
+   {
+    "rva": "0x9690684",
+    "handler": "0x4000227750a0",
+    "disk_prologue12": "ff0301d1fd7b01a9fd430091"
+   },
+   {
+    "rva": "0x9795cb0",
+    "handler": "0x4000227781c0",
+    "disk_prologue12": "fd7bbba9fc0b00f9fd030091"
+   },
+   {
+    "rva": "0x97c7810",
+    "handler": "0x400022778620",
+    "disk_prologue12": "ff8302d1fd7b04a9fd030191"
+   },
+   {
+    "rva": "0x97c7ce0",
+    "handler": "0x400022778480",
+    "disk_prologue12": "ff0303d1fd7b07a9fdc30191"
+   },
+   {
+    "rva": "0x97ee4f8",
+    "handler": "0x400022779340",
+    "disk_prologue12": "ff8302d1ea3300fde923076d"
+   },
+   {
+    "rva": "0x97ee650",
+    "handler": "0x4000227791f0",
+    "disk_prologue12": "fd7bbda9f65701a9fd030091"
+   },
+   {
+    "rva": "0x97ee758",
+    "handler": "0x400022779470",
+    "disk_prologue12": "ef3bb66ded33016deb2b026d"
+   },
+   {
+    "rva": "0x980440c",
+    "handler": "0x4000227788f0",
+    "disk_prologue12": "e80f1dfcfd7b01a9fd430091"
+   },
+   {
+    "rva": "0x980ff2c",
+    "handler": "0x4000227756f0",
+    "disk_prologue12": "ef3bb66ded33016deb2b026d"
+   },
+   {
+    "rva": "0x98128dc",
+    "handler": "0x400022778a10",
+    "disk_prologue12": "ef3bb66ded33016deb2b026d"
+   },
+   {
+    "rva": "0x98197d0",
+    "handler": "0x400022779090",
+    "disk_prologue12": "ffc301d1e81b00fdfdfb03a9"
+   },
+   {
+    "rva": "0x9f69dd8",
+    "handler": "0x400022775320",
+    "disk_prologue12": "08c045391f0d007141000054"
+   },
+   {
+    "rva": "0x9f74d00",
+    "handler": "0x4000227751a0",
+    "disk_prologue12": "ea0f1cfce9a3006dfdfb01a9"
+   }
+  ],
+  "1": [
+   {
+    "rva": "0x6916a40",
+    "handler": "0x40002277a410",
+    "disk_prologue12": "fd7bbda9f50b00f9fd030091"
+   },
+   {
+    "rva": "0x9690684",
+    "handler": "0x4000227750a0",
+    "disk_prologue12": "ff0301d1fd7b01a9fd430091"
+   },
+   {
+    "rva": "0x9699010",
+    "handler": "0x400022774200",
+    "disk_prologue12": "ff4301d1e80b00fdfd7b02a9"
+   },
+   {
+    "rva": "0x96a26fc",
+    "handler": "0x400022774460",
+    "disk_prologue12": "e923bd6dfd7b01a9fd430091"
+   },
+   {
+    "rva": "0x96a2814",
+    "handler": "0x4000227749a0",
+    "disk_prologue12": "e80f1dfcfd7b01a9fd430091"
+   },
+   {
+    "rva": "0x96a596c",
+    "handler": "0x40002277c7d0",
+    "disk_prologue12": "ff4307d1eca300fdeb2b156d"
+   },
+   {
+    "rva": "0x96a6614",
+    "handler": "0x40002277c7f0",
+    "disk_prologue12": "ffc303d1fd7b0aa9fd830291"
+   },
+   {
+    "rva": "0x96a72ec",
+    "handler": "0x40002277a180",
+    "disk_prologue12": "e80f19fcfd7b01a9fd430091"
+   },
+   {
+    "rva": "0x96ac320",
+    "handler": "0x40002277c810",
+    "disk_prologue12": "fd7bbba9f90b00f9fd030091"
+   },
+   {
+    "rva": "0x96ae530",
+    "handler": "0x40002277c830",
+    "disk_prologue12": "ff4303d1fd7b09a9fd430291"
+   },
+   {
+    "rva": "0x96aec10",
+    "handler": "0x40002277c5d0",
+    "disk_prologue12": "ff0303d1fd7b09a9fd430291"
+   },
+   {
+    "rva": "0x96b1e60",
+    "handler": "0x40002277c1d0",
+    "disk_prologue12": "ffc305d1e923106dfd7b11a9"
+   },
+   {
+    "rva": "0x96b2540",
+    "handler": "0x40002277c2d0",
+    "disk_prologue12": "ff0306d1e923116dfd7b12a9"
+   },
+   {
+    "rva": "0x96b2a40",
+    "handler": "0x40002277c850",
+    "disk_prologue12": "fd7bbda9f50b00f9fd030091"
+   },
+   {
+    "rva": "0x96b2cb4",
+    "handler": "0x40002277c3d0",
+    "disk_prologue12": "ff8303d1e923096dfd7b0aa9"
+   },
+   {
+    "rva": "0x96b305c",
+    "handler": "0x40002277c6d0",
+    "disk_prologue12": "ff0303d1fd7b0aa9fd830291"
+   },
+   {
+    "rva": "0x96b330c",
+    "handler": "0x40002277c4d0",
+    "disk_prologue12": "ff8305d1e88300fdfd7b11a9"
+   },
+   {
+    "rva": "0x96b383c",
+    "handler": "0x40002277c870",
+    "disk_prologue12": "ff4303d1e84300fdfd7b09a9"
+   },
+   {
+    "rva": "0x9f69dd8",
+    "handler": "0x400022775320",
+    "disk_prologue12": "08c045391f0d007141000054"
+   },
+   {
+    "rva": "0x9f74d00",
+    "handler": "0x4000227751a0",
+    "disk_prologue12": "ea0f1cfce9a3006dfdfb01a9"
+   },
+   {
+    "rva": "0xa791854",
+    "handler": "0x400022774680",
+    "disk_prologue12": "ea0f1cfce9a3006dfdfb01a9"
+   },
+   {
+    "rva": "0xc2a19ac",
+    "handler": "0x40002277a280",
+    "disk_prologue12": "fd459e97401340f9400000b4"
+   }
+  ],
+  "COMMON": [
+   {
+    "rva": "0x96a6da4",
+    "handler": "0x40002277b5d0",
+    "disk_prologue12": "ff0306d1e88b00fdfd7b12a9"
+   },
+   {
+    "rva": "0x96a9ba4",
+    "handler": "0x40002277b6d0",
+    "disk_prologue12": "ffc306d1e923156dfd7b16a9"
+   },
+   {
+    "rva": "0x96aa1f4",
+    "handler": "0x40002277b7d0",
+    "disk_prologue12": "ffc303d1e85300fdfd7b0ba9"
+   },
+   {
+    "rva": "0x96aa8a0",
+    "handler": "0x40002277b8d0",
+    "disk_prologue12": "ea0f18fce923016dfd7b02a9"
+   },
+   {
+    "rva": "0x96ab808",
+    "handler": "0x40002277b9d0",
+    "disk_prologue12": "ff0306d1e88b00fdfd7b12a9"
+   },
+   {
+    "rva": "0x96abd9c",
+    "handler": "0x40002277bad0",
+    "disk_prologue12": "ff8304d1eb2b0a6de9230b6d"
+   },
+   {
+    "rva": "0x96ac948",
+    "handler": "0x40002277bbd0",
+    "disk_prologue12": "ff0306d1e923116dfd7b12a9"
+   },
+   {
+    "rva": "0x96acf40",
+    "handler": "0x40002277bcd0",
+    "disk_prologue12": "ff4307d1e923166dfd7b17a9"
+   },
+   {
+    "rva": "0x96ad56c",
+    "handler": "0x40002277bdd0",
+    "disk_prologue12": "ff0307d1e923156dfd7b16a9"
+   },
+   {
+    "rva": "0x96adc28",
+    "handler": "0x40002277bed0",
+    "disk_prologue12": "ff4307d1eab300fde923176d"
+   },
+   {
+    "rva": "0x96b1118",
+    "handler": "0x40002277bfd0",
+    "disk_prologue12": "e80f19fcfd7b01a9fd430091"
+   },
+   {
+    "rva": "0x96b18c4",
+    "handler": "0x40002277c0d0",
+    "disk_prologue12": "ff8305d1e88300fdfdfb10a9"
+   }
+  ],
+  "4": [
+   {
+    "rva": "0x979401c",
+    "handler": "0x40002277df90",
+    "disk_prologue12": "ffc305d1e88300fdfd7b11a9"
+   }
+  ]
+ },
+ "counts": {
+  "2": 11,
+  "3": 7,
+  "5": 13,
+  "6": 14,
+  "1": 22,
+  "COMMON": 12,
+  "4": 1
+ }
+}
