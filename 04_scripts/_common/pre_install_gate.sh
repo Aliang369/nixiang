@@ -582,11 +582,24 @@ if [ -n "$apk_file" ] && [ "${TAP_MODE_CHECK:-1}" = "1" ]; then
       TAP_RC=0
       # Windows 控制台默认 GBK：本段 python 会打印 ⇒/✓ 等非 GBK 字符，必须强制 UTF-8 输出
       PYTHONUTF8=1 PYTHONIOENCODING=utf-8 "$PY_G" - "$apk_file" "${base_apk:-}" "$TAP_PKG" <<'PY' || TAP_RC=$?
-import hashlib, sys, zipfile
+import hashlib, struct, sys, zipfile, zlib
 
 apk = sys.argv[1]
 base = sys.argv[2] if len(sys.argv) > 2 else ""
 pkg = sys.argv[3] if len(sys.argv) > 3 else ""
+
+
+def raw_read(path, info):
+    """读 dex 压缩流（ACE 零条目形态：内容等长覆盖、ZIP CRC 保留官方旧值，zipfile.read 会报 Bad CRC）。"""
+    with open(path, 'rb') as f:
+        f.seek(info.header_offset)
+        h = f.read(30)
+        nl, el = struct.unpack_from('<HH', h, 26)
+        f.seek(info.header_offset + 30 + nl + el)
+        comp = f.read(info.compress_size)
+    if info.compress_type == 0:
+        return comp
+    return zlib.decompress(comp, -15)
 
 # 强信号＝TapTap 登录/验签链路（斜杠形式；框架里全是点号常量 "com.taptap.sdk.…"，不污染）
 CHAIN = [
@@ -605,7 +618,7 @@ def dexes(z):
 
 with zipfile.ZipFile(apk) as z:
     targets = dexes(z)
-    tgt = {n: z.read(n) for n in targets}
+    tgt = {n: raw_read(apk, z.getinfo(n)) for n in targets}
 
 chain = {}
 for n in targets:
@@ -639,7 +652,7 @@ if not base:
     sys.exit(3)
 
 with zipfile.ZipFile(base) as zb:
-    bdex = {n: zb.read(n) for n in dexes(zb)}
+    bdex = {n: raw_read(base, zb.getinfo(n)) for n in dexes(zb)}
 
 changed, same, missing = [], [], []
 for n in sorted(chain):

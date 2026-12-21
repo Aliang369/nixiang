@@ -2,11 +2,22 @@ package com.starry.menu.host.guard;
 
 /** Native Guard 薄封装：核心清单/握手/请求签名/12 层缓存加解密/响应解密。 */
 public final class GuardNative {
+    private static boolean sLoaded;
     static {
-        System.loadLibrary("starryguard");
+        try {
+            System.loadLibrary("starryguard");
+            sLoaded = true;
+        } catch (Throwable ignored) { }
     }
 
     private GuardNative() { }
+
+    /** ACE 布局包没有顶层 lib/ 条目：由引导层解出 guard.so 到 code_cache 后按绝对路径加载。 */
+    public static synchronized void loadFrom(String path) {
+        if (sLoaded || path == null || path.isEmpty()) return;
+        System.load(path);
+        sLoaded = true;
+    }
 
     public static native String nativeCoreBuildId();
     public static native String nativeCoreVersion();

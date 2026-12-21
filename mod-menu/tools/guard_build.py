@@ -471,11 +471,19 @@ def parse_container(blob: bytes) -> dict:
 
 
 def run_apksigner(apksigner: str, apk: str) -> str:
+    min_sdk = '21'
+    try:
+        with zipfile.ZipFile(apk) as _z:
+            _names = _z.namelist()
+        if not any(n.startswith('META-INF/') and n.upper().endswith(('.SF', '.RSA', '.DSA', '.EC')) for n in _names):
+            min_sdk = '24'
+    except Exception:
+        pass
     if os.name == 'nt' and apksigner.lower().endswith('.bat'):
-        cmd = '"%s" verify --min-sdk-version 21 --verbose --print-certs "%s"' % (apksigner, apk)
+        cmd = '"%s" verify --min-sdk-version %s --verbose --print-certs "%s"' % (apksigner, min_sdk, apk)
         r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     else:
-        r = subprocess.run([apksigner, 'verify', '--min-sdk-version', '21', '--verbose', '--print-certs', apk],
+        r = subprocess.run([apksigner, 'verify', '--min-sdk-version', min_sdk, '--verbose', '--print-certs', apk],
                            capture_output=True, text=True)
     out = (r.stdout or '') + (r.stderr or '')
     if r.returncode != 0 or 'Verifies' not in out or 'Verified using v2 scheme (APK Signature Scheme v2): true' not in out \
@@ -492,12 +500,24 @@ def verify(args) -> dict:
     if not cargo:
         raise SystemExit('XGYX signing block pair missing')
     container = parse_container(cargo)
+    entries = container['entries']
     with zipfile.ZipFile(args.apk) as z:
         names = set(z.namelist())
-        if 'assets/starry_guard_pin.json' not in names:
-            raise SystemExit('assets/starry_guard_pin.json missing from APK (unsigned/unpinned build?)')
-        pin = json.loads(z.read('assets/starry_guard_pin.json').decode('utf-8'))
-        top_guard = z.read('lib/arm64-v8a/libstarryguard.so')
+        pin_bytes = entries.get('starry_guard_pin.json')
+        if pin_bytes is None:
+            if 'assets/starry_guard_pin.json' not in names:
+                raise SystemExit('assets/starry_guard_pin.json missing from APK (unsigned/unpinned build?)')
+            pin_bytes = z.read('assets/starry_guard_pin.json')
+        pin = json.loads(pin_bytes.decode('utf-8'))
+        top_guard = z.read('lib/arm64-v8a/libstarryguard.so') if 'lib/arm64-v8a/libstarryguard.so' in names else None
+    menu_bytes = entries.get('menu.apk')
+    if menu_bytes is None:
+        raise SystemExit('XGYX menu.apk missing')
+    with zipfile.ZipFile(io.BytesIO(menu_bytes)) as mz:
+        inner_guard = mz.read('lib/arm64-v8a/libstarryguard.so')
+    if top_guard is not None and inner_guard != top_guard:
+        raise SystemExit('menu.apk inner libstarryguard.so != top-level guard.so')
+    guard_bytes = top_guard if top_guard is not None else inner_guard
     if pin.get('schema') != 2:
         raise SystemExit('pin schema != 2')
     if args.game_id and pin.get('game_id') != args.game_id:
@@ -523,14 +543,10 @@ def verify(args) -> dict:
         raise SystemExit('pin/manifest identity mismatch')
     if args.game_id and args.game_id not in (manifest.get('games') or []):
         raise SystemExit('game_id not in manifest games')
-    if sha256_bytes(top_guard) != manifest.get('guard_hash'):
-        raise SystemExit('top-level libstarryguard.so sha256 != manifest guard_hash')
-    if (core_id or '').encode() not in top_guard or (manifest.get('watermark') or '').encode() not in top_guard:
+    if sha256_bytes(guard_bytes) != manifest.get('guard_hash'):
+        raise SystemExit('libstarryguard.so sha256 != manifest guard_hash')
+    if (core_id or '').encode() not in guard_bytes or (manifest.get('watermark') or '').encode() not in guard_bytes:
         raise SystemExit('guard.so embedding core_build_id/watermark mismatch')
-    entries = container['entries']
-    menu_bytes = entries.get('menu.apk')
-    if menu_bytes is None:
-        raise SystemExit('XGYX menu.apk missing')
     if sha256_bytes(menu_bytes) != manifest.get('template_hash'):
         raise SystemExit('menu.apk sha256 != manifest template_hash')
     hook_meta = (manifest.get('artifacts') or {}).get('hook') or {}
@@ -541,12 +557,8 @@ def verify(args) -> dict:
     if sha256_bytes(hook_bytes) != manifest.get('hook_hash') or len(hook_bytes) != hook_meta.get('size'):
         raise SystemExit('hook sha256/size != manifest')
     guard_meta = (manifest.get('artifacts') or {}).get('guard.so') or {}
-    if len(top_guard) != guard_meta.get('size') or sha256_bytes(top_guard) != guard_meta.get('sha256'):
+    if len(guard_bytes) != guard_meta.get('size') or sha256_bytes(guard_bytes) != guard_meta.get('sha256'):
         raise SystemExit('guard.so size mismatch with manifest artifacts')
-    with zipfile.ZipFile(io.BytesIO(menu_bytes)) as mz:
-        inner_guard = mz.read('lib/arm64-v8a/libstarryguard.so')
-    if inner_guard != top_guard:
-        raise SystemExit('menu.apk inner libstarryguard.so != top-level guard.so')
     if args.apksigner:
         out = run_apksigner(args.apksigner, args.apk)
         signer_cert = ''

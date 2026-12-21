@@ -76,7 +76,9 @@ public final class GuardBoot {
         Container c = parseContainer(block);
         if (!cfg.gameId.equals(c.gameId)) throw new IllegalStateException("container game id mismatch");
 
-        JSONObject pin = new JSONObject(new String(readAsset(app, PIN_ASSET), StandardCharsets.UTF_8));
+        byte[] pinRaw = c.entries.get(PIN_ASSET);
+        if (pinRaw == null) pinRaw = readAsset(app, PIN_ASSET);
+        JSONObject pin = new JSONObject(new String(pinRaw, StandardCharsets.UTF_8));
         if (pin.optInt("schema", 0) != 2) throw new IllegalStateException("pin schema invalid");
         if (!cfg.gameId.equals(pin.optString("game_id", ""))) throw new IllegalStateException("pin game_id mismatch");
         if (!app.getPackageName().equals(pin.optString("package", ""))) throw new IllegalStateException("pin package mismatch");
@@ -104,9 +106,10 @@ public final class GuardBoot {
         byte[] meta = c.entries.get(cfg.metaEntryName);
         if (menu == null || hook == null) throw new IllegalStateException("payload entries missing");
         byte[] topGuard = readApkEntry(apkPath, "lib/arm64-v8a/libstarryguard.so");
-        if (topGuard == null) throw new IllegalStateException("top-level guard.so missing");
         byte[] innerGuard = readZipEntryBytes(menu, "lib/arm64-v8a/libstarryguard.so");
-        if (innerGuard == null || !MessageDigest.isEqual(innerGuard, topGuard)) throw new IllegalStateException("inner guard.so mismatch");
+        if (innerGuard == null) throw new IllegalStateException("inner guard.so missing");
+        if (topGuard != null && !MessageDigest.isEqual(innerGuard, topGuard)) throw new IllegalStateException("inner guard.so mismatch");
+        byte[] guardBytes = topGuard != null ? topGuard : innerGuard;
         byte[] hostCert = hostCertSha256(app);
         String hostCertHex = toHex(hostCert);
         JSONArray certs = m.optJSONArray("host_certs");
@@ -114,7 +117,7 @@ public final class GuardBoot {
         if (certs != null) for (int i = 0; i < certs.length(); i++) if (hostCertHex.equalsIgnoreCase(certs.optString(i, ""))) certOk = true;
         if (!certOk) throw new IllegalStateException("host_cert_mismatch");
         if (!toHex(sha256(menu)).equals(m.optString("template_hash", ""))) throw new IllegalStateException("menu.apk hash mismatch");
-        if (!toHex(sha256(topGuard)).equals(m.optString("guard_hash", ""))) throw new IllegalStateException("guard.so hash mismatch");
+        if (!toHex(sha256(guardBytes)).equals(m.optString("guard_hash", ""))) throw new IllegalStateException("guard.so hash mismatch");
         if (!toHex(sha256(hook)).equals(m.optString("hook_hash", ""))) throw new IllegalStateException("hook hash mismatch");
         JSONObject artifacts = m.optJSONObject("artifacts");
         if (artifacts != null) {
