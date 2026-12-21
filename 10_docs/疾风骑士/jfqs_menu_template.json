@@ -2,22 +2,106 @@
   "template_id": "jfqs",
   "name": "疾风骑士",
   "package": "com.emay.wxsy.topon",
-  "source": "Games/JfqsEntry.cpp kJfqs_Features + Games/JfqsMod.h JfqsFeat @ 60.0.1",
+  "game_id": "jfqs",
+  "source": "mod-menu/mod-menu-games/jfqs/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 70.0.4",
   "features": [
-    {"feat_num": 1, "name": "伤害倍率"},
-    {"feat_num": 2, "name": "超级无敌"},
-    {"feat_num": 3, "name": "无限货币"},
-    {"feat_num": 4, "name": "移动速度"},
-    {"feat_num": 5, "name": "技能无限"},
-    {"feat_num": 6, "name": "无限跳跃"},
-    {"feat_num": 7, "name": "免广告"},
-    {"feat_num": 9, "name": "解锁全角色"},
-    {"feat_num": 10, "name": "解锁全皮肤"},
-    {"feat_num": 11, "name": "解锁全武器"},
-    {"feat_num": 12, "name": "解锁全宠物"},
-    {"feat_num": 13, "name": "解锁全神器"},
-    {"feat_num": 14, "name": "解锁全部技能"},
-    {"feat_num": 15, "name": "解锁协同"},
-    {"feat_num": 16, "name": "百分百改造成功"}
+    {
+      "key": "combat.damageMultiplier",
+      "name": "伤害倍率",
+      "type": "SLIDER",
+      "range": [
+        1,
+        100
+      ],
+      "default": 1
+    },
+    {
+      "key": "combat.invincible",
+      "name": "超级无敌",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "economy.infiniteCurrency",
+      "name": "无限货币",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "movement.speed",
+      "name": "移动速度",
+      "type": "SLIDER",
+      "range": [
+        1,
+        20
+      ],
+      "default": 1
+    },
+    {
+      "key": "skills.infinite",
+      "name": "技能无限",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "movement.infiniteJump",
+      "name": "无限跳跃",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "ads.noAds",
+      "name": "免广告",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "unlock.characters",
+      "name": "解锁全角色",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "unlock.skins",
+      "name": "解锁全皮肤",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "unlock.weapons",
+      "name": "解锁全武器",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "unlock.pets",
+      "name": "解锁全宠物",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "unlock.artifacts",
+      "name": "解锁全神器",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "unlock.skills",
+      "name": "解锁全部技能",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "unlock.synergies",
+      "name": "解锁协同",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "enhance.alwaysSuccess",
+      "name": "百分百改造成功",
+      "type": "TOGGLE",
+      "default": false
+    }
   ]
 }

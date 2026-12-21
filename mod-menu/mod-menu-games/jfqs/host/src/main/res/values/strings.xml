@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jfqs_app_name">疾风骑士</string>
+    <string name="jfqs_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="jfqs_catalog_version">v70.0.4 · 星光版</string>
+    <string name="jfqs_section_combat">战斗与成长</string>
+    <string name="jfqs_section_unlock">资源与解锁</string>
+    <string name="jfqs_damage_label">伤害倍率</string>
+    <string name="jfqs_damage_desc">普通攻击伤害倍率（1–100，1 为关闭）</string>
+    <string name="jfqs_invincible_label">超级无敌</string>
+    <string name="jfqs_invincible_desc">免疫受到的伤害</string>
+    <string name="jfqs_money_label">无限货币</string>
+    <string name="jfqs_money_desc">各类货币读取为充足数量，并免除局内金币消费</string>
+    <string name="jfqs_move_label">移动速度</string>
+    <string name="jfqs_move_desc">移动速度倍率（1–20，1 为关闭）</string>
+    <string name="jfqs_skill_label">技能无限</string>
+    <string name="jfqs_skill_desc">解除技能与武器技能冷却限制</string>
+    <string name="jfqs_jump_label">无限跳跃</string>
+    <string name="jfqs_jump_desc">提高额外跳跃次数上限，不强制自动起跳</string>
+    <string name="jfqs_noad_label">免广告</string>
+    <string name="jfqs_noad_desc">跳过广告展示并按正常流程发放奖励</string>
+    <string name="jfqs_char_label">解锁全角色</string>
+    <string name="jfqs_char_desc">解锁角色并写入存档</string>
+    <string name="jfqs_skin_label">解锁全皮肤</string>
+    <string name="jfqs_skin_desc">解锁角色与大厅皮肤并写入存档</string>
+    <string name="jfqs_weapon_label">解锁全武器</string>
+    <string name="jfqs_weapon_desc">解锁角色武器并写入存档</string>
+    <string name="jfqs_pet_label">解锁全宠物</string>
+    <string name="jfqs_pet_desc">解锁宠物并写入存档</string>
+    <string name="jfqs_artifact_label">解锁全神器</string>
+    <string name="jfqs_artifact_desc">神器拥有与获取判定恒为可用</string>
+    <string name="jfqs_unlockskill_label">解锁全部技能</string>
+    <string name="jfqs_unlockskill_desc">技能解锁判定恒为可用</string>
+    <string name="jfqs_synergy_label">解锁协同</string>
+    <string name="jfqs_synergy_desc">协同拥有与获取判定恒为可用</string>
+    <string name="jfqs_enhance_label">百分百改造成功</string>
+    <string name="jfqs_enhance_desc">改造成功率恒为 100%</string>
+</resources>

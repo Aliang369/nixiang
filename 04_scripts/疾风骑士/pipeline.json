@@ -1,0 +1,326 @@
+{
+  "game": "疾风骑士",
+  "version": "70.0.4 / vc118 / com.emay.wxsy.topon（TapTap）",
+  "notes": "2026-12-21 已交付：雷电 emulator-5554 实拉 TapTap 官方原版；新 mod-menu 独占私有工程 jfqs；15 项功能人工验收通过，TapTap 登录正常；最终 C 包 Guard v2 已登记，机器门禁全过，临时分析与构建缓存已清理。",
+  "params": {
+    "game_id": "jfqs",
+    "package": "com.emay.wxsy.topon",
+    "serial": "emulator-5554",
+    "version": "70.0.4",
+    "version_code": 118,
+    "channel": "TapTap",
+    "base_apk": "02_apks/疾风骑士/疾风骑士_70.0.4_official.apk",
+    "base_size": 783606651,
+    "base_md5": "433b0af30848436315618c316e554fc3",
+    "base_sha256": "26c80e1d8fd584afbc78e9d186125a305ece588bc89a659d53ef1f2678a1af17",
+    "official_signer_sha256": "80fadb3241d3084163079a7e988cb4ec4155fae099ca38cea9f53d0f26d0e42e",
+    "official_cert_md5": "e28a5f390ab1a7590a032f05b3fde72a",
+    "release_apk": "08_output/疾风骑士/疾风骑士_70.0.4_xgyx-releaseSigned.apk",
+    "release_apk_size": 784777706,
+    "release_apk_md5": "dd7e5dfc8d77cd14a86cabb5a4ce3050",
+    "release_apk_sha256": "9fdea670d9ebf9cf2bb05f70788904183cb9346a3e3b0aad2c0dc6487060d59b",
+    "core_build_id": "gcb_20261221091248_e971c7c0",
+    "watermark": "wm_20261221091248_20f9e8",
+    "params_variant": 3916548032,
+    "layer_order": [
+      0,
+      1,
+      10,
+      9,
+      6,
+      11,
+      5,
+      4,
+      2,
+      3,
+      8,
+      7
+    ],
+    "template_hash": "97b7eaeb59d76b8913345fa99d9b5b163a799f95ef72238450a3c25167d57750",
+    "hook_hash": "f381fc99ad485c3b201eeacd7391229db8d00ff5449534ecf0ac844c66f798bc",
+    "guard_hash": "bb2cb5b4ae1e6a4ff6d8d0a75de53e7c87fbdb1173d9ac9b3c8026c1484c03f3",
+    "guard_registered": true,
+    "user_manual_acceptance": "all_features_and_taptap_login_ok_2026-12-21"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "雷电实例只读识别（root + 当前安装官方原版）",
+      "requires": [],
+      "command": "bash 04_scripts/疾风骑士/device_ready_jfqs.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/疾风骑士/.device_serial"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 16:36:37",
+      "artifacts": {
+        "E:/nixiang/04_scripts/疾风骑士/.device_serial": {
+          "md5": "3e4571c14722b029184fcec22c987b65"
+        }
+      }
+    },
+    {
+      "id": "fetch_official",
+      "name": "只读拉取当前安装官方原版到 02_apks/疾风骑士 并记录身份",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/疾风骑士/fetch_official_jfqs.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/疾风骑士/official_apk.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/疾风骑士/疾风骑士_70.0.4_official.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 16:38:09",
+      "artifacts": {
+        "E:/nixiang/04_scripts/疾风骑士/official_apk.json": {
+          "md5": "eee418312fed96669b949d86faa7d84b"
+        },
+        "E:/nixiang/02_apks/疾风骑士/疾风骑士_70.0.4_official.apk": {
+          "md5": "433b0af30848436315618c316e554fc3"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/疾风骑士/.device_serial": "3e4571c14722b029184fcec22c987b65"
+      }
+    },
+    {
+      "id": "extract_inputs",
+      "name": "只读提取新版 arm64 libil2cpp.so/global-metadata.dat/Manifest 到临时分析目录并记录指纹",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash 04_scripts/疾风骑士/extract_inputs_jfqs.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/jfqs_analysis/lib/arm64-v8a/libil2cpp.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/jfqs_analysis/assets/bin/Data/Managed/Metadata/global-metadata.dat"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 16:38:13",
+      "inputs": {
+        "E:/nixiang/04_scripts/疾风骑士/official_apk.json": "eee418312fed96669b949d86faa7d84b",
+        "E:/nixiang/02_apks/疾风骑士/疾风骑士_70.0.4_official.apk": "433b0af30848436315618c316e554fc3"
+      },
+      "cleaned": {
+        "2026-12-21": [
+          "13_scratch\\jfqs_analysis\\assets\\bin\\Data\\Managed\\Metadata\\global-metadata.dat",
+          "13_scratch\\jfqs_analysis\\lib\\arm64-v8a\\libil2cpp.so"
+        ]
+      },
+      "note": "2026-12-21 收尾清理: E:/nixiang/13_scratch/jfqs_analysis/lib/arm64-v8a/libil2cpp.so; 原 md5=67901cf6381c7949817020f075870e38\n2026-12-21 收尾清理: E:/nixiang/13_scratch/jfqs_analysis/assets/bin/Data/Managed/Metadata/global-metadata.dat; 原 md5=86d4d86cc135197c22c3ee6961b82af8"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes15.dex：JfqsInitProvider/PayloadLoader/Hooks/ResourceContext + 共享 GuardBoot）",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jfqs/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/bootstrap/classes15.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 16:55:00",
+      "inputs": {
+        "E:/nixiang/04_scripts/疾风骑士/official_apk.json": "eee418312fed96669b949d86faa7d84b",
+        "E:/nixiang/02_apks/疾风骑士/疾风骑士_70.0.4_official.apk": "433b0af30848436315618c316e554fc3"
+      },
+      "cleaned": {
+        "2026-12-21": [
+          "mod-menu\\mod-menu-games\\jfqs\\build\\bootstrap\\classes15.dex"
+        ]
+      },
+      "note": "2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/bootstrap/classes15.dex; 原 md5=abe49f357b0e255d42e13468ce6bc658"
+    },
+    {
+      "id": "prepare_dex",
+      "name": "静态 TapTap 改包：classes13 TapSignKit 官方证书回灌 + classes14 ClientLoginUtils 强制 Web 路由",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jfqs/scripts/prepare_dex_jfqs.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/patched/classes13.dex"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/patched/classes14.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 16:55:21",
+      "inputs": {
+        "E:/nixiang/04_scripts/疾风骑士/official_apk.json": "eee418312fed96669b949d86faa7d84b",
+        "E:/nixiang/02_apks/疾风骑士/疾风骑士_70.0.4_official.apk": "433b0af30848436315618c316e554fc3"
+      },
+      "cleaned": {
+        "2026-12-21": [
+          "mod-menu\\mod-menu-games\\jfqs\\build\\patched\\classes13.dex",
+          "mod-menu\\mod-menu-games\\jfqs\\build\\patched\\classes14.dex"
+        ]
+      },
+      "note": "2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/patched/classes13.dex; 原 md5=1efe5eec9c5b55b4d1776edd1c342a36\n2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/patched/classes14.dex; 原 md5=0b9696efcfda519818a6aef39088f668"
+    },
+    {
+      "id": "build_payload",
+      "name": "jfqs 私有菜单与 native hook：Guard prepare 新 seed + menu.apk + libjfqs_hook.so + libstarryguard.so",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jfqs/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/libjfqs_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/libstarryguard.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 17:13:09",
+      "inputs": {
+        "E:/nixiang/04_scripts/疾风骑士/official_apk.json": "eee418312fed96669b949d86faa7d84b",
+        "E:/nixiang/02_apks/疾风骑士/疾风骑士_70.0.4_official.apk": "433b0af30848436315618c316e554fc3"
+      },
+      "cleaned": {
+        "2026-12-21": [
+          "mod-menu\\mod-menu-games\\jfqs\\build\\payload\\libjfqs_hook.so",
+          "mod-menu\\mod-menu-games\\jfqs\\build\\payload\\libstarryguard.so",
+          "mod-menu\\mod-menu-games\\jfqs\\build\\payload\\menu.apk"
+        ]
+      },
+      "note": "2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/menu.apk; 原 md5=875b462df1790b60e9c6018d763e7ad7\n2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/libjfqs_hook.so; 原 md5=6ea9d639ce824202da613b8a8fdc310b\n2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/libstarryguard.so; 原 md5=977ff47a2bd9f7acadcf2183bb22d925"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash -lc 'source 04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/pack_guard_payload.py --game-dir mod-menu/mod-menu-games/jfqs --game-id jfqs --package com.emay.wxsy.topon --version 1.0.0 --menu-apk mod-menu/mod-menu-games/jfqs/build/payload/menu.apk --hook-so mod-menu/mod-menu-games/jfqs/build/payload/libjfqs_hook.so --hook-name libjfqs_hook.so --guard-so mod-menu/mod-menu-games/jfqs/build/payload/libstarryguard.so --cargo-out mod-menu/mod-menu-games/jfqs/build/payload/cargo.bin --pin-out mod-menu/mod-menu-games/jfqs/build/payload/starry_guard_pin.json'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 17:13:28",
+      "cleaned": {
+        "2026-12-21": [
+          "mod-menu\\mod-menu-games\\jfqs\\build\\payload\\cargo.bin",
+          "mod-menu\\mod-menu-games\\jfqs\\build\\payload\\starry_guard_pin.json"
+        ]
+      },
+      "note": "2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/cargo.bin; 原 md5=94d79be3d5845573f2e1aa5299a8e6f2\n2026-12-21 收尾清理: E:/nixiang/mod-menu/mod-menu-games/jfqs/build/payload/starry_guard_pin.json; 原 md5=49d2a8a4c2930492d1d5f8f3f350eccc"
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + 签名 + 写入 XGYX 签名块 + Guard release verify",
+      "requires": [
+        "build_bootstrap",
+        "prepare_dex",
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jfqs/scripts/assemble_jfqs.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/疾风骑士/疾风骑士_70.0.4_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 17:14:32",
+      "artifacts": {
+        "E:/nixiang/08_output/疾风骑士/疾风骑士_70.0.4_xgyx-releaseSigned.apk": {
+          "md5": "dd7e5dfc8d77cd14a86cabb5a4ce3050"
+        }
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "交付前机器门禁：release 包/源码清洁/框架隔离/pre_install_gate/zipalign/apksigner/Guard verify/结构断言",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/疾风骑士/jfqs_static_gates.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-21 17:15:38",
+      "inputs": {
+        "E:/nixiang/08_output/疾风骑士/疾风骑士_70.0.4_xgyx-releaseSigned.apk": "dd7e5dfc8d77cd14a86cabb5a4ce3050"
+      }
+    },
+    {
+      "id": "install",
+      "name": "装机（用户已明确授权：emulator-5554 异签名卸载官方包并安装星光版，不备份）",
+      "requires": [
+        "assemble",
+        "static_gates",
+        "device_ready"
+      ],
+      "command": "JFQS_ALLOW_UNINSTALL=1 bash 04_scripts/疾风骑士/jfqs_install.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/疾风骑士/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-21 17:16:13",
+      "artifacts": {
+        "E:/nixiang/04_scripts/疾风骑士/.install_ok": {
+          "md5": "3dad929dd314cc291363b7d32a8c170b"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/疾风骑士/疾风骑士_70.0.4_xgyx-releaseSigned.apk": "dd7e5dfc8d77cd14a86cabb5a4ce3050",
+        "E:/nixiang/04_scripts/疾风骑士/.device_serial": "3e4571c14722b029184fcec22c987b65"
+      }
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "jfqs 新菜单启动取证（载荷验签/Guard 自检/hook 装载/悬浮球可见；不自动化玩法测试）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/疾风骑士/jfqs_runtime_startup.sh",
+      "status": "done",
+      "done_at": "2026-12-21 17:17:43",
+      "inputs": {
+        "E:/nixiang/04_scripts/疾风骑士/.install_ok": "3dad929dd314cc291363b7d32a8c170b"
+      }
+    }
+  ]
+}
