@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(starryguard CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_library(starryguard SHARED guard.cpp)
+target_include_directories(starryguard PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_options(starryguard PRIVATE -O2 -fvisibility=hidden -fno-exceptions -fno-rtti -Wall -Wextra)
+target_link_libraries(starryguard log)

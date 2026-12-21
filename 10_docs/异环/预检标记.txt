@@ -1,0 +1,5 @@
+pkg|com.hottagames.yh.laohu
+menu_load|overlay host initialized|guard available=true
+menu_shown|YhOverlay.*attached to com\.epicgames\.unreal\.
+hook_hit|\[Yh\] (hooked at|install pass ok=63/63)
+auth_ok|guard available=true core=

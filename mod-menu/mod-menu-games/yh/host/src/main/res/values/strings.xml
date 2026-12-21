@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yh_app_name">异环</string>
+    <string name="yh_catalog_subtitle">官方原版 · 游戏适配 · 本地配置</string>
+    <string name="yh_catalog_version">v1.6.0 · 星光版</string>
+    <string name="yh_section_combat">战斗与移动</string>
+    <string name="yh_invincible_label">玩家无敌</string>
+    <string name="yh_invincible_desc">开启后免疫客户端所受伤害</string>
+    <string name="yh_damage_label">百倍伤害</string>
+    <string name="yh_damage_desc">自定义攻击伤害倍率（1–100，1 为关闭）</string>
+    <string name="yh_jump_label">无限连跳</string>
+    <string name="yh_jump_desc">开启后可在空中无限连续跳跃</string>
+    <string name="yh_move_label">移动速度</string>
+    <string name="yh_move_desc">角色移动速度倍率（1–5，1 为关闭）</string>
+    <string name="yh_skill_label">无限技能</string>
+    <string name="yh_skill_desc">开启后清除客户端技能冷却与消耗限制</string>
+    <string name="yh_range_label">全屏攻击</string>
+    <string name="yh_range_desc">开启后扩大我方近战与范围判定至全屏</string>
+</resources>
