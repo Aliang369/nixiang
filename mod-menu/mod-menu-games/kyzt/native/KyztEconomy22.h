@@ -541,9 +541,35 @@ inline int gold(long long delta) {
     return write_acct_encoded("encodedGold", "goldKey", "hasSharedGold", delta, "gold");
 }
 inline int diamond(long long delta) { return bump_item(2, (int)delta, "dia"); }
+// 2026-12-22：积分补账（审计合规）——SaveAudit.InspectPointsBalance 用 used-income 判 currency.pointsUnexplained。
+// 只加 account.points 会让 used-income 多出 9999 → 本地封号；这里同时调游戏自己的 SaveLedger.Change("points", +delta, source)
+// 记一笔收入（received 与 bySource 同步 +delta）→ used 与 income 同加 → 差额不变 → A05 不再触发。
+inline int ledger_points_income(long long delta) {
+    const Api& api = GetApi();
+    if (!api.ready || !api.runtime_invoke || !api.string_new) return RC_NO_API;
+    void* cls = api.FindClassByShortName("SaveLedger");
+    if (!cls) { KYZLOG("ledger: SaveLedger class miss"); return RC_RESOLVE; }
+    void* mi = api.GetMethod(cls, "Change", 3);
+    if (!mi) { KYZLOG("ledger: SaveLedger.Change(3) miss"); return RC_RESOLVE; }
+    void* sm = api.string_new("points");
+    void* ss = api.string_new("reward.audit.manual");
+    if (!sm || !ss) return RC_NULL_RET;
+    void* exc = nullptr;
+    long long d = delta;
+    void* args[3] = { sm, &d, ss };
+    api.runtime_invoke(mi, nullptr, args, &exc);
+    if (exc) { KYZLOG("ledger: SaveLedger.Change threw exc=%p", exc); return RC_EXCEPTION; }
+    KYZLOG("ledger: SaveLedger.Change(points, +%lld, reward.audit.manual) ok", delta);
+    return RC_OK;
+}
 inline int points(long long delta)  {
     // 2.2：积分 = AccountInfo.points（encodedPoints ^ pointsKey）
-    return write_acct_encoded("encodedPoints", "pointsKey", nullptr, delta, "pts");
+    int rc = write_acct_encoded("encodedPoints", "pointsKey", nullptr, delta, "pts");
+    if (rc == RC_OK) {
+        int lrc = ledger_points_income(delta);
+        KYZLOG("pts: ledger income rc=%d", lrc);
+    }
+    return rc;
 }
 
 } // namespace exec

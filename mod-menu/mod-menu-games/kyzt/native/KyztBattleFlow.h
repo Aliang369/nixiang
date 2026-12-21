@@ -17,16 +17,18 @@ struct FlowGuard {
 };
 
 template <typename FnReady, typename FnInit, typename FnWork, typename FnOrig>
-inline void* RunFrameFlow(bool godOn, bool x100On, bool& tInHook,
+inline void* RunFrameFlow(bool godOn, bool x100On, bool& tInHook, bool& skipOrig,
                           FnReady ready, FnInit init, FnWork work, FnOrig orig) {
     if (!godOn && !x100On) return orig();      // A
     if (tInHook) return orig();                // B（内层不改写，避免二次 ×100）
+    skipOrig = false;
     {
         FlowGuard g(tInHook);                  // C 作用域：Init + 查询 + 改写
         if (ready() || init()) {
             work();
         }
     }                                          // 析构：tInHook 还原
+    if (skipOrig) return nullptr;              // 2026-12-22：work 请求跳过原函数（本地封号 pass）
     return orig();                             // D 唯一出口（tInHook 已复位）
 }
 

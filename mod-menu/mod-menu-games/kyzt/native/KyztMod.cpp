@@ -1747,6 +1747,7 @@ namespace kb {
   }
 }
 namespace kb { static void* Hooked_EnterFrame(void* self, void* mi, void* argBase); }
+namespace kb { static thread_local bool t_skipOrig = false; }
 namespace kb {
   static void* Hooked_EnterFrame(void* self, void* mi, void* argBase) {
       typedef void* (*enter_t)(void*, void*, void*);
@@ -1798,11 +1799,12 @@ namespace kb {
       };
       // 控制流统一走 BattleFlow.h 的 RunFrameFlow（与 battle_flow_test.cpp 共用同一模板）：
       //   A 双开关关→orig；B 再入→orig；C guard 内 Init+查询+改写（scope 内不调 orig）；D scope 外唯一 orig。
-      return RunFrameFlow(g_bGod.load(std::memory_order_relaxed),
-                          g_bX100.load(std::memory_order_relaxed), t_inHook,
+      void* rv = RunFrameFlow(g_bGod.load(std::memory_order_relaxed),
+                          g_bX100.load(std::memory_order_relaxed), t_inHook, t_skipOrig,
                           [&]() { return g_ready.load(std::memory_order_acquire); },
                           [&]() { return Init(); },
                           work, callOrig);
+      return rv;
   }
   }   // namespace kb
 #endif
@@ -3037,6 +3039,42 @@ static void TryAttachIl2cppThunk(void*) {
     }
 }
 
+/* 2026-12-22：把 AccountMgr.cheatBansEnabled 置 false —— 本地封号处罚总开关。
+ * AccountMgr.EnforceLocalCheatBanCoreAsync: if (!flag && !accountMgr.cheatBansEnabled) { ...只上报...; result=false; } → 不落 localCheatBanRule、不弹封号。
+ * 该字段在 AccountMgr 里由 TapTapSettings.Load().enableCheatBans 赋值，可能被重置 → 每拍轮询，true 就写 0。 */
+static size_t KyztFindFieldOff2(void* klass, const char* name) {
+    const auto& api = GetApi();
+    if (!klass || !name || !api.class_fields || !api.field_name || !api.field_offset) return 0;
+    void* it = nullptr;
+    while (void* f = api.class_fields(klass, &it)) {
+        const char* fn = api.field_name(f);
+        if (fn && std::strncmp(fn, name, std::strlen(name)) == 0) return api.field_offset(f);
+    }
+    return 0;
+}
+static void BanSettingsPass() {
+    static void* sCls = nullptr; static size_t sOff = 0; static bool sInit = false;
+    const auto& api = GetApi();
+    if (!api.ready) return;
+    if (!sCls) sCls = api.FindClassByShortName("AccountMgr");
+    if (!sCls) return;
+    void* mgr = api.StaticRefField(sCls, "instance");
+    if (!mgr) return;
+    if (!sInit) {
+        sOff = KyztFindFieldOff2(sCls, "cheatBansEnabled");
+        sInit = true;
+        LOGI(TPL_LOG " ban-settings: AccountMgr.cheatBansEnabled off=%d", (int)sOff);
+    }
+    if (!sOff) return;
+    unsigned char* bp = (unsigned char*)mgr + sOff;
+    if (*bp != 0) {
+        *bp = 0;
+        static std::atomic<int> n{0};
+        const int k = n.fetch_add(1) + 1;
+        if (k <= 10) LOGI(TPL_LOG " ban-settings: cheatBansEnabled -> 0 (#%d)", k);
+    }
+}
+
 static void* KyztHookWorker(void* arg) {
     JavaVM* vm = static_cast<JavaVM*>(arg);
     for (int i = 0; i < 4000 && !isLibraryLoaded(TPL_TARGET_LIB); ++i) usleep(5000);
@@ -3078,6 +3116,7 @@ static void* KyztHookWorker(void* arg) {
         features[旷野征途_FEAT_DMG] = g_dmg.load();
         features[旷野征途_FEAT_NOAD] = g_noad.load();
         旷野征途_Tick(features, values);
+        BanSettingsPass();
         if (g_updImmOk.load() < 2 && updTries < 30) {
             ++updTries;
             if (updTries == 1) LOGI(TPL_LOG " worker: installing update-immunity hooks (deferred)");

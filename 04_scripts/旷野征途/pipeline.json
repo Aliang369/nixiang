@@ -82,17 +82,17 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 01:52:24",
-      "inputs": {
-        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
-        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
-      },
       "cleaned": {
         "2026-12-22": [
           "mod-menu\\mod-menu-games\\kyzt\\build\\killer\\kyzt_signature_killer.dex"
         ]
       },
-      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/killer/kyzt_signature_killer.dex; 原 md5=864a6fa81985cf43125fe2b0326402ad"
+      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/killer/kyzt_signature_killer.dex; 原 md5=864a6fa81985cf43125fe2b0326402ad",
+      "done_at": "2026-12-22 03:34:58",
+      "inputs": {
+        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
+        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
+      }
     },
     {
       "id": "build_bootstrap",
@@ -108,17 +108,17 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 02:49:36",
-      "inputs": {
-        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
-        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
-      },
       "cleaned": {
         "2026-12-22": [
           "mod-menu\\mod-menu-games\\kyzt\\build\\bootstrap\\classes4.dex"
         ]
       },
-      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/bootstrap/classes4.dex; 原 md5=00491baf3a726497533b54773c0b5327"
+      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/bootstrap/classes4.dex; 原 md5=00491baf3a726497533b54773c0b5327",
+      "done_at": "2026-12-22 03:35:02",
+      "inputs": {
+        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
+        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
+      }
     },
     {
       "id": "prepare_dex",
@@ -138,18 +138,18 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 01:52:44",
-      "inputs": {
-        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
-        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
-      },
       "cleaned": {
         "2026-12-22": [
           "mod-menu\\mod-menu-games\\kyzt\\build\\patched\\out_classes.dex",
           "mod-menu\\mod-menu-games\\kyzt\\build\\patched\\out_classes2.dex"
         ]
       },
-      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes.dex; 原 md5=7157bfcddbde57675100a8468215000c\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes2.dex; 原 md5=7a0b4ace084ae25050cb45a6ebfdbbbf"
+      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes.dex; 原 md5=7157bfcddbde57675100a8468215000c\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes2.dex; 原 md5=7a0b4ace084ae25050cb45a6ebfdbbbf\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes.dex; 原 md5=c53f023ff1b9ab970b8d1e4c3ebf6fdf\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes2.dex; 原 md5=2bc2478a3170d4c1e285e88bb243fdde",
+      "done_at": "2026-12-22 03:35:19",
+      "inputs": {
+        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
+        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
+      }
     },
     {
       "id": "build_payload",
@@ -175,7 +175,6 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 03:01:19",
       "cleaned": {
         "2026-12-22": [
           "mod-menu\\mod-menu-games\\kyzt\\build\\payload\\libkyzt_hook.so",
@@ -183,7 +182,8 @@
           "mod-menu\\mod-menu-games\\kyzt\\build\\payload\\menu.apk"
         ]
       },
-      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/menu.apk; 原 md5=a40331aa6d9e87ba64e2c06573e6ed40\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libkyzt_hook.so; 原 md5=359035303ae74c4882bffdb9d726ccb4\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libstarryguard.so; 原 md5=548b42983ece275ffda7903cb7d9c7e1"
+      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/menu.apk; 原 md5=a40331aa6d9e87ba64e2c06573e6ed40\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libkyzt_hook.so; 原 md5=359035303ae74c4882bffdb9d726ccb4\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libstarryguard.so; 原 md5=548b42983ece275ffda7903cb7d9c7e1\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/menu.apk; 原 md5=e983bd45dad5169163a66f974e7a935f\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libkyzt_hook.so; 原 md5=780e39525b9ad24a73dc5571dacff522\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libstarryguard.so; 原 md5=cd9f6b2bf65ca7272f6d42d4c0e3dd65",
+      "done_at": "2026-12-22 04:33:32"
     },
     {
       "id": "pack_payload",
@@ -203,14 +203,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 03:01:23",
       "cleaned": {
         "2026-12-22": [
           "mod-menu\\mod-menu-games\\kyzt\\build\\payload\\cargo.bin",
           "mod-menu\\mod-menu-games\\kyzt\\build\\payload\\starry_guard_pin.json"
         ]
       },
-      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/cargo.bin; 原 md5=514b73259bdfefe1f395058d5d32fa6c\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/starry_guard_pin.json; 原 md5=a96a65a78649ad1a47530e8e9cb62506"
+      "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/cargo.bin; 原 md5=514b73259bdfefe1f395058d5d32fa6c\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/starry_guard_pin.json; 原 md5=a96a65a78649ad1a47530e8e9cb62506\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/cargo.bin; 原 md5=7aced7ef068ca791ee82650f1acc9d29\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/starry_guard_pin.json; 原 md5=753405caa1da220c6802b34cbb41ea3b",
+      "done_at": "2026-12-22 04:33:35"
     },
     {
       "id": "assemble",
@@ -226,10 +226,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 03:01:44",
+      "done_at": "2026-12-22 04:33:58",
       "artifacts": {
         "E:/nixiang/08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk": {
-          "md5": "fa9a0814292296c425256bbbc33ea8ea"
+          "md5": "504bb5dacb752342f1cc5daa670531fa"
         }
       }
     },
@@ -242,9 +242,9 @@
       "command": "bash 04_scripts/旷野征途/kyzt_static_gates.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-22 03:01:54",
+      "done_at": "2026-12-22 04:34:09",
       "inputs": {
-        "E:/nixiang/08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk": "fa9a0814292296c425256bbbc33ea8ea"
+        "E:/nixiang/08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk": "504bb5dacb752342f1cc5daa670531fa"
       }
     },
     {
@@ -261,10 +261,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 03:02:01",
+      "done_at": "2026-12-22 04:34:17",
       "artifacts": {
         "E:/nixiang/04_scripts/旷野征途/.install_ok": {
-          "md5": "c88402858581997424327790f4a9acc1"
+          "md5": "d6e30f5802157ae8cbe592b7c3c8ac1e"
         }
       }
     },
@@ -277,9 +277,9 @@
       "command": "bash 04_scripts/旷野征途/kyzt_runtime_startup.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-22 03:03:58",
+      "done_at": "2026-12-22 04:39:17",
       "inputs": {
-        "E:/nixiang/04_scripts/旷野征途/.install_ok": "c88402858581997424327790f4a9acc1"
+        "E:/nixiang/04_scripts/旷野征途/.install_ok": "d6e30f5802157ae8cbe592b7c3c8ac1e"
       }
     }
   ]
