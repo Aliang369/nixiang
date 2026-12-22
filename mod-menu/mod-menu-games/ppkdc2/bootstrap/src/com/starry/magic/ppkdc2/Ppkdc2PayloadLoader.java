@@ -207,6 +207,15 @@ public final class Ppkdc2PayloadLoader {
     }
 
     private static void writeFile(File f, byte[] data) throws IOException {
+        // 上一次运行留下的文件已被 lockReadOnly 置为 0400；直接 new FileOutputStream 会 EACCES。
+        // 目录仍属本应用可写，先 unlink 旧文件再重建（必要时 chmod 恢复写权限后删除）。
+        if (f.exists()) {
+            if (!f.delete()) {
+                try { f.setWritable(true, true); } catch (Throwable ignored) { }
+                try { android.system.Os.chmod(f.getAbsolutePath(), 0600); } catch (Throwable ignored) { }
+                if (!f.delete()) throw new IOException("cannot replace existing file: " + f);
+            }
+        }
         FileOutputStream fos = new FileOutputStream(f);
         try { fos.write(data); fos.flush(); } finally { fos.close(); }
     }
