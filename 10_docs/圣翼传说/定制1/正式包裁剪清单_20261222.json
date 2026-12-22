@@ -1,24 +1,24 @@
 {
   "game_dir": "E:/nixiang/08_output/圣翼传说",
   "keep": "圣翼传说_7.8.16_定制1_钓鱼_xgyx-releaseSigned.apk",
-  "keep_size": 229399107,
-  "keep_md5": "867ac62b97eaca2c4d77d3475ed7397a",
+  "keep_size": 229399175,
+  "keep_md5": "8ce549ca740235a351308e7ee1c964b3",
   "mode": "--apply",
   "removed": [
     {
       "name": "圣翼传说_7.8.16_定制1_钓鱼_xgyx-signed.apk",
       "size": 228408111,
-      "md5": "7205e63b4448a430ae8f0f1d4fa7538c"
+      "md5": "ba646e43e76108970b3fc37fa595e185"
     },
     {
       "name": "圣翼传说_7.8.16_定制1_钓鱼_xgyx-signed.apk.idsig",
       "size": 1807899,
-      "md5": "df8ed0dc5b283d336d98a47597aee791"
+      "md5": "10150cf354b049681785e715bb253564"
     },
     {
       "name": "圣翼传说_7.8.16_定制1_钓鱼_xgyx-unsigned.apk",
-      "size": 228386727,
-      "md5": "aec48b544643dd9928d270350e635c02"
+      "size": 228386795,
+      "md5": "ff6a2b44518c2c8c8785bbb5aa873966"
     }
   ],
   "removed_count": 3

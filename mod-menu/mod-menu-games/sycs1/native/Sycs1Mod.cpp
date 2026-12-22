@@ -647,6 +647,7 @@ static int Hooked_RangeIntInt(int min, int max, void* mi) {
         return r;
     }
     uintptr_t base = g_libBase.load();
+    if (!base && g_libReady.load()) { EnsureApi(); base = g_libBase.load(); } /* 兜底：确保 g_libBase 已就绪 */
     if (base) {
         uintptr_t lr = (uintptr_t)__builtin_return_address(0);
         if (lr > base) {
@@ -750,11 +751,11 @@ static void Hooked_CastRod(void* self, void* mi) {
     if (g_origCastRod) g_origCastRod(self, mi);
     if (!g_fishAuto.load() || !self || !IsReadablePtr(self)) return;
     uintptr_t base = g_libBase.load();
-    if (!base) return;
+    if (!base) { EnsureApi(); base = g_libBase.load(); }
     void* btn = *(void**)((char*)self + 0x198); /* Canvas_all.自动钓鱼按钮 */
     static std::atomic<bool> sCastLogged{false};
-    if (!sCastLogged.exchange(true)) LOGI("castrod hook fishAuto=1 btn=%p", btn);
-    if (btn && IsReadablePtr(btn)) {
+    if (!sCastLogged.exchange(true)) LOGI("castrod hook fishAuto=1 btn=%p base=%p", btn, (void*)base);
+    if (base && btn && IsReadablePtr(btn)) {
         ((void (*)(void*, bool, void*))(base + 0x26B5504))(btn, true, nullptr); /* GameObject.SetActive(true) */
     }
 }
@@ -847,6 +848,7 @@ static void InstallWheelIfNeeded() {
 
 static void SyncHooks() {
     if (!g_libReady.load()) return;
+    if (!g_libBase.load()) EnsureApi(); /* g_libBase 由 EnsureApi 设置；Random.Range 的 LR 判定依赖它 */
     if (g_dmgMul.load() > 1 || g_aoe.load()) InstallSlot(0);
     if (g_inv.load()) InstallSlot(1);
     if (g_aoe.load()) { InstallSlot(3); }
