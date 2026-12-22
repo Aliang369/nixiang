@@ -1,0 +1,40 @@
+package com.starry.magic.ppkdc2;
+
+import android.util.Log;
+
+/** 跑跑卡丁车 定制2 菜单状态桥：native 侧只接收有效档位（百分之一倍率，100..200）。 */
+public final class Ppkdc2Hooks {
+    private static final String TAG = "Ppkdc2";
+
+    private Ppkdc2Hooks() { }
+
+    public static void applyState(int normalHundredths, int nitroHundredths) {
+        int nm = clamp(normalHundredths, 100, 200);
+        int nt = clamp(nitroHundredths, 100, 200);
+        try {
+            nativeSync(nm, nt);
+        } catch (Throwable ignored) { }
+        Log.i(TAG, "state normal=" + (nm / 100.0) + " nitro=" + (nt / 100.0));
+    }
+
+    public static void clearAll() {
+        applyState(100, 100);
+    }
+
+    /** 由菜单宿主在主线程延迟调用：此时 IL2CPP 已初始化，按名解析并装钩。 */
+    public static boolean install() {
+        try {
+            return nativeInit();
+        } catch (Throwable t) {
+            Log.w(TAG, "nativeInit failed: " + t);
+            return false;
+        }
+    }
+
+    private static int clamp(int v, int lo, int hi) {
+        return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    private static native void nativeSync(int normalHundredths, int nitroHundredths);
+    private static native boolean nativeInit();
+}

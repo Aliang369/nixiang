@@ -1,0 +1,5 @@
+pkg|com.tencent.tmgp.WePop
+menu_load|payload: overlay init ok|guard available=true
+menu_shown|Ppkdc2Overlay: attached to com\.tencent\.tmgp\.WePop\.WePopActivity
+hook_hit|\[Ppkdc2\].*(nativeInit -> 1|DynTick hooked|KartBase\.SysUpdate hooked)
+auth_ok|guard available=true core=

@@ -1,0 +1,20 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.6.0'
+    }
+}
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+subprojects { project ->
+    if (project.name == 'menu-model' || project.name == 'menu-ui') {
+        project.buildDir = new File(rootProject.projectDir, 'build/template/' + project.name)
+    }
+}

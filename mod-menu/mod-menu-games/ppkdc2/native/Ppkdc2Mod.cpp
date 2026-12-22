@@ -1,0 +1,257 @@
+/* ================================================================
+ * 跑跑卡丁车 1.48.2 定制2 (com.tencent.tmgp.WePop) — 新 mod-menu 私有 hook
+ * 仅本机玩家自己的车加速：正常车速 / 氮气加速（1.00–2.00，默认 1.00）
+ *
+ * 生效链路（1.48.2 实测）：
+ *   本机主车实际类 CKartrideModel（KartBase 派生），KartBase.m_dynModel(+0x60)
+ *   指向本车 KartDynModel_Cpp 组件；该组件的逐帧物理入口是 libil2cpp.so
+ *   RVA 0x2bb5ac4（x0=dyn 组件, s0=curTime, s1=deltaTime）→ native
+ *   libWePopDynCpp.so DynModel_InteralCall::UpdateDynModel。
+ *   只对本机主车 m_dynModel 对应调用把 deltaTime 乘有效倍率；其他车、全局时间原样。
+ *   氮气状态由本机 KartBase.get_IsInN2OBoost() 选档，不叠乘。
+ *   不写 Time.timeScale，不改全局 Time.get_deltaTime。
+ * ================================================================ */
+#include <jni.h>
+#include <android/log.h>
+#include <atomic>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <dlfcn.h>
+#include <link.h>
+#include <pthread.h>
+#include <unistd.h>
+#include "Dobby/dobby.h"
+#include "Includes/SecStrings.hpp"
+#include "Unity/Il2CppApi.h"
+
+#define P_LOG "[Ppkdc2]"
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, P_LOG, __VA_ARGS__)
+#define LOGW(...) __android_log_print(ANDROID_LOG_WARN, P_LOG, __VA_ARGS__)
+
+static const char* kLib = "libil2cpp.so";
+static const uintptr_t kRvaManagedDynTick = 0x2bb5ac4;
+static const uint8_t kSigManagedDynTick[4] = {0xe9, 0x23, 0xbd, 0x6d};
+static const size_t kOffKartBaseDynModel = 0x60;
+static const size_t kOffKartSysMainKart = 0x70;
+static const size_t kOffKartData = 0x238;
+static const size_t kOffKartDataCarType = 0x14;
+static const size_t kOffKartDataIndex = 0x1C;
+static const int kEKartTypeMyKart = 0;
+
+static std::atomic<int> g_normal{100};
+static std::atomic<int> g_nitro{100};
+static std::atomic<void*> g_localKart{nullptr};
+static std::atomic<void*> g_localDyn{nullptr};
+static std::atomic<int> g_lastLogNitro{-1};
+
+typedef bool (*GetBool_t)(void* self, void* method);
+static GetBool_t g_getIsInN2OBoost = nullptr;
+typedef void (*ManagedDynTick_t)(void* self, float curTime, float deltaTime, void* method);
+static ManagedDynTick_t g_origManagedDynTick = nullptr;
+typedef void (*VoidSelf_t)(void* self, void* method);
+static VoidSelf_t g_origKbSysUpd = nullptr;
+typedef void* (*GetSystem_t)();
+static GetSystem_t g_getKartSys = nullptr;
+
+static bool EnsureApi() { return Il2Cpp::GetApi().Load(kLib); }
+
+static void* FindClassNs(const char* ns, const char* name) {
+    auto& api = Il2Cpp::GetApi();
+    size_t n = 0;
+    void** asms = api.Assemblies(&n);
+    for (size_t i = 0; asms && i < n; ++i) {
+        void* img = api.ImageOf(asms[i]);
+        if (!img) continue;
+        void* k = api.ClassFromName(img, ns, name);
+        if (k) return k;
+    }
+    return nullptr;
+}
+
+static void* ResolveMethodByShortClass(const char* cls, const char* method, int argc) {
+    if (!EnsureApi()) return nullptr;
+    auto& api = Il2Cpp::GetApi();
+    void* k = FindClassNs("", cls);
+    if (!k) k = api.FindClassByShortName(cls);
+    if (!k) return nullptr;
+    void* mi = api.GetMethod(k, method, argc);
+    if (!mi) return nullptr;
+    void* fn = *reinterpret_cast<void**>(mi);
+    return (fn && Il2Cpp::IsValidHeapPtr(fn)) ? fn : nullptr;
+}
+
+static uintptr_t ModuleBaseContains(const char* needle) {
+    struct Ctx { const char* needle; uintptr_t base; } ctx{needle, 0};
+    dl_iterate_phdr([](struct dl_phdr_info* info, size_t, void* data) -> int {
+        auto* c = static_cast<Ctx*>(data);
+        if (info->dlpi_name && strstr(info->dlpi_name, c->needle)) { c->base = (uintptr_t)info->dlpi_addr; return 1; }
+        return 0;
+    }, &ctx);
+    return ctx.base;
+}
+
+static bool IsLocalPlayerKart(void* kart) {
+    if (!kart || !Il2Cpp::IsValidHeapPtr(kart)) return false;
+    void* data = Il2Cpp::ReadPtr(kart, kOffKartData);
+    if (!Il2Cpp::IsValidHeapPtr(data)) return false;
+    if (Il2Cpp::ReadI32(data, kOffKartDataCarType) == kEKartTypeMyKart) return true;
+    return false;
+}
+
+static void* GetMainKartSafe() {
+    if (!g_getKartSys) {
+        g_getKartSys = reinterpret_cast<GetSystem_t>(ResolveMethodByShortClass("GameSystemBase", "get_KartSys", 0));
+        if (!g_getKartSys) return nullptr;
+    }
+    void* ks = g_getKartSys();
+    if (!Il2Cpp::IsValidHeapPtr(ks)) return nullptr;
+    void* mk = Il2Cpp::ReadPtr(ks, kOffKartSysMainKart);
+    if (!mk || !Il2Cpp::IsValidHeapPtr(mk)) return nullptr;
+    void* data = Il2Cpp::ReadPtr(mk, kOffKartData);
+    return Il2Cpp::IsValidHeapPtr(data) ? mk : nullptr;
+}
+
+static bool ResolveNitroGetter() {
+    if (g_getIsInN2OBoost) return true;
+    auto& api = Il2Cpp::GetApi();
+    void* fn = nullptr;
+    void* kart = g_localKart.load();
+    if (kart && api.object_class) {
+        void* kls = api.object_class(kart);
+        if (kls) {
+            void* mi = api.GetMethod(kls, "get_IsInN2OBoost", 0);
+            if (mi) fn = *reinterpret_cast<void**>(mi);
+        }
+    }
+    if (!fn || !Il2Cpp::IsValidHeapPtr(fn)) {
+        void* kb = FindClassNs("", "KartBase");
+        if (!kb) kb = api.FindClassByShortName("KartBase");
+        if (kb) {
+            void* mi = api.GetMethod(kb, "get_IsInN2OBoost", 0);
+            if (mi) fn = *reinterpret_cast<void**>(mi);
+        }
+    }
+    if (fn && Il2Cpp::IsValidHeapPtr(fn)) {
+        g_getIsInN2OBoost = reinterpret_cast<GetBool_t>(fn);
+        LOGI("resolved get_IsInN2OBoost @%p", fn);
+        return true;
+    }
+    return false;
+}
+
+static void RefreshLocalDynFromKart(void* self) {
+    void* mk = GetMainKartSafe();
+    bool local = mk ? (mk == self) : IsLocalPlayerKart(self);
+    if (!local) return;
+    void* dm = Il2Cpp::ReadPtr(self, kOffKartBaseDynModel);
+    if (!dm || !Il2Cpp::IsValidHeapPtr(dm)) return;
+    if (g_localDyn.load() != dm) LOGI("local kart=%p dyn=%p", self, dm);
+    g_localKart.store(self);
+    g_localDyn.store(dm);
+}
+
+static void Hooked_KbSysUpd(void* self, void* method) {
+    if (!g_origKbSysUpd) return;
+    RefreshLocalDynFromKart(self);
+    g_origKbSysUpd(self, method);
+}
+
+static void Hooked_ManagedDynTick(void* self, float curTime, float deltaTime, void* method) {
+    if (!g_origManagedDynTick) return;
+    void* localDyn = g_localDyn.load();
+    if (self && localDyn && self == localDyn) {
+        int nm = g_normal.load();
+        int nt = g_nitro.load();
+        if (nm != 100 || nt != 100) {
+            bool nitro = false;
+            void* kart = g_localKart.load();
+            if (kart && ResolveNitroGetter()) nitro = g_getIsInN2OBoost(kart, nullptr);
+            int chosen = nitro ? nt : nm;
+            if (chosen < 100) chosen = 100;
+            if (chosen > 200) chosen = 200;
+            if (chosen > 100 && deltaTime > 0.0f) {
+                float mul = (float)chosen / 100.0f;
+                float scaled = deltaTime * mul;
+                if (scaled > 0.25f) scaled = 0.25f;
+                int nit = nitro ? 1 : 0;
+                if (g_lastLogNitro.exchange(nit) != nit) {
+                    LOGI("DynTick scaled local=1 nitro=%d mul=%.2f dt=%.5f -> %.5f cur=%.4f", nit, (double)mul, (double)deltaTime, (double)scaled, (double)curTime);
+                }
+                g_origManagedDynTick(self, curTime, scaled, method);
+                return;
+            }
+        }
+    }
+    g_origManagedDynTick(self, curTime, deltaTime, method);
+}
+
+static bool InstallManagedDynTickHook() {
+    if (g_origManagedDynTick) return true;
+    if (!EnsureApi()) return false;
+    uintptr_t lb = ModuleBaseContains("libil2cpp.so");
+    if (!lb) { LOGW("libil2cpp base not found"); return false; }
+    void* fn = (void*)(lb + kRvaManagedDynTick);
+    if (!Il2Cpp::IsReadableRange((uintptr_t)fn, 8)) { LOGW("DynTick unreadable @%p", fn); return false; }
+    const uint8_t* p = reinterpret_cast<const uint8_t*>(fn);
+    if (memcmp(p, kSigManagedDynTick, 4) != 0) {
+        LOGW("DynTick signature mismatch %02x%02x%02x%02x @%p", p[0], p[1], p[2], p[3], fn);
+        return false;
+    }
+    if (DobbyHook(fn, (void*)Hooked_ManagedDynTick, (void**)&g_origManagedDynTick) != 0) {
+        LOGW("DobbyHook DynTick failed @%p", fn);
+        return false;
+    }
+    LOGI("DynTick hooked @%p (rva 0x%lx)", fn, (unsigned long)kRvaManagedDynTick);
+    return true;
+}
+
+static bool InstallSysUpdateHook() {
+    if (g_origKbSysUpd) return true;
+    if (!EnsureApi()) return false;
+    auto& api = Il2Cpp::GetApi();
+    void* kb = FindClassNs("", "KartBase");
+    if (!kb) kb = api.FindClassByShortName("KartBase");
+    if (!kb) { LOGW("KartBase class miss"); return false; }
+    void* mi = api.GetMethod(kb, "SysUpdate", 0);
+    if (!mi) { LOGW("KartBase.SysUpdate method miss"); return false; }
+    void* fn = *reinterpret_cast<void**>(mi);
+    if (!fn || !Il2Cpp::IsValidHeapPtr(fn)) { LOGW("KartBase.SysUpdate bad ptr %p", fn); return false; }
+    if (DobbyHook(fn, (void*)Hooked_KbSysUpd, (void**)&g_origKbSysUpd) != 0) {
+        LOGW("DobbyHook KartBase.SysUpdate failed @%p", fn);
+        return false;
+    }
+    LOGI("KartBase.SysUpdate hooked @%p", fn);
+    return true;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeInit(JNIEnv* env, jclass cls) {
+    (void)env; (void)cls;
+    if (g_origManagedDynTick && g_origKbSysUpd) return JNI_TRUE;
+    if (!EnsureApi()) { LOGW("nativeInit: il2cpp api not ready"); return JNI_FALSE; }
+    bool dynOk = InstallManagedDynTickHook();
+    bool sysOk = InstallSysUpdateHook();
+    if (!dynOk || !sysOk) {
+        LOGW("nativeInit incomplete (dynTick=%d sysUpdate=%d)", dynOk ? 1 : 0, sysOk ? 1 : 0);
+        return JNI_FALSE;
+    }
+    LOGI("nativeInit -> 1");
+    return JNI_TRUE;
+}
+
+extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
+    (void)vm; (void)reserved;
+    return JNI_VERSION_1_6;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeSync(JNIEnv* env, jclass cls, jint normalHundredths, jint nitroHundredths) {
+    (void)env; (void)cls;
+    int nm = normalHundredths < 100 ? 100 : (normalHundredths > 200 ? 200 : normalHundredths);
+    int nt = nitroHundredths < 100 ? 100 : (nitroHundredths > 200 ? 200 : nitroHundredths);
+    g_normal.store(nm);
+    g_nitro.store(nt);
+    g_lastLogNitro.store(-1);
+    LOGI("state normal=%.2f nitro=%.2f", nm / 100.0, nt / 100.0);
+}

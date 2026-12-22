@@ -1,0 +1,60 @@
+{
+  "template_id": "ppkdc2",
+  "name": "跑跑卡丁车",
+  "package": "com.tencent.tmgp.WePop",
+  "source": "mod-menu/mod-menu-games/ppkdc2 host StarlightCatalog + Ppkdc2WorkshopView",
+  "features": [
+    {
+      "key": "speed.normal.input",
+      "type": "INPUT",
+      "name": "正常车速",
+      "default": "1.00",
+      "range": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "speed.normal.apply",
+      "type": "ACTION",
+      "name": "应用正常车速",
+      "actionId": "gameplay.custom.apply.speed.normal"
+    },
+    {
+      "key": "speed.nitro.input",
+      "type": "INPUT",
+      "name": "氮气加速",
+      "default": "1.00",
+      "range": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "speed.nitro.apply",
+      "type": "ACTION",
+      "name": "应用氮气加速",
+      "actionId": "gameplay.custom.apply.speed.nitro"
+    },
+    {
+      "key": "workshop.shortcuts",
+      "type": "TOGGLE",
+      "name": "快捷悬浮球",
+      "default": false,
+      "actionId": "gameplay.workshop.shortcuts",
+      "note": "游戏功能总开关；开启后创意工坊快捷1/2/3可用"
+    }
+  ],
+  "shortcuts": {
+    "max": 3,
+    "active_policy": "single",
+    "default_active": 0,
+    "range": [
+      1,
+      2
+    ],
+    "default_value": 1,
+    "decimals": 2,
+    "active_persisted": false
+  }
+}

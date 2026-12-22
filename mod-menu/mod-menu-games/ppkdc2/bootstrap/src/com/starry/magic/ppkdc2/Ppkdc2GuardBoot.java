@@ -1,0 +1,267 @@
+package com.starry.magic.ppkdc2;
+
+import com.starry.magic.guard.GuardEd25519;
+
+import android.app.Application;
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.Build;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipInputStream;
+
+/** 引导层载荷校验：XGYX + assets/starry_guard_pin.json + Ed25519 CoreManifest + 哈希/宿主证书绑定。 */
+public final class Ppkdc2GuardBoot {
+    private static final String PIN_ASSET = "starry_guard_pin.json";
+    private static final String CORE_PUBKEY_HEX = "fe22783e158441baf37a498db384feee1dea127867f6a639095b30eb9da13d04";
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
+    private static boolean sEdTested;
+    private static boolean sEdOk;
+
+    private Ppkdc2GuardBoot() { }
+
+    public static final class Config {
+        public final String gameId;
+        public final String hookEntryName;
+        public final String menuEntryName;
+        public final String metaEntryName;
+        public Config(String gameId, String hookEntryName) {
+            this(gameId, hookEntryName, "menu.apk", "meta.json");
+        }
+        public Config(String gameId, String hookEntryName, String menuEntryName, String metaEntryName) {
+            this.gameId = gameId;
+            this.hookEntryName = hookEntryName;
+            this.menuEntryName = menuEntryName;
+            this.metaEntryName = metaEntryName;
+        }
+    }
+
+    public static final class Result {
+        public final byte[] menuBytes;
+        public final byte[] hookBytes;
+        public final byte[] metaBytes;
+        public final String coreBuildId;
+        public final String coreVersion;
+        public final String watermark;
+        Result(byte[] menuBytes, byte[] hookBytes, byte[] metaBytes, String coreBuildId, String coreVersion, String watermark) {
+            this.menuBytes = menuBytes; this.hookBytes = hookBytes; this.metaBytes = metaBytes;
+            this.coreBuildId = coreBuildId; this.coreVersion = coreVersion; this.watermark = watermark;
+        }
+    }
+
+    public static Result verifyAndParse(Application app, Config cfg, byte[] block) throws Exception {
+        if (app == null || cfg == null || cfg.gameId == null || cfg.hookEntryName == null) throw new IllegalStateException("bad config");
+        if (!edSelfTest()) throw new IllegalStateException("ed25519_selftest_failed");
+        String apkPath = app.getApplicationInfo().sourceDir;
+        if (apkPath == null || apkPath.isEmpty()) throw new IllegalStateException("sourceDir missing");
+        if (block == null || block.length == 0) throw new IllegalStateException("PPKD decrypted cargo missing");
+        Container c = parseContainer(block);
+        if (!cfg.gameId.equals(c.gameId)) throw new IllegalStateException("container game id mismatch");
+
+        byte[] pinRaw = c.entries.get(PIN_ASSET);
+        if (pinRaw == null) pinRaw = readAsset(app, PIN_ASSET);
+        JSONObject pin = new JSONObject(new String(pinRaw, StandardCharsets.UTF_8));
+        if (pin.optInt("schema", 0) != 2) throw new IllegalStateException("pin schema invalid");
+        if (!cfg.gameId.equals(pin.optString("game_id", ""))) throw new IllegalStateException("pin game_id mismatch");
+        if (!app.getPackageName().equals(pin.optString("package", ""))) throw new IllegalStateException("pin package mismatch");
+        byte[] manifest = Base64.decode(pin.optString("manifest_b64", ""), Base64.DEFAULT);
+        byte[] sig = fromHex(pin.optString("signature", ""));
+        if (manifest == null || manifest.length == 0 || sig == null || sig.length != 64) throw new IllegalStateException("pin manifest/signature missing");
+        if (!GuardEd25519.verify(fromHex(CORE_PUBKEY_HEX), manifest, sig)) throw new IllegalStateException("core manifest signature invalid");
+        JSONObject m = new JSONObject(new String(manifest, StandardCharsets.UTF_8));
+        if (m.optInt("schema", 0) != 2) throw new IllegalStateException("manifest schema invalid");
+        String coreId = m.optString("core_build_id", "");
+        String coreVersion = m.optString("core_version", "");
+        String watermark = m.optString("watermark", "");
+        if (coreId.isEmpty() || !coreId.equals(pin.optString("core_build_id", ""))
+                || !coreVersion.equals(pin.optString("core_version", ""))
+                || !watermark.equals(pin.optString("watermark", ""))) {
+            throw new IllegalStateException("pin/manifest identity mismatch");
+        }
+        JSONArray games = m.optJSONArray("games");
+        boolean gameOk = false;
+        if (games != null) for (int i = 0; i < games.length(); i++) if (cfg.gameId.equals(games.optString(i))) gameOk = true;
+        if (!gameOk) throw new IllegalStateException("game not in manifest");
+
+        byte[] menu = c.entries.get(cfg.menuEntryName);
+        byte[] hook = c.entries.get(cfg.hookEntryName);
+        byte[] meta = c.entries.get(cfg.metaEntryName);
+        if (menu == null || hook == null) throw new IllegalStateException("payload entries missing");
+        byte[] topGuard = readApkEntry(apkPath, "lib/arm64-v8a/libstarryguard.so");
+        byte[] innerGuard = readZipEntryBytes(menu, "lib/arm64-v8a/libstarryguard.so");
+        if (innerGuard == null) throw new IllegalStateException("inner guard.so missing");
+        if (topGuard != null && !MessageDigest.isEqual(innerGuard, topGuard)) throw new IllegalStateException("inner guard.so mismatch");
+        byte[] guardBytes = topGuard != null ? topGuard : innerGuard;
+        byte[] hostCert = hostCertSha256(app);
+        String hostCertHex = toHex(hostCert);
+        JSONArray certs = m.optJSONArray("host_certs");
+        boolean certOk = false;
+        if (certs != null) for (int i = 0; i < certs.length(); i++) if (hostCertHex.equalsIgnoreCase(certs.optString(i, ""))) certOk = true;
+        if (!certOk) throw new IllegalStateException("host_cert_mismatch");
+        if (!toHex(sha256(menu)).equals(m.optString("template_hash", ""))) throw new IllegalStateException("menu.apk hash mismatch");
+        if (!toHex(sha256(guardBytes)).equals(m.optString("guard_hash", ""))) throw new IllegalStateException("guard.so hash mismatch");
+        if (!toHex(sha256(hook)).equals(m.optString("hook_hash", ""))) throw new IllegalStateException("hook hash mismatch");
+        JSONObject artifacts = m.optJSONObject("artifacts");
+        if (artifacts != null) {
+            JSONObject hookMeta = artifacts.optJSONObject("hook");
+            if (hookMeta != null && (hookMeta.optLong("size", -1) != hook.length
+                    || !hookMeta.optString("sha256", "").equalsIgnoreCase(toHex(sha256(hook))))) {
+                throw new IllegalStateException("hook artifact metadata mismatch");
+            }
+        }
+        return new Result(menu, hook, meta, coreId, coreVersion, watermark);
+    }
+
+    private static synchronized boolean edSelfTest() {
+        if (!sEdTested) { sEdOk = GuardEd25519.selfTest(); sEdTested = true; }
+        return sEdOk;
+    }
+
+    private static byte[] readAsset(Context app, String name) throws IOException {
+        InputStream in = app.getAssets().open(name);
+        try { return readLimited(in, 256 * 1024); } finally { try { in.close(); } catch (Throwable ignored) { } }
+    }
+
+    private static byte[] readApkEntry(String apkPath, String name) throws IOException {
+        ZipFile zf = new ZipFile(apkPath);
+        try {
+            ZipEntry e = zf.getEntry(name);
+            if (e == null) return null;
+            InputStream in = zf.getInputStream(e);
+            try { return readLimited(in, 16 * 1024 * 1024); } finally { try { in.close(); } catch (Throwable ignored) { } }
+        } finally { try { zf.close(); } catch (Throwable ignored) { } }
+    }
+
+    private static byte[] readZipEntryBytes(byte[] zipBytes, String name) throws IOException {
+        ZipInputStream zin = new ZipInputStream(new java.io.ByteArrayInputStream(zipBytes));
+        try {
+            ZipEntry e;
+            while ((e = zin.getNextEntry()) != null) {
+                if (name.equals(e.getName())) return readLimited(zin, 16 * 1024 * 1024);
+            }
+            return null;
+        } finally { try { zin.close(); } catch (Throwable ignored) { } }
+    }
+
+    private static byte[] readLimited(InputStream in, int max) throws IOException {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            bos.write(buf, 0, n);
+            if (bos.size() > max) throw new IOException("entry too large");
+        }
+        return bos.toByteArray();
+    }
+
+    private static final class Container {
+        String gameId;
+        int version;
+        int flags;
+        final Map<String, byte[]> entries = new HashMap<String, byte[]>();
+    }
+
+    private static Container parseContainer(byte[] b) throws Exception {
+        if (b.length < 10 || b[0] != 'X' || b[1] != 'G' || b[2] != 'Y' || b[3] != 'X') throw new IllegalStateException("bad XGYX magic");
+        int p = 4;
+        Container c = new Container();
+        c.version = u16(b, p); p += 2;
+        c.flags = u16(b, p); p += 2;
+        int gameLen = b[p++] & 0xff;
+        if (p + gameLen > b.length) throw new IllegalStateException("bad game id");
+        c.gameId = new String(b, p, gameLen, StandardCharsets.UTF_8); p += gameLen;
+        if (p + 2 > b.length) throw new IllegalStateException("bad count");
+        int count = u16(b, p); p += 2;
+        for (int i = 0; i < count; i++) {
+            if (p + 1 + 2 > b.length) throw new IllegalStateException("truncated entry");
+            p++;
+            int nameLen = u16(b, p); p += 2;
+            if (p + nameLen + 4 + 32 > b.length) throw new IllegalStateException("truncated entry header");
+            String name = new String(b, p, nameLen, StandardCharsets.UTF_8); p += nameLen;
+            long dataLen = u32(b, p); p += 4;
+            byte[] want = new byte[32];
+            System.arraycopy(b, p, want, 0, 32); p += 32;
+            if (dataLen < 0 || dataLen > 64L * 1024 * 1024 || p + dataLen > b.length) throw new IllegalStateException("bad data len");
+            byte[] data = new byte[(int) dataLen];
+            System.arraycopy(b, p, data, 0, (int) dataLen); p += (int) dataLen;
+            if (!MessageDigest.isEqual(want, sha256(data))) throw new IllegalStateException("entry sha256 mismatch: " + name);
+            c.entries.put(name, data);
+        }
+        return c;
+    }
+
+    private static byte[] hostCertSha256(Context context) {
+        try {
+            PackageManager pm = context.getPackageManager();
+            String pkg = context.getPackageName();
+            Signature[] sigs;
+            if (Build.VERSION.SDK_INT >= 28) {
+                PackageInfo info = pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES);
+                sigs = info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners();
+            } else {
+                PackageInfo info = pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES);
+                sigs = info.signatures;
+            }
+            if (sigs == null || sigs.length == 0 || sigs[0] == null) throw new IllegalStateException("no signer");
+            return sha256(sigs[0].toByteArray());
+        } catch (Exception e) {
+            throw new IllegalStateException("host cert digest failed");
+        }
+    }
+
+    private static byte[] sha256(byte[] data) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(data == null ? new byte[0] : data);
+        } catch (Exception e) {
+            throw new IllegalStateException("sha256 unavailable");
+        }
+    }
+
+    private static String toHex(byte[] data) {
+        StringBuilder sb = new StringBuilder(data.length * 2);
+        for (byte x : data) { int v = x & 0xff; sb.append(HEX[v >>> 4]).append(HEX[v & 15]); }
+        return sb.toString();
+    }
+
+    private static byte[] fromHex(String s) {
+        if (s == null) return null;
+        s = s.trim();
+        if ((s.length() & 1) != 0) return null;
+        byte[] out = new byte[s.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            int hi = Character.digit(s.charAt(i * 2), 16);
+            int lo = Character.digit(s.charAt(i * 2 + 1), 16);
+            if (hi < 0 || lo < 0) return null;
+            out[i] = (byte) ((hi << 4) | lo);
+        }
+        return out;
+    }
+
+    private static int u16(byte[] b, int p) { return (b[p] & 0xff) | ((b[p + 1] & 0xff) << 8); }
+    private static long u32(byte[] b, int p) {
+        return (b[p] & 0xffL) | ((b[p + 1] & 0xffL) << 8) | ((b[p + 2] & 0xffL) << 16) | ((b[p + 3] & 0xffL) << 24);
+    }
+    private static long u64(byte[] b, int p) {
+        long v = 0;
+        for (int i = 7; i >= 0; i--) v = (v << 8) | (b[p + i] & 0xffL);
+        return v;
+    }
+}

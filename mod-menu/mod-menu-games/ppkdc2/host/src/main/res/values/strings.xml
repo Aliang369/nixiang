@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ppkdc2_app_name">跑跑卡丁车（定制2）</string>
+    <string name="ppkdc2_catalog_subtitle">定制2 · 本车车速</string>
+    <string name="ppkdc2_catalog_version">v1.48.2 定制2</string>
+    <string name="ppkdc2_section_gameplay">车速设置</string>
+    <string name="ppkdc2_normal_label">正常车速</string>
+    <string name="ppkdc2_normal_desc">仅本机玩家自己的车；输入 1.00–2.00 倍率，默认 1.00</string>
+    <string name="ppkdc2_nitro_label">氮气加速</string>
+    <string name="ppkdc2_nitro_desc">仅本机玩家氮气状态；输入 1.00–2.00 倍率，默认 1.00</string>
+    <string name="ppkdc2_apply_normal_label">应用正常车速</string>
+    <string name="ppkdc2_apply_normal_desc">保存正常车速倍率（1.00–2.00）</string>
+    <string name="ppkdc2_apply_nitro_label">应用氮气加速</string>
+    <string name="ppkdc2_apply_nitro_desc">保存氮气加速倍率（1.00–2.00）</string>
+    <string name="ppkdc2_apply_button">应用</string>
+    <string name="ppkdc2_shortcuts_toggle_label">快捷悬浮球</string>
+    <string name="ppkdc2_shortcuts_toggle_desc">开启后可在「创意工坊」配置快捷1/2/3并使用快捷悬浮球</string>
+</resources>
