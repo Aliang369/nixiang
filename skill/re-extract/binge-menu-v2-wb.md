@@ -148,4 +148,14 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 5. 槽状态表在 rw 段全局指针指向的堆里，记录是 XOR/校验编码（handler 内 `eor`+常数校验后解码），不要当明文直接读；以 Java `statNative`/`cheatNative` 返回为准。
 6. 菜单文案用 `frida-java-bridge` 调 `WBText.get(i)` 全量取（本次 420 槽内 ~418 条非空）；`nativeApiCall(1/2)` 可拿 bootstrap JSON 看自带的 game_name/terms/routes/features 字段。
 
+
+### 8.1 HybridCLR/IL2CPP 名字分发 + Java bridge 变体（2026-12-23 实测）
+
+- **App 主库是 libil2cpp + HybridCLR 时，不能按“功能数 = 桩数”判断漏抓**：实测可以只有极少数 12B Dobby 桩（都在 `libil2cpp.so`），其中一个 handler 同时读多个功能槽，再按类名/方法名分发改写 `x2` 参数缓冲；另一个反而是不读槽的 COMMON 包装。先看 handler 有没有调槽判定 helper，再下结论。
+- **名字分发型 handler 的通用形态**：`x0=frame/stack`、`x1=MethodInfo*`、`x2=参数缓冲 a3`（`[0]=this`，`a3[2]=arg1(+8)`、`a3[4]=arg2(+16)`、`((_DWORD*)a3)[6]=arg3(+24)`）；`x1` 经两个访问器分别取**类名**与**方法名**；WB 上下文（全局指针）里是 66 字节名字槽（`name[0..63] + first_char + len`，槽偏移 `slot*0x42`），handler 做“类名+方法名”匹配后只改 `a3` 参数，再尾调原函数指针。侧别/阵营通常由字段名解析器取目标对象的某个字段判断（字段名只在各游戏文档记录）。
+- **IDA 反编译匿名子模块**：把 `/proc/<pid>/mem` dump 的匿名段按 VA 包成最小 AArch64 ELF（一个 `PT_LOAD`，`p_vaddr=运行时地址`，`p_offset=0x1000`），`idat.exe -A -S<script>` 设入口后 `ida_hexrays.decompile(ea)`；即可把大函数 handler 变成可读伪代码。先反编译槽判定/字段解析 helper，再把 handler 里的字符串比较映射回 66B 名字槽即可得到功能-字段-公式表。
+- **Frida Java bridge 的类加载器坑**：`bin.wb.*` 不在 base.apk，而在 BWP2 `1ZWB.classes.dex` 被解到 `code_cache/bw/` 后由 DexClassLoader 加载；`Java.use("bin.wb.WBText")` 默认 Loader 会 `ClassNotFoundException`。先 `Java.enumerateClassLoadersSync()`，对每个 loader 试 `Java.ClassFactory.get(loader).use("bin.wb.WBText")`，命中后再用它取 `WBText.get(0..999)`、`WBModals.STATE.features`、`WB.getNativeStatSummary()`/`WB.statNative()`。
+- **WBTCFG01 的 flags 变体**：运行期容器 header 为 `ver=2, flags=0x20000, kdf_variants=3` 这一类变体时，`decode_wbtcfg.py` 可能解出乱码；此时不要继续猜 KDF，直接用 Java `WBText.get(i)` 全量取非空文案即可（容器位置/字节/条数仍记入游戏文档）。
+- **BWP2 解析起手**：`04_scripts/蓝色星原/lsxyly_sigblock.py list <apk>` 看自定义 ID；`extract --id 1ZWB/DSWB` 后按 `magic "BWP2" + u32 ver` + 连续 entry (`nameLen/name/flag/compLen/rawLen/data`，stored/deflate -15) 解出 `libwbmod.so` 与 `classes.dex`。
+
 > 单游戏的包名、版本、RVA、handler 地址与槽位表只记在 `10_docs/{游戏}/`（先例：`10_docs/异环/异环_1.6.0_斌哥抓点.md`），本技能不保存游戏私有数值。
