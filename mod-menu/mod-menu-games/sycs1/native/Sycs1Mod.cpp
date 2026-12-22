@@ -729,15 +729,31 @@ static void Hooked_WheelDraw(void* self, void* mi) {
 typedef void (*VoidSelfFn_t)(void* self, void* mi);
 static VoidSelfFn_t g_origCastRod = nullptr;
 static VoidSelfFn_t g_origDetectCatch = nullptr;
+static std::atomic<bool> g_autoFishForced{false}; /* 本菜单开关是否已把游戏内置 自动钓鱼 置 1 */
+
+/* 游戏内置「自动钓鱼」= Canvas_all+0x22B：开启后 检测能否钓上来 会把拉扯条固定在安全位置并在收竿后 Invoke("抛竿",1.5f) 自动回抛。
+ * 菜单 fish.auto 打开时直接把这个布尔置 1（不依赖自动钓鱼按钮是否可见）；关闭时只回收我们置过的 1。 */
+static void ApplyAutoFishFlag(void* self) {
+    if (!self || !IsReadablePtr(self)) return;
+    if (g_fishAuto.load()) {
+        *(uint8_t*)((char*)self + 0x22B) = 1; /* Canvas_all.自动钓鱼 */
+        g_autoFishForced.store(true);
+    } else if (g_autoFishForced.exchange(false)) {
+        *(uint8_t*)((char*)self + 0x22B) = 0;
+    }
+}
 
 /* 抛竿：原函数只在 config.钓鱼数量>=10001 时把「自动钓鱼按钮」SetActive(true)；
- * 打开 fish.auto 后每次抛竿结束都把该按钮置为可用（不改熟练度数值），0 熟练度即可用。 */
+ * 打开 fish.auto 后仍尝试解锁该按钮（不改熟练度数值），并同步内置 自动钓鱼 布尔。 */
 static void Hooked_CastRod(void* self, void* mi) {
+    ApplyAutoFishFlag(self);
     if (g_origCastRod) g_origCastRod(self, mi);
     if (!g_fishAuto.load() || !self || !IsReadablePtr(self)) return;
     uintptr_t base = g_libBase.load();
     if (!base) return;
     void* btn = *(void**)((char*)self + 0x198); /* Canvas_all.自动钓鱼按钮 */
+    static std::atomic<bool> sCastLogged{false};
+    if (!sCastLogged.exchange(true)) LOGI("castrod hook fishAuto=1 btn=%p", btn);
     if (btn && IsReadablePtr(btn)) {
         ((void (*)(void*, bool, void*))(base + 0x26B5504))(btn, true, nullptr); /* GameObject.SetActive(true) */
     }
@@ -746,6 +762,7 @@ static void Hooked_CastRod(void* self, void* mi) {
 /* 检测能否钓上来：成功条件为 钓鱼力气条.fillAmount > 0.98；每帧 +1/(鱼耐力*60)。
  * 打开 fish.auto 且处于拉扯阶段时把 鱼耐力 压到 0.01 → 下一次调用即越过阈值，立即完成。 */
 static void Hooked_DetectCatch(void* self, void* mi) {
+    ApplyAutoFishFlag(self);
     if (g_fishAuto.load() && self && IsReadablePtr(self)) {
         if (*(uint8_t*)((char*)self + 0x228) != 0) { /* 拉扯阶段 */
             *(float*)((char*)self + 0x220) = 0.01f;  /* 鱼耐力 */
