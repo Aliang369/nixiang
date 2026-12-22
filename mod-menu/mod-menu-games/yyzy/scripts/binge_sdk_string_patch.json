@@ -1,0 +1,358 @@
+{
+ "com/taptap/sdk/RegionType$1.smali": [
+  [
+   "    const-string v0, \"com.taptap.sdk.action\"",
+   "    const-string v0, \"com.BG.sdk.action\""
+  ]
+ ],
+ "com/taptap/sdk/RegionType$2.smali": [
+  [
+   "    const-string v0, \"com.taptap.global.sdk.action\"",
+   "    const-string v0, \"com.BG.global.sdk.action\""
+  ]
+ ],
+ "com/tds/common/oauth/RegionType$1.smali": [
+  [
+   "    const-string v0, \"com.taptap.sdk.action\"",
+   "    const-string v0, \"com.BG.sdk.action\""
+  ]
+ ],
+ "com/tds/common/oauth/RegionType$2.smali": [
+  [
+   "    const-string v0, \"com.taptap.global.sdk.action\"",
+   "    const-string v0, \"com.BG.global.sdk.action\""
+  ]
+ ],
+ "com/tencent/connect/api/QQAuthManage.smali": [
+  [
+   "    const-string v0, \"8.6.0\"",
+   "    const-string v0, \"0.6.0\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/connect/avatar/QQAvatar.smali": [
+  [
+   "    const-string v1, \"8.0.0\"",
+   "    const-string v1, \"0.0.0\""
+  ],
+  [
+   "    const-string v6, \"com.tencent.mobileqq\"",
+   "    const-string v6, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v1, \"8.0.5\"",
+   "    const-string v1, \"0.0.5\""
+  ],
+  [
+   "    const-string v6, \"com.tencent.mobileqq\"",
+   "    const-string v6, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/connect/common/BaseApi.smali": [
+  [
+   "    const-string v1, \"com.tencent.mobileqq\"",
+   "    const-string v1, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v1, \"com.tencent.tim\"",
+   "    const-string v1, \"com.BG.tim\""
+  ],
+  [
+   "    const-string v1, \"com.tencent.mobileqq\"",
+   "    const-string v1, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v1, \"com.tencent.tim\"",
+   "    const-string v1, \"com.BG.tim\""
+  ]
+ ],
+ "com/tencent/connect/commonchannel/CommonChannelApi.smali": [
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/connect/emotion/QQEmotion.smali": [
+  [
+   "    const-string v0, \"8.0.0\"",
+   "    const-string v0, \"0.0.0\""
+  ],
+  [
+   "    const-string v1, \"com.tencent.mobileqq\"",
+   "    const-string v1, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/connect/share/QQShare.smali": [
+  [
+   "    const-string v4, \"4.3.0\"",
+   "    const-string v4, \"0.3.0\""
+  ],
+  [
+   "    const-string v0, \"8.3.3\"",
+   "    const-string v0, \"0.3.3\""
+  ],
+  [
+   "    const-string v3, \"4.6.0\"",
+   "    const-string v3, \"0.6.0\""
+  ],
+  [
+   "    const-string v6, \"4.5.0\"",
+   "    const-string v6, \"0.5.0\""
+  ],
+  [
+   "    const-string v2, \"4.3.0\"",
+   "    const-string v2, \"0.3.0\""
+  ],
+  [
+   "    const-string v6, \"8.0.8\"",
+   "    const-string v6, \"0.0.8\""
+  ]
+ ],
+ "com/tencent/connect/share/QzonePublish.smali": [
+  [
+   "    const-string v3, \"com.tencent.mobileqq\"",
+   "    const-string v3, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/connect/share/QzoneShare.smali": [
+  [
+   "    const-string v5, \"4.6.0\"",
+   "    const-string v5, \"0.6.0\""
+  ],
+  [
+   "    const-string v14, \"4.5.0\"",
+   "    const-string v14, \"0.5.0\""
+  ],
+  [
+   "    const-string v5, \"4.6.0\"",
+   "    const-string v5, \"0.6.0\""
+  ],
+  [
+   "    const-string v8, \"4.2.0\"",
+   "    const-string v8, \"0.2.0\""
+  ]
+ ],
+ "com/tencent/mm/opensdk/openapi/BaseWXApiImplV10.smali": [
+  [
+   "    const-string p1, \"com.tencent.mm\"",
+   "    const-string p1, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v2, \"com.tencent.mm\"",
+   "    const-string v2, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v1, \"com.tencent.mm\"",
+   "    const-string v1, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v3, \"com.tencent.mm\"",
+   "    const-string v3, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v3, \"com.tencent.mm\"",
+   "    const-string v3, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v4, \"com.tencent.mm\"",
+   "    const-string v4, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v2, \"com.tencent.mm\"",
+   "    const-string v2, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v2, \"com.tencent.mm\"",
+   "    const-string v2, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v2, \"com.tencent.mm\"",
+   "    const-string v2, \"com.BG.mm\""
+  ],
+  [
+   "    const-string v2, \"com.tencent.mm\"",
+   "    const-string v2, \"com.BG.mm\""
+  ]
+ ],
+ "com/tencent/mobileqq/openpay/data/base/BaseApi.smali": [
+  [
+   "    const-string v1, \"2.0.8\"",
+   "    const-string v1, \"0.0.8\""
+  ]
+ ],
+ "com/tencent/mobileqq/openpay/processor/PayApiProcessor.smali": [
+  [
+   "    const-string v0, \"5.3.0\"",
+   "    const-string v0, \"0.3.0\""
+  ],
+  [
+   "    const-string v2, \"com.tencent.mobileqq\"",
+   "    const-string v2, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/mobileqq/openpay/processor/PayApiV2Processor.smali": [
+  [
+   "    const-string v1, \"8.9.58\"",
+   "    const-string v1, \"0.9.58\""
+  ],
+  [
+   "    const-string v0, \"8.9.35\"",
+   "    const-string v0, \"0.9.35\""
+  ],
+  [
+   "    const-string v2, \"com.tencent.mobileqq\"",
+   "    const-string v2, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/mobileqq/openpay/utils/QQVersionUtils.smali": [
+  [
+   "    const-string v3, \"com.tencent.mobileqq\"",
+   "    const-string v3, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/open/SocialApiIml.smali": [
+  [
+   "    const-string v1, \"com.tencent.mobileqq\"",
+   "    const-string v1, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/open/SocialOperation.smali": [
+  [
+   "    const-string p3, \"com.tencent.mobileqq\"",
+   "    const-string p3, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string p3, \"8.1.0\"",
+   "    const-string p3, \"0.1.0\""
+  ],
+  [
+   "    const-string v3, \"com.tencent.mobileqq\"",
+   "    const-string v3, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v3, \"8.1.0\"",
+   "    const-string v3, \"0.1.0\""
+  ],
+  [
+   "    const-string v1, \"5.1.0\"",
+   "    const-string v1, \"0.1.0\""
+  ]
+ ],
+ "com/tencent/open/b/b.smali": [
+  [
+   "    const-string p1, \"com.tencent.mobileqq\"",
+   "    const-string p1, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/open/b/h$2.smali": [
+  [
+   "    const-string v3, \"com.tencent.mobileqq\"",
+   "    const-string v3, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/open/im/IM.smali": [
+  [
+   "    const-string p2, \"com.tencent.mobileqq\"",
+   "    const-string p2, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/open/miniapp/MiniApp.smali": [
+  [
+   "    const-string v12, \"com.tencent.mobileqq\"",
+   "    const-string v12, \"com.BG.mobileqq\""
+  ]
+ ],
+ "com/tencent/open/utils/i.smali": [
+  [
+   "    const-string v1, \"com.tencent.mobileqq\"",
+   "    const-string v1, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v1, \"com.tencent.tim\"",
+   "    const-string v1, \"com.BG.tim\""
+  ]
+ ],
+ "com/tencent/open/utils/l.smali": [
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.tim\"",
+   "    const-string v0, \"com.BG.tim\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.tim\"",
+   "    const-string v0, \"com.BG.tim\""
+  ]
+ ],
+ "com/tencent/open/utils/n.smali": [
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.tim\"",
+   "    const-string v0, \"com.BG.tim\""
+  ],
+  [
+   "    const-string p1, \"com.tencent.tim\"",
+   "    const-string p1, \"com.BG.tim\""
+  ],
+  [
+   "    const-string v0, \"8.1.5\"",
+   "    const-string v0, \"0.1.5\""
+  ],
+  [
+   "    const-string v0, \"8.1.8\"",
+   "    const-string v0, \"0.1.8\""
+  ],
+  [
+   "    const-string v0, \"5.9.5\"",
+   "    const-string v0, \"0.9.5\""
+  ],
+  [
+   "    const-string v3, \"com.tencent.tim\"",
+   "    const-string v3, \"com.BG.tim\""
+  ]
+ ],
+ "com/tencent/tauth/AuthActivity.smali": [
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v0, \"5.2.0\"",
+   "    const-string v0, \"0.2.0\""
+  ]
+ ],
+ "com/tencent/tauth/Tencent.smali": [
+  [
+   "    const-string v0, \"5.9.5\"",
+   "    const-string v0, \"0.9.5\""
+  ],
+  [
+   "    const-string v1, \"com.tencent.tim\"",
+   "    const-string v1, \"com.BG.tim\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.mobileqq\"",
+   "    const-string v0, \"com.BG.mobileqq\""
+  ],
+  [
+   "    const-string v0, \"com.tencent.tim\"",
+   "    const-string v0, \"com.BG.tim\""
+  ]
+ ]
+}

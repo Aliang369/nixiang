@@ -106,6 +106,15 @@ static inline bool Plausible(const void* p) {
     return ((v - 0x1000000000ULL) >> 36) <= 0x7FEULL;
 }
 
+/* Metadata strings are not 8-byte aligned (e.g. MethodInfo.name can end in 0x...a9). */
+static inline bool PlausibleName(const void* p) {
+    uintptr_t v = (uintptr_t)p;
+    if (!v) return false;
+    v &= 0x00FFFFFFFFFFFFFFULL;
+    if (v < 0x1000000000ULL) return false;
+    return ((v - 0x1000000000ULL) >> 36) <= 0x7FEULL;
+}
+
 static inline void* ObjClass(void* obj) {
     if (!Plausible(obj)) return nullptr;
     void* k = *(void**)obj;
@@ -121,7 +130,7 @@ static int FindFieldOffsetInClass(void* klass, const char* field) {
     FieldInfoLayout* fi = (FieldInfoLayout*)fields;
     for (uint16_t i = 0; i < count; ++i) {
         const char* nm = fi[i].name;
-        if (nm && Plausible(nm) && strcmp(nm, field) == 0) {
+        if (nm && PlausibleName(nm) && strcmp(nm, field) == 0) {
             int32_t off = fi[i].offset;
             if (off > 0 && off < 0x10000) return off;
         }
@@ -208,14 +217,14 @@ static const char* ClassNameOf(void* x1) {
     MethodInfoLayout* m = UnwrapMethodInfo(x1);
     if (!m) return nullptr;
     const char* n = *(const char**)((char*)m->klass + 0x10);
-    return Plausible(n) ? n : nullptr;
+    return PlausibleName(n) ? n : nullptr;
 }
 
 static const char* MethodNameOf(void* x1) {
     MethodInfoLayout* m = UnwrapMethodInfo(x1);
     if (!m) return nullptr;
     const char* n = m->name;
-    return Plausible(n) ? n : nullptr;
+    return PlausibleName(n) ? n : nullptr;
 }
 
 static void FlushUserInfoGold(void) {
@@ -258,9 +267,9 @@ static void MulMinIntIfNegative(int32_t* p, int s1, int32_t floorVal) {
 }
 
 static void ApplyRules(void* mi, void* a3) {
-    if (!mi || !a3) return;
     const char* cls = ClassNameOf(mi);
     const char* m = MethodNameOf(mi);
+    if (!mi || !a3) return;
     if (!cls || !m) return;
     const int s1 = g_damage.load(std::memory_order_relaxed);
     const int s2 = g_invincible.load(std::memory_order_relaxed);
@@ -269,7 +278,6 @@ static void ApplyRules(void* mi, void* a3) {
     float* a3f = (float*)a3;
     int32_t* a3i = (int32_t*)a3;
     void* o0 = *(void**)a3;
-
     if (Eq(cls, "HeroItem")) {
         if (combat && Eq(m, "UpdateHp") && s2 >= 1 && SideOf(o0) == 1 && a3f[2] < 0.0f) {
             a3f[2] = 0.0f;

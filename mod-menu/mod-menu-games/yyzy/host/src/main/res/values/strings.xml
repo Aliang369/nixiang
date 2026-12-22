@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="yyzy_app_name">月圆之夜（星光版）</string>
-    <string name="yyzy_catalog_subtitle">星光版 · 本地配置</string>
+    <string name="yyzy_app_name">月圆之夜</string>
+    <string name="yyzy_catalog_subtitle">游戏适配 · 本地配置</string>
     <string name="yyzy_catalog_version">v1.6.30.5</string>
     <string name="yyzy_section_gameplay">全部功能</string>
     <string name="yyzy_damage_label">百倍伤害</string>

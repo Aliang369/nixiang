@@ -1,0 +1,5 @@
+pkg|com.ztgame.yyzy
+menu_load|payload: overlay init ok|guard available=true
+menu_shown|YyzyOverlay: attached to com\.ztgame\.yyzy\.AdapterNotchWithChannel
+hook_hit|\[Yyzy\].*(hook1 installed|hook1 first call|libil2cpp mapped)
+auth_ok|guard available=true core=

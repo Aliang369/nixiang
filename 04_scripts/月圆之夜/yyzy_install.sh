@@ -5,7 +5,7 @@ export MSYS_NO_PATHCONV=1
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PKG="com.ztgame.yyzy"
-APK="$NIXIANG/08_output/月圆之夜/月圆之夜_1.6.30.5_vc415_yyzy-releaseSigned.apk"
+APK="${YYZY_APK_OVERRIDE:-$NIXIANG/08_output/月圆之夜/月圆之夜_1.6.30.5_vc415_yyzy-releaseSigned.apk}"
 [ -f "$APK" ] || { echo "ERROR: missing $APK" >&2; exit 1; }
 SERIAL="$(tr -d '[:space:]' < "$SCRIPT_DIR/.device_serial")"
 [ "$SERIAL" = "emulator-5554" ] || { echo "ERROR: unexpected serial $SERIAL" >&2; exit 1; }

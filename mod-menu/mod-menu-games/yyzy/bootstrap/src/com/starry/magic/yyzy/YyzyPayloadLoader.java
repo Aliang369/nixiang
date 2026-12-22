@@ -8,29 +8,91 @@ import android.util.Log;
 
 import com.starry.magic.guard.GuardBoot;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import dalvik.system.DexClassLoader;
 
-/** 从自身 APK 的 XGYX 签名块读取载荷；必须通过 GuardBoot（pin/Ed25519/哈希/宿主证书）校验才加载，失败 fail closed。 */
+/** 从自身 APK 的 XGYX 签名块读取载荷（pin 也在签名块内）；必须通过 GuardBoot（pin/Ed25519/哈希/宿主证书）校验才加载，失败 fail closed。 */
 public final class YyzyPayloadLoader {
     private static final String TAG = "Yyzy";
     private static final String GAME_ID = "yyzy";
     private static final String HOOK_ENTRY = "libyyzy_hook.so";
     private static boolean sStarted;
+    private static Application sApp;
+    private static Context sMenuContext;
+    private static DexClassLoader sLoader;
+    private static File sHookFile;
+    private static File sGuardFile;
 
     private YyzyPayloadLoader() { }
 
-    public static synchronized void start(Context context) {
+    /** 由 YyzyBoot.bootstrap（官方 GiantSDKActivity.onCreate 开头第一句）调用。 */
+    public static synchronized void bootstrap(Context context) {
         if (sStarted) return;
         sStarted = true;
         try {
-            doStart(context);
+            if (isSecondaryProcess()) {
+                Log.i(TAG, "payload: skip secondary process");
+                return;
+            }
+            doBootstrap(context);
         } catch (Throwable t) {
             Log.e(TAG, "payload loader failed", t);
+        }
+    }
+
+    /** 由 YyzyBoot.enter（官方 GiantSDKActivity.onCreate 开头第二句）调用。 */
+    public static synchronized void enter() {
+        try {
+            if (sMenuContext == null) return;
+            Class<?> overlay = Class.forName("com.starry.menu.host.YyzyOverlayHost", true, sLoader);
+            Method init = overlay.getMethod("init", Application.class, Context.class);
+            init.invoke(null, sApp, sMenuContext);
+            Log.i(TAG, "payload: overlay init ok");
+        } catch (Throwable t) {
+            Log.e(TAG, "payload enter failed", t);
+        }
+    }
+
+    /** 由 YyzyBoot.afterBg（官方 GiantSDKActivity.onCreate 开头第三句）调用：已加载的 so 从磁盘清理。 */
+    public static synchronized void afterBg() {
+        try {
+            if (sHookFile != null) {
+                sHookFile.setWritable(true);
+                sHookFile.delete();
+            }
+            if (sGuardFile != null) {
+                sGuardFile.setWritable(true);
+                sGuardFile.delete();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "payload cleanup failed", t);
+        }
+    }
+
+    private static boolean isSecondaryProcess() {
+        FileInputStream fis = null;
+        try {
+            fis = new FileInputStream("/proc/self/cmdline");
+            byte[] buf = new byte[256];
+            int n = fis.read(buf);
+            if (n <= 0) return false;
+            String cmd = new String(buf, 0, n, "UTF-8");
+            int z = cmd.indexOf('\0');
+            if (z >= 0) cmd = cmd.substring(0, z);
+            return cmd.indexOf(':') >= 0;
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            try { if (fis != null) fis.close(); } catch (Throwable ignored) { }
         }
     }
 
@@ -43,7 +105,7 @@ public final class YyzyPayloadLoader {
         throw new IllegalStateException("Application unavailable");
     }
 
-    private static void doStart(Context context) throws Exception {
+    private static void doBootstrap(Context context) throws Exception {
         Application app = getApplication(context);
         String apkPath = app.getApplicationInfo().sourceDir;
         Log.i(TAG, "payload: verify start sourceDir=" + apkPath);
@@ -59,20 +121,28 @@ public final class YyzyPayloadLoader {
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("mkdirs failed: " + dir);
         File menuFile = new File(dir, "menu.apk");
         File hookFile = new File(dir, "libyyzy_hook.so");
+        File guardFile = new File(dir, "libstarryguard.so");
         File metaFile = new File(dir, "meta.json");
         writeFile(menuFile, res.menuBytes);
         writeFile(hookFile, res.hookBytes);
+        byte[] guardBytes = readZipEntry(res.menuBytes, "lib/arm64-v8a/libstarryguard.so");
+        if (guardBytes == null || guardBytes.length == 0) throw new IOException("guard.so missing in menu.apk");
+        writeFile(guardFile, guardBytes);
         if (res.metaBytes != null) writeFile(metaFile, res.metaBytes);
         lockReadOnly(menuFile);
         lockReadOnly(hookFile);
+        lockReadOnly(guardFile);
         if (res.metaBytes != null) lockReadOnly(metaFile);
-        Log.i(TAG, "payload: extracted menu=" + res.menuBytes.length + " hook=" + res.hookBytes.length);
+        Log.i(TAG, "payload: extracted menu=" + res.menuBytes.length + " hook=" + res.hookBytes.length + " guard=" + guardBytes.length);
         System.load(hookFile.getAbsolutePath());
         Log.i(TAG, "payload: hook loaded");
         File dexDir = new File(dir, "dex");
         if (!dexDir.exists()) dexDir.mkdirs();
         DexClassLoader cl = new DexClassLoader(menuFile.getAbsolutePath(), dexDir.getAbsolutePath(),
                 app.getApplicationInfo().nativeLibraryDir, app.getClassLoader());
+        Class<?> guardNative = Class.forName("com.starry.menu.host.guard.GuardNative", true, cl);
+        guardNative.getMethod("loadFrom", String.class).invoke(null, guardFile.getAbsolutePath());
+        Log.i(TAG, "payload: guard loaded");
         AssetManager am = AssetManager.class.getDeclaredConstructor().newInstance();
         Method addAssetPath = AssetManager.class.getDeclaredMethod("addAssetPath", String.class);
         addAssetPath.setAccessible(true);
@@ -83,11 +153,28 @@ public final class YyzyPayloadLoader {
         int resId = resObj.getIdentifier("yyzy_app_name", "string", "com.starry.menu.yyzy.payload");
         String appName = resId != 0 ? String.valueOf(resObj.getText(resId)) : "<missing>";
         Log.i(TAG, "payload: resources loaded appName=" + appName);
-        Context menuContext = new YyzyResourceContext(app, am, resObj);
-        Class<?> overlay = Class.forName("com.starry.menu.host.YyzyOverlayHost", true, cl);
-        Method init = overlay.getMethod("init", Application.class, Context.class);
-        init.invoke(null, app, menuContext);
-        Log.i(TAG, "payload: overlay init ok");
+        sApp = app;
+        sMenuContext = new YyzyResourceContext(app, am, resObj);
+        sLoader = cl;
+        sHookFile = hookFile;
+        sGuardFile = guardFile;
+    }
+
+    private static byte[] readZipEntry(byte[] zipBytes, String name) throws IOException {
+        ZipInputStream zin = new ZipInputStream(new ByteArrayInputStream(zipBytes));
+        try {
+            ZipEntry e;
+            while ((e = zin.getNextEntry()) != null) {
+                if (name.equals(e.getName())) {
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = zin.read(buf)) > 0) bos.write(buf, 0, n);
+                    return bos.toByteArray();
+                }
+            }
+            return null;
+        } finally { try { zin.close(); } catch (Throwable ignored) { } }
     }
 
     /** Android 14+ 禁止 DexClassLoader 加载可写 dex：写入后立即去掉写权限（0400）。 */

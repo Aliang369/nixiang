@@ -47,7 +47,7 @@ public final class StarlightCatalog {
                 .range(1d, 100d, 1d)
                 .unit("x")
                 .decimals(0)
-                .defaultValue(100d)
+                .defaultValue(1d)
                 .risk(Risk.MEDIUM)
                 .build();
         MenuItem invincible = toggle(c, "combat.invincible", "gameplay.combat.invincible",
