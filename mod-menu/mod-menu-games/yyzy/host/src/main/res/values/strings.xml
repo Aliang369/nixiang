@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yyzy_app_name">月圆之夜（星光版）</string>
+    <string name="yyzy_catalog_subtitle">星光版 · 本地配置</string>
+    <string name="yyzy_catalog_version">v1.6.30.5</string>
+    <string name="yyzy_section_gameplay">全部功能</string>
+    <string name="yyzy_damage_label">百倍伤害</string>
+    <string name="yyzy_damage_desc">开启后造成自定义倍率伤害，关闭恢复正常（1 为原伤害）</string>
+    <string name="yyzy_invincible_label">玩家无敌</string>
+    <string name="yyzy_invincible_desc">开启后玩家免疫伤害不掉血，关闭恢复正常</string>
+    <string name="yyzy_coins_label">无限金币</string>
+    <string name="yyzy_coins_desc">开启后战斗金币无限使用不减少，关闭恢复正常</string>
+</resources>

@@ -151,6 +151,32 @@
         "names_used_slot_count": 72,
         "names_used_note": "72 个名字槽 = 71 个不同字符串（ChangeGold 在上下文中占两个槽：RoleVo 与 BCharacterManager）",
         "names_unused_note": "infoInit/monsterId 被辅助函数 sub_400020D74A20 使用；两槽 get_Gold 同名（0x0a92/0x0c60）；其余未在 handler1 中直接引用"
+      },
+      "x1_runtime_layout": {
+        "x1": "HybridCLR interpreter method wrapper pointer; *x1 = MethodInfo*",
+        "methodinfo": {
+          "name": "+0x10",
+          "klass": "+0x18"
+        },
+        "il2cppclass": {
+          "name": "+0x10",
+          "parent": "+0x58",
+          "fields": "+0x80",
+          "field_count": "+0x120",
+          "bitflags": "+0x132"
+        },
+        "fieldinfo": {
+          "stride": "0x20",
+          "name": "+0x00",
+          "offset": "+0x18"
+        },
+        "evidence": [
+          "libil2cpp:0x1251408",
+          "libil2cpp:0x125157c",
+          "libil2cpp:0x1257a94",
+          "libil2cpp:0x1489840",
+          "WB runtime E36718=0x400024422dd0, E36720=0x4000244226d4, E38570=1"
+        ]
       }
     },
     {

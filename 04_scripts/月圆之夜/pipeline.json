@@ -1,0 +1,212 @@
+{
+  "game": "月圆之夜",
+  "version": "1.6.30.5 / vc415 / com.ztgame.yyzy（官方原版）",
+  "notes": "2026-12-23：官方原版已从雷电 emulator-5554 只读拉取到 02_apks/月圆之夜/；新 mod-menu 私有工程 yyzy（3 项点名单功能）；Guard v2 构建级随机/12层/加密；功能测试由用户人工进行，不做自动化功能测试。",
+  "params": {
+    "game_id": "yyzy",
+    "package": "com.ztgame.yyzy",
+    "serial": "emulator-5554",
+    "version": "1.6.30.5",
+    "version_code": 415,
+    "channel": "官方原版",
+    "base_apk": "02_apks/月圆之夜/月圆之夜_1.6.30.5_vc415_official.apk",
+    "base_size": 2189902671,
+    "base_md5": "c4b056c67da85576d03a1958319c11f0",
+    "base_sha256": "4e1b141e3b3644354bd5747495a93b5a2f322820f063c5fe83ce31dfe0ca6daf",
+    "official_signer_sha256": "e9bd08017131dbd325f85639b49515ac5db9112118b7bf65fa9b6027afbe4c79",
+    "release_apk": "08_output/月圆之夜/月圆之夜_1.6.30.5_vc415_yyzy-releaseSigned.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "雷电实例只读识别（serial/root/当前安装官方原版）",
+      "requires": [],
+      "command": "bash 04_scripts/月圆之夜/yyzy_device_ready.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/月圆之夜/.device_serial"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 00:36:00"
+    },
+    {
+      "id": "fetch_official",
+      "name": "只读拉取官方原版到 02_apks/月圆之夜 并记录身份",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "SERIAL=emulator-5554 bash 04_scripts/月圆之夜/yyzy_fetch_official.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/月圆之夜/月圆之夜_1.6.30.5_vc415_official.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/月圆之夜/official_apk.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 00:36:30"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes3.dex：YyzyInitProvider/PayloadLoader/Hooks/ResourceContext + 共享 GuardBoot）",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yyzy/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/bootstrap/classes3.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 00:55:09",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/bootstrap/classes3.dex": {
+          "md5": "7b13b6bcd8b88c3a341bc16aec869203"
+        }
+      }
+    },
+    {
+      "id": "build_payload",
+      "name": "私有 host payload + libyyzy_hook.so + Guard v2 prepare（每次构建新 seed）",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yyzy/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/libyyzy_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/libstarryguard.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 01:17:27",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/menu.apk": {
+          "md5": "557c70822d043c263e907a635deb0958"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/libyyzy_hook.so": {
+          "md5": "e66d7e39a6c069eb602840ac1ad2f78c"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/libstarryguard.so": {
+          "md5": "734c7a810e24331e4736e323759a1450"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/bootstrap/classes3.dex": "7b13b6bcd8b88c3a341bc16aec869203"
+      }
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX pack + Guard v2 finalize/register -> cargo.bin + starry_guard_pin.json",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash -lc 'source 04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/pack_guard_payload.py --game-dir mod-menu/mod-menu-games/yyzy --game-id yyzy --package com.ztgame.yyzy --version 1.0.0 --menu-apk mod-menu/mod-menu-games/yyzy/build/payload/menu.apk --hook-so mod-menu/mod-menu-games/yyzy/build/payload/libyyzy_hook.so --hook-name libyyzy_hook.so --guard-so mod-menu/mod-menu-games/yyzy/build/payload/libstarryguard.so --cargo-out mod-menu/mod-menu-games/yyzy/build/payload/cargo.bin --pin-out mod-menu/mod-menu-games/yyzy/build/payload/starry_guard_pin.json'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 01:17:33",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/cargo.bin": {
+          "md5": "2146376d2dfaf98d446a7122048134a1"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/starry_guard_pin.json": {
+          "md5": "d0c41770404621ab73785be7242ca7ae"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/menu.apk": "557c70822d043c263e907a635deb0958",
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/libyyzy_hook.so": "e66d7e39a6c069eb602840ac1ad2f78c",
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/libstarryguard.so": "734c7a810e24331e4736e323759a1450"
+      }
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装 + 签名 + XGYX + Guard verify",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yyzy/scripts/assemble_yyzy.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/月圆之夜/月圆之夜_1.6.30.5_vc415_yyzy-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 01:20:48",
+      "artifacts": {
+        "E:/nixiang/08_output/月圆之夜/月圆之夜_1.6.30.5_vc415_yyzy-releaseSigned.apk": {
+          "md5": "04833e3049dcb018b73e6333133855ff"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/cargo.bin": "2146376d2dfaf98d446a7122048134a1",
+        "E:/nixiang/mod-menu/mod-menu-games/yyzy/build/payload/starry_guard_pin.json": "d0c41770404621ab73785be7242ca7ae"
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "静态门禁（Guard verify/Manifest/旧标记/pre_install_gate）",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/月圆之夜/yyzy_static_gates.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/月圆之夜/.static_gates_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 01:21:18",
+      "artifacts": {
+        "E:/nixiang/04_scripts/月圆之夜/.static_gates_ok": {
+          "md5": "0a126fb65e747cc5a4dce3d2e9dae396"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/月圆之夜/月圆之夜_1.6.30.5_vc415_yyzy-releaseSigned.apk": "04833e3049dcb018b73e6333133855ff"
+      }
+    },
+    {
+      "id": "install",
+      "name": "安装（异签名卸载需显式 YYZY_ALLOW_UNINSTALL=1）",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "YYZY_ALLOW_UNINSTALL=1 bash 04_scripts/月圆之夜/yyzy_install.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/月圆之夜/.install_ok"
+        }
+      ],
+      "status": "pending"
+    }
+  ]
+}
