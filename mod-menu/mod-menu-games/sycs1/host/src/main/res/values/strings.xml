@@ -21,4 +21,8 @@
     <string name="sycs1_roulette_apply_button">应用</string>
     <string name="sycs1_map_label">地图传送</string>
     <string name="sycs1_map_desc">开启后可在「创意工坊」选择地图直接传送</string>
+    <string name="sycs1_fish_auto_label">自动钓鱼</string>
+    <string name="sycs1_fish_auto_desc">0 熟练度解锁游戏内自动钓鱼，钓鱼立即完成</string>
+    <string name="sycs1_fish_rare_label">必出稀有鱼与物品</string>
+    <string name="sycs1_fish_rare_desc">稀有鱼必出，额外物品必出至少 1 个</string>
 </resources>

@@ -96,7 +96,11 @@ public final class StarlightCatalog {
                                 R.string.sycs1_socket3_label, R.string.sycs1_socket3_desc, Risk.LOW),
                         toggle(c, "map.teleport", "gameplay.map.teleport",
                                 R.string.sycs1_map_label, R.string.sycs1_map_desc, Risk.LOW),
-                        roulette, rouletteApply)));
+                        roulette, rouletteApply,
+                        toggle(c, "fish.auto", "gameplay.fish.auto",
+                                R.string.sycs1_fish_auto_label, R.string.sycs1_fish_auto_desc, Risk.LOW),
+                        toggle(c, "fish.rare", "gameplay.fish.rare",
+                                R.string.sycs1_fish_rare_label, R.string.sycs1_fish_rare_desc, Risk.LOW))));
         return new MenuTab(MenuTabIds.GAMEPLAY,
                 c.getString(R.string.tab_gameplay),
                 "bolt", "violet",

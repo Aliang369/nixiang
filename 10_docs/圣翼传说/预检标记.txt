@@ -1,0 +1,5 @@
+pkg|com.aiyue.wscq
+menu_load|payload: overlay init ok|guard available=true
+menu_shown|Sycs1Overlay: attached to com\.unity3d\.player\.UnityPlayerActivity
+hook_hit|\[Sycs1\].*(libil2cpp mapped|hooked file_off|state .*ready=1)
+auth_ok|guard available=true core=

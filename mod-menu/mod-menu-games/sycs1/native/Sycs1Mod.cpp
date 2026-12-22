@@ -38,6 +38,8 @@ static std::atomic<bool>  g_aoe{false};
 static std::atomic<bool>  g_gem{false};
 static std::atomic<bool>  g_socket3{false};
 static std::atomic<bool>  g_mapOn{false};
+static std::atomic<bool>  g_fishAuto{false};
+static std::atomic<bool>  g_fishRare{false};
 static std::atomic<int>   g_pendingTeleport{-1};
 static std::atomic<int>   g_rouletteSel{-1};
 static std::atomic<bool>  g_libReady{false};
@@ -669,6 +671,22 @@ static int Hooked_RangeIntInt(int min, int max, void* mi) {
                 LOGI("socket3 force roll=0");
                 return 0;
             }
+            /* 钓鱼：命中稀有档（二级鱼及以上）+ 奖励物品必出。只认 检测有没有鱼 / 检测能否钓上来 的返回点。 */
+            if (g_fishRare.load()) {
+                if (off == 0x1288914 && min == 0 && max == 15) {
+                    LOGI("fish tier base roll -> rare");
+                    return 0; /* 鱼等级基础 roll 命中 → 鱼等级=2（二级鱼）；后续升档 roll 同样命中 */
+                }
+                if (min == 0 && (off == 0x128894c || off == 0x1288978
+                        || off == 0x12889a0 || off == 0x12889c8)) {
+                    LOGI("fish tier upgrade roll -> lv3");
+                    return 0;
+                }
+                if (off == 0x1289914 || off == 0x1289d44 || off == 0x128a2ec) {
+                    LOGI("fish reward item roll -> success");
+                    return 0; /* 主奖励(宝石) / 三级鱼二次 roll / 意外获得 → 必中 */
+                }
+            }
         }
     }
     return g_origRangeIntInt(min, max, mi);
@@ -707,6 +725,35 @@ static void Hooked_WheelDraw(void* self, void* mi) {
     }
 }
 
+/* ---------------- 钓鱼：自动钓鱼（0 熟练度解锁）+ 立即完成 ---------------- */
+typedef void (*VoidSelfFn_t)(void* self, void* mi);
+static VoidSelfFn_t g_origCastRod = nullptr;
+static VoidSelfFn_t g_origDetectCatch = nullptr;
+
+/* 抛竿：原函数只在 config.钓鱼数量>=10001 时把「自动钓鱼按钮」SetActive(true)；
+ * 打开 fish.auto 后每次抛竿结束都把该按钮置为可用（不改熟练度数值），0 熟练度即可用。 */
+static void Hooked_CastRod(void* self, void* mi) {
+    if (g_origCastRod) g_origCastRod(self, mi);
+    if (!g_fishAuto.load() || !self || !IsReadablePtr(self)) return;
+    uintptr_t base = g_libBase.load();
+    if (!base) return;
+    void* btn = *(void**)((char*)self + 0x198); /* Canvas_all.自动钓鱼按钮 */
+    if (btn && IsReadablePtr(btn)) {
+        ((void (*)(void*, bool, void*))(base + 0x26B5504))(btn, true, nullptr); /* GameObject.SetActive(true) */
+    }
+}
+
+/* 检测能否钓上来：成功条件为 钓鱼力气条.fillAmount > 0.98；每帧 +1/(鱼耐力*60)。
+ * 打开 fish.auto 且处于拉扯阶段时把 鱼耐力 压到 0.01 → 下一次调用即越过阈值，立即完成。 */
+static void Hooked_DetectCatch(void* self, void* mi) {
+    if (g_fishAuto.load() && self && IsReadablePtr(self)) {
+        if (*(uint8_t*)((char*)self + 0x228) != 0) { /* 拉扯阶段 */
+            *(float*)((char*)self + 0x220) = 0.01f;  /* 鱼耐力 */
+        }
+    }
+    if (g_origDetectCatch) g_origDetectCatch(self, mi);
+}
+
 
 /* ---------------- hook install ---------------- */
 static bool HookAtFileOff(const char* tag, uintptr_t fileOff, uint32_t expectInsn, void* hook, void** orig) {
@@ -737,13 +784,19 @@ static bool InstallSlot(int slot) {
         case 3:
             if (g_origEnemyCtr2Fix) return true;
             return HookAtFileOff("EnemyCtr2FixedUpdate", 0x13B9EF8, 0x6DBA33ED, (void*)Hooked_EnemyCtr2FixedUpdate, (void**)&g_origEnemyCtr2Fix);
+        case 4:
+            if (g_origCastRod) return true;
+            return HookAtFileOff("抛竿", 0x128314C, 0xA9BC67FE, (void*)Hooked_CastRod, (void**)&g_origCastRod);
+        case 5:
+            if (g_origDetectCatch) return true;
+            return HookAtFileOff("检测能否钓上来", 0x1284E30, 0xD10203FF, (void*)Hooked_DetectCatch, (void**)&g_origDetectCatch);
         default: return false;
     }
 }
 
 static void InstallRangeIfNeeded() {
     if (g_rangeHooked.load()) return;
-    bool need = g_gem.load() || g_socket3.load() || g_rouletteSel.load() >= 0;
+    bool need = g_gem.load() || g_socket3.load() || g_rouletteSel.load() >= 0 || g_fishRare.load();
     if (!need || !g_libReady.load()) return;
     void* va = FileOffToVa(0x26ACE1C);
     if (!va) return;
@@ -784,6 +837,7 @@ static void SyncHooks() {
     InstallRangeIfNeeded();
     InstallGemSynthIfNeeded();
     InstallWheelIfNeeded();
+    if (g_fishAuto.load()) { InstallSlot(4); InstallSlot(5); }
 }
 
 /* ---------------- map teleport ---------------- */
@@ -889,7 +943,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 extern "C" JNIEXPORT void JNICALL
 Java_com_starry_magic_sycs1_Sycs1Hooks_nativeSync(JNIEnv* env, jclass cls,
         jint damage, jint invincible, jint aoe, jint gemAlways, jint socket3,
-        jint mapTeleport, jint rouletteSel) {
+        jint mapTeleport, jint rouletteSel, jint fishAuto, jint fishRare) {
     (void)env; (void)cls;
     int dmg = ClampI(damage, 1, 1000);
     int sel = ClampI(rouletteSel, -1, 31);
@@ -900,9 +954,11 @@ Java_com_starry_magic_sycs1_Sycs1Hooks_nativeSync(JNIEnv* env, jclass cls,
     g_socket3.store(socket3 != 0);
     g_mapOn.store(mapTeleport != 0);
     g_rouletteSel.store(sel);
-    LOGI("state dmg=%d inv=%d aoe=%d gem=%d sock3=%d map=%d roulette=%d ready=%d",
+    g_fishAuto.store(fishAuto != 0);
+    g_fishRare.store(fishRare != 0);
+    LOGI("state dmg=%d inv=%d aoe=%d gem=%d sock3=%d map=%d roulette=%d fishAuto=%d fishRare=%d ready=%d",
          dmg, invincible ? 1 : 0, aoe ? 1 : 0, gemAlways ? 1 : 0, socket3 ? 1 : 0,
-         mapTeleport ? 1 : 0, sel, g_libReady.load() ? 1 : 0);
+         mapTeleport ? 1 : 0, sel, fishAuto ? 1 : 0, fishRare ? 1 : 0, g_libReady.load() ? 1 : 0);
 }
 
 extern "C" JNIEXPORT void JNICALL

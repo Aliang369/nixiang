@@ -112,15 +112,19 @@ public final class Sycs1MenuHost implements MenuHost {
                 && boolValue(state, "equip.socket3", false);
         boolean mapOn = isEffectivelyAvailable("map.teleport")
                 && boolValue(state, "map.teleport", false);
+        boolean fishAuto = isEffectivelyAvailable("fish.auto")
+                && boolValue(state, "fish.auto", false);
+        boolean fishRare = isEffectivelyAvailable("fish.rare")
+                && boolValue(state, "fish.rare", false);
         boolean rouletteAllowed = isEffectivelyAvailable("roulette.reward")
                 && isEffectivelyAvailable("roulette.apply");
         int rSel = rouletteAllowed ? rouletteSel : -1;
         try {
             Class<?> cls = Class.forName(HOOKS);
             Method apply = cls.getMethod("applyState", int.class, int.class, int.class,
-                    int.class, int.class, int.class, int.class);
+                    int.class, int.class, int.class, int.class, int.class, int.class);
             apply.invoke(null, damage, invincible ? 1 : 0, aoe ? 1 : 0, gem ? 1 : 0,
-                    socket3 ? 1 : 0, mapOn ? 1 : 0, rSel);
+                    socket3 ? 1 : 0, mapOn ? 1 : 0, rSel, fishAuto ? 1 : 0, fishRare ? 1 : 0);
         } catch (Throwable t) {
             Log.w(TAG, "sync native state failed: " + t);
         }

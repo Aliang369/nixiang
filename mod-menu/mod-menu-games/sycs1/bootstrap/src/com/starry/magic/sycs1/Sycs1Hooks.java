@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
 /** 圣翼传说 定制1 菜单状态桥：native 侧实际值由 nativeSync 写入原子变量。 */
 public final class Sycs1Hooks {
     private static final String TAG = "Sycs1";
-    private static final AtomicIntegerArray VALUES = new AtomicIntegerArray(8);
+    private static final AtomicIntegerArray VALUES = new AtomicIntegerArray(10);
     private static volatile boolean sMapTeleportOn;
 
     static {
@@ -22,7 +22,8 @@ public final class Sycs1Hooks {
      * damage 1..1000；invincible/aoe/gemAlways/socket3/mapTeleport 0|1；rouletteSel -1 或 奖励编码。
      */
     public static void applyState(int damage, int invincible, int aoe, int gemAlways,
-                                  int socket3, int mapTeleport, int rouletteSel) {
+                                  int socket3, int mapTeleport, int rouletteSel,
+                                  int fishAuto, int fishRare) {
         int dmg = clamp(damage, 1, 1000);
         VALUES.set(0, dmg);
         VALUES.set(1, invincible != 0 ? 1 : 0);
@@ -31,15 +32,18 @@ public final class Sycs1Hooks {
         VALUES.set(4, socket3 != 0 ? 1 : 0);
         VALUES.set(5, mapTeleport != 0 ? 1 : 0);
         VALUES.set(6, rouletteSel);
+        VALUES.set(7, fishAuto != 0 ? 1 : 0);
+        VALUES.set(8, fishRare != 0 ? 1 : 0);
         sMapTeleportOn = mapTeleport != 0;
         try {
             nativeSync(dmg, VALUES.get(1), VALUES.get(2), VALUES.get(3), VALUES.get(4),
-                    VALUES.get(5), rouletteSel);
+                    VALUES.get(5), rouletteSel, VALUES.get(7), VALUES.get(8));
         } catch (Throwable ignored) {
         }
         Log.i(TAG, "state dmg=" + dmg + " inv=" + VALUES.get(1) + " aoe=" + VALUES.get(2)
                 + " gem=" + VALUES.get(3) + " sock3=" + VALUES.get(4) + " map=" + VALUES.get(5)
-                + " roulette=" + rouletteSel);
+                + " roulette=" + rouletteSel + " fishAuto=" + VALUES.get(7)
+                + " fishRare=" + VALUES.get(8));
     }
 
     /** 创意工坊地图列表用：地图传送总开关（游戏功能里的「地图传送」）当前是否有效开启。 */
@@ -48,7 +52,7 @@ public final class Sycs1Hooks {
     }
 
     public static int valueOf(int index) {
-        return index >= 0 && index < 8 ? VALUES.get(index) : 0;
+        return index >= 0 && index < 10 ? VALUES.get(index) : 0;
     }
 
     /** 由创意工坊地图列表调用：传送到指定场景 build index（native 侧再次校验地图传送开关）。 */
@@ -61,7 +65,7 @@ public final class Sycs1Hooks {
     }
 
     public static void clearAll() {
-        applyState(1, 0, 0, 0, 0, 0, -1);
+        applyState(1, 0, 0, 0, 0, 0, -1, 0, 0);
     }
 
     public static void logStatus(String msg) {
@@ -73,6 +77,7 @@ public final class Sycs1Hooks {
     }
 
     private static native void nativeSync(int damage, int invincible, int aoe, int gemAlways,
-                                          int socket3, int mapTeleport, int rouletteSel);
+                                          int socket3, int mapTeleport, int rouletteSel,
+                                          int fishAuto, int fishRare);
     private static native void nativeTeleport(int sceneIndex);
 }

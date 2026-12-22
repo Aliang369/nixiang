@@ -40,7 +40,7 @@ echo "[bootstrap] done → $SYCS1/build/bootstrap/classes2.dex ($(wc -c < "$SYCS
 # 签名轨（旧迷雾大陆路线）：官方证书 + 运行时 PackageInfo/Parcel 替换，作为独立 classes3.dex。
 KILLER_SRC="$NIXIANG/04_scripts/暗影格斗3/assets/sf3_killer_smali"
 KILLER_STAGE="$NIXIANG/13_scratch/sycs1_killer"
-BASE_APK="$NIXIANG/02_apks/圣翼传说/7.8.16_base/base.apk"
+BASE_APK="$NIXIANG/02_apks/圣翼传说.apk"
 [ -f "$BASE_APK" ] || { echo "ERROR: official base missing: $BASE_APK" >&2; exit 1; }
 [ -d "$KILLER_SRC/mt/signature" ] || { echo "ERROR: killer smali missing: $KILLER_SRC" >&2; exit 1; }
 rm -rf "$KILLER_STAGE"

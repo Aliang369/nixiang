@@ -43,6 +43,16 @@
       "key": "roulette.apply",
       "type": "ACTION",
       "name": "应用转盘奖励"
+    },
+    {
+      "key": "fish.auto",
+      "type": "TOGGLE",
+      "name": "自动钓鱼"
+    },
+    {
+      "key": "fish.rare",
+      "type": "TOGGLE",
+      "name": "必出稀有鱼与物品"
     }
   ]
 }
