@@ -56,7 +56,7 @@ class Pool:
 
 def main():
     if len(sys.argv) != 3:
-        fail("usage: patch_yimo_binary_manifest.py <in.xml> <out.xml>")
+        fail("usage: patch_yimo_manifest_120.py <in.xml> <out.xml>")
     data = bytearray(open(sys.argv[1], "rb").read())
 
     sp = 8
