@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="byzc_app_name">白银之城</string>
+    <string name="byzc_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="byzc_catalog_version">v1.0.0.0</string>
+    <string name="byzc_section_gameplay">全部功能</string>
+    <string name="byzc_damage_label">百倍伤害</string>
+    <string name="byzc_damage_desc">自定义攻击伤害倍率（1-100倍），仅对我方生效</string>
+    <string name="byzc_invincible_label">玩家无敌</string>
+    <string name="byzc_invincible_desc">开启后免疫战斗伤害与死亡并保持满血</string>
+    <string name="byzc_skill_label">无限技能</string>
+    <string name="byzc_skill_desc">开启后技能无冷却无消耗，大招随时释放</string>
+    <string name="byzc_speed_label">移动速度</string>
+    <string name="byzc_speed_desc">自定义角色移动速度倍率（1-5倍）</string>
+    <string name="byzc_jump_label">无限跳跃</string>
+    <string name="byzc_jump_desc">开启后空中可无限连续跳跃</string>
+</resources>

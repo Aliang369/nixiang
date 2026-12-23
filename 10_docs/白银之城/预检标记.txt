@@ -1,0 +1,5 @@
+pkg|com.happyelements.silverpalace
+menu_load|payload: verified core=
+menu_shown|overlay host initialized
+hook_hit|all 17 hooks installed
+crash|FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|tombstone
