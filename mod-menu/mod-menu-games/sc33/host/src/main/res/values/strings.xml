@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc33_app_name">生存33天</string>
+    <string name="sc33_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="sc33_catalog_version">v1.0.0</string>
+    <string name="sc33_section_gameplay">全部功能</string>
+    <string name="sc33_damage100_label">百倍伤害</string>
+    <string name="sc33_damage100_desc">我方对怪物造成的伤害放大 100 倍</string>
+    <string name="sc33_invincible_label">无敌</string>
+    <string name="sc33_invincible_desc">我方角色不受到伤害</string>
+    <string name="sc33_aoe_kill_label">全屏秒杀</string>
+    <string name="sc33_aoe_kill_desc">英雄攻击时对全场怪物扩散本次伤害</string>
+    <string name="sc33_attack_speed_label">攻速</string>
+    <string name="sc33_attack_speed_desc">1 为关闭，2～10 为倍率</string>
+    <string name="sc33_no_ads_label">免广告</string>
+    <string name="sc33_no_ads_desc">仅激励视频：直接发放奖励，不展示广告</string>
+    <string name="sc33_battle_speed_label">战斗加速</string>
+    <string name="sc33_battle_speed_desc">全局战斗速度倍率，1 为关闭</string>
+</resources>

@@ -1,0 +1,342 @@
+{
+  "game": "生存33天",
+  "version": "1.0.26 / vc60 / TapTap / 热更 mainRes 222",
+  "notes": "2026-12-23 新 mod-menu 私有工程 sc33：TapTap 1.0.26/vc60、热更 222；六项功能（含战斗加速 1–5×）用户人工实测全部正常；Guard v2 构建级随机已验证；正式包已交付。",
+  "params": {
+    "game_id": "sc33",
+    "package": "com.lgcb.scsst.sc33ttaptapwz37zgx3.dayssurvive",
+    "serial": "emulator-5554",
+    "version": "1.0.26",
+    "version_code": 60,
+    "base_apk": "02_apks/生存33天/生存33天_1.0.26_taptap_official_20261223.apk",
+    "hotupdate": "222",
+    "hot_plain_sha256": "60131dec9bf63e39e4cf540f57d3c4816cc7157396d241dee11faa85674845b9",
+    "base_md5": "22f700509e355a6eaf66530dc8676c8e",
+    "base_sha256": "a0ae2db780f39b931a669d6cfa0dcf35fcbaabcc6783d6731b456d5fce0b7fb6",
+    "base_size": 1366773833,
+    "hot_jsc_sha256": "3df96b336a9b7e12ae9cbd060f020760b08afd88c4cd4b6eff55de1f57e18e3f",
+    "native_md5": "bc329ed53fb6b890078a5e344e837165",
+    "native_sha256": "dddefad0d87f63177d3b296cf1123fe6a88428cdc5047a7405ed2f7da9fb8576",
+    "final_apk": "08_output/生存33天/生存33天_1.0.26_xgyx-releaseSigned.apk",
+    "final_size": 1367904405,
+    "final_md5": "762121b5a68a3804637f018260d6b388",
+    "final_sha256": "4165dc3cd4249f729ff50c9f99b38fa9d7140987040d00db55abfc0028c1b0e6",
+    "core_build_id": "gcb_20261223122448_657f08b7",
+    "watermark": "wm_20261223122448_1c0afc",
+    "params_variant": 1702824119,
+    "guard_hash": "4eb0fd3335e86c81bb5c8f3c7c7ea119dca37d6585664440aa574152e28a9be8",
+    "template_hash": "1d4854d7700f3d5271f4124b44ada87d8bdbe6ee50e7f4e0438bc79586c7008b",
+    "hook_hash": "c89eed1fdec95149eb2396b3026d67aef7cb83cc58b3399edf61623d54d5b0d2"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "雷电实例只读识别（root + 当前安装 TapTap 原版）",
+      "requires": [],
+      "command": "bash 04_scripts/生存33天/device_ready_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/生存33天/.device_serial"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 19:53:46",
+      "artifacts": {
+        "E:/nixiang/04_scripts/生存33天/.device_serial": {
+          "md5": "3e4571c14722b029184fcec22c987b65"
+        }
+      }
+    },
+    {
+      "id": "pull_base",
+      "name": "只读拉取当前安装原版到 02_apks 并校验",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/生存33天/pull_original_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/生存33天/生存33天_1.0.26_taptap_official_20261223.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 19:54:11",
+      "artifacts": {
+        "E:/nixiang/02_apks/生存33天/生存33天_1.0.26_taptap_official_20261223.apk": {
+          "md5": "22f700509e355a6eaf66530dc8676c8e"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/生存33天/.device_serial": "3e4571c14722b029184fcec22c987b65"
+      }
+    },
+    {
+      "id": "inspect_runtime",
+      "name": "只读检查当前安装的运行数据与热更清单",
+      "requires": [
+        "pull_base"
+      ],
+      "command": "bash 04_scripts/生存33天/inspect_runtime_sc33.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-23 19:54:26",
+      "inputs": {
+        "E:/nixiang/02_apks/生存33天/生存33天_1.0.26_taptap_official_20261223.apk": "22f700509e355a6eaf66530dc8676c8e"
+      }
+    },
+    {
+      "id": "pull_hot",
+      "name": "只读拉取当前官方热更清单与主脚本",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/生存33天/pull_hot_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/sc33_hotupdate/index.jsc"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 19:55:25",
+      "inputs": {
+        "E:/nixiang/04_scripts/生存33天/.device_serial": "3e4571c14722b029184fcec22c987b65"
+      },
+      "cleaned": {
+        "2026-12-23": [
+          "E:/nixiang/13_scratch/sc33_hotupdate/index.jsc"
+        ]
+      }
+    },
+    {
+      "id": "extract_inputs",
+      "name": "只读提取原版分析输入（native/dex/Manifest/内置脚本）",
+      "requires": [
+        "pull_base"
+      ],
+      "command": "bash 04_scripts/生存33天/extract_inputs_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/sc33_analysis/lib_arm64-v8a_libcocos2djs.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 19:55:35",
+      "inputs": {
+        "E:/nixiang/02_apks/生存33天/生存33天_1.0.26_taptap_official_20261223.apk": "22f700509e355a6eaf66530dc8676c8e"
+      },
+      "cleaned": {
+        "2026-12-23": [
+          "E:/nixiang/13_scratch/sc33_analysis/lib_arm64-v8a_libcocos2djs.so"
+        ]
+      }
+    },
+    {
+      "id": "fingerprint",
+      "name": "解密热更/内置脚本并离线验证四个补丁锚点",
+      "requires": [
+        "pull_hot",
+        "extract_inputs"
+      ],
+      "command": "bash 04_scripts/生存33天/verify_js_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/sc33_analysis/preview_v222.js"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:09:20",
+      "cleaned": {
+        "2026-12-23": [
+          "E:/nixiang/13_scratch/sc33_analysis/preview_v222.js"
+        ]
+      }
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes18.dex：Sc33InitProvider/PayloadLoader/Hooks/JsBridge）",
+      "requires": [
+        "fingerprint"
+      ],
+      "command": "bash mod-menu/mod-menu-games/sc33/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/bootstrap/classes18.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:09:44",
+      "cleaned": {
+        "2026-12-23": [
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/bootstrap/classes18.dex"
+        ]
+      }
+    },
+    {
+      "id": "build_payload",
+      "name": "菜单 payload（menu.apk + guard/hook so；每次新 seed）",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/sc33/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/libstarryguard.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/libsc33_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/guard/state.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:25:07",
+      "cleaned": {
+        "2026-12-23": [
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/guard/state.json",
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/libsc33_hook.so",
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/libstarryguard.so",
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/menu.apk"
+        ]
+      }
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "source /e/nixiang/04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" /e/nixiang/mod-menu/tools/pack_guard_payload.py --game-dir /e/nixiang/mod-menu/mod-menu-games/sc33 --game-id sc33 --package com.lgcb.scsst.sc33ttaptapwz37zgx3.dayssurvive --version 1.0.0 --menu-apk /e/nixiang/mod-menu/mod-menu-games/sc33/build/payload/menu.apk --hook-so /e/nixiang/mod-menu/mod-menu-games/sc33/build/payload/libsc33_hook.so --hook-name libsc33_hook.so --guard-so /e/nixiang/mod-menu/mod-menu-games/sc33/build/payload/libstarryguard.so --cargo-out /e/nixiang/mod-menu/mod-menu-games/sc33/build/payload/cargo.bin --pin-out /e/nixiang/mod-menu/mod-menu-games/sc33/build/payload/starry_guard_pin.json",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/sc33/build/guard/registered.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:25:26",
+      "cleaned": {
+        "2026-12-23": [
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/guard/registered.json",
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/cargo.bin",
+          "E:/nixiang/mod-menu/mod-menu-games/sc33/build/payload/starry_guard_pin.json"
+        ]
+      }
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + v1/v2/v3 签名 + XGYX + Guard release 校验",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/sc33/scripts/assemble_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/生存33天/生存33天_1.0.26_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:28:22",
+      "artifacts": {
+        "E:/nixiang/08_output/生存33天/生存33天_1.0.26_xgyx-releaseSigned.apk": {
+          "md5": "762121b5a68a3804637f018260d6b388"
+        }
+      }
+    },
+    {
+      "id": "gate",
+      "name": "发布前门禁（代码清洁 + APK 禁用串/版本 + Guard v2 release + v1/v2/v3）",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/生存33天/gate_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/生存33天/生存33天_1.0.26_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:30:22",
+      "artifacts": {
+        "E:/nixiang/08_output/生存33天/生存33天_1.0.26_xgyx-releaseSigned.apk": {
+          "md5": "762121b5a68a3804637f018260d6b388"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/生存33天/生存33天_1.0.26_xgyx-releaseSigned.apk": "762121b5a68a3804637f018260d6b388"
+      }
+    },
+    {
+      "id": "install",
+      "name": "雷电模拟器装机（已授权卸载原版重装，不备份数据）",
+      "requires": [
+        "gate"
+      ],
+      "command": "SC33_ALLOW_UNINSTALL=1 bash 04_scripts/生存33天/install_sc33.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/生存33天/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:31:18",
+      "artifacts": {
+        "E:/nixiang/04_scripts/生存33天/.install_ok": {
+          "md5": "4b6aff97be15eb6676e840c5be438e06"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/生存33天/生存33天_1.0.26_xgyx-releaseSigned.apk": "762121b5a68a3804637f018260d6b388"
+      }
+    },
+    {
+      "id": "archive",
+      "name": "收尾（现行文档、状态、清理与 git）",
+      "requires": [
+        "install"
+      ],
+      "command": "true",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/10_docs/生存33天/锚点与验证.md"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-23 20:51:13",
+      "artifacts": {
+        "E:/nixiang/10_docs/生存33天/锚点与验证.md": {
+          "md5": "3889523b9ce0bcd0028c597b9208a5c8"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/生存33天/.install_ok": "4b6aff97be15eb6676e840c5be438e06"
+      }
+    }
+  ]
+}
