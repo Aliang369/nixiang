@@ -302,7 +302,7 @@ tar -xf out.tar -C <dest>
 
 ## 收官口令（用户说「收尾+正式包+清理+git」时，AI 展开此清单）
 
-压缩顺序：**验证正式包 → 裁剪 `08_output` → 七处目录全清（`trash_paths.sh` dry-run→apply，权威正文见 `10_docs/tools/05`「收尾清理」）→ 修 pipeline 快照 → 文档状态（`10_docs` 旧版本口径删）→ `archive_scoped_git.sh` 提交推送**。每一步先打印实际路径/影响；缺底包、缺正式包或签名校验失败即停止。
+压缩顺序：**验证正式包 → 裁剪 `08_output` → 七处目录全清（`trash_paths.sh` dry-run→apply，权威正文见 `10_docs/tools/05`「收尾清理」）→ 私有工程四缓存清理（`clean_private_menu_builds.sh`）→ 修 pipeline 快照 → 文档状态（`10_docs` 旧版本口径删）→ `archive_scoped_git.sh` 提交推送**。每一步先打印实际路径/影响；缺底包、缺正式包或签名校验失败即停止。
 
 ### 收官脚本参数契约表（2026-10-10 追迹迷城收官复盘 P0-4 落地）
 
@@ -341,6 +341,7 @@ tar -xf out.tar -C <dest>
    `07_patched`/`09_logs`/`09_test`/`13_scratch` 下的内容**全部删除、零保留**，不设「怕断证据链」
    「下次还能用」「崩溃现场要留」的例外；`10_docs` 只留当前版本口径，旧版本迭代文档删（git 追溯）。
    权威正文＝`10_docs/tools/05`「收尾清理」（含理由与 tracked 文件处置），本节只给命令。
+   **mod-menu 私有工程缓存**：每个 `mod-menu/mod-menu-games/{game}` 还要执行 `bash 04_scripts/_common/clean_private_menu_builds.sh --game {game} --apply`，清 `build/`、`.gradle/`、`host/build/`、`host/.cxx/`；清完再跑 `clean_private_menu_builds.sh --game {game}`，应报「无可清理缓存」。
    中文路径先 `git config core.quotepath false`；删除只用显式路径（禁通配）。模板：
    ```bash
    bash 04_scripts/_common/trash_paths.sh --tag {游戏}_{日期} \
