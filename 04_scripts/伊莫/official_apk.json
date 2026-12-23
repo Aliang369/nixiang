@@ -1,0 +1,31 @@
+{
+  "package": "com.x.yimoo.official",
+  "game": "伊莫",
+  "channel": "taptap",
+  "kind": "official_from_device",
+  "apk_path": "E:/nixiang/02_apks/伊莫/伊莫_1.2.0_taptap_official.apk",
+  "apk_exists": true,
+  "version_name": "1.2.0",
+  "version_code": 10,
+  "installer": "com.taptap",
+  "primary_cpu_abi": "arm64-v8a",
+  "serial": "emulator-5554",
+  "remote_path": "/data/app/~~XcGtBhv51ZTwwA0tQZ27bQ==/com.x.yimoo.official-iFo9LAMX6J6UP56oDICp6g==/base.apk",
+  "size": 1547013138,
+  "sha256": "76c4a5650a5281d0ce8c41e581a31fd077840d883743676c995ea4ad2c1d21e3",
+  "md5": "0952bca84d6ef28681539053ae4ecba7",
+  "signer_dn": "CN=FUNPLUS, OU=FUNPLUS, O=FUNPLUS, L=FUNPLUS, ST=FUNPLUS, C=FUNPLUS",
+  "signer_sha256": "4657fa903c8dab5f2e5a60c53d872e90e031d3db491a604ea7bc6960bf311510",
+  "signer_sha1": "9cb44534643c541b3f5ab0b3988cd20ad054aa92",
+  "official_signer_sha256_baseline": "4657fa903c8dab5f2e5a60c53d872e90e031d3db491a604ea7bc6960bf311510",
+  "cert_baseline_ok": true,
+  "no_starry_lib": true,
+  "starry_hits": [],
+  "so_count": 42,
+  "dex_count": 1,
+  "key_entry_sizes": {
+    "lib/arm64-v8a/libil2cpp.so": 215519584,
+    "lib/arm64-v8a/libunity.so": 21350720,
+    "assets/bin/Data/Managed/Metadata/global-metadata.dat": 31634984
+  }
+}

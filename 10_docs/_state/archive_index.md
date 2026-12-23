@@ -92,7 +92,7 @@
 | [失落城堡](games/失落城堡.md) | 2026-11-22 | ✅ 环境验收＋六项功能实测通过 |
 | [幻想武将模拟器](games/幻想武将模拟器.md) | 2026-11-22 | ✅ TapTap 1.0.8 单机 IL2CPP：静态分析＋native 编译＋SecShell 定位＋单包外科组装＋签名＋覆盖安装，启动闭环 |
 | [弹力果冻4399](games/弹力果冻4399.md) | 2026-11-22 | ✅ 雷电底包注入重出，L3 通过；新增 G15 取址判据 |
-| [伊莫](games/伊莫.md) | 2026-11-21 | ✅ 1.1.0 星空版六项全通：移速走原生 il2cpp（SetVelocity 目标速度×N，锚点 speed native ok）；秒杀(多重命中)/无敌/跳跃/体力/瞬移均用户实测 |
+| [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
 | [冒险战争](games/冒险战争.md) | 2026-11-21 | ✅ 1.1.036/vc7 星光版（game_id=mxzz，包 com.mxzz.zbml）：HybridCLR 程序集离线 IL 补丁 + 外科 zip 组装，秒杀/无敌挂 ClientLife::set_HP + LogicRecord_HPValue::PerformDoRecord + 死亡拦截；**正式包＝b11**（用户 2026-11-21 定案）sha256 447b4f0f… / md5 7ef6774b…（1,519,809,682 B），存于 08_output/冒险战争；b16 文件已丢失不入库；真机战斗表现未记录（not_proven） |
 | [墨守孤城](games/墨守孤城.md) | 2026-11-21 | ✅ ⛔ 收尾：Unity DOTS+Burst+HybridCLR 三层封死注入面，四项功能未实现；已出可玩包，全部地址/坑位已归档 |
 | [霸海争锋](games/霸海争锋.md) | 2026-11-21 | ✅ 1.1.036 b8 已交付：用户真机实测无敌/秒杀可用且敌人不生效（2026-11-14 03:24 终审） |

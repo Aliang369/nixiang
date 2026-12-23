@@ -1,0 +1,153 @@
+{
+  "game": "伊莫",
+  "version": "1.2.0 / vc10 / com.x.yimoo.official（TapTap 官方原版）",
+  "notes": "2026-12-24：新 mod-menu 私有工程 yimo（game_id=ym）；六项功能人工验收；TapTap 内嵌网页登录；移速改为 Lua 直写 eModel:SetVelocity（防重复放大+20 上限）；Guard v2 新 seed/12 层随机/自动登记 active。",
+  "params": {
+    "game_id": "ym",
+    "package": "com.x.yimoo.official",
+    "serial": "emulator-5554",
+    "version": "1.2.0",
+    "version_code": 10,
+    "channel": "TapTap",
+    "base_apk": "02_apks/伊莫/伊莫_1.2.0_taptap_official.apk",
+    "base_size": 1547013138,
+    "base_md5": "0952bca84d6ef28681539053ae4ecba7",
+    "base_sha256": "76c4a5650a5281d0ce8c41e581a31fd077840d883743676c995ea4ad2c1d21e3",
+    "release_apk": "08_output/伊莫/伊莫_1.2.0_yimo-releaseSigned.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "雷电模拟器 emulator-5554 root 与原版身份只读识别",
+      "requires": [],
+      "command": "bash 04_scripts/伊莫/device_ready_yimo.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/伊莫/.device_serial"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "fetch_official",
+      "name": "只读拉取 TapTap 官方原版 1.2.0 到 02_apks/伊莫",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "SERIAL=emulator-5554 bash 04_scripts/伊莫/fetch_installed_official_yimo.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/伊莫/伊莫_1.2.0_taptap_official.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "classes2 引导/私有宿主桥/网页登录路由 + classes3 官方 DER 签名轨",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yimo/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yimo/build/bootstrap/classes2.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard v2 prepare（新 seed/12 层随机）+ 私有菜单 APK + Guard so + clean hook",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yimo/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yimo/build/payload/libyimo_hook.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX cargo + schema2 CoreManifest + 自动登记 active",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yimo/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yimo/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装 + 签名 + XGYX + Guard release verify",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yimo/scripts/assemble_yimo.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/伊莫/伊莫_1.2.0_yimo-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "static_gates",
+      "name": "正式包 Guard/XGYX/代码清洁/模板隔离静态门禁",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/伊莫/yimo_static_gates.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "install",
+      "name": "同签名覆盖安装正式包（保留数据）",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "YIMO_APK=E:/nixiang/08_output/伊莫/伊莫_1.2.0_yimo-releaseSigned.apk bash 04_scripts/伊莫/install_yimo.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/伊莫/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "正式包运行锚点只读预检（Guard/签名轨/hook；不自动化玩法测试）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/伊莫/yimo_runtime_startup.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-24 00:20:00"
+    }
+  ]
+}

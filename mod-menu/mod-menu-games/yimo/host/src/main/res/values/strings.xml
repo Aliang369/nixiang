@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yimo_app_name">伊莫</string>
+    <string name="yimo_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="yimo_catalog_version">v1.0.0</string>
+    <string name="yimo_section_gameplay">全部功能</string>
+    <string name="yimo_execute_label">精灵攻击秒杀</string>
+    <string name="yimo_execute_desc">开启后重发精灵命中上报，提高伤害结算段数</string>
+    <string name="yimo_speed_label">移动速度</string>
+    <string name="yimo_speed_desc">1 为原速，最高 10 倍</string>
+    <string name="yimo_invincible_label">玩家无敌</string>
+    <string name="yimo_invincible_desc">开启后免疫敌方攻击与陷阱伤害</string>
+    <string name="yimo_jump_label">无限跳跃</string>
+    <string name="yimo_jump_desc">开启后可在空中继续跳跃</string>
+    <string name="yimo_stamina_label">无限体力</string>
+    <string name="yimo_stamina_desc">开启后体力消耗归零并自动补满</string>
+    <string name="yimo_teleport_label">瞬移采集</string>
+    <string name="yimo_teleport_desc">按跳跃键时优先移动到附近可采集目标</string>
+</resources>
