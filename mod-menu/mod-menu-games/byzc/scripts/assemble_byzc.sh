@@ -66,7 +66,7 @@ prov = ('\n        <provider\n'
         '            android:authorities="%s.starryinit"\n'
         '            android:enabled="true"\n'
         '            android:exported="false"\n'
-        '            android:initOrder="100" />\n') % pkg
+        '            android:initOrder="-1000" />\n') % pkg
 t = t[:m.end()] + prov + t[m.end():]
 p.write_text(t, encoding="utf-8")
 PY
@@ -76,9 +76,29 @@ import sys, zipfile
 open(sys.argv[2], "wb").write(zipfile.ZipFile(sys.argv[1]).read("AndroidManifest.xml"))
 PY
 
-echo "[2/7] merge APK: keep official classes.dex/2/3 untouched; add classes4(killer), classes5(bootstrap), guard so, pin"
+echo "[1.5/7] patch TapTap web login: Actions\$CN.getAction -> com.taptap21.sdk.action (same as Bing)"
+"$PY" - "$BASE" "$WORK/work/classes2_off.dex" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    open(sys.argv[2], "wb").write(z.read("classes2.dex"))
+PY
+"$JAVA_BIN" -Xmx2g -jar "$SMALI/baksmali-fat.jar" d -o "$WORK/work/c2_smali" "$WORK/work/classes2_off.dex" -j 4 --debug-info false >/dev/null
+"$PY" - "$WORK/work/c2_smali/com/taptap/sdk/login/impl/data/model/Actions\$CN.smali" <<'PY'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1]); t = p.read_text(encoding="utf-8")
+old = 'const-string v0, "com.taptap.sdk.action"'
+new = 'const-string v0, "com.taptap21.sdk.action"'
+if t.count(old) != 1: raise SystemExit("Actions$CN action string count %d != 1" % t.count(old))
+p.write_text(t.replace(old, new), encoding="utf-8")
+print("Actions$CN: com.taptap.sdk.action -> com.taptap21.sdk.action")
+PY
+"$JAVA_BIN" -Xmx2g -jar "$SMALI/smali-fat.jar" a "$WORK/work/c2_smali" -o "$WORK/work/classes2_patched.dex" >/dev/null
+[ -s "$WORK/work/classes2_patched.dex" ] || { echo "ERROR: classes2 patch failed" >&2; exit 1; }
+
+echo "[2/7] merge APK: keep official classes.dex/3 untouched; classes2 patched TapTap web; add classes4(killer), classes5(bootstrap), guard so, pin"
 "$PY" "$BYZC/scripts/merge_apk_byzc.py" --base "$BASE" --manifest "$WORK/work/AndroidManifest.xml" \
-  --killer "$KILLER" --bootstrap "$BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
+  --classes2 "$WORK/work/classes2_patched.dex" --killer "$KILLER" --bootstrap "$BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
 
 echo "[3/7] zipalign + sign (StarryMagic release)"
 "$NIXIANG_ZIPALIGN" -f -p 4 "$UNSIGNED" "$WORK/work/aligned.apk"
@@ -102,7 +122,7 @@ import sys, zipfile, hashlib
 base, final, pkg = sys.argv[1], sys.argv[2], sys.argv[3]
 zb, zf = zipfile.ZipFile(base), zipfile.ZipFile(final)
 sig = lambda n: n.startswith("META-INF/")
-replaced = {"AndroidManifest.xml"}
+replaced = {"AndroidManifest.xml", "classes2.dex"}
 added_expected = {"classes4.dex", "classes5.dex", "lib/arm64-v8a/libstarryguard.so", "assets/starry_guard_pin.json"}
 unchanged = 0
 for info in zb.infolist():
@@ -113,8 +133,11 @@ for info in zb.infolist():
     unchanged += 1
 extra = {n for n in set(zf.namelist()) - set(zb.namelist()) if not sig(n)}
 if extra != added_expected: raise SystemExit("unexpected added entries: %r" % sorted(extra))
-for critical in ("resources.arsc", "lib/arm64-v8a/libUnreal.so", "classes.dex", "classes2.dex", "classes3.dex"):
+for critical in ("resources.arsc", "lib/arm64-v8a/libUnreal.so", "classes.dex", "classes3.dex"):
     if critical in replaced or critical in extra: raise SystemExit("critical original entry changed: " + critical)
+c2 = zf.read("classes2.dex")
+if b"com.taptap21.sdk.action" not in c2: raise SystemExit("classes2 missing com.taptap21.sdk.action")
+if b"com.taptap.sdk.action" in c2: raise SystemExit("classes2 still contains com.taptap.sdk.action")
 c4 = zf.read("classes4.dex"); c5 = zf.read("classes5.dex")
 for token in (b"KillerApplication193", b"com.happyelements.silverpalace"):
     if token not in c4: raise SystemExit("classes4 missing " + token.decode())

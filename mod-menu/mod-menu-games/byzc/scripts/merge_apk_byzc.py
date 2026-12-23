@@ -24,13 +24,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--manifest", required=True)
+    ap.add_argument("--classes2", required=True)
     ap.add_argument("--killer", required=True)
     ap.add_argument("--bootstrap", required=True)
     ap.add_argument("--guard-so", required=True)
     ap.add_argument("--pin", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    repl = {"AndroidManifest.xml": open(a.manifest, "rb").read()}
+    repl = {"AndroidManifest.xml": open(a.manifest, "rb").read(), "classes2.dex": open(a.classes2, "rb").read()}
     new_entries = [
         ("classes4.dex", open(a.killer, "rb").read()),
         ("classes5.dex", open(a.bootstrap, "rb").read()),
@@ -52,6 +53,6 @@ def main():
             if name in seen: raise SystemExit("ERROR: entry already exists in base: " + name)
             write_bytes(zout, name, data)
             seen.add(name)
-    print("merged entries=%d replaced=1 added=4" % len(seen))
+    print("merged entries=%d replaced=2 added=4" % len(seen))
 
 if __name__ == "__main__": main()

@@ -494,7 +494,11 @@ static bool LibBase(uintptr_t* out) {
         unsigned long s = 0, e = 0, off = 0;
         char perm[8] = {0};
         if (sscanf(line, "%lx-%lx %7s %lx", &s, &e, perm, &off) != 4) continue;
-        if (off == 0) { best = (uintptr_t)s; found = true; break; }
+        /* Wait for the final guest image: PT_LOAD2 file offset 0x5289000 maps at base+0x528d000.
+           Early transient 0x78... x86-style maps have no such offset and must be ignored. */
+        if (off == 0x5289000UL && s >= 0x528d000UL) {
+            best = (uintptr_t)s - 0x528d000UL; found = true; break;
+        }
     }
     fclose(fp);
     if (found && out) *out = best;
