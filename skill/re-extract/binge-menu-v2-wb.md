@@ -159,3 +159,17 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 - **BWP2 解析起手**：`04_scripts/蓝色星原/lsxyly_sigblock.py list <apk>` 看自定义 ID；`extract --id 1ZWB/DSWB` 后按 `magic "BWP2" + u32 ver` + 连续 entry (`nameLen/name/flag/compLen/rawLen/data`，stored/deflate -15) 解出 `libwbmod.so` 与 `classes.dex`。
 
 > 单游戏的包名、版本、RVA、handler 地址与槽位表只记在 `10_docs/{游戏}/`（先例：`10_docs/异环/异环_1.6.0_斌哥抓点.md`），本技能不保存游戏私有数值。
+
+## 9. WBQuartz + Unreal Engine（libUnreal.so 文本段，2026-12-23 实测）
+
+**判据**：`lib/arm64-v8a/libwbmod.so`（约 3.2MB，文件态无 WBTCFG01）+ `classes5.dex` 含 `bin.wb.*`（`WB`/`WBBridge`/`WBModals`/`WBText`）+ `libUnreal.so` 数百 MB（无 libil2cpp/global-metadata）；APK Signing Block 仅 v2/v3 + `werB`，无 BWP2 cargo；`classes4.dex` 可能是 ApkSignatureKillerEx，`classes6.dex` 是 WB SDK/shell（`pMKtzITDocBsjvX`/`SignatureSpoof` 等）。不要与 IL2CPP 名字分发混写。
+
+**抓法**
+
+1. root dump 进程 `libUnreal.so` 的全部文件映射（r--p/rw-p；houdini 下 arm64 代码页可能显示 `r--p` 而非 `r-xp`，不代表没加载）。对文本段（文件偏移到 `.data.rel.ro` 之前）做内存 vs APK 文件 diff，只取 12B 整段差异；`.data.rel.ro` 起是重定位差异，别当桩。每个 12B 补丁按 `adrp x17 / add x17,x17,#imm / br x17` 解到 handler VA；用 `.eh_frame` FDE 可核对站点是否都在函数入口。
+2. handler 位于 libwbmod 的匿名 r--p 解密子模块（不是文件映射），dump 时要把 libwbmod 周边匿名段一起取。再扫其它已加载库的文件映射 diff，确认没有漏掉的 Dobby 桩。
+3. 定位 ctx：handler 会从匿名数据全局指针 `ldar` 一个 heap 结构（同一形态下所有 handler 共用）。按 `/proc/<pid>/mem` 读该指针前 0x200~0x300 B，可读到目标函数地址表、原函数 trampoline 指针、状态/配置字段（倍率上限、字段偏移、缓存玩家对象等）。目标地址表项数应与 diff 得到的桩数一一对应。
+4. 槽位读取：匿名段里通常有 `get_value(slot)` 小函数（`mov w0,#slot; bl get_value`），返回 int；槽状态表是带校验的编码记录，不是明文。handler 里 `mov w0,#N` 后调用它即可得槽位号；`WB.statNative()` 的 `sN:on:value|...` 可作为运行态交叉验证。
+5. 本地玩家/目标判定：handler 通常经 ctx 的函数指针调用引擎 helper（弱指针解析、对象 owner 解析、布尔属性读取），并把本地玩家对象缓存在 ctx 固定字段；先反编译这些 helper 与 handler 内的 ctx 偏移，再写语义。不同 handler 会分别读直接对象、owner/父链或缓存对象。
+6. UE handler 常有 `str d8,[sp,#-0x40]!` 这类 SIMD 预索引保存；IDA 9.3 Hex-Rays 可能报 `positive sp` 并给出错误输出。把匿名段做成最小 ELF 的分析副本，把该指令换成 `sub sp,sp,#N`、对应 epilogue `ldr d8,[sp],#N` 换成 `add sp,sp,#N`（只改分析副本，原 dump 不改），即可正常反编译；纯 capstone 反汇编可作交叉校验。
+7. 签名/过检测：这种变体常见 `classes4.dex` = `bin.mt.signature.KillerApplication193`（ApkSignatureKillerEx），`GameApplication` 改继承它并在 `onCreate` 注入 `WB.attach`；其 `killPM(pkg, base64证书)` 让 app 内 PackageManager 返回伪造证书。可用 Frida 对比 app 内 `getPackageInfo(GET_SIGNATURES)` 与系统 `dumpsys package` 的签名验证是否生效。其它 SDK 检测（root/emulator）是否被改，必须等原版到位做差分，不能只看库存在就下结论。
