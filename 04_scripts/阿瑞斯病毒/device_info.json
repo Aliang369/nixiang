@@ -1,0 +1,18 @@
+{
+  "serial": "emulator-5554",
+  "model": "SGT-AL10",
+  "android": "14",
+  "abi": "x86_64",
+  "package": "com.zzonegame.aresvirus",
+  "version_name": "2.0.0",
+  "version_code": 50,
+  "installer": "com.android.coreservice",
+  "primary_cpu_abi": "arm64-v8a",
+  "splits": "[base]",
+  "pid": "7449",
+  "foreground": "Window{7b557e u0 com.zzonegame.aresvirus/com.zzonegame.aresvirus.MainActivity}",
+  "package_path": "/data/app/~~fgJZEQbUvRyL7ELy1K1P_g==/com.zzonegame.aresvirus-G54c70mO2T_VcAEG-nKQgg==/base.apk",
+  "device_apk_size": 104004649,
+  "device_apk_md5": "c60a07bac6323445fbfd6c482dc8cc3a",
+  "root_id": "uid=0(root) gid=0(root) groups=0(root) context=u:r:su:s0"
+}

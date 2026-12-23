@@ -64,6 +64,8 @@ int offset = il2cpp_field_get_offset(field);
 
 当热更方法无法直接按名解析时，使用跳板法：
 
+> 新版 WBQuartz + Unity IL2CPP/HybridCLR 可只在 `libil2cpp.so` 文本映射上打 **两处 4 字节相对 `B`**（不是 12B Dobby 桩），由单一 MethodInfo 名字分发器覆盖多项功能；先做全库内存-磁盘 diff，不要只数 12B 桩。抓法见 [binge-menu-v2-wb.md §8.2](./binge-menu-v2-wb.md)。
+
 ### 定位跳板
 1. 做 OFF vs ON memdiff，找到**唯一**差异 stub
 2. 该 stub = 公共 invoke 跳板（所有热更方法调用都经过它）

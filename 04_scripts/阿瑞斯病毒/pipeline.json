@@ -1,0 +1,100 @@
+{
+  "game": "阿瑞斯病毒",
+  "version": "2.0.0 / vc50 / com.zzonegame.aresvirus（雷电已装斌哥改包；本轮仅抓点）",
+  "notes": "2026-12-24 阶段1抓点完成并硬暂停：2.0.0/vc50 斌哥 WBQuartz 云控菜单五项，WB.statNative=s1:1:37|s2:1:1|s3:1:2|s4:1:1|s5:1:1。libil2cpp 仅两处4B B补丁（RVA 0x665558 主分发器、0x6657b8 元数据辅助），五项handler语义、27项负面buff表与签名伪造证据见 10_docs/阿瑞斯病毒/抓点总结.md。未进入mod-menu构建，待用户提供同版本同渠道官方原版。",
+  "params": {
+    "game_id": "ares",
+    "package": "com.zzonegame.aresvirus",
+    "serial": "emulator-5554",
+    "version_name": "2.0.0",
+    "version_code": 50,
+    "base_apk": "02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_斌哥改包.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "锁定雷电实例并只读核对 root、前台游戏与已安装斌哥包身份",
+      "requires": [],
+      "command": "bash 04_scripts/阿瑞斯病毒/device_ready_ares.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/阿瑞斯病毒/.device_serial"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/阿瑞斯病毒/device_info.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:49:17",
+      "artifacts": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/.device_serial": {
+          "md5": "3e4571c14722b029184fcec22c987b65"
+        },
+        "E:/nixiang/04_scripts/阿瑞斯病毒/device_info.json": {
+          "md5": "80a07e34a5584a3d14975cd12f7f3445"
+        }
+      }
+    },
+    {
+      "id": "fetch_binge",
+      "name": "从雷电只读拉取当前安装的斌哥改包并核对哈希、签名和包内菜单特征",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/阿瑞斯病毒/fetch_binge_ares.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/阿瑞斯病毒/binge_apk.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_斌哥改包.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 00:49:26",
+      "artifacts": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/binge_apk.json": {
+          "md5": "00028cf5bd3c533f053028e9917690c6"
+        },
+        "E:/nixiang/02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_斌哥改包.apk": {
+          "md5": "c60a07bac6323445fbfd6c482dc8cc3a"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/.device_serial": "3e4571c14722b029184fcec22c987b65",
+        "E:/nixiang/04_scripts/阿瑞斯病毒/device_info.json": "80a07e34a5584a3d14975cd12f7f3445"
+      }
+    },
+    {
+      "id": "extract_inputs",
+      "name": "只读提取斌哥包分析输入到临时目录",
+      "requires": [
+        "fetch_binge"
+      ],
+      "command": "bash 04_scripts/阿瑞斯病毒/extract_inputs_ares.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/ares_analysis/apk/AndroidManifest.xml"
+        }
+      ],
+      "status": "pending",
+      "done_at": "2026-12-24 00:49:34",
+      "inputs": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/binge_apk.json": "00028cf5bd3c533f053028e9917690c6",
+        "E:/nixiang/02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_斌哥改包.apk": "c60a07bac6323445fbfd6c482dc8cc3a"
+      },
+      "cleaned": {
+        "2026-12-24": [
+          "E:/nixiang/13_scratch/ares_analysis"
+        ]
+      },
+      "note": "分析输入已核验并隔离清理（13_scratch 零保留）；重跑可重新提取。"
+    }
+  ]
+}

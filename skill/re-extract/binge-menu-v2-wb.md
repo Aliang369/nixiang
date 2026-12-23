@@ -160,6 +160,15 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 
 > 单游戏的包名、版本、RVA、handler 地址与槽位表只记在 `10_docs/{游戏}/`（先例：`10_docs/异环/异环_1.6.0_斌哥抓点.md`），本技能不保存游戏私有数值。
 
+### 8.2 WBQuartz + Unity IL2CPP/HybridCLR：4B 公共解释入口钩（2026-12-24 实测）
+
+- **先判形态**：`libil2cpp.so` 内含 `HybridCLR`/`InterpMethodInfo`/`AllocStackSlot`/`AllocFrame` 等串，AOT `global-metadata.dat` dump 看不到热更玩法类；`libwbmod.so` 仍为 3.2MB 级、文件态无 `WBTCFG01`，运行期解密到匿名段。
+- **不要只找 12B Dobby 桩**：该形态可只在 `libil2cpp.so` 的文件映射文本段出现 **两处 4 字节相对 `B`**（不是每功能一个桩）。把 libil2cpp 各可读映射按 file offset 对回 APK 原 so，过滤 rw/重定位噪声后看小 diff；Houdini 下代码页可显示 `r--p`，不要因无 `x` 权限跳过。两处分别落在公共调用入口和元数据/栈帧辅助入口，分支目标都在 libwbmod 匿名代码；其余应用原生库文本映射应与磁盘一致。
+- **4B 补丁验证**：用 capstone 按实际 RVA 解 `B` 的 PC 相对目标；被覆盖的首条指令（如 `stp ...`）通常保存在匿名 trampoline：`原首指令 + ldr x17, #literal; br x17`，literal 回 `site+4`。WB 全局保存的 `off_...` 可能是指向“指针槽”的指针，需再解引用一次才得到 trampoline 入口。
+- **一个分发器覆盖多项**：主 handler 收 `a2=MethodInfo*`、`a3=args` 数组（`[0]=this`，其后为显式参数）；用 IL2CPP API 取类名/方法名后按名称分派，直接改 `args[n]` 或经 `il2cpp_runtime_invoke` 调当前对象方法，再尾调 trampoline。`WB` 的 rw 上下文含 66B 描述符（`name[0..63] + tag + len`）及交错的整数配置（倍率上限、buff 表、缓存对象/方法指针）；先从 Java bootstrap JSON 与 `WB.statNative()` 取槽位/当前值，再从上下文 heap 取类/方法/字段名与常量，逐分支对应功能，不要按功能数硬猜 hook 数。
+- **反编译对齐坑**：把多段匿名 dump 拼最小 AArch64 ELF 时，`p_offset=0x1000` 必须让文件字节真正从 0x1000 起；ELF64 header(64B)+单个 program header(56B)=120B，不是 128B。拼完先用已知 VA 的原始字节回验；错 8B 仍可能反出貌似合理的指令，但地址和寄存器会整体错位。
+- **过检对照**：该形态下实际过检可只是 Java 层 `PackageInfo.CREATOR` 签名伪造（ApkSignatureKillerEx 注入继承链，进程内 `getPackageInfo(...,64).signatures[0]` 返回内嵌官方证书哈希，而 APK 真实签名是改包者证书）；先实测 creator 类与包内/系统签名哈希，再判断是否存在 dex 校验。未找到 dex 校验专用 hook 时不要把“未发现”写成“绝对不存在”。
+
 ## 9. WBQuartz + Unreal Engine（libUnreal.so 文本段，2026-12-23 实测）
 
 **判据**：`lib/arm64-v8a/libwbmod.so`（约 3.2MB，文件态无 WBTCFG01）+ `classes5.dex` 含 `bin.wb.*`（`WB`/`WBBridge`/`WBModals`/`WBText`）+ `libUnreal.so` 数百 MB（无 libil2cpp/global-metadata）；APK Signing Block 仅 v2/v3 + `werB`，无 BWP2 cargo；`classes4.dex` 可能是 ApkSignatureKillerEx，`classes6.dex` 是 WB SDK/shell（`pMKtzITDocBsjvX`/`SignatureSpoof` 等）。不要与 IL2CPP 名字分发混写。
