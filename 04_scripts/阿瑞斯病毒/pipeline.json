@@ -1,14 +1,15 @@
 {
   "game": "阿瑞斯病毒",
-  "version": "2.0.0 / vc50 / com.zzonegame.aresvirus（雷电已装斌哥改包；本轮仅抓点）",
-  "notes": "2026-12-24 阶段1抓点完成并硬暂停：2.0.0/vc50 斌哥 WBQuartz 云控菜单五项，WB.statNative=s1:1:37|s2:1:1|s3:1:2|s4:1:1|s5:1:1。libil2cpp 仅两处4B B补丁（RVA 0x665558 主分发器、0x6657b8 元数据辅助），五项handler语义、27项负面buff表与签名伪造证据见 10_docs/阿瑞斯病毒/抓点总结.md。未进入mod-menu构建，待用户提供同版本同渠道官方原版。",
+  "version": "2.0.0 / vc50 / com.zzonegame.aresvirus（官方原版底包；星光版 game_id=arsbd）",
+  "notes": "2026-12-24 阶段2：以同版本官方原版为底包，game_id=arsbd；五项功能按阶段1抓点1:1实现，默认百倍伤害1-100默认1、移动速度1-3默认1；Guard v2正式登记构建；TapSDK 4.10.7 改包法静态补丁；人工功能测试，不自动化。",
   "params": {
-    "game_id": "ares",
+    "game_id": "arsbd",
     "package": "com.zzonegame.aresvirus",
     "serial": "emulator-5554",
     "version_name": "2.0.0",
     "version_code": 50,
-    "base_apk": "02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_斌哥改包.apk"
+    "base_apk": "02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_斌哥改包.apk",
+    "official_apk": "02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_official.apk"
   },
   "workdir": "E:/nixiang",
   "stages": [
@@ -16,7 +17,7 @@
       "id": "device_ready",
       "name": "锁定雷电实例并只读核对 root、前台游戏与已安装斌哥包身份",
       "requires": [],
-      "command": "bash 04_scripts/阿瑞斯病毒/device_ready_ares.sh",
+      "command": "bash 04_scripts/阿瑞斯病毒/device_ready_arsbd.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -44,7 +45,7 @@
       "requires": [
         "device_ready"
       ],
-      "command": "bash 04_scripts/阿瑞斯病毒/fetch_binge_ares.sh",
+      "command": "bash 04_scripts/阿瑞斯病毒/fetch_binge_arsbd.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -76,7 +77,7 @@
       "requires": [
         "fetch_binge"
       ],
-      "command": "bash 04_scripts/阿瑞斯病毒/extract_inputs_ares.sh",
+      "command": "bash 04_scripts/阿瑞斯病毒/extract_inputs_arsbd.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -95,6 +96,250 @@
         ]
       },
       "note": "分析输入已核验并隔离清理（13_scratch 零保留）；重跑可重新提取。"
+    },
+    {
+      "id": "fetch_official",
+      "name": "只读拉取雷电当前安装的 TapTap 官方原版并核对版本/签名",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/阿瑞斯病毒/fetch_official_arsbd.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/阿瑞斯病毒/official_apk.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_official.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 01:34:12",
+      "artifacts": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/official_apk.json": {
+          "md5": "b81aa3b65289ff533f671ea4d2c81c2e"
+        },
+        "E:/nixiang/02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_official.apk": {
+          "md5": "35e5e3ca409d9a3673ef4f2d7123827b"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/.device_serial": "3e4571c14722b029184fcec22c987b65",
+        "E:/nixiang/04_scripts/阿瑞斯病毒/device_info.json": "80a07e34a5584a3d14975cd12f7f3445"
+      }
+    },
+    {
+      "id": "compare_official",
+      "name": "对比官方原版与斌哥包的包内条目、核心库与热更文件",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "python 04_scripts/阿瑞斯病毒/compare_official_arsbd.py",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/阿瑞斯病毒/official_compare.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 01:34:21",
+      "artifacts": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/official_compare.json": {
+          "md5": "2b37a286ac21690d41d678533af89239"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/official_apk.json": "b81aa3b65289ff533f671ea4d2c81c2e",
+        "E:/nixiang/02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_official.apk": "35e5e3ca409d9a3673ef4f2d7123827b"
+      }
+    },
+    {
+      "id": "build_payload",
+      "name": "编译 arsbd 私有 Guard 宿主载荷与 native hook",
+      "requires": [
+        "compare_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/arsbd/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libstarryguard.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libarsbd_hook.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 02:35:04",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/menu.apk": {
+          "md5": "995cd98ec01d3bfe2b79b75f7769b430"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libstarryguard.so": {
+          "md5": "d9c6f5930faaa9411b5196e30fd812ce"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libarsbd_hook.so": {
+          "md5": "5e2abb06cca8c7a13b8b1fe7d092cd8f"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/official_compare.json": "2b37a286ac21690d41d678533af89239"
+      }
+    },
+    {
+      "id": "pack_payload",
+      "name": "打包 arsbd XGYX Guard v2 载荷并登记 CoreManifest",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/arsbd/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 02:35:14",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/cargo.bin": {
+          "md5": "f6615e7ab32fec882cd01649cb375e59"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/starry_guard_pin.json": {
+          "md5": "4b8596b6a5662c3418e2bea2f0328864"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/menu.apk": "995cd98ec01d3bfe2b79b75f7769b430",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libstarryguard.so": "d9c6f5930faaa9411b5196e30fd812ce",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libarsbd_hook.so": "5e2abb06cca8c7a13b8b1fe7d092cd8f"
+      }
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "编译 arsbd 私有引导 classes5.dex",
+      "requires": [
+        "compare_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/arsbd/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/bootstrap/classes5.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 02:08:01",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/bootstrap/classes5.dex": {
+          "md5": "6f9016fcb12f73b8b7724a07b2acc33b"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/official_compare.json": "2b37a286ac21690d41d678533af89239"
+      }
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装 arsbd 星光版、签名并注入 XGYX",
+      "requires": [
+        "pack_payload",
+        "build_bootstrap",
+        "patch_tapsdk"
+      ],
+      "command": "bash mod-menu/mod-menu-games/arsbd/scripts/assemble_arsbd.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/阿瑞斯病毒/阿瑞斯病毒_2.0.0_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 02:35:42",
+      "artifacts": {
+        "E:/nixiang/08_output/阿瑞斯病毒/阿瑞斯病毒_2.0.0_xgyx-releaseSigned.apk": {
+          "md5": "042e09a6fb206c4928d9c48b8e5841e9"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/cargo.bin": "f6615e7ab32fec882cd01649cb375e59",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/starry_guard_pin.json": "4b8596b6a5662c3418e2bea2f0328864",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/bootstrap/classes5.dex": "6f9016fcb12f73b8b7724a07b2acc33b",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/tapdex/classes3.dex": "12da564f34cd681c1079a9a44e048565"
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "arsbd 星光版静态门禁汇总（release/preinstall/Guard/结构）",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/阿瑞斯病毒/arsbd_static_gates.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-24 02:36:07",
+      "artifacts": {},
+      "inputs": {
+        "E:/nixiang/08_output/阿瑞斯病毒/阿瑞斯病毒_2.0.0_xgyx-releaseSigned.apk": "042e09a6fb206c4928d9c48b8e5841e9"
+      }
+    },
+    {
+      "id": "patch_tapsdk",
+      "name": "对官方 classes3.dex 打 TapSDK 4.10.7 改包法补丁",
+      "requires": [
+        "compare_official"
+      ],
+      "command": "bash 04_scripts/阿瑞斯病毒/arsbd_patch_tapsdk.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/tapdex/classes3.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 02:08:09",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/tapdex/classes3.dex": {
+          "md5": "12da564f34cd681c1079a9a44e048565"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/阿瑞斯病毒/official_compare.json": "2b37a286ac21690d41d678533af89239"
+      }
+    },
+    {
+      "id": "install",
+      "name": "用户已确认允许卸载官方原版并安装星光版（不备份）",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "bash 04_scripts/阿瑞斯病毒/install_arsbd.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-24 02:36:24",
+      "artifacts": {}
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "装机后运行时预检（Guard/菜单加载/attach/钩子安装；不自动点功能）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 阿瑞斯病毒 --serial emulator-5554 --pkg com.zzonegame.aresvirus --idle-min 1",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-24 02:37:38",
+      "artifacts": {}
     }
   ]
 }

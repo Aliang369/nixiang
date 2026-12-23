@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arsbd_app_name">阿瑞斯病毒</string>
+    <string name="arsbd_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="arsbd_catalog_version">v1.0.0</string>
+    <string name="arsbd_section_gameplay">全部功能</string>
+    <string name="arsbd_damage_label">百倍伤害</string>
+    <string name="arsbd_damage_desc">自定义伤害倍率（1-100倍）</string>
+    <string name="arsbd_invincible_label">玩家无敌</string>
+    <string name="arsbd_invincible_desc">玩家角色免除伤害</string>
+    <string name="arsbd_speed_label">移动速度</string>
+    <string name="arsbd_speed_desc">自定义移动速度倍率（1-3倍）</string>
+    <string name="arsbd_health_label">无限健康</string>
+    <string name="arsbd_health_desc">锁定健康值满值并免疫清除负面状态</string>
+    <string name="arsbd_hunger_label">不会饥饿</string>
+    <string name="arsbd_hunger_desc">饥饿度不降低并保持充沛状态</string>
+</resources>

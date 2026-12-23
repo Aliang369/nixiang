@@ -1,0 +1,30 @@
+{
+  "game": "阿瑞斯病毒",
+  "kind": "official_from_ldplayer",
+  "package": "com.zzonegame.aresvirus",
+  "version_name": "2.0.0",
+  "version_code": 50,
+  "installer": "com.taptap",
+  "primary_cpu_abi": "arm64-v8a",
+  "serial": "emulator-5554",
+  "remote_path": "/data/app/~~s4zSKfCMiS0WPP9GxXOMCg==/com.zzonegame.aresvirus-kNT8pj_n7yDvEYQ9gYZqiA==/base.apk",
+  "apk_path": "E:/nixiang/02_apks/阿瑞斯病毒/阿瑞斯病毒_2.0.0_official.apk",
+  "source": "pulled_from_device",
+  "size": 73416841,
+  "md5": "35e5e3ca409d9a3673ef4f2d7123827b",
+  "sha256": "fd8c26a48dc24ac7b90fddd3883c967c564b8f2cf2360f138b4c126cbefaf86e",
+  "signer_dn": "CN=ZZone, OU=ZZone, O=ZZone, L=Shenzhen, ST=Guangdong, C=China",
+  "signer_sha256": "03228f571dc6949ec0d4dfa1e5b58ecc3dc52547b06b6b7b4511ae3fdd09d1b7",
+  "signer_sha1": "b76a4a655797c7b5cbd555c1ebd6e74a436b2d5d",
+  "signer_matches_binge_embedded_original": true,
+  "no_binge_shell": true,
+  "shell_hits": [],
+  "dex_count": 4,
+  "dex": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex",
+    "classes4.dex"
+  ],
+  "so_count": 42
+}

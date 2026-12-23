@@ -7,7 +7,7 @@ NIXIANG_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG_ROOT/04_scripts/_common/env.sh"
 
 PKG="com.zzonegame.aresvirus"
-SERIAL="${ARES_SERIAL:-emulator-5554}"
+SERIAL="${ARSBD_SERIAL:-emulator-5554}"
 ADB_BIN="${ADB_BIN:-adb}"
 PY_BIN="${NIXIANG_PYTHON:-python3}"
 STATE_FILE="$SCRIPT_DIR/.device_serial"

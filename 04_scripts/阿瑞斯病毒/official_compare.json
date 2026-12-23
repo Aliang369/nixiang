@@ -1,0 +1,185 @@
+{
+  "official_apk": "E:\\nixiang\\02_apks\\阿瑞斯病毒\\阿瑞斯病毒_2.0.0_official.apk",
+  "bing_apk": "E:\\nixiang\\02_apks\\阿瑞斯病毒\\阿瑞斯病毒_2.0.0_斌哥改包.apk",
+  "official": {
+    "size": 73416841,
+    "md5": "35e5e3ca409d9a3673ef4f2d7123827b",
+    "sha256": "fd8c26a48dc24ac7b90fddd3883c967c564b8f2cf2360f138b4c126cbefaf86e",
+    "signer_sha256": "03228f571dc6949ec0d4dfa1e5b58ecc3dc52547b06b6b7b4511ae3fdd09d1b7",
+    "version_name": "2.0.0",
+    "version_code": 50,
+    "installer": "com.taptap"
+  },
+  "bing": {
+    "size": 104004649,
+    "md5": "c60a07bac6323445fbfd6c482dc8cc3a",
+    "sha256": "739092e24d052725574d6431836c05c66da7f34a1feb6d5f53b2b1dbd5b9ea32",
+    "signer_sha256": "11491cb602665c768f565bc2ae530bddbdf8365af5628d9fdb5ced80238b5eba",
+    "version_name": "2.0.0",
+    "version_code": 50
+  },
+  "entry_counts": {
+    "official": 2264,
+    "bing": 2251,
+    "common": 2241,
+    "only_official": 23,
+    "only_bing": 10,
+    "changed_common": 4,
+    "same_common": 2237
+  },
+  "only_official": [
+    "META-INF/ZZONE.RSA",
+    "META-INF/ZZONE.SF",
+    "lib/armeabi-v7a/libCtaApiLib.so",
+    "lib/armeabi-v7a/libbifrost_sdk.so",
+    "lib/armeabi-v7a/libdata-reporter.so",
+    "lib/armeabi-v7a/libil2cpp.so",
+    "lib/armeabi-v7a/libjutils.so",
+    "lib/armeabi-v7a/libmain.so",
+    "lib/armeabi-v7a/libmbed_gcmlib.so",
+    "lib/armeabi-v7a/libnetsec.so",
+    "lib/armeabi-v7a/libnms.so",
+    "lib/armeabi-v7a/libpl_droidsonroids_gif.so",
+    "lib/armeabi-v7a/libqcsdkjni.so",
+    "lib/armeabi-v7a/libqiyuhigh_available_android.so",
+    "lib/armeabi-v7a/libqiyune_audio.so",
+    "lib/armeabi-v7a/libqiyutraceroute.so",
+    "lib/armeabi-v7a/libsecsdk.so",
+    "lib/armeabi-v7a/libsls_producer.so",
+    "lib/armeabi-v7a/libsqlcipher.so",
+    "lib/armeabi-v7a/libtapsdkcore.so",
+    "lib/armeabi-v7a/libthemis.so",
+    "lib/armeabi-v7a/libtobEmbedEncrypt.so",
+    "lib/armeabi-v7a/libunity.so"
+  ],
+  "only_bing": [
+    "META-INF/CERT.RSA",
+    "META-INF/CERT.SF",
+    "assets/wb_logo.png",
+    "assets/声明.txt",
+    "classes5.dex",
+    "classes6.dex",
+    "classes7.dex",
+    "lib/arm64-v8a/libmsy-sdk.so",
+    "lib/arm64-v8a/libtoolChecker.so",
+    "lib/arm64-v8a/libwbmod.so"
+  ],
+  "changed_common": [
+    "AndroidManifest.xml",
+    "META-INF/MANIFEST.MF",
+    "classes.dex",
+    "classes3.dex"
+  ],
+  "key_entries": {
+    "lib/arm64-v8a/libil2cpp.so": {
+      "bing": {
+        "size": 30225232,
+        "crc": 54949842,
+        "sha256": "b98dbf825a9c1015e532e43dbf8463f0a8951e661d5fcac304c420bd32c04ec8"
+      },
+      "official": {
+        "size": 30225232,
+        "crc": 54949842,
+        "sha256": "b98dbf825a9c1015e532e43dbf8463f0a8951e661d5fcac304c420bd32c04ec8"
+      },
+      "same": true
+    },
+    "lib/arm64-v8a/libunity.so": {
+      "bing": {
+        "size": 24854168,
+        "crc": 2889758840,
+        "sha256": "4945f3b78299fece8bd0f7bda071623ef00ce16d8eda55f9d08ec40d31b52e93"
+      },
+      "official": {
+        "size": 24854168,
+        "crc": 2889758840,
+        "sha256": "4945f3b78299fece8bd0f7bda071623ef00ce16d8eda55f9d08ec40d31b52e93"
+      },
+      "same": true
+    },
+    "lib/arm64-v8a/libmain.so": {
+      "bing": {
+        "size": 10520,
+        "crc": 2451285121,
+        "sha256": "e0befb3d967defebf09604d6d9eba69f6a5e0b09b5064c2a875dbce85cf30b29"
+      },
+      "official": {
+        "size": 10520,
+        "crc": 2451285121,
+        "sha256": "e0befb3d967defebf09604d6d9eba69f6a5e0b09b5064c2a875dbce85cf30b29"
+      },
+      "same": true
+    },
+    "assets/bin/Data/Managed/Metadata/global-metadata.dat": {
+      "bing": {
+        "size": 5284404,
+        "crc": 3866657360,
+        "sha256": "628ba57138187a4515d70fd61bf441f9e105c1b0bdf117815a5e6729ce86d9a9"
+      },
+      "official": {
+        "size": 5284404,
+        "crc": 3866657360,
+        "sha256": "628ba57138187a4515d70fd61bf441f9e105c1b0bdf117815a5e6729ce86d9a9"
+      },
+      "same": true
+    },
+    "assets/bin/Data/data.unity3d": {
+      "bing": {
+        "size": 3199213,
+        "crc": 2542257806,
+        "sha256": "580b3da8e35266f05a497a48867d98eb5392c33f19d35e16ae8cdc0cf52403b5"
+      },
+      "official": {
+        "size": 3199213,
+        "crc": 2542257806,
+        "sha256": "580b3da8e35266f05a497a48867d98eb5392c33f19d35e16ae8cdc0cf52403b5"
+      },
+      "same": true
+    },
+    "assets/bin/Data/ScriptingAssemblies.json": {
+      "bing": {
+        "size": 3265,
+        "crc": 3039977093,
+        "sha256": "af9b32825b02da1b7035cc3d228155d99f46bd6d8455f05b0f8eac88b1e2de09"
+      },
+      "official": {
+        "size": 3265,
+        "crc": 3039977093,
+        "sha256": "af9b32825b02da1b7035cc3d228155d99f46bd6d8455f05b0f8eac88b1e2de09"
+      },
+      "same": true
+    },
+    "assets/bin/Data/boot.config": {
+      "bing": {
+        "size": 156,
+        "crc": 3935873379,
+        "sha256": "3d98321e5452d0d1c257dfea54a2d497b99a3c72972434176df5f6aabfa8abc0"
+      },
+      "official": {
+        "size": 156,
+        "crc": 3935873379,
+        "sha256": "3d98321e5452d0d1c257dfea54a2d497b99a3c72972434176df5f6aabfa8abc0"
+      },
+      "same": true
+    }
+  },
+  "same_libil2cpp": true,
+  "same_global_metadata": true,
+  "same_libunity": true,
+  "hook_rvas_reusable_if_libil2cpp_same": true,
+  "official_dex": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex",
+    "classes4.dex"
+  ],
+  "bing_dex": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex",
+    "classes4.dex",
+    "classes5.dex",
+    "classes6.dex",
+    "classes7.dex"
+  ]
+}

@@ -1,0 +1,6 @@
+pkg|com\.zzonegame\.aresvirus
+menu_load|payload: verified core=|guard available=true|overlay host initialized
+menu_shown|ArsbdOverlay.*attached to com\.zzonegame\.aresvirus\.MainActivity
+hook_hit|\[Arsbd\].*(hook signature-md5 rc=0|hooks ready dispatch=1 aux=1 sig=1)
+auth_ok|guard available=true core=
+crash_ignore|tombstoned
