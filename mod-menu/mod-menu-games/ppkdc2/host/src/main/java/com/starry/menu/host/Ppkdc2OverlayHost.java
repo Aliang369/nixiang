@@ -237,7 +237,8 @@ public final class Ppkdc2OverlayHost {
                     sHidden = true;
                     if (sOverlay != null) sOverlay.close(false);
                     if (sOrb != null) sOrb.setVisibility(View.GONE);
-                    if (sRoot != null) sRoot.setVisibility(View.GONE);
+                    // 隐藏菜单只隐藏主菜单球与面板；创意工坊快捷悬浮球保持显示，不随 sRoot 一起隐藏。
+                    refreshBalls();
                     registerShake();
                 }
                 @Override public void onExitRequested() { exitMenu(); }
@@ -289,7 +290,8 @@ public final class Ppkdc2OverlayHost {
 
     private static void refreshBalls() {
         if (sHost == null) return;
-        boolean baseVisible = !sHidden && !sClosed && !sOverlayOpen;
+        // 隐藏菜单（sHidden）不隐藏快捷悬浮球；只受退出（sClosed）与面板打开（sOverlayOpen）控制。
+        boolean baseVisible = !sClosed && !sOverlayOpen;
         boolean featureOk = sHost.isShortcutFeatureAvailable();
         for (int i = 1; i <= 3; i++) {
             Ppkdc2ShortcutBallView b = sBalls[i];
