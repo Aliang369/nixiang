@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 135 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 136 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -24,6 +24,7 @@
 | [阿比斯少年冒险团](games/阿比斯少年冒险团.md) | 2026-11-21 | 🟡 v2.1 三问题修复已交付并用户实测通过（倍率只对玩家来源生效 / 无敌改为伤害同帧拦截+属性兜底 / 无限技能两桩补开关透传）⇒ 唯一正式包 abssnmxt_2.36_v1.1.apk md5 33551ecb…(1,133,647,158 B) |
 | [农场守护者](games/农场守护者.md) | 2026-11-10 | 🟡 2.1.21 星光包四项全通（md5 3a92930e / sha256 20124872）：百倍伤害=给怪补扣99Δ、无敌=回填curHp、无限技能=清CD、解锁加速=插Cid3月卡；四开战斗胜利+结算正常 |
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
+| [遇见](games/遇见.md) | 2026-12-25 | ✅ 2.0.3.0/vc2030 yujian 星光版已交付：四项1:1、Guard v2 gcb_20261224154201_36093a9c active、启动预检 PASS、用户人工验收全部正常；唯一正式包 MD5 0be45da2… / SHA-256 ad2be17e… |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
 | [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
 | [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-24 | ✅ ppkdc2 已交付；同桌面共存验证被原厂保护链阻断，未产出共存包 |

@@ -22,6 +22,7 @@
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [虚无之刃](games/虚无之刃.md) | 2026-10-15 | ⚠️ 1.39.160 未完成（20260909 盘点更正）：仅有 xwzr_so_only.sh 重编 so 塞已有外科签包 |
 | [命运](games/命运.md) | 2026-09-23 | ⚠️ 已装机但被 ACE 击杀（灰屏崩溃循环），2026-09-22 用户要求暂停；ACE AB 实验结论见正文 |
+| [遇见](games/遇见.md) | 2026-12-25 | ✅ 2.0.3.0/vc2030 yujian 星光版已交付：四项1:1、Guard v2 gcb_20261224154201_36093a9c active、启动预检 PASS、用户人工验收全部正常；唯一正式包 MD5 0be45da2… / SHA-256 ad2be17e… |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
 | [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
 | [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-24 | ✅ ppkdc2 已交付；同桌面共存验证被原厂保护链阻断，未产出共存包 |

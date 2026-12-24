@@ -1,0 +1,41 @@
+{
+  "game": "遇见",
+  "package": "com.kqengine.meet",
+  "kind": "official_from_device",
+  "apk_path": "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_official.apk",
+  "version_name": "2.0.3.0",
+  "version_code": 2030,
+  "primary_cpu_abi": "arm64-v8a",
+  "serial": "emulator-5556",
+  "remote_path": "/data/app/~~5C5bc4SkboopQ00kJCIA5Q==/com.kqengine.meet-Ur4nY1A2x6K9g1DMUSeHpA==/base.apk",
+  "installer": "com.taptap",
+  "size": 703604478,
+  "md5": "dba899689efb169fcf6675558aafd9dd",
+  "sha256": "b8599d227d15134062d813f5cf8b25cd5a1c986161253c3800095fb696c2083d",
+  "device_md5": "dba899689efb169fcf6675558aafd9dd",
+  "signer_dn": "CN=kq",
+  "signer_sha256": "6bef98bc7a3218e7483a785e3d5a7e02e37edc2dd7693327ca49899169b827b5",
+  "signer_sha1": "6d251cbb10e901693b41a4aa9829d7dd7a1574f8",
+  "no_mod_shell": true,
+  "bad_hits": [],
+  "dex_count": 2,
+  "dex_names": [
+    "classes.dex",
+    "classes2.dex"
+  ],
+  "so_count": 12,
+  "so_names": [
+    "lib/arm64-v8a/libClient.so",
+    "lib/arm64-v8a/libc++_shared.so",
+    "lib/arm64-v8a/libfmod.so",
+    "lib/arm64-v8a/libfmodstudio.so",
+    "lib/arm64-v8a/libtapsdkcore.so",
+    "lib/arm64-v8a/libthemis.so",
+    "lib/armeabi-v7a/libClient.so",
+    "lib/armeabi-v7a/libc++_shared.so",
+    "lib/armeabi-v7a/libfmod.so",
+    "lib/armeabi-v7a/libfmodstudio.so",
+    "lib/armeabi-v7a/libtapsdkcore.so",
+    "lib/armeabi-v7a/libthemis.so"
+  ]
+}

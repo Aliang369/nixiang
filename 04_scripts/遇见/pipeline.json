@@ -1,0 +1,292 @@
+{
+  "game": "遇见",
+  "version": "2.0.3.0 / vc2030 / com.kqengine.meet（yujian 星光版已交付）",
+  "notes": "2026-12-25 yujian 星光版已交付：四项功能用户人工测试全部正常；唯一正式包 MD5 0be45da28240c6c32aa36aa7397548ba / SHA-256 ad2be17ec401f53e259f1dab924c4681a723c47c65480a4ea7202afeb8a31ba4；Guard gcb_20261224154201_36093a9c active；启动预检 PASS_TO_HUMAN；中间产物与私有构建缓存已清理。",
+  "params": {
+    "game_id": "yujian",
+    "package": "com.kqengine.meet",
+    "serial": "emulator-5556",
+    "version_name": "2.0.3.0",
+    "version_code": 2030,
+    "base_bing_apk": "02_apks/遇见/遇见_2.0.3.0_bing.apk",
+    "bing_md5": "b01463d66b49b839bbd9ba96ace5f219",
+    "user_manual_acceptance": "four_features_manual_pass_2026-12-25",
+    "release_apk": "08_output/遇见/遇见_2.0.3.0_xgyx-releaseSigned.apk",
+    "release_apk_size": 705107460,
+    "release_apk_md5": "0be45da28240c6c32aa36aa7397548ba",
+    "release_apk_sha256": "ad2be17ec401f53e259f1dab924c4681a723c47c65480a4ea7202afeb8a31ba4",
+    "core_build_id": "gcb_20261224154201_36093a9c",
+    "watermark": "wm_20261224154201_6a9395",
+    "params_variant": 906574492,
+    "layer_order": [
+      3,
+      7,
+      5,
+      4,
+      1,
+      6,
+      10,
+      9,
+      2,
+      0,
+      8,
+      11
+    ],
+    "guard_registered": true
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "锁定已授权雷电实例、核验 root 与遇见包身份",
+      "requires": [],
+      "command": "bash 04_scripts/遇见/yujian_device_ready.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/遇见/device.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 22:36:46",
+      "artifacts": {
+        "E:/nixiang/04_scripts/遇见/device.json": {
+          "md5": "e6facc1bb4551c133e9af504207f4a8e"
+        }
+      }
+    },
+    {
+      "id": "fetch_bing",
+      "name": "只读拉取雷电当前斌哥改包到 02_apks/遇见",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/遇见/yujian_fetch_bing.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/遇见/bing_apk.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_bing.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 22:37:07",
+      "artifacts": {
+        "E:/nixiang/04_scripts/遇见/bing_apk.json": {
+          "md5": "55eb5f9ee3ebfcf2027fb919345dc6f7"
+        },
+        "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_bing.apk": {
+          "md5": "b01463d66b49b839bbd9ba96ace5f219"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/遇见/device.json": "e6facc1bb4551c133e9af504207f4a8e"
+      }
+    },
+    {
+      "id": "bing_capture",
+      "name": "第一阶段抓点硬停门：2原生桩+4 Lua原文+检测初查已总结",
+      "requires": [
+        "fetch_bing"
+      ],
+      "command": "bash 04_scripts/遇见/yujian_capture_gate.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/10_docs/遇见/技术文档.md"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 23:20:00",
+      "artifacts": {
+        "E:/nixiang/10_docs/遇见/技术文档.md": {
+          "md5": "78dd23000985a009515ac5be16828619"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/遇见/bing_apk.json": "55eb5f9ee3ebfcf2027fb919345dc6f7",
+        "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_bing.apk": "b01463d66b49b839bbd9ba96ace5f219"
+      }
+    },
+    {
+      "id": "fetch_official",
+      "name": "只读核验并归档 TapTap 官方原版 2.0.3.0 到 02_apks/遇见",
+      "requires": [
+        "bing_capture"
+      ],
+      "command": "bash 04_scripts/遇见/yujian_fetch_official.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/遇见/official_apk.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_official.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 23:30:00",
+      "artifacts": {
+        "E:/nixiang/04_scripts/遇见/official_apk.json": {
+          "md5": "bad6f1a9955ed22448f000ee5dd998db"
+        },
+        "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_official.apk": {
+          "md5": "dba899689efb169fcf6675558aafd9dd"
+        }
+      }
+    },
+    {
+      "id": "build_payload",
+      "name": "yujian 私有菜单：Guard prepare 新 seed + menu.apk + libyujian_hook.so + libstarryguard.so",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yujian/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yujian/build/payload/menu.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 23:42:25",
+      "inputs": {
+        "E:/nixiang/04_scripts/遇见/official_apk.json": "bad6f1a9955ed22448f000ee5dd998db",
+        "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_official.apk": "dba899689efb169fcf6675558aafd9dd"
+      },
+      "cleaned": {
+        "2026-12-25": [
+          "mod-menu\\mod-menu-games\\yujian\\build\\*"
+        ]
+      },
+      "note": "2026-12-25 收尾清理: E:/nixiang/mod-menu/mod-menu-games/yujian/build/payload/menu.apk; 原 md5=a7fa74c3ab4d3df741d8cdf9f32a6350"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash -lc 'source 04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/pack_guard_payload.py --game-dir mod-menu/mod-menu-games/yujian --game-id yujian --package com.kqengine.meet --version 1.0.0 --menu-apk mod-menu/mod-menu-games/yujian/build/payload/menu.apk --hook-so mod-menu/mod-menu-games/yujian/build/payload/libyujian_hook.so --hook-name libyujian_hook.so --guard-so mod-menu/mod-menu-games/yujian/build/payload/libstarryguard.so --cargo-out mod-menu/mod-menu-games/yujian/build/payload/cargo.bin --pin-out mod-menu/mod-menu-games/yujian/build/payload/starry_guard_pin.json'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yujian/build/payload/cargo.bin"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 23:42:57",
+      "cleaned": {
+        "2026-12-25": [
+          "mod-menu\\mod-menu-games\\yujian\\build\\*"
+        ]
+      },
+      "note": "2026-12-25 收尾清理: E:/nixiang/mod-menu/mod-menu-games/yujian/build/payload/cargo.bin; 原 md5=28ec897733076cc1e5e54ada9f318688"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 classes3.dex（YujianInitProvider/PayloadLoader/Hooks/ResourceContext + 共享 GuardBoot）",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yujian/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yujian/build/bootstrap/classes3.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 23:43:03",
+      "inputs": {
+        "E:/nixiang/04_scripts/遇见/official_apk.json": "bad6f1a9955ed22448f000ee5dd998db",
+        "E:/nixiang/02_apks/遇见/遇见_2.0.3.0_official.apk": "dba899689efb169fcf6675558aafd9dd"
+      },
+      "cleaned": {
+        "2026-12-25": [
+          "mod-menu\\mod-menu-games\\yujian\\build\\*"
+        ]
+      },
+      "note": "2026-12-25 收尾清理: E:/nixiang/mod-menu/mod-menu-games/yujian/build/bootstrap/classes3.dex; 原 md5=f5b39d5c036669caafceb6422db5c7de"
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配官方原版 + 签名 + XGYX + Guard release verify",
+      "requires": [
+        "pack_payload",
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yujian/scripts/assemble_yujian.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/遇见/遇见_2.0.3.0_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-25 00:05:48",
+      "artifacts": {
+        "E:/nixiang/08_output/遇见/遇见_2.0.3.0_xgyx-releaseSigned.apk": {
+          "md5": "0be45da28240c6c32aa36aa7397548ba"
+        }
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "交付前机器门禁：release 包/源码清洁/框架隔离/pre_install_gate/TapTap落地/Guard verify/结构断言",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/遇见/yujian_static_gates.sh",
+      "status": "done",
+      "done_at": "2026-12-25 00:08:35",
+      "inputs": {
+        "E:/nixiang/08_output/遇见/遇见_2.0.3.0_xgyx-releaseSigned.apk": "0be45da28240c6c32aa36aa7397548ba"
+      }
+    },
+    {
+      "id": "install",
+      "name": "装机（异签名卸载官方版重装需用户明确授权，不备份）",
+      "requires": [
+        "assemble",
+        "static_gates",
+        "device_ready"
+      ],
+      "command": "YUJIAN_ALLOW_UNINSTALL=1 bash 04_scripts/遇见/yujian_install.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/遇见/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-25 00:09:48",
+      "artifacts": {
+        "E:/nixiang/04_scripts/遇见/.install_ok": {
+          "md5": "198518c0780d757ae9655e6a426f8fd4"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/遇见/遇见_2.0.3.0_xgyx-releaseSigned.apk": "0be45da28240c6c32aa36aa7397548ba",
+        "E:/nixiang/04_scripts/遇见/device.json": "e6facc1bb4551c133e9af504207f4a8e"
+      }
+    },
+    {
+      "id": "precheck",
+      "name": "装机后运行时预检：Guard/menu/overlay/hooks 标记，人工功能验收前门禁",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 遇见 --serial emulator-5556",
+      "status": "done",
+      "done_at": "2026-12-25 00:16:32",
+      "inputs": {
+        "E:/nixiang/04_scripts/遇见/.install_ok": "198518c0780d757ae9655e6a426f8fd4"
+      }
+    }
+  ]
+}

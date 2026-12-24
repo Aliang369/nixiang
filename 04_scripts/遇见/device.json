@@ -1,0 +1,13 @@
+{
+  "game": "遇见",
+  "serial": "emulator-5556",
+  "model": "25102RKBEC",
+  "android": "14",
+  "abi": "x86_64",
+  "package": "com.kqengine.meet",
+  "version_name": "2.0.3.0",
+  "version_code": "2030",
+  "package_path": "/data/app/~~KQwpctyLFP_CyakXJW_6vQ==/com.kqengine.meet-Qghsa_upHl6N4iAXs3YHTA==/base.apk",
+  "device_apk_md5": "b01463d66b49b839bbd9ba96ace5f219",
+  "root": "uid=0(root) gid=0(root) groups=0(root) context=u:r:su:s0"
+}

@@ -1,0 +1,8 @@
+# 遇见 yujian 新菜单运行期预检标记
+pkg|com.kqengine.meet
+menu_load|payload: verified core=
+menu_shown|overlay host initialized
+hook_hit|\[Yujian\] hooks ready
+auth_ok|guard available=true
+auth_fail|payload denied
+crash|FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT|tombstone

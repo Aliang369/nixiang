@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/遇见",
+  "keep": "遇见_2.0.3.0_xgyx-releaseSigned.apk",
+  "keep_size": 705107460,
+  "keep_md5": "0be45da28240c6c32aa36aa7397548ba",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "遇见_2.0.3.0_yujian-signed.apk",
+      "size": 704021081,
+      "md5": "d3d77099e74419c72fb32a66cd827261"
+    },
+    {
+      "name": "遇见_2.0.3.0_yujian-signed.apk.idsig",
+      "size": 5551643,
+      "md5": "78e7e1a685114b43b19d11971a6d547b"
+    },
+    {
+      "name": "遇见_2.0.3.0_yujian-unsigned.apk",
+      "size": 703968734,
+      "md5": "ec43b8d8e0e70f6d6fe32673e0c683de"
+    }
+  ],
+  "removed_count": 3
+}

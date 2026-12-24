@@ -182,3 +182,15 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 5. 本地玩家/目标判定：handler 通常经 ctx 的函数指针调用引擎 helper（弱指针解析、对象 owner 解析、布尔属性读取），并把本地玩家对象缓存在 ctx 固定字段；先反编译这些 helper 与 handler 内的 ctx 偏移，再写语义。不同 handler 会分别读直接对象、owner/父链或缓存对象。
 6. UE handler 常有 `str d8,[sp,#-0x40]!` 这类 SIMD 预索引保存；IDA 9.3 Hex-Rays 可能报 `positive sp` 并给出错误输出。把匿名段做成最小 ELF 的分析副本，把该指令换成 `sub sp,sp,#N`、对应 epilogue `ldr d8,[sp],#N` 换成 `add sp,sp,#N`（只改分析副本，原 dump 不改），即可正常反编译；纯 capstone 反汇编可作交叉校验。
 7. 签名/过检测：这种变体常见 `classes4.dex` = `bin.mt.signature.KillerApplication193`（ApkSignatureKillerEx），`GameApplication` 改继承它并在 `onCreate` 注入 `WB.attach`；其 `killPM(pkg, base64证书)` 让 app 内 PackageManager 返回伪造证书。可用 Frida 对比 app 内 `getPackageInfo(GET_SIGNATURES)` 与系统 `dumpsys package` 的签名验证是否生效。其它 SDK 检测（root/emulator）是否被改，必须等原版到位做差分，不能只看库存在就下结论。
+## 10. WBQuartz + 自研 Lua 引擎：首次启用时抓临时 Lua 原文（2026-12-24 实测）
+
+**适用判据**：`libwbmod.so` 无文件态 `WBTCFG01`，运行期匿名段解密；游戏主库不是 Unity/Cocos，而是自研 C++ 引擎并导出 `lua_*`/`tolua_*`；WB 子模块内含 `lua_gettop`/`luaL_loadbuffer`/`lua_pcall`/`lua_settop`/`lua_getfield`/`lua_pushcclosure`/`lua_pushnumber`/`lua_setfield` 函数指针表。
+
+1. **先分清常驻与一次性。** 菜单状态可通过 Java bridge 读 `WBModals.STATE.features`、`WB.statNative()`；但按 slot 注入的 Lua 原文只在首次启用时由 WB 放入 ctx 的临时堆缓冲，scheduler 调 `luaL_loadbuffer`/`lua_pcall` 后立即清零。功能已 ON 后再挂 hook 或事后 dump 只能看到持久化后的 Lua 包装，拿不到注入原文。
+2. **重启时机与用户动作。** 重启后 WB 原生状态常回全关/默认值，且可能重新要求条款；先布置抓取，再请用户手动同意条款并开启目标功能（功能验收仍由用户完成）。捕获窗口通常只有几十至几百毫秒，事件必须发生在 poller 运行期间。
+3. **不要依赖 x86 Frida 拦 ARM64 原生代码。** 雷电 x86_64 + Houdini 下，x86_64 Frida 可用于 Java bridge/读内存，但 `Interceptor.attach` 常抓不到翻译执行的 ARM64 函数；应在主机 NDK 编一个 x86_64 Android 小工具，以 root 读 `/proc/<pid>/mem`，进程启动前就轮询（按 `/proc/*/cmdline` 找目标 pid）。
+4. **定位瞬态字段。** 在匿名子模块里从 `luaL_loadbuffer` 调用点反查 scheduler：它按 slot 循环读取位图和“脚本指针+长度”数组，成功后清位并释放。先轮询全局 ctx 指针及位图；仅当位图非零时再读指针/长度并复制缓冲，能显著降低 syscall 噪声并抢在清零前落盘。字段偏移从当前子模块反推，不跨游戏/版本写死。
+5. **取原文而非伪代码。** 捕获的 buffer 就是传给 `luaL_loadbuffer` 的 UTF-8 Lua 源码；核对每个 slot 的 SHA-256、功能对应关系和脚本内 `_wb_ok_N`/包装函数名。同时保留原生 12B 桩 diff，因为同一功能可能既有 native handler 又有 Lua 包装（两路都属抓点，不自行去重）。
+6. **C 回调只是状态桥。** 常见 C closure（如 `_wb_q`）只把启用标志/滑条值钳制后压回 Lua 栈；它本身不改游戏。真正 hook 点在 Lua 源码里：`setHP`/`modifyHP`/`startCD`/`isCD`/`getCDProgress`/`getWeaponCD`/`syncMoveSpeed` 及 `LuaClient.update` 秒级刷新/补挂。记录条件、过滤函数、原函数回退和所有类表。
+
+> 单游戏 slot 地址、ctx 偏移、脚本哈希与原文只记 `10_docs/{游戏}/`；技能只保留方法。

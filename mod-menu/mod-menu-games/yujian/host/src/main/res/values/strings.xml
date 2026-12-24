@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yujian_app_name">遇见</string>
+    <string name="yujian_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="yujian_catalog_version">v1.0.0</string>
+    <string name="yujian_section_gameplay">全部功能</string>
+    <string name="yujian_damage_label">百倍伤害</string>
+    <string name="yujian_damage_desc">自定义对敌普攻与技能伤害倍率（1-100倍）</string>
+    <string name="yujian_invincible_label">无敌</string>
+    <string name="yujian_invincible_desc">主角免疫伤害并维持满血状态</string>
+    <string name="yujian_speed_label">移动速度</string>
+    <string name="yujian_speed_desc">自定义角色移动速度倍率（1-5倍）</string>
+    <string name="yujian_infinite_label">无限技能</string>
+    <string name="yujian_infinite_desc">技能冷却清零随时释放</string>
+</resources>
