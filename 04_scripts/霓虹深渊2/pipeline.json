@@ -1,253 +1,294 @@
 {
   "game": "霓虹深渊2",
-  "version": "2026.12.12 / com.veewo.neonabyss2 (TapTap 渠道)",
-  "notes": "2026-10-12 由「霓虹深渊2 会话效率复盘」P0-1 补齐：本游戏此前**没有 pipeline.json**，导致 P4 轮次门禁不可用、install_guard.sh 判「装机策略未知」形同虚设（会话里出现 7 次 uninstall 且招致用户质问「同签名游戏你为什么还要卸载重装？」）。装机包走 native 外科注入链（不是 apktool 重建）：surgical_nhsy2_2026.10.5.sh 内部构建 libstarry_magic.so + 注入 dex/so → nhsy2_sign.sh 用 starry_release.jks 签名 → NHSY2_INSTALL=1 才装机。r17 包已交付结项（md5 4c27f8da1886c8844f4724cb4a243716 / 1,338,643,610 B，L3 通过 用户 m06941），收官时按裁剪清单清理了约 2.9 GB 中间产物（02_apks/霓虹深渊2、06_dumped/霓虹深渊2、libs_nhsy2 已不在工作区）⇒ 重新开工必须先补回官包再跑 build_surgical，不要以为缺产物＝脚本坏了。\n[2026-10-14] 真机底包更新为官方 taptap 2026.10.12.3c8f88d4990（vc578，base.apk 1,346,094,567 B，md5 8d47959d27c696e9404770fc95e286b0，cert MD5 bbe1da8584fb2fb1017a512b2e99ff21 与 10.10 同证书）；libil2cpp.so md5 43018559d0c7a28fe53a47b2f606e421、global-metadata.dat md5 4432669382c8da1d473007f3fdccb97d 均已变 ⇒ 在新底包上重做移植；底包由真机只读拉取（02_apks/ 已清空、APK 不留本地）。\n[2026-10-14 夜] 真机底包再次更新为官方 taptap 2026-10-14.f5a3317af6d（vc590，base.apk 1,346,280,534 B，md5 60ef776bb109f18ba661bceb48b12ef6，cert MD5 bbe1da8584fb2fb1017a512b2e99ff21 仍为官方 Veewo）；libil2cpp.so md5 92d0367a1f0675984a0418ed8564c09d、global-metadata.dat md5 722f58a723025158a86038a04de04589 均已变 ⇒ r19 在新底包上重做移植（脚本 surgical_nhsy2_2026.10.14.sh / nhsy2_sign_2026.10.14.sh，只改 VERSION/VER_SHORT/ORIG_MD5）。\n[2026-10-19] 真机底包更新为官方 taptap 2026.10.17.b3c82c04357（vc617，base.apk 1,349,940,096 B，md5 dc067ec3b95205bfd49bbfe14eb37b71，cert MD5 bbe1da8584fb2fb1017a512b2e99ff21 仍为官方 Veewo）⇒ r22 在新底包上重做移植（surgical_nhsy2_2026.10.17b.sh / nhsy2_sign_2026.10.17b.sh，只改 VERSION/VER_SHORT/ORIG_MD5）。\\n[2026-10-21] 真机底包更新为官方 taptap 2026-10-26.76e6f5af89c（vc630，base.apk 1,346,773,784 B，md5 dbe9cff62d7f0c5fea48ceedaf6b3015，cert MD5 bbe1da8584fb2fb1017a512b2e99ff21 仍为官方 Veewo）⇒ r23 在新底包上重做移植（surgical_nhsy2_2026.10.26.sh / nhsy2_sign_2026.10.26.sh，只改 VERSION/VER_SHORT/ORIG_MD5）。判据：libil2cpp.so 140,003,168 B md5 a2c527be9eb0600c83f81b1c4c111421（r22 141,886,704/1df2e581 ⇒ 变）；global-metadata.dat 挪到 assets/bin/Data/Managed/Metadata/（23,774,364 B md5 9067e8bdc876e8f7cc8d39d6c9543d4e，头部魔数 HTPX=加密，旧 decoy+System.ctor.dll-resources.dat 结构消失）；classes3.dex 10,228,348 B（与 r22 官方同长）。\n[2026-11-24 r34] 底包换代 vc784（2026.11.19.ad4a3246d7c / md5 2741c9c3…）；正式包 霓虹深渊2_2026.11.19_surgical-releaseSigned.apk md5 b280950f…（1,368,664,857 B / CN=StarryMagic）；框架 so 必须用当前源码重编（旧件 e5811424… 的 RegisterNatives 含已下线 OTA native ⇒ 冷启 SIGABRT；新 so d91fcc54…）；包内必带 libc++_shared.so、assets/certs/starlight.crt（三级兜底）；L3 通过，08_output 已裁成唯一正式包。；2026-12-13 r36：底包换代 vc927（雷电模拟器 emulator-5554 只读拉取），静态复核 86 槽 85 命中（Std_PatchEnergy 官方已删，fail-soft）。",
+  "version": "2026.12.23.b745b114b06 / vc1042 / com.veewo.neonabyss2（TapTap）",
+  "notes": "2026-12-24：雷电 emulator-5556 实拉 TapTap 官方更新版 vc1042；从旧 starry-mod-menu 迁移到新 mod-menu 私有工程 nhsy2（12 项功能）；Guard v2 构建级随机，正式包由新链路签发登记。",
   "params": {
     "game_id": "nhsy2",
     "package": "com.veewo.neonabyss2",
-    "tag": "nhsy2",
-    "serial": "emulator-5554",
-    "version": "2026-12-12.2340ae1bf61",
-    "version_code": 927
-  },
-  "install_policy": "overlay_only",
-  "rounds": {
-    "threshold": 3,
-    "ledger": "10_docs/霓虹深渊2/轮次台账.tsv",
-    "note": "同一功能连续 3 轮「无效」⇒ 拒绝装机，先出假设矩阵/根因定案（rootcause_note.sh --check 判定；pre_install_gate.sh 查6 复用）"
+    "serial": "emulator-5556",
+    "version": "2026.12.23.b745b114b06",
+    "version_code": 1042,
+    "channel": "TapTap",
+    "base_apk": "02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk",
+    "base_size": 1236263942,
+    "base_md5": "3a9f449b51ea1cb5e8f023ffb5643291",
+    "base_sha256": "9d5332e23184dce860c6659c1ea73a4c942b19aef307f3db09dfb2308b95a533",
+    "official_signer_sha256": "b86bbedff816e493b4542e47a8e5d8c33d8a883fa0ec32154fcbbc843c11b8a8",
+    "release_apk": "08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk"
   },
   "workdir": "E:/nixiang",
   "stages": [
     {
-      "id": "check_apk",
-      "name": "官包核对（雷电模拟器已装官方 2026.12.12 只读拉取件作底包；底包留档 02_apks/霓虹深渊2/）",
+      "id": "base_ready",
+      "name": "雷电只读拉取 TapTap 官方更新版到底包目录（vc1042）",
       "requires": [],
-      "command": "B=\"02_apks/霓虹深渊2/nhsy2_base_2026.12.12.apk\"; [ -f \"$B\" ] || adb -s $SERIAL pull \"$(adb -s $SERIAL shell pm path com.veewo.neonabyss2 | tr -d '\\r' | sed -n 's|^package:||p' | head -1)\" \"$B\"; ls -l \"$B\"; md5sum \"$B\"; sha256sum \"$B\"",
+      "command": "test -s \"02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "02_apks/霓虹深渊2/nhsy2_base_2026.12.12.apk"
+          "path": "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:03:10",
+      "done_at": "2026-12-24 18:14:15",
       "artifacts": {
-        "02_apks/霓虹深渊2/nhsy2_base_2026.12.12.apk": {
-          "md5": "35c9f7293f30b5f057f39052e863c7d6"
+        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": {
+          "md5": "3a9f449b51ea1cb5e8f023ffb5643291"
+        },
+        "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": {
+          "md5": "3b7f89097a60cb134ec52b0399c8f987"
         }
       }
     },
     {
-      "id": "anchor",
-      "name": "锚点与路线锁定（运行时解密 metadata 静态枚举；86 槽复核）",
+      "id": "build_bootstrap",
+      "name": "nhsy2 新菜单薄引导 dex（classes5.dex）",
       "requires": [
-        "check_apk"
+        "base_ready"
       ],
-      "command": "true",
+      "command": "bash mod-menu/mod-menu-games/nhsy2/scripts/build_bootstrap.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/霓虹深渊2/路线锁定.md"
-        },
-        {
-          "type": "file_exists",
-          "path": "10_docs/霓虹深渊2/硬约束.md"
-        },
-        {
-          "type": "file_exists",
-          "path": "10_docs/霓虹深渊2/现行实现_20261212.md"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/bootstrap/classes5.dex"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:03:13",
+      "done_at": "2026-12-24 18:14:17",
       "artifacts": {
-        "10_docs/霓虹深渊2/路线锁定.md": {
-          "md5": "e760b9f607907833b3262f48755805b0"
-        },
-        "10_docs/霓虹深渊2/硬约束.md": {
-          "md5": "36a72001e7c8e835ed5c0bd98097587a"
-        },
-        "10_docs/霓虹深渊2/现行实现_20261212.md": {
-          "md5": "9977f0399bf1ce0a20f3687667c02ffe"
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/bootstrap/classes5.dex": {
+          "md5": "58d58666d0a535810cd32356dd05ea92"
         }
       },
       "inputs": {
-        "02_apks/霓虹深渊2/nhsy2_base_2026.12.12.apk": "35c9f7293f30b5f057f39052e863c7d6"
+        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": "3a9f449b51ea1cb5e8f023ffb5643291",
+        "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": "3b7f89097a60cb134ec52b0399c8f987"
       }
     },
     {
-      "id": "impl_mod",
-      "name": "功能实现（源码零改动：Games/nhsy2Mod.cpp + nhsy2Entry.cpp）",
+      "id": "prepare_dex",
+      "name": "TapTap 登录静态补丁（classes3.dex 仅改 isClientLogin）",
       "requires": [
-        "anchor"
+        "base_ready"
       ],
-      "command": "true",
+      "command": "bash mod-menu/mod-menu-games/nhsy2/scripts/patch_login_dex.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Mod.cpp"
-        },
-        {
-          "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Entry.cpp"
-        },
-        {
-          "type": "file_contains",
-          "path": "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Mod.cpp",
-          "pattern": "nhsy2_TryInit"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:03:15",
+      "done_at": "2026-12-24 18:14:18",
       "artifacts": {
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Mod.cpp": {
-          "md5": "c9c07d341e2df0e88799c1a82774271d"
-        },
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Entry.cpp": {
-          "md5": "8381af0f737eb07c224569aa501ea434"
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex": {
+          "md5": "8d5c6537c4780e1845f9a5128de09d32"
         }
-      }
-    },
-    {
-      "id": "build_surgical",
-      "name": "构建 + 外科注入（so 与菜单 dex 同源码同代重建 → classes3/5/6 + manifest → 未签名包）",
-      "requires": [
-        "impl_mod"
-      ],
-      "preflight": [
-        "mod菜单/starry-mod-menu/scripts/surgical_nhsy2_2026.12.12.sh"
-      ],
-      "command": "bash \"mod菜单/starry-mod-menu/scripts/surgical_nhsy2_2026.12.12.sh\"",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-unsigned.apk"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-13 16:03:17",
+      },
       "inputs": {
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Mod.cpp": "c9c07d341e2df0e88799c1a82774271d",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Entry.cpp": "8381af0f737eb07c224569aa501ea434"
-      },
-      "cleaned": {
-        "2026-12-13": [
-          "08_output\\霓虹深渊2\\霓虹深渊2_2026.12.12_surgical-unsigned.apk"
-        ]
-      },
-      "note": "2026-12-13 收尾清理: 08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-unsigned.apk; 原 md5=662080dbe341eadbb45101be18624cdd"
-    },
-    {
-      "id": "sign",
-      "name": "签名（starry_release.jks / alias starry；输出 _surgical-releaseSigned.apk）",
-      "requires": [
-        "build_surgical"
-      ],
-      "preflight": [
-        "04_scripts/霓虹深渊2/nhsy2_sign_2026.12.12.sh"
-      ],
-      "command": "bash \"04_scripts/霓虹深渊2/nhsy2_sign_2026.12.12.sh\"",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-13 16:24:07",
-      "artifacts": {
-        "08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk": {
-          "md5": "ca39efdf59521662f6c912452c07eb72"
-        }
+        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": "3a9f449b51ea1cb5e8f023ffb5643291",
+        "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": "3b7f89097a60cb134ec52b0399c8f987"
       }
     },
     {
-      "id": "device_ready",
-      "name": "设备就绪（真机在线 + 型号留痕；凭证供 install 阶段复查）",
-      "requires": [],
-      "command": "SERIAL=\"${SERIAL:-emulator-5554}\"; adb -s $SERIAL get-state && adb -s $SERIAL shell getprop ro.product.model && adb -s $SERIAL shell getprop ro.product.model > 04_scripts/霓虹深渊2/.device_ready.txt",
+      "id": "build_killer",
+      "name": "TapTap 签名处理 killer dex（classes6.dex，官方 DER）",
+      "requires": [
+        "base_ready"
+      ],
+      "command": "bash mod-menu/mod-menu-games/nhsy2/scripts/build_killer.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "04_scripts/霓虹深渊2/.device_ready.txt"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:04:18",
+      "done_at": "2026-12-24 18:14:22",
       "artifacts": {
-        "04_scripts/霓虹深渊2/.device_ready.txt": {
-          "md5": "4d6ded40eadf1928614b5d304d2feba8"
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex": {
+          "md5": "dcb3315d144a2cff23666e5c99c6cb4c"
         }
+      },
+      "inputs": {
+        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": "3a9f449b51ea1cb5e8f023ffb5643291",
+        "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": "3b7f89097a60cb134ec52b0399c8f987"
+      }
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard prepare 新 seed + menu.apk + libnhsy2_hook.so + libstarryguard.so",
+      "requires": [
+        "build_bootstrap",
+        "prepare_dex",
+        "build_killer"
+      ],
+      "command": "bash mod-menu/mod-menu-games/nhsy2/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 18:14:28",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk": {
+          "md5": "d9cc7dd18b71745eb47f9e7795c8a1a6"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so": {
+          "md5": "0b9996914cba259ca7ae297c8aef73ee"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so": {
+          "md5": "1bcc96bbab6042e61c23bafe87e806f4"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/bootstrap/classes5.dex": "58d58666d0a535810cd32356dd05ea92",
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex": "8d5c6537c4780e1845f9a5128de09d32",
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex": "dcb3315d144a2cff23666e5c99c6cb4c"
+      }
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash -lc 'source 04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/pack_guard_payload.py --game-dir mod-menu/mod-menu-games/nhsy2 --game-id nhsy2 --package com.veewo.neonabyss2 --version 1.0.0 --menu-apk mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk --hook-so mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so --hook-name libnhsy2_hook.so --guard-so mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so --cargo-out mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin --pin-out mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json'",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 18:51:50",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin": {
+          "md5": "49209a575dddb4d794979e127d1934e0"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json": {
+          "md5": "249e69a78e75fb1c8c69a861ec16723f"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk": "1d3ac34ae70b29d9454584d4528938c1",
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so": "7c00fc6eae18601a54c8c77d20ed4f70",
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so": "b9efc8e22a256c3ae257da506cf95d4d"
+      }
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + 签名 + 写入 XGYX 签名块 + Guard release verify",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/nhsy2/scripts/assemble_nhsy2.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 18:53:13",
+      "artifacts": {
+        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": {
+          "md5": "a9779fa74f59a737cc7c40185a89f401"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin": "49209a575dddb4d794979e127d1934e0",
+        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json": "249e69a78e75fb1c8c69a861ec16723f"
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "交付前机器门禁：release 包/源码清洁/框架隔离/pre_install_gate/zipalign/apksigner/Guard verify/结构断言",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/霓虹深渊2/nhsy2_static_gates.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-24 18:54:23",
+      "artifacts": {
+        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": {
+          "md5": "a9779fa74f59a737cc7c40185a89f401"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": "a9779fa74f59a737cc7c40185a89f401"
       }
     },
     {
       "id": "install",
-      "name": "装机（官方→星光证书不同，允许卸载一次；之后同签 install -r）",
+      "name": "装机（用户已确认：emulator-5556 卸载官方包并安装星光版，不备份）",
       "requires": [
-        "sign",
-        "device_ready"
+        "static_gates"
       ],
-      "command": "SERIAL=\"${SERIAL:-emulator-5554}\"; APK=\"08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk\"; BASE=\"02_apks/霓虹深渊2/nhsy2_base_2026.12.12.apk\"; bash \"04_scripts/_common/pre_install_gate.sh\" --game 霓虹深渊2 --rounds-threshold 3 --cpp \"mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Mod.cpp\" --apk \"$APK\" --base-apk \"$BASE\" --menu-dex \"$APK\" && { bash \"04_scripts/_common/install_guard.sh\" 霓虹深渊2 --allow-uninstall --cmd \"adb -s $SERIAL uninstall com.veewo.neonabyss2\" || exit $?; } && { adb -s $SERIAL shell pm path com.veewo.neonabyss2 >/dev/null 2>&1 && adb -s $SERIAL uninstall com.veewo.neonabyss2 || true; } && adb -s $SERIAL install -r -d \"$APK\" && bash \"04_scripts/_common/verify_installed_apk.sh\" \"$SERIAL\" com.veewo.neonabyss2 \"$APK\"",
+      "command": "NHSY2_ALLOW_UNINSTALL=1 bash 04_scripts/霓虹深渊2/nhsy2_install.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk"
+          "path": "E:/nixiang/04_scripts/霓虹深渊2/.install_ok"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:04:57",
+      "done_at": "2026-12-24 18:55:03",
       "artifacts": {
-        "08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk": {
-          "md5": "ca39efdf59521662f6c912452c07eb72"
+        "E:/nixiang/04_scripts/霓虹深渊2/.install_ok": {
+          "md5": "5539b2d3e7177d97a345371e21895cec"
         }
       },
       "inputs": {
-        "08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk": "ca39efdf59521662f6c912452c07eb72",
-        "04_scripts/霓虹深渊2/.device_ready.txt": "4d6ded40eadf1928614b5d304d2feba8"
+        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": "a9779fa74f59a737cc7c40185a89f401"
       }
     },
     {
-      "id": "archive",
-      "name": "收尾归档（唯一正式包 + delivery_/icon/菜单模板/使用说明 + 索引 + git）",
+      "id": "runtime_startup",
+      "name": "新菜单启动取证（Guard 校验/自检、hook 装载、悬浮球挂载；不自动化玩法测试）",
       "requires": [
         "install"
       ],
-      "command": "bash \"04_scripts/_common/finalize_game_delivery.sh\" --game 霓虹深渊2 --apk \"08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk\" --date 20261213 --prune --apply --sync-doc",
+      "command": "bash 04_scripts/霓虹深渊2/nhsy2_runtime_startup.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/霓虹深渊2/nhsy2_menu_template.json"
+          "path": "E:/nixiang/04_scripts/霓虹深渊2/.runtime_startup_ok"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-13 16:31:07",
+      "done_at": "2026-12-24 18:55:36",
       "artifacts": {
-        "10_docs/霓虹深渊2/nhsy2_menu_template.json": {
-          "md5": "b9c744ce0589dd538df13ca9dcf57716"
+        "E:/nixiang/04_scripts/霓虹深渊2/.runtime_startup_ok": {
+          "md5": "8ca48eacbc0dfd3925871ede02b59ce7"
         }
       },
       "inputs": {
-        "08_output/霓虹深渊2/霓虹深渊2_2026.12.12_surgical-releaseSigned.apk": "ca39efdf59521662f6c912452c07eb72"
-      }
-    },
-    {
-      "id": "archive_close",
-      "name": "归档关闭（git 推送 origin/main，只走 push_main）",
-      "requires": [
-        "archive"
-      ],
-      "command": "bash \"04_scripts/_common/archive_scoped_git.sh\" --message \"feat(霓虹深渊2): r36 底包迁移至官方 taptap 2026.12.12.2340ae1bf61/vc927 + 同源码重编\" --path 04_scripts/霓虹深渊2 --path 10_docs/霓虹深渊2 --path 10_docs/_state/games/霓虹深渊2.md --path 10_docs/_state/机器心跳/win.md --path mod菜单/starry-mod-menu/scripts/surgical_nhsy2_2026.12.12.sh",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "04_scripts/霓虹深渊2/pipeline.json"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-13 16:31:12",
-      "artifacts": {},
-      "inputs": {
-        "10_docs/霓虹深渊2/nhsy2_menu_template.json": "b9c744ce0589dd538df13ca9dcf57716"
+        "E:/nixiang/04_scripts/霓虹深渊2/.install_ok": "5539b2d3e7177d97a345371e21895cec"
       }
     }
   ]

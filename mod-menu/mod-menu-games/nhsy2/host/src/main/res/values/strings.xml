@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nhsy2_app_name">霓虹深渊2</string>
+    <string name="nhsy2_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="nhsy2_catalog_version">v2026.12.23 · 星光版</string>
+    <string name="nhsy2_section_combat">战斗</string>
+    <string name="nhsy2_section_resources">资源</string>
+    <string name="nhsy2_damage_label">伤害倍率</string>
+    <string name="nhsy2_damage_desc">玩家造成的伤害倍率（1–100）</string>
+    <string name="nhsy2_invincible_label">无敌</string>
+    <string name="nhsy2_invincible_desc">玩家受到的伤害无效</string>
+    <string name="nhsy2_fullscreen_label">全屏攻击</string>
+    <string name="nhsy2_fullscreen_desc">扩大攻击范围，覆盖全屏敌人</string>
+    <string name="nhsy2_speed_label">移速倍率</string>
+    <string name="nhsy2_speed_desc">角色移动速度倍率（1–10）</string>
+    <string name="nhsy2_jump_label">无限跳</string>
+    <string name="nhsy2_jump_desc">解除跳跃次数限制</string>
+    <string name="nhsy2_weapon_label">武器升级</string>
+    <string name="nhsy2_weapon_desc">点击一次，武器提升一级</string>
+    <string name="nhsy2_weapon_action">升级</string>
+    <string name="nhsy2_standard_label">解锁标准版</string>
+    <string name="nhsy2_standard_desc">解锁标准版内容与权益</string>
+    <string name="nhsy2_bomb_label">无限手雷</string>
+    <string name="nhsy2_bomb_desc">手雷消耗不减少</string>
+    <string name="nhsy2_coin_label">无限金币</string>
+    <string name="nhsy2_coin_desc">金币消耗不减少</string>
+    <string name="nhsy2_crystal_label">无限水晶</string>
+    <string name="nhsy2_crystal_desc">水晶消耗不减少</string>
+    <string name="nhsy2_key_label">无限钥匙</string>
+    <string name="nhsy2_key_desc">钥匙消耗不减少</string>
+    <string name="nhsy2_rainbow_label">无限彩色钥匙</string>
+    <string name="nhsy2_rainbow_desc">彩色钥匙无限使用</string>
+</resources>

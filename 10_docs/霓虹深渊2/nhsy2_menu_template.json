@@ -2,19 +2,85 @@
   "template_id": "nhsy2",
   "name": "霓虹深渊2",
   "package": "com.veewo.neonabyss2",
-  "source": "Games/nhsy2Entry.cpp knhsy2_Features + Games/nhsy2Mod.h nhsy2Feat（2026-11-24 r34 复核：底包 2026-11.19.ad4a3246d7c / vc784，12 项功能 + 2 分类，so md5 d91fcc545073f804f07362ba5aa25af8）",
+  "game_id": "nhsy2",
+  "source": "mod-menu/mod-menu-games/nhsy2/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 2026.12.23",
   "features": [
-    {"feat_num": 1, "name": "伤害倍率"},
-    {"feat_num": 2, "name": "无敌"},
-    {"feat_num": 3, "name": "全屏攻击"},
-    {"feat_num": 4, "name": "移速倍率"},
-    {"feat_num": 5, "name": "无限跳"},
-    {"feat_num": 6, "name": "武器升级"},
-    {"feat_num": 8, "name": "解锁标准版"},
-    {"feat_num": 9, "name": "无限手雷"},
-    {"feat_num": 10, "name": "无限金币"},
-    {"feat_num": 11, "name": "无限水晶"},
-    {"feat_num": 12, "name": "无限钥匙"},
-    {"feat_num": 13, "name": "无限彩色钥匙"}
+    {
+      "key": "combat.damageMultiplier",
+      "name": "伤害倍率",
+      "type": "SLIDER",
+      "default": 1,
+      "min": 1,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "key": "combat.invincible",
+      "name": "无敌",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "combat.fullscreenAttack",
+      "name": "全屏攻击",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "movement.speedMultiplier",
+      "name": "移速倍率",
+      "type": "SLIDER",
+      "default": 1,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "key": "movement.infiniteJump",
+      "name": "无限跳",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "weapon.upgrade",
+      "name": "武器升级",
+      "type": "ACTION"
+    },
+    {
+      "key": "unlock.standardEdition",
+      "name": "解锁标准版",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "economy.infiniteBombs",
+      "name": "无限手雷",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "economy.infiniteCoins",
+      "name": "无限金币",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "economy.infiniteCrystals",
+      "name": "无限水晶",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "economy.infiniteKeys",
+      "name": "无限钥匙",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "economy.infiniteRainbowKeys",
+      "name": "无限彩色钥匙",
+      "type": "TOGGLE",
+      "default": false
+    }
   ]
 }

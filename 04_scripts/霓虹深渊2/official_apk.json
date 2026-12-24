@@ -1,0 +1,16 @@
+{
+  "package": "com.veewo.neonabyss2",
+  "channel": "TapTap",
+  "serial": "emulator-5556",
+  "versionName": "2026.12.23.b745b114b06",
+  "versionCode": 1042,
+  "installerPackageName": "com.taptap",
+  "pulledAt": "2026-12-24",
+  "baseApk": "02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk",
+  "size": 1236263942,
+  "md5": "3a9f449b51ea1cb5e8f023ffb5643291",
+  "sha256": "9d5332e23184dce860c6659c1ea73a4c942b19aef307f3db09dfb2308b95a533",
+  "officialCertDn": "O=Veewo",
+  "officialCertMd5": "bbe1da8584fb2fb1017a512b2e99ff21",
+  "officialCertSha256": "b86bbedff816e493b4542e47a8e5d8c33d8a883fa0ec32154fcbbc843c11b8a8"
+}

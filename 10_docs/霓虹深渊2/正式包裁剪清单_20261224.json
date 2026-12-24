@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/霓虹深渊2",
+  "keep": "霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk",
+  "keep_size": 1231246881,
+  "keep_md5": "a9779fa74f59a737cc7c40185a89f401",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "霓虹深渊2_2026.12.23_nhsy2-signed.apk",
+      "size": 1230005517,
+      "md5": "d1b7be2f033b43aa0b1307b1c6ebbf93"
+    },
+    {
+      "name": "霓虹深渊2_2026.12.23_nhsy2-signed.apk.idsig",
+      "size": 9696795,
+      "md5": "ef6a7abe75754237af105255ec44869c"
+    },
+    {
+      "name": "霓虹深渊2_2026.12.23_nhsy2-unsigned.apk",
+      "size": 1229694853,
+      "md5": "517f258c766d2d03fd7dfa6dfb639bd9"
+    }
+  ],
+  "removed_count": 3
+}
