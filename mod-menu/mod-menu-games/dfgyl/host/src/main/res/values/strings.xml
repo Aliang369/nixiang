@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dfgyl_app_name">东方归言录</string>
+    <string name="dfgyl_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="dfgyl_catalog_version">v1.0.0</string>
+    <string name="dfgyl_section_gameplay">全部功能</string>
+    <string name="dfgyl_damage_label">百倍伤害</string>
+    <string name="dfgyl_damage_desc">自定义己方伤害倍率（1-100倍）</string>
+    <string name="dfgyl_invincible_label">玩家无敌</string>
+    <string name="dfgyl_invincible_desc">己方角色免疫敌方伤害且生命值不减</string>
+    <string name="dfgyl_speed_label">战斗加速</string>
+    <string name="dfgyl_speed_desc">战斗速度倍率（1-3倍）</string>
+</resources>

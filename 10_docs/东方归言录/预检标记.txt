@@ -1,0 +1,6 @@
+pkg|com\.gg\.touhoulw
+menu_load|payload: verified core=|guard available=true|overlay host initialized
+menu_shown|DfgylOverlay.*attached to com\.gg\.touhoulw\.LWMainActivity
+hook_hit|\[Dfgyl\].*hooks rc=0,0,0,0,0,0 ready=1
+auth_ok|guard available=true core=
+crash_ignore|tombstoned
