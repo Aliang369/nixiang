@@ -23,6 +23,7 @@
 | [虚无之刃](games/虚无之刃.md) | 2026-10-15 | ⚠️ 1.39.160 未完成（20260909 盘点更正）：仅有 xwzr_so_only.sh 重编 so 塞已有外科签包 |
 | [命运](games/命运.md) | 2026-09-23 | ⚠️ 已装机但被 ACE 击杀（灰屏崩溃循环），2026-09-22 用户要求暂停；ACE AB 实验结论见正文 |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
+| [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
 | [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-24 | ✅ ppkdc2 已交付；同桌面共存验证被原厂保护链阻断，未产出共存包 |
 | [阿瑞斯病毒](games/阿瑞斯病毒.md) | 2026-12-24 | ✅ 2.0.0/vc50 星光版已交付：game_id=arsbd，五项功能按抓点实现并通过人工验收，Guard v2 正式登记，签名校验/性能/热路径均已处理。 |
 | [霓虹深渊2](games/霓虹深渊2.md) | 2026-12-24 | ✅ 2026.12.23/vc1042 新菜单 nhsy2 星光版已交付：12 项功能，Guard v2 构建级随机，TapTap 双轨，用户人工验收通过 |
@@ -77,7 +78,6 @@
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
 | [公主连结](games/公主连结.md) | 2026-11-28 | ✅ bilibili 渠道 11.7.2 重做：官方底包 + 二进制 Manifest 补丁（StarryApp/MenuService）+ classes5.dex 双 ABI 外科包，game_id=gzlj；雷电 x86_64 实测 native 加载、19 挂点全装、菜单与功能正常 |
 | [动物餐厅](games/动物餐厅.md) | 2026-11-27 | ✅ 12.42/vc190 星光版收官：正式包 sha256 3a54d35097e7bfbb4be214e4d6a58509a68a0b6ed056dcfdf1957b921dee97bf（603,849,036 B / md5 f640ebe5…），用户 L3 实测免广告+免内购均正常、登录链 status=0 无正版提示 |
-| [勇士之心](games/勇士之心.md) | 2026-11-27 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
 | [失落城堡2](games/失落城堡2.md) | 2026-11-27 | ✅ 已收官：5 功能（伤害倍率/无敌/无限技能/无限魔铁锭/无限魂晶）全部 L3 通过；唯一正式包 失落城堡2_1.0.3_surgical-releaseSigned.apk（1091356924 B，sha256 4806242c…）；挂点与机制见 路线锁定.md |
 | [战魂铭人](games/战魂铭人.md) | 2026-11-27 | ✅ 3.8.0（vc20685 / hotfix 3.8.0.1）已交付：8 功能访问链全在位、实现 0 行逻辑改动；正式包 1,069,972,657 B（sha256 e8e2f36b705e234d5cbb7118de73a4d81e0155636e53f3b9bd3665c1a9785a2b）已装机，预检 PASS_TO_HUMAN、用户终审通过 |
 | [无悔华夏](games/无悔华夏.md) | 2026-11-27 | ✅ 九游 com.yhhy.whrhx.aligames 3.8.305（versionCode 34）无壳星光版：15 dex（14 业务+菜单）、WhrhxRvaGen 32 条 RVA 零重标、11 项功能用户验收通过 |

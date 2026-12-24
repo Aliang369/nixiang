@@ -25,6 +25,7 @@
 | [农场守护者](games/农场守护者.md) | 2026-11-10 | 🟡 2.1.21 星光包四项全通（md5 3a92930e / sha256 20124872）：百倍伤害=给怪补扣99Δ、无敌=回填curHp、无限技能=清CD、解锁加速=插Cid3月卡；四开战斗胜利+结算正常 |
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
+| [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
 | [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-24 | ✅ ppkdc2 已交付；同桌面共存验证被原厂保护链阻断，未产出共存包 |
 | [阿瑞斯病毒](games/阿瑞斯病毒.md) | 2026-12-24 | ✅ 2.0.0/vc50 星光版已交付：game_id=arsbd，五项功能按抓点实现并通过人工验收，Guard v2 正式登记，签名校验/性能/热路径均已处理。 |
 | [霓虹深渊2](games/霓虹深渊2.md) | 2026-12-24 | ✅ 2026.12.23/vc1042 新菜单 nhsy2 星光版已交付：12 项功能，Guard v2 构建级随机，TapTap 双轨，用户人工验收通过 |
