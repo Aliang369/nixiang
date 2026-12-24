@@ -118,6 +118,8 @@ adb shell ps | grep frida  # 无结果
 
 ## 模式五：原生退出拦截（seccomp 只拦 exit_group）
 
+> ⚠️ 2026-12-24 迭代：本模式只用于「壳的退出探针」。**不要**再用「常驻线程每 1ms 清 dirty/failedMask」的看门狗——新一代壳状态字语义变了（写错字会让 FailedMask 走脏分支 / 生命周期门不放行）。现行做法见 `re-analyze/protection/apksecure-shell.md`（最小二进制补丁）。
+
 **适用游戏**：勇士之心 1.0.4（加固壳 `libsecret.so` 起跑后主动退进程）；同族 tersafe/tprt 亦可参考
 
 ### 症状判定（先排除误判）
@@ -234,3 +236,33 @@ signal(SIGSYS, ...);  // SA_SIGINFO
 | 登录弹"非法登录" | APK 完整性黑名单 | 参考外科组装法 |
 | 启动 5~15 s 干净退出（`exited cleanly (0)`） | 保护线程内联 `svc` 直发 `exit_group(94)` | seccomp 只拦 94 + TRAP + 只杀该线程（模式五） |
 | 拦 exit_group 后变 `signal 4 (Illegal instruction)` | 把 `exit(93)` 一起拦了，线程从 svc 后继续执行落进 `udf` | **绝不要拦 93**（模式五） |
+| 结算 useTime 比墙钟大 k 倍 / 伤害上报是放大后的数 | 战斗加速 / 伤害倍率进了上报字段 | 上报合理化：只改上报出口（模式七） |
+
+---
+
+## 模式七：结算 / 上报合理化（只改上报出口，不改战斗判定）
+
+**适用**：客户端在结算或战斗中上报数值（时长 / 伤害 / 统计），而我们的功能会把这些数值放大或加速时。
+
+**原则**：只在上报口径还原成「正常玩家」的数值；**不改**伤害公式返回值、HP 扣减、CD、无敌、移速等功能本体。
+
+### 落点（通用三步）
+
+1. **找上报出口**：搜协议名/报文字段（`reportResult` / `reportDamage` / `completeResult` / `useTime` / `damage` / `takenDamage` / `finalDamage` / `finalHurtValue`）。
+   - 结算：`completeResult.useTime = floor(1e3 * battleTime)`（逻辑时钟；全局变速 `calculateDeltaTime` 放大后比墙钟大 k 倍）。
+   - 战斗中累计伤害：周期函数读 `hx.finalDamage / finalHurtValue` 后调发送口（如 `battleMgr.bJB({damage,takenDamage,heal,deathCount})`）。
+2. **useTime**：包结算发送函数（发 payload 前）：若当前加速倍率 k>1 → `useTime = max(1000, floor(useTime/k))`；k==1 不动；没有 useTime 的报文（PVP 等）不动；**不碰** `signCode/signData/randomSeed/totalFrames` 等签名/校验字段。
+3. **伤害累加器**：在伤害公式钩子里记「放大前原值」到 hit 上（如 `hit.__orig`）；在扣血口（应用伤害的函数）返回后把累加器回写：`atk.hx.finalDamage = before + 原值`、`victim.hx.finalHurtValue = before + 原值`（仅当本次 dmg == 放大值）。
+   - 面板统计与上报同源 → 一起回正常；实际扣血按放大值 → 秒杀/倍率仍生效。
+   - 备选：只在发送出口改 payload 数值（面板保留放大数），不影响功能。
+
+### 不要做的
+
+- 不要改伤害公式返回值来「合理化」（功能就没了）。
+- 不要碰签名/随机种子/帧数等会被服务端校验的字段。
+- 别用「清零累加器」：应 `before + 原值`。
+
+### 验证
+
+- 限速日志：`dmg restore #N orig=… boosted=… atkFixed=true vicFixed=true`、`settle useTime cur -> want (k=…)`。
+- 关功能（倍率=1、bspeed=1）时数值与原版一致（不动）。

@@ -98,6 +98,7 @@ LZ4」一轮纯白写。**反向证据**：真机日志本可直接回答（37 �
 |------|----------------|-----------------|
 | `libbaiduprotect.so` + `StubApplication` | 百度相关加载/保护组件 | 实际初始化与受保护范围；[baidu-shell.md](protection/baidu-shell.md) |
 | `libtersafe2.so` + `libtprt.so` + `AceApplication` | ACE/TSS 相关组件 | 活跃调用路径、版本和故障关联；[ace-tss.md](protection/ace-tss.md) |
+| `dev.mars.secure.ProxyApplication` + `StubActivity` + `libsecret.so` + `assets/apksecuresolib/` | APKSecure 加密壳（签名派生密钥 / 自检状态字 / 生命周期门） | 签名读路径、状态字与生命周期门；[apksecure-shell.md](protection/apksecure-shell.md) |
 | `libqkcheck.so` | 可能的校验组件 | 实际调用和失败分支；[other-sign-check.md](protection/other-sign-check.md) |
 | `libtoolChecker.so` | 可能的环境检测 | 检测结果及消费者；[root-check.md](protection/root-check.md) |
 | Kiwi/KwProtect 名称及“游戏包不合法”弹窗 | 相关加载/完整性/证书校验候选 | 弹窗来源、调用链与输入对照；[kwprotect.md](protection/kwprotect.md) |

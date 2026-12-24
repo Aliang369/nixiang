@@ -9,6 +9,7 @@
 | 构建/装机成功但行为像旧包 | 比对本地产物与设备 APK/DEX/SO 指纹，确认安装包身份 | 不要把 adb install 返回成功当成安装正确 | `04_scripts/_common/verify_installed_apk.sh`；`04_scripts/_common/stages.md` |
 | RVA 命中数为零或悄然回退按名 | 确认 so/build ID、RVA/file offset 口径、小端序言与运行日志实际命中路径 | 不要把功能成功或构建成功当作 RVA 路径证据 | `re-implement/version-update-relocate.md`；`re-implement/hook-rules.md` §6 |
 | 启动后静默退出、无 Java 崩溃栈 | 区分主动 exit/保护线程退出与崩溃；检查系统 crash/dropbox 和探针自检结果 | 不要盲目 patch exit/kill 或把「干净退出」当成功 | `re-implement/anti-cheat-pattern.md`；`re-analyze/native-probe-on-device.md` |
+| 改签后弹「安装包已被修改或损坏」/ 卡 StubActivity 加载页 / 真 Application.onCreate 被跳过（PluginHelper.app==null、http baseUrl empty） | 壳自检 payload-fatal：先强制壳 native 日志看 `detect …=fail` 是哪项（自文本 / Manifest / 签名读路径） | 不要先 NOP exitProcess、也不要再上常驻看门狗清状态字 | `re-analyze/protection/apksecure-shell.md` |
 | 服务端拒绝、结算失败或收益回滚 | 先查服务端是否独立重放战斗/结算输入，明确客户端与服务端各自证据 | 不要伪造胜利、跳过上报或把客户端显示当服务端接受 | `re-analyze/login/server-rejection-triage.md`；`re-implement/anti-cheat-pattern.md` |
 | 登录/签名校验失败 | 确认渠道 SDK、包名、证书来源及校验发生在 Application/provider 哪个时序 | 不要先全局替换签名或修改证书表 | `re-analyze/login/taptap-web-login.md`（现行口径＝改包法）；`re-analyze/login/sign-spoof.md`（**历史**：该类 2026-10-28 已删） |
 | 多机并行时提交混入其他工作 | 先检查 Git status 和 staged paths；按共享文件规则做内容级暂存并划定单写者 | 不要 `git add -A` 或 pull 脏工作区 | `../AGENTS.md`「双机协作」；`04_scripts/_common/stage_shared_file.py`（**逐行归属校验 `--own-pattern`**）；`archive_scoped_git.sh`（共享文件在暂存区时**强制逐行打印**，需 `ACK_SHARED=1` 放行） |

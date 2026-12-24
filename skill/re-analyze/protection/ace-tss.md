@@ -33,7 +33,7 @@ ACE 在 native 层校验 APK 完整性，不仅是签名，还包括文件哈希
 - MT 去签（Killer643）只过 Java 层 → native tersafe 仍杀
 - 干净机上 `apktool b` 全量重建也会 SIGBUS（非签名问题，是文件哈希变了）
 
-## 绕过候选（风险高→低）
+## 旧候选（已过时，见下节现行路线）
 
 ### 候选 1：替换 libtprt.so stub（风险最高）
 - 编写一个空壳 `libtprt.so`，export 相同符号但不做校验
@@ -51,6 +51,19 @@ ACE 在 native 层校验 APK 完整性，不仅是签名，还包括文件哈希
 - 风险：如果 `libil2cpp.so` 运行时调用了 `libtprt.so` 的函数，会 dlsym 失败
 
 > **实战正解**（终末地/公主连结/雷霆三款验证）：以上三个候选都没走。正解 = **外科 zip 组装**（官方字节原样保留、只新增不修改）+ 注入 so 运行时 hook + ContentProvider 注入点 + 会话结束清理。
+
+## 现行过检路线（2026-12 起，跨游戏通用）
+
+> 旧三条候选（替换 libtprt / patch 自杀点 / 改 DT_NEEDED）不要再走。2026-12 实证：ACE 过检 = **包体字节保真 + 载荷放 APK Signing Block**。
+
+1. **不改官方字节**：官方 dex / so / resources.arsc 原样；不换 Manifest Application 类名（换 = 毒丸）；能走 Provider 就不换 Application。
+2. **载荷走 APK Signing Block 自定义 ID 对**（统一容器 `XGYX`；旧方案还有 `SXYL` / `BWP2` 等）：cargo 里放 `menu.apk` + `lib*_hook.so` + `meta.json`（+ guard pin），运行时从自身 APK 的签名块读出 → 解到 `code_cache` → `System.load` / `DexClassLoader`。
+   - 签名块自身不参与 v2/v3 摘要（v2 摘要覆盖 entry 数据 + 中央目录 + EOCD 的 CD 偏移字段）⇒ 重签后插未知 ID 对不破签。
+   - **ACE 会静态扫描签名块**：明文 cargo 在进 Activity 阶段会触发 `libtersafe` SIGSEGV；整包 cargo 做 XOR（如 `SXYL` 整体 XOR `0xA5`）后不再崩；空载荷 / 同长度随机载荷正常。
+3. **签名块形态下 so 必须静态链 STL**：`APP_STL := c++_static`；NEEDED 里不得有 `libc++_shared.so`（进程内没有提供者 → dlopen 失败）。
+4. **1:1 照斌哥包**（月圆之夜 1.6.30.5，2026-12-23）：EasySafe 7 方法、TapToast/TapToastManager 5 方法、SDK 包名/版本号字符串替换 28 文件 75 处；除 META-INF 外不新增 ZIP 条目；Guard v2 pin 从 XGYX 签名块 cargo 读取。用户口径「照 XX 做」= 逐项抄，不夹个人想法。
+5. **仍然成立**：官方 dex 禁 patch（改 smali 重组 1.2s 闪退）；ACE 扫 `/proc/self/maps`，Dobby inline hook `evalString` 会被抓（雷霆）→ 轻量 JS 旗标可存活；设备残留（frida/ptrace/KSU）会污染其它腾讯游戏 → 会话结束 `cleanup_device_re_residue.sh`。
+6. **验法**：`adb logcat | grep -E 'tersafe|tprt|ACE'`；存活 >25s 只是初筛，要看到真实 Activity + 引擎加载才算过。
 
 ## 设备残留污染问题
 

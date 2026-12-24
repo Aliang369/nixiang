@@ -45,6 +45,7 @@ Codex 的 `.agents/skills/nixiang-*/SKILL.md` 是本索引及六个专题的短�
    - `_总纲_加固与校验全体系.md` — **分层模型 + 死法分类学 + 排查决策树（拿新游戏/卡点无思路时先读）**
    - `baidu-shell.md` — 百度 Sagittarius 加固
    - `ace-tss.md` — 腾讯 ACE/TSS（最危险）
+   - `apksecure-shell.md` — APKSecure 加固壳（dev.mars.secure + libsecret.so：签名派生密钥 / 自检状态字 / 生命周期门）
    - `dex-integrity.md` — DEX 完整性 + 黑名单校验
    - `nesec-inmemory-dex.md` — 网易易盾新版 InMemoryDexFile 精确脱壳 + 无壳重建（4399 实机）
    - `root-check.md` — Root 检测
