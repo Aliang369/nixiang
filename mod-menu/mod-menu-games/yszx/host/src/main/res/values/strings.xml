@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yszx_app_name">勇士之心</string>
+    <string name="yszx_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="yszx_catalog_version">v1.0.0</string>
+    <string name="yszx_section_gameplay">全部功能</string>
+    <string name="yszx_damage_label">伤害倍率</string>
+    <string name="yszx_damage_desc">1 为原倍率，2～50 为伤害倍率</string>
+    <string name="yszx_kill_label">秒杀</string>
+    <string name="yszx_kill_desc">我方对敌伤害放大为秒杀</string>
+    <string name="yszx_god_label">无敌</string>
+    <string name="yszx_god_desc">我方不会受到伤害</string>
+    <string name="yszx_skill_label">无限技能</string>
+    <string name="yszx_skill_desc">技能释放不消耗冷却与次数</string>
+    <string name="yszx_move_label">移动速度</string>
+    <string name="yszx_move_desc">1 为关闭，2～10 为移动速度倍率</string>
+    <string name="yszx_bspeed_label">战斗加速</string>
+    <string name="yszx_bspeed_desc">1 为关闭，2～5 为全局变速倍率</string>
+    <string name="yszx_auto_label">自动战斗</string>
+    <string name="yszx_auto_desc">开启后自动触发游戏内自动战斗</string>
+    <string name="yszx_gold_label">解锁金卡</string>
+    <string name="yszx_gold_desc">放行金卡持有判定</string>
+    <string name="yszx_repeat_label">自动重复挑战</string>
+    <string name="yszx_repeat_desc">结算后按游戏设置自动再次挑战</string>
+    <string name="yszx_sell_label">自动出售</string>
+    <string name="yszx_sell_desc">结算后按游戏设置自动出售装备</string>
+    <string name="yszx_deco_label">自动分解</string>
+    <string name="yszx_deco_desc">结算后按游戏设置自动分解装备</string>
+</resources>

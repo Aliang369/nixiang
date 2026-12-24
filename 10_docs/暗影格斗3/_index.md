@@ -2,7 +2,7 @@
 
 # 暗影格斗3 · 文档索引
 
-> 生成于 2026-12-11｜5 个文件、1 个子目录。
+> 生成于 2026-12-24｜5 个文件、1 个子目录。
 > 本文件是**检索用清单**，不是分析结论；结论读 `_state/games/暗影格斗3.md`。
 > 重新生成：`python3 04_scripts/_common/gen_game_doc_index.py --game 暗影格斗3`
 
@@ -24,7 +24,7 @@
 
 ## 其他
 
-- `aygd3_menu_template.json`（292B，2026-11-24）
+- `aygd3_menu_template.json`（292B，2026-11-24 ⏳）
 
 ## 子目录
 

@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/勇士之心",
+  "keep": "勇士之心_1.0.7_xgyx-releaseSigned.apk",
+  "keep_size": 50741733,
+  "keep_md5": "57e999fff1c3bbd5ba8579fca8873f9f",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "勇士之心_1.0.7_xgyx-signed.apk",
+      "size": 49530344,
+      "md5": "cb00aa3dbad9e505d5cd1308110945fa"
+    },
+    {
+      "name": "勇士之心_1.0.7_xgyx-signed.apk.idsig",
+      "size": 394779,
+      "md5": "7c63af7d52b740ff4492ec8aa78793f3"
+    },
+    {
+      "name": "勇士之心_1.0.7_xgyx-unsigned.apk",
+      "size": 49395847,
+      "md5": "a3612caf1424afdbe5cfeb1535cf163f"
+    }
+  ],
+  "removed_count": 3
+}

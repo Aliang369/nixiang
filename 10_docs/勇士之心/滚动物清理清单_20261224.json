@@ -1,0 +1,50 @@
+{
+  "root": "E:/nixiang",
+  "quarantine": "E:/nixiang/99_archive/_trash/nixiang_ysxz_20261224_214138",
+  "timestamp": "20261224_214138",
+  "mode": "apply",
+  "items": [
+    {
+      "path": "06_dumped/勇士之心",
+      "type": "dir",
+      "size_kib": 12457,
+      "source": "/e/nixiang/06_dumped/勇士之心",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_ysxz_20261224_214138/06_dumped/勇士之心"
+    },
+    {
+      "path": "09_test/勇士之心",
+      "type": "dir",
+      "size_kib": 2285,
+      "source": "/e/nixiang/09_test/勇士之心",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_ysxz_20261224_214138/09_test/勇士之心"
+    },
+    {
+      "path": "13_scratch/yszx_bootstrap",
+      "type": "dir",
+      "size_kib": 126,
+      "source": "/e/nixiang/13_scratch/yszx_bootstrap",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_ysxz_20261224_214138/13_scratch/yszx_bootstrap"
+    },
+    {
+      "path": "13_scratch/yszx_ndk",
+      "type": "dir",
+      "size_kib": 3113,
+      "source": "/e/nixiang/13_scratch/yszx_ndk",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_ysxz_20261224_214138/13_scratch/yszx_ndk"
+    },
+    {
+      "path": "13_scratch/yszx_stage",
+      "type": "dir",
+      "size_kib": 75178,
+      "source": "/e/nixiang/13_scratch/yszx_stage",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_ysxz_20261224_214138/13_scratch/yszx_stage"
+    },
+    {
+      "path": "13_scratch/yszx_work",
+      "type": "dir",
+      "size_kib": 464344,
+      "source": "/e/nixiang/13_scratch/yszx_work",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_ysxz_20261224_214138/13_scratch/yszx_work"
+    }
+  ]
+}

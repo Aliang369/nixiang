@@ -52,3 +52,4 @@
 2026-10-26 15:49	12	3	res 1.1.10.0 短名换语义轮：改明文锚点+结构指纹发现，isMine 现为 hE.bma=1（出售=bZA 分解=bZz）	pipeline.log	有效
 2026-10-26 15:49	10	3	自动重复挑战：autoBattleFlag 位 cog/coh 置位，游戏自身倒计时生效；6.5s 兜底在面板已销毁时会抛 _renderFlag（已记待修）	pipeline.log	有效
 2026-10-26 15:49	13	3	自动穿戴：本场无更优装备（候选 0），接口已发现 fDb/fFP，待有可换装备时复核	pipeline.log	未测
+2026-12-24	1.0.7星光版	1	入口合理化(XGYX+薄引导)+evalString splice+11项功能+结算上报合理化	PASS_TO_HUMAN	用户实测通过

@@ -77,7 +77,7 @@
 | [冒险与征途](games/冒险与征途.md) | 2026-11-29 | ✅ TapTap 1.5.9（热更 2.0.1）星光版四项功能交付：秒杀小怪/无敌/技能增伤滑块1-5/免广告；game_id=mxyzt |
 | [公主连结](games/公主连结.md) | 2026-11-28 | ✅ bilibili 渠道 11.7.2 重做：官方底包 + 二进制 Manifest 补丁（StarryApp/MenuService）+ classes5.dex 双 ABI 外科包，game_id=gzlj；雷电 x86_64 实测 native 加载、19 挂点全装、菜单与功能正常 |
 | [动物餐厅](games/动物餐厅.md) | 2026-11-27 | ✅ 12.42/vc190 星光版收官：正式包 sha256 3a54d35097e7bfbb4be214e4d6a58509a68a0b6ed056dcfdf1957b921dee97bf（603,849,036 B / md5 f640ebe5…），用户 L3 实测免广告+免内购均正常、登录链 status=0 无正版提示 |
-| [勇士之心](games/勇士之心.md) | 2026-11-27 | ✅ 1.0.6 复刻(res 1.1.22.0)：锚点重定位 0x31418C + 移除过检测层 + 删自动穿戴(11 项) + 金卡/出售/分解三项修复；唯一正式包 fix7-clean(3e5207b6…)；副本自动战斗 code=7 服务端裁决不可实现 |
+| [勇士之心](games/勇士之心.md) | 2026-11-27 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
 | [失落城堡2](games/失落城堡2.md) | 2026-11-27 | ✅ 已收官：5 功能（伤害倍率/无敌/无限技能/无限魔铁锭/无限魂晶）全部 L3 通过；唯一正式包 失落城堡2_1.0.3_surgical-releaseSigned.apk（1091356924 B，sha256 4806242c…）；挂点与机制见 路线锁定.md |
 | [战魂铭人](games/战魂铭人.md) | 2026-11-27 | ✅ 3.8.0（vc20685 / hotfix 3.8.0.1）已交付：8 功能访问链全在位、实现 0 行逻辑改动；正式包 1,069,972,657 B（sha256 e8e2f36b705e234d5cbb7118de73a4d81e0155636e53f3b9bd3665c1a9785a2b）已装机，预检 PASS_TO_HUMAN、用户终审通过 |
 | [无悔华夏](games/无悔华夏.md) | 2026-11-27 | ✅ 九游 com.yhhy.whrhx.aligames 3.8.305（versionCode 34）无壳星光版：15 dex（14 业务+菜单）、WhrhxRvaGen 32 条 RVA 零重标、11 项功能用户验收通过 |
