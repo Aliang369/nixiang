@@ -33,8 +33,12 @@
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, P_LOG, __VA_ARGS__)
 
 static const char* kLib = "libil2cpp.so";
+static const char* kLibDyn = "libWePopDynCpp.so";
 static const uintptr_t kRvaManagedDynTick = 0x2bb5ac4;
 static const uint8_t kSigManagedDynTick[4] = {0xe9, 0x23, 0xbd, 0x6d};
+/* libWePopDynCpp.so 原生 KartDynModel 的 SetBoost（N2O 实际走 KartN2OMgr_Cpp -> 原生 ReleaseNitrogen -> 此处）。 */
+static const uintptr_t kRvaNativeDynSetBoost = 0x295c0;
+static const uint8_t kSigNativeDynSetBoost[4] = {0xe9, 0x23, 0xbc, 0x6d};
 static const size_t kOffKartBaseDynModel = 0x60;
 static const size_t kOffKartSysMainKart = 0x70;
 static const size_t kOffKartData = 0x238;
@@ -43,12 +47,16 @@ static const size_t kOffKartDataIndex = 0x1C;
 static const int kEKartTypeMyKart = 0;
 static const size_t kOffDynBoostKind = 0xe0;      /* KartDynModel.BoostKind */
 static const size_t kOffDynBoostLeftTime = 0xe4;  /* KartDynModel.BoostLeftTime (float) */
+static const size_t kOffDynNativePtr = 0x570;     /* KartDynModel_Cpp.m_Ptr -> 原生 dyn 对象 */
+static const size_t kOffNativeDynState = 0x18;    /* 原生 dyn -> mDStates (C# dyn+0xd0) */
+static const size_t kOffNativeStateBoostLeft = 0x14; /* mDStates+0x14 = C# dyn+0xe4 */
 
 static std::atomic<int> g_normal{100};
 static std::atomic<int> g_nitro{100};
 static std::atomic<int> g_extendHundredths{0};    /* 氮气延长：百分之一秒，0..500 */
 static std::atomic<void*> g_localKart{nullptr};
 static std::atomic<void*> g_localDyn{nullptr};
+static std::atomic<void*> g_localNativeDyn{nullptr};
 static std::atomic<int> g_lastLogNitro{-1};
 
 typedef bool (*GetBool_t)(void* self, void* method);
@@ -57,6 +65,8 @@ typedef void (*ManagedDynTick_t)(void* self, float curTime, float deltaTime, voi
 static ManagedDynTick_t g_origManagedDynTick = nullptr;
 typedef bool (*DynSetBoost_t)(void* self, int kind, float time, int effType, void* method);
 static DynSetBoost_t g_origDynSetBoost = nullptr;
+typedef bool (*NativeDynSetBoost_t)(void* self, int kind, float time, int effType);
+static NativeDynSetBoost_t g_origNativeDynSetBoost = nullptr;
 typedef void (*VoidSelf_t)(void* self, void* method);
 static VoidSelf_t g_origKbSysUpd = nullptr;
 typedef void* (*GetSystem_t)();
@@ -169,6 +179,8 @@ static void Hooked_ManagedDynTick(void* self, float curTime, float deltaTime, vo
     if (!g_origManagedDynTick) return;
     void* localDyn = g_localDyn.load();
     if (self && localDyn && self == localDyn) {
+        void* nd = *reinterpret_cast<void**>(reinterpret_cast<char*>(self) + kOffDynNativePtr);
+        if (nd) g_localNativeDyn.store(nd);
         int nm = g_normal.load();
         int nt = g_nitro.load();
         if (nm != 100 || nt != 100) {
@@ -278,16 +290,58 @@ static bool InstallDynSetBoostHook() {
     return true;
 }
 
+/* 原生 boost setter：x0=原生 dyn, w1=kind, s0=time, w2=effType。orig 成功后把 mDStates+0x14 一次性加 X 秒。 */
+static bool Hooked_NativeDynSetBoost(void* self, int kind, float time, int effType) {
+    if (!g_origNativeDynSetBoost) return false;
+    bool ok = g_origNativeDynSetBoost(self, kind, time, effType);
+    if (ok && self && self == g_localNativeDyn.load() && IsN2OKind(kind)) {
+        int hs = g_extendHundredths.load();
+        if (hs > 0) {
+            void* state = *reinterpret_cast<void**>(reinterpret_cast<char*>(self) + kOffNativeDynState);
+            if (state) {
+                float* pLeft = reinterpret_cast<float*>(reinterpret_cast<char*>(state) + kOffNativeStateBoostLeft);
+                float before = *pLeft;
+                if (before > 0.0f) {
+                    float add = (float)hs / 100.0f;
+                    *pLeft = before + add;
+                    LOGI("NitroExt apply native kind=%d left %.3f -> %.3f add=%.2f", kind, (double)before, (double)*pLeft, (double)add);
+                }
+            }
+        }
+    }
+    return ok;
+}
+
+static bool InstallNativeDynSetBoostHook() {
+    if (g_origNativeDynSetBoost) return true;
+    uintptr_t base = ModuleBaseContains(kLibDyn);
+    if (!base) { LOGW("libWePopDynCpp base not found"); return false; }
+    void* fn = (void*)(base + kRvaNativeDynSetBoost);
+    if (!Il2Cpp::IsReadableRange((uintptr_t)fn, 8)) { LOGW("NativeDynSetBoost unreadable @%p", fn); return false; }
+    const uint8_t* p = reinterpret_cast<const uint8_t*>(fn);
+    if (memcmp(p, kSigNativeDynSetBoost, 4) != 0) {
+        LOGW("NativeDynSetBoost signature mismatch %02x%02x%02x%02x @%p", p[0], p[1], p[2], p[3], fn);
+        return false;
+    }
+    if (DobbyHook(fn, (void*)Hooked_NativeDynSetBoost, (void**)&g_origNativeDynSetBoost) != 0) {
+        LOGW("DobbyHook NativeDynSetBoost failed @%p", fn);
+        return false;
+    }
+    LOGI("NativeDynSetBoost hooked @%p (rva 0x%lx)", fn, (unsigned long)kRvaNativeDynSetBoost);
+    return true;
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeInit(JNIEnv* env, jclass cls) {
     (void)env; (void)cls;
-    if (g_origManagedDynTick && g_origKbSysUpd && g_origDynSetBoost) return JNI_TRUE;
+    if (g_origManagedDynTick && g_origKbSysUpd && g_origDynSetBoost && g_origNativeDynSetBoost) return JNI_TRUE;
     if (!EnsureApi()) { LOGW("nativeInit: il2cpp api not ready"); return JNI_FALSE; }
     bool dynOk = InstallManagedDynTickHook();
     bool sysOk = InstallSysUpdateHook();
     bool sbOk = InstallDynSetBoostHook();
-    if (!dynOk || !sysOk || !sbOk) {
-        LOGW("nativeInit incomplete (dynTick=%d sysUpdate=%d dynSetBoost=%d)", dynOk ? 1 : 0, sysOk ? 1 : 0, sbOk ? 1 : 0);
+    bool nbOk = InstallNativeDynSetBoostHook();
+    if (!dynOk || !sysOk || !sbOk || !nbOk) {
+        LOGW("nativeInit incomplete (dynTick=%d sysUpdate=%d dynSetBoost=%d nativeSetBoost=%d)", dynOk ? 1 : 0, sysOk ? 1 : 0, sbOk ? 1 : 0, nbOk ? 1 : 0);
         return JNI_FALSE;
     }
     LOGI("nativeInit -> 1");

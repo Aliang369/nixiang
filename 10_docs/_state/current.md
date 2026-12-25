@@ -27,10 +27,10 @@
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [东方归言录](games/东方归言录.md) | 2026-12-25 | ✅ 6.6.0/vc92 新菜单 dfgyl 星光版已交付：三项功能、Guard v2 gcb_20261224180747_6bbef21b active、用户人工验收全部正常。 |
 | [消消英雄2](games/消消英雄2.md) | 2026-12-25 | ✅ 1.2.29/vc195 新菜单 xxyx2 星光版已交付；三项功能含 1–10x 伤害滑块；Guard v2 最终构建 active；人工验收通过 |
+| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-25 | ✅ ppkdc2 增量：氮气延长改挂原生 setter 0x295c0（首版挂 C# SetBoost 无效）；Guard v2 新构建 active、预检 PASS_TO_HUMAN，待用户 L3 |
 | [遇见](games/遇见.md) | 2026-12-25 | ✅ 2.0.3.0/vc2030 yujian 星光版已交付：四项1:1、Guard v2 gcb_20261224154201_36093a9c active、启动预检 PASS、用户人工验收全部正常；唯一正式包 MD5 0be45da2… / SHA-256 ad2be17e… |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
 | [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
-| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-24 | ✅ ppkdc2 增量加【氮气延长】与快捷球第三字段；Guard v2 重建 active、装机预检 PASS_TO_HUMAN，待用户 L3 |
 | [阿瑞斯病毒](games/阿瑞斯病毒.md) | 2026-12-24 | ✅ 2.0.0/vc50 星光版已交付：game_id=arsbd，五项功能按抓点实现并通过人工验收，Guard v2 正式登记，签名校验/性能/热路径均已处理。 |
 | [霓虹深渊2](games/霓虹深渊2.md) | 2026-12-24 | ✅ 2026.12.23/vc1042 新菜单 nhsy2 星光版已交付：12 项功能，Guard v2 构建级随机，TapTap 双轨，用户人工验收通过 |
 | [月圆之夜](games/月圆之夜.md) | 2026-12-23 | ✅ 1.6.30.5/vc415 星光版正式交付：1:1 照斌哥包过检测（EasySafe/TapToast/SDK 串全照抄、除 META-INF 外 ZIP 条目与官方一致、pin 走 XGYX 签名块），上报游戏名 月圆之夜，百倍伤害默认 1；用户人工实测三项功能通过 |
