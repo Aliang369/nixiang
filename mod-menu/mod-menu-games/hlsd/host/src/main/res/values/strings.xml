@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hlsd_app_name">火力苏打</string>
+    <string name="hlsd_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="hlsd_catalog_version">v1.0.0</string>
+    <string name="hlsd_section_gameplay">全部功能</string>
+    <string name="hlsd_track_label">追踪部位</string>
+    <string name="hlsd_track_desc">选择锁定敌人的身体部位（关闭 / 胸部 / 腹部 / 腰胯 / 腿部 / 随机）</string>
+    <string name="hlsd_track_off">关闭</string>
+    <string name="hlsd_track_chest">胸部</string>
+    <string name="hlsd_track_belly">腹部</string>
+    <string name="hlsd_track_waist">腰胯</string>
+    <string name="hlsd_track_leg">腿部</string>
+    <string name="hlsd_track_random">随机</string>
+    <string name="hlsd_esp_label">透视显敌</string>
+    <string name="hlsd_esp_desc">隔墙穿透高亮显示敌人轮廓与位置</string>
+</resources>
