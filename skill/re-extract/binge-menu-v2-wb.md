@@ -169,6 +169,13 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 - **反编译对齐坑**：把多段匿名 dump 拼最小 AArch64 ELF 时，`p_offset=0x1000` 必须让文件字节真正从 0x1000 起；ELF64 header(64B)+单个 program header(56B)=120B，不是 128B。拼完先用已知 VA 的原始字节回验；错 8B 仍可能反出貌似合理的指令，但地址和寄存器会整体错位。
 - **过检对照**：该形态下实际过检可只是 Java 层 `PackageInfo.CREATOR` 签名伪造（ApkSignatureKillerEx 注入继承链，进程内 `getPackageInfo(...,64).signatures[0]` 返回内嵌官方证书哈希，而 APK 真实签名是改包者证书）；先实测 creator 类与包内/系统签名哈希，再判断是否存在 dex 校验。未找到 dex 校验专用 hook 时不要把“未发现”写成“绝对不存在”。
 
+### 8.3 WBQuartz + Unity IL2CPP 全量 Dobby 桩枚举与双 helper（2026-12-26 实测）
+
+- **枚举桩以内存三指令为准，别用「12 字节整段 diff」筛**：同页若另有 TSS 运行时解密差异，Dobby 桩会被并入更大的 diff 段而漏计（实例：火力苏打 1.42.2327580 直接扫内存 `adrp x17 / add x17,x17,#imm / br x17` 得 23 个桩，按 12B diff 只得到 16 个）。做法：对 libil2cpp 文本段内存逐字找 `br x17`(0xD61F0220)，回看前两条是否为 adrp x17（`(w & 0x9F00001F)==0x90000011`）与 add x17,x17,#imm（`(w & 0xFFC003FF)==0x91000231`）；再用 adrp/add 算目标 VA。diff 只作旁证。
+- 个别桩的目标可能不在 libwbmod 匿名段（落到当前 maps 里没有映射的近跳板地址，读 /proc/pid/mem 报 I/O error）→ 单独记未决，不要硬把它算进已确认 handler。
+- 有的变体有**两个槽判定 helper**：`get_value(slot)`（带校验解码，无效/未启用返回 0）与 `is_enabled(slot)`（读 slot 记录某字段非零）；handler 常成对调用（先 get_value 比较值域、再 is_enabled 门控）。归类时两者 `bl` 前的 `mov w0,#N` 都要统计。还有一类 handler 本体很小、先懒初始化 ctx 再 `ldr x0,[ctx+off]` 尾调共享体（多个桩共用一个 body）→ 要跟尾调用追到共享体再数槽。
+- 先例：`10_docs/火力苏打/火力苏打_1.42.2327580_斌哥抓点.md`。
+
 ## 9. WBQuartz + Unreal Engine（libUnreal.so 文本段，2026-12-23 实测）
 
 **判据**：`lib/arm64-v8a/libwbmod.so`（约 3.2MB，文件态无 WBTCFG01）+ `classes5.dex` 含 `bin.wb.*`（`WB`/`WBBridge`/`WBModals`/`WBText`）+ `libUnreal.so` 数百 MB（无 libil2cpp/global-metadata）；APK Signing Block 仅 v2/v3 + `werB`，无 BWP2 cargo；`classes4.dex` 可能是 ApkSignatureKillerEx，`classes6.dex` 是 WB SDK/shell（`pMKtzITDocBsjvX`/`SignatureSpoof` 等）。不要与 IL2CPP 名字分发混写。

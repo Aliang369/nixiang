@@ -1,0 +1,307 @@
+{
+ "game": "火力苏打",
+ "package": "com.xd.t3game",
+ "version": "1.42.2327580",
+ "version_code": 2327580,
+ "capture_date": "2026-12-26",
+ "device": "emulator-5556 (LDPlayer, Android 14, x86_64+houdini, root)",
+ "binge_apk": "02_apks/火力苏打/火力苏打_1.42.2327580_斌哥改包.apk",
+ "apk_md5": "00fc693fb1c32dfe23a44f4b95c9aab0",
+ "apk_sha256": "90567b3faa50c6a0c3791447ef4e6ae99287c9db287eecf009b93f0e2f2266b1",
+ "libil2cpp_sha256": "1af738cf53566ebdc3b188c21b8686471272eb5de327281b3235b3e94125b48e",
+ "stub_scan": "adrp x17 / add x17,x17,#imm / br x17 in libil2cpp text memory (0x400023c00000+0x6430000); libunity/libxlua 0",
+ "slots": {
+  "1": "追踪部位",
+  "3": "透视显敌",
+  "2": "未下发 native 槽",
+  "4": "未下发 native 槽"
+ },
+ "hooks": [
+  {
+   "site_rva": "0x170ad2c",
+   "site_va": "0x40002530ad2c",
+   "handler": "0x40002af7c660",
+   "kind": "wrapper",
+   "body": "0x40002af81790",
+   "slots": [
+    2,
+    1
+   ],
+   "orig12_hex": "f60f1df8f55301a9f37b02a9"
+  },
+  {
+   "site_rva": "0x170f68c",
+   "site_va": "0x40002530f68c",
+   "handler": "0x40002af7c740",
+   "kind": "wrapper",
+   "body": "0x40002af81790",
+   "slots": [
+    2,
+    1
+   ],
+   "orig12_hex": "f60f1df8f55301a9f37b02a9"
+  },
+  {
+   "site_rva": "0x170f8b8",
+   "site_va": "0x40002530f8b8",
+   "handler": "0x40002af7caa0",
+   "kind": "wrapper",
+   "body": "0x40002af83560",
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ff8304d1ef3b086ded33096d"
+  },
+  {
+   "site_rva": "0x171014c",
+   "site_va": "0x40002531014c",
+   "handler": "0x40002af7cbf0",
+   "kind": "wrapper",
+   "body": "0x40002af83560",
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "0b6863dacb3123daca45239a"
+  },
+  {
+   "site_rva": "0x1715a18",
+   "site_va": "0x400025315a18",
+   "handler": "0x40002af7f120",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ffc304d1ef3b096ded330a6d"
+  },
+  {
+   "site_rva": "0x17585e0",
+   "site_va": "0x4000253585e0",
+   "handler": "0x40002af7fec0",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    3
+   ],
+   "orig12_hex": "ff8304d1ef3b086ded33096d"
+  },
+  {
+   "site_rva": "0x177c124",
+   "site_va": "0x40002537c124",
+   "handler": "0x40002af7bf90",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    1,
+    2,
+    4
+   ],
+   "orig12_hex": "ef3bb66ded33016deb2b026d"
+  },
+  {
+   "site_rva": "0x177e480",
+   "site_va": "0x40002537e480",
+   "handler": "0x40002af7cd40",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ff0307d1ed33146deb2b156d"
+  },
+  {
+   "site_rva": "0x177e730",
+   "site_va": "0x40002537e730",
+   "handler": "0x40002af7c2e0",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    1,
+    2,
+    4
+   ],
+   "orig12_hex": "ef3bb66ded33016deb2b026d"
+  },
+  {
+   "site_rva": "0x17d7be0",
+   "site_va": "0x4000253d7be0",
+   "handler": "0x40002af80460",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    4
+   ],
+   "orig12_hex": "ff8303d1ef3b056ded33066d"
+  },
+  {
+   "site_rva": "0x17eaf10",
+   "site_va": "0x4000253eaf10",
+   "handler": "0x40002af7e9a0",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ee0f19fced33016deb2b026d"
+  },
+  {
+   "site_rva": "0x17eb42c",
+   "site_va": "0x4000253eb42c",
+   "handler": "0x40002af7e6c0",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ff4302d1ef3b026ded33036d"
+  },
+  {
+   "site_rva": "0x17eb5a4",
+   "site_va": "0x4000253eb5a4",
+   "handler": "0x40002af7f6e0",
+   "kind": "wrapper",
+   "body": "0x40002af86da0",
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ff0307d1ef3b136ded33146d"
+  },
+  {
+   "site_rva": "0x17eb8a4",
+   "site_va": "0x4000253eb8a4",
+   "handler": "0x40002af7eaf0",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ffc302d1ef3b046ded33056d"
+  },
+  {
+   "site_rva": "0x17ebcec",
+   "site_va": "0x4000253ebcec",
+   "handler": "0x40002af7ee40",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ff8302d1ef3b026ded33036d"
+  },
+  {
+   "site_rva": "0x17ecc28",
+   "site_va": "0x4000253ecc28",
+   "handler": "0x40002af7f830",
+   "kind": "wrapper",
+   "body": "0x40002af86da0",
+   "slots": [
+    2,
+    1,
+    4
+   ],
+   "orig12_hex": "ff0307d1ef3b136ded33146d"
+  },
+  {
+   "site_rva": "0x1954f0c",
+   "site_va": "0x400025554f0c",
+   "handler": "0x40002af7daa0",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    1,
+    2
+   ],
+   "orig12_hex": "ef3bb76ded33016deb2b026d"
+  },
+  {
+   "site_rva": "0x1956638",
+   "site_va": "0x400025556638",
+   "handler": "0x40002af7df60",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1
+   ],
+   "orig12_hex": "f40f1ef8f37b01a9410200b4"
+  },
+  {
+   "site_rva": "0x1995c7c",
+   "site_va": "0x400025595c7c",
+   "handler": "0x40002af80040",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    4
+   ],
+   "orig12_hex": "ff4301d1f96301a9f75b02a9"
+  },
+  {
+   "site_rva": "0x19e73dc",
+   "site_va": "0x4000255e73dc",
+   "handler": "0x40002af7c820",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1
+   ],
+   "orig12_hex": "fe0f1ff8000100b4641ca34e"
+  },
+  {
+   "site_rva": "0x19e90cc",
+   "site_va": "0x4000255e90cc",
+   "handler": "0x40002af7d6e0",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    2,
+    1
+   ],
+   "orig12_hex": "ffc304d1ef3b096ded330a6d"
+  },
+  {
+   "site_rva": "0x24274e8",
+   "site_va": "0x4000260274e8",
+   "handler": "0x40002af7fd50",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    3
+   ],
+   "orig12_hex": "ffc303d1ed33066deb2b076d"
+  },
+  {
+   "site_rva": "0x24283a8",
+   "site_va": "0x4000260283a8",
+   "handler": "0x40002af7f980",
+   "kind": "direct",
+   "body": null,
+   "slots": [
+    3
+   ],
+   "orig12_hex": "ff0302d1fc6f02a9fa6703a9"
+  }
+ ],
+ "unresolved": [
+  "0x171014c stub target 0x737cbf0 not mapped at capture; handler 0x40002af7cbf0 presumed (same low bits, wrapper to 0x40002af83560) but unproven"
+ ]
+}

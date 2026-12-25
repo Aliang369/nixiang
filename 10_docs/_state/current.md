@@ -5,13 +5,14 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 139 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 140 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
+| [火力苏打](games/火力苏打.md) | 2026-12-26 | 🟡 1.42.2327580 斌哥改包（WBQuartz 2.0）阶段1抓点完成：两项功能 追踪部位(slot1 0-5)/透视显敌(slot3)，libil2cpp 23 处 Dobby 桩；暂停等官方原版 |
 | [无限升级](games/无限升级.md) | 2026-12-25 | 🟡 2026-12-25 星光版增量改包：经验倍率滑块 1–1000（只改 native 上限），以模拟器现装星光版为底只换 libstarry_magic.so；同签名覆盖安装 + 预检 PASS_TO_HUMAN；现网热更 2,861,056 未适配走 PINNED，待用户 L3 |
 | [武侠挂机录](games/武侠挂机录.md) | 2026-12-25 | ⚠️ 原版实为远程 H5 链接启动器，战斗由服务器结算；纯客户端无法真实实现无敌/秒杀，用户 2026-12-25 要求停止并收尾。 |
 | [光阴之外](games/光阴之外.md) | 2026-12-19 | 🟡 1.0.5 TapTap 官方原版：XGYX 签名块 + 薄引导星光版已交付，热更 0.0.0.37 四锚点 splice、TapTap 网页登录、四项功能与放行门控已实机验证 |
