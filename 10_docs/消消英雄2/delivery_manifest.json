@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-25T08:54:25+00:00",
+  "game": "消消英雄2",
+  "version": "1.2.29 / vc195 / com.blina.match2.tt（TapTap 官方底包；星光 game_id=xxyx2）",
+  "package": "com.blina.match2.tt",
+  "pipeline_state": "04_scripts/消消英雄2/pipeline.json",
+  "pipeline_status": {
+    "build_payload": "done",
+    "pack_payload": "done",
+    "build_bootstrap": "done",
+    "assemble": "done",
+    "static_gates": "done",
+    "install": "done",
+    "post_install_precheck": "done",
+    "cleanup": "done",
+    "archive": "done"
+  },
+  "source_commit": "4e7f694d3280692687cebebb3b75f44de7d4dd0b",
+  "source_tree": "28948cd04b9b31b45ceb7dce97f25a0454a5d82b",
+  "apk": null,
+  "artifacts": [],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
