@@ -8,10 +8,13 @@ import android.util.Log;
 
 import com.starry.magic.guard.GuardBoot;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import dalvik.system.DexClassLoader;
 
@@ -70,6 +73,14 @@ public final class HlsdPayloadLoader {
         if (!dexDir.exists()) dexDir.mkdirs();
         DexClassLoader cl = new DexClassLoader(menuFile.getAbsolutePath(), dexDir.getAbsolutePath(),
                 app.getApplicationInfo().nativeLibraryDir, app.getClassLoader());
+        // 零增条目布局：APK 内不再放顶层 libstarryguard.so，从 menu.apk 内取出后绝对路径加载
+        byte[] guardBytes = readZipEntry(res.menuBytes, "lib/arm64-v8a/libstarryguard.so");
+        if (guardBytes == null || guardBytes.length == 0) throw new IOException("guard.so missing in menu.apk");
+        File guardFile = new File(dir, "libstarryguard.so");
+        writeFile(guardFile, guardBytes);
+        Class<?> guardNative = Class.forName("com.starry.menu.host.guard.GuardNative", true, cl);
+        guardNative.getMethod("loadFrom", String.class).invoke(null, guardFile.getAbsolutePath());
+        Log.i(TAG, "payload: guard loaded");
         AssetManager am = AssetManager.class.getDeclaredConstructor().newInstance();
         Method addAssetPath = AssetManager.class.getDeclaredMethod("addAssetPath", String.class);
         addAssetPath.setAccessible(true);
@@ -85,10 +96,35 @@ public final class HlsdPayloadLoader {
         Method init = overlay.getMethod("init", Application.class, Context.class);
         init.invoke(null, app, menuContext);
         Log.i(TAG, "payload: overlay init ok");
+        // GuardBoot / GuardRuntime 已读完真实宿主证书：此时再装与斌哥同原理的运行时签名回灌
+        try {
+            HlsdSigSpoof.install(app, context);
+        } catch (Throwable t) {
+            Log.w(TAG, "sig spoof install failed", t);
+        }
     }
 
     private static void writeFile(File f, byte[] data) throws IOException {
         FileOutputStream fos = new FileOutputStream(f);
         try { fos.write(data); fos.flush(); } finally { fos.close(); }
+    }
+
+    private static byte[] readZipEntry(byte[] zipBytes, String name) throws IOException {
+        ZipInputStream zin = new ZipInputStream(new ByteArrayInputStream(zipBytes));
+        try {
+            ZipEntry e;
+            while ((e = zin.getNextEntry()) != null) {
+                if (name.equals(e.getName())) {
+                    java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = zin.read(buf)) > 0) bos.write(buf, 0, n);
+                    return bos.toByteArray();
+                }
+            }
+            return null;
+        } finally {
+            try { zin.close(); } catch (Throwable ignored) { }
+        }
     }
 }
