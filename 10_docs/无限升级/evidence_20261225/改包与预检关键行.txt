@@ -1,0 +1,17 @@
+== 2026-12-25 无限升级 13.101 星光版 经验倍率 1-1000 ==
+底包（模拟器只读拉取）: 02_apks/无限升级_星光版_13.101.apk  142090612 B  md5=06e361c8c893439dc9f5fb8aa8369ea6  sha256=2791356ef511d4956e66502534247f5e5ea90d3890ca9b1a7eb4fc2761adc7b4
+新 libstarry_magic.so: 15346480 B  md5=92380ab053d52461e6358b6298776bad
+成品 APK: 08_output/无限升级/无限升级_13.101_星光版_经验倍率1-1000.apk  142090612 B  md5=6afd19b753cfdc8e4f4959c90fae5b0a  sha256=be37ca61c5ba7f2546929b56068ed7828ca3f15fcc4a7a998f9f3385f48c58ef
+装机: 同签名覆盖安装（adb 流式，pm install 报 Failed to restorecon 后回退）；firstInstallTime 保留 2026-12-25 17:29:55；lastUpdateTime 2026-12-25 17:51:01；exp_multi=1 保留
+装机闭环: 设备 base.apk md5 == 6afd19b753cfdc8e4f4959c90fae5b0a；运行 so md5 == 92380ab053d52461e6358b6298776bad
+post_install_precheck: PASS_TO_HUMAN（RegisterNatives 20/20、native menu shown、auth wxsj、空转 3 分钟无崩溃）
+
+== 关键 logcat 行 ==
+12-25 17:51:21.332 13962 13962 I StarryMagic: [桥接] RegisterNatives 20/20 完成（跳过 dex 未声明 0 个，不影响 JNI_OnLoad）
+12-25 17:51:22.752 13962 13962 I ModBridge: auth game_id synced from native: wxsj
+12-25 17:51:22.753 13962 13962 I ModBridge: auth game_id synced from native: wxsj
+12-25 17:51:22.756 13962 13962 I ModBridge: auth game_id synced from native: wxsj
+12-25 17:51:22.793 13962 13962 I MenuService: native menu shown mode=ACTIVITY
+12-25 17:51:22.839 13962 14003 I Mod_Menu: [Wxsj] hook installed @base=0x400024000000 +0x2b890d8 orig=0x75df32e00000 variants=hf2:2024960B+hf3:2023424B+hf4:2752000B+hf5:2759168B+hf6:2760704B+hf7:2848768B
+12-25 17:51:26.398 13962 13994 I Mod_Menu: [Wxsj] Exec call len=2861056 head=4d5a9000 armed=1
+12-25 17:51:26.408 13962 13994 I Mod_Menu: [Wxsj] patched dll injected (hit #1, loaded=official-2861056 fnv=70b2666eb8401d29 patched=2848768 pad=12288 [HOTFIX MISMATCH -> FORCED PATCH: hot-update neutralized, save safe])

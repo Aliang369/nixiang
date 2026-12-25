@@ -644,7 +644,7 @@ void Wxsj_OnValueChanged(int featNum, int value) {
     // 经验倍率：dll 侧 GetInt("exp_multi",1)，<=1 走原逻辑
     case WXSJ_FEAT_EXPMULTI: {
         if (value < 1) value = 1;
-        if (value > 10) value = 10;
+        if (value > 1000) value = 1000;
         char buf[8];
         snprintf(buf, sizeof(buf), "%d", value);
         WriteConfigKey("exp_multi", buf);

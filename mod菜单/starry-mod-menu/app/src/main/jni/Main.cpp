@@ -637,7 +637,7 @@ static const char* g_featureList[] = {
     "Toggle_无限挑战秘境",               // 9  WXSJ_FEAT_MIJINGFREE
     "Toggle_皮肤全解锁",                 // 10 WXSJ_FEAT_SKINUNLOCK
     "Toggle_功能全解锁",                 // 11 WXSJ_FEAT_FUNCUNLOCK
-    "Slider_经验倍率:1:10",              // 12 WXSJ_FEAT_EXPMULTI（滑块 1-10，配置键 exp_multi）
+    "Slider_经验倍率:1:1000",            // 12 WXSJ_FEAT_EXPMULTI（滑块 1-1000，配置键 exp_multi）
     // 静默防封（出站 RPC 白名单）不设按钮：与 block_report / COS 断链 / 执法 no-op 一样
     // 无条件生效（δ 层 ilpatch_delta 里直接插门），玩家无需也无法关闭。
 #elif defined(STARRY_GAME_WGGLS)
