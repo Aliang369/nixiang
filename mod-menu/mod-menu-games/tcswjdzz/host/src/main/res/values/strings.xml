@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tcswjdzz_app_name">贪吃蛇无尽大作战</string>
+    <string name="tcswjdzz_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="tcswjdzz_catalog_version">v1.0.0</string>
+    <string name="tcswjdzz_section_gameplay">全部功能</string>
+    <string name="tcswjdzz_damage_label">伤害倍率</string>
+    <string name="tcswjdzz_damage_desc">对敌最终伤害倍率，1 为原样，最高 1000</string>
+    <string name="tcswjdzz_invincible_label">无敌</string>
+    <string name="tcswjdzz_invincible_desc">拦截蛇受到的伤害</string>
+    <string name="tcswjdzz_no_ads_label">免广告</string>
+    <string name="tcswjdzz_no_ads_desc">跳过奖励广告并直接发放奖励</string>
+    <string name="tcswjdzz_speed_label">全局加速</string>
+    <string name="tcswjdzz_speed_desc">游戏内模拟速度 1–20 倍，1 为原样</string>
+</resources>

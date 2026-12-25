@@ -1,0 +1,152 @@
+{
+  "game": "贪吃蛇无尽大作战",
+  "version": "3.56.5",
+  "notes": "3.56.5 TapTap 官方原版新菜单星光版 tcswjdzz：伤害倍率1-1000、无敌、免广告(仅奖励广告)、全局加速1-20；Guard v2 构建级随机；人工验收。",
+  "params": {
+    "game_id": "tcswjdzz",
+    "package": "com.lark.snake.official",
+    "version_code": 1796179847,
+    "base_apk": "02_apks/贪吃蛇无尽大作战/贪吃蛇无尽大作战_3.56.5_taptap_原版.apk",
+    "base_md5": "94c2f0e897d20cb254101bc48dd2ccb4",
+    "payload_block_id": "XGYX",
+    "guard_core_build": "auto (guard_build.py prepare/finalize)"
+  },
+  "workdir": "/e/nixiang/04_scripts/贪吃蛇无尽大作战",
+  "stages": [
+    {
+      "id": "build_payload",
+      "name": "菜单 payload（menu.apk + guard/hook so）",
+      "requires": [],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/scripts/build_payload.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/libstarryguard.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/libtcswjdzz_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/guard/state.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 00:15:25",
+      "cleaned": {
+        "2026-12-26": [
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/guard/state.json",
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/libstarryguard.so",
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/libtcswjdzz_hook.so",
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/menu.apk"
+        ]
+      }
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "source \"/e/nixiang/04_scripts/_common/env.sh\" && \"$NIXIANG_PYTHON\" \"/e/nixiang/mod-menu/tools/pack_guard_payload.py\" --game-dir \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz\" --game-id tcswjdzz --package com.lark.snake.official --version 1.0.0 --menu-apk \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/menu.apk\" --hook-so \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/libtcswjdzz_hook.so\" --hook-name libtcswjdzz_hook.so --guard-so \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/libstarryguard.so\" --cargo-out \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/cargo.bin\" --pin-out \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/starry_guard_pin.json\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/guard/register_guard_build.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/guard/registered.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 00:15:38",
+      "cleaned": {
+        "2026-12-26": [
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/guard/register_guard_build.json",
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/guard/registered.json",
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/cargo.bin",
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/payload/starry_guard_pin.json"
+        ]
+      }
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes4.dex）",
+      "requires": [],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/scripts/build_bootstrap.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/bootstrap/classes4.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-25 23:56:51",
+      "cleaned": {
+        "2026-12-26": [
+          "E:/nixiang/mod-menu/mod-menu-games/tcswjdzz/build/bootstrap/classes4.dex"
+        ]
+      }
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + 签名 + 写入 XGYX 签名块",
+      "requires": [
+        "pack_payload",
+        "build_bootstrap"
+      ],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/tcswjdzz/scripts/assemble_tcswjdzz.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/贪吃蛇无尽大作战/贪吃蛇无尽大作战_3.56.5_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 00:35:52",
+      "artifacts": {
+        "E:/nixiang/08_output/贪吃蛇无尽大作战/贪吃蛇无尽大作战_3.56.5_xgyx-releaseSigned.apk": {
+          "md5": "8b194269697372734d28af7c2db49ebe"
+        }
+      }
+    },
+    {
+      "id": "install",
+      "name": "装机（用户已授权卸载原版；不备份数据）",
+      "requires": [
+        "assemble"
+      ],
+      "command": "TCSW_ALLOW_UNINSTALL=1 bash \"/e/nixiang/04_scripts/贪吃蛇无尽大作战/tcswjdzz_install.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/贪吃蛇无尽大作战/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 00:36:30",
+      "artifacts": {
+        "E:/nixiang/04_scripts/贪吃蛇无尽大作战/.install_ok": {
+          "md5": "f95e463ad06964b4ded611b6870e1fe6"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/贪吃蛇无尽大作战/贪吃蛇无尽大作战_3.56.5_xgyx-releaseSigned.apk": "8b194269697372734d28af7c2db49ebe"
+      }
+    }
+  ]
+}

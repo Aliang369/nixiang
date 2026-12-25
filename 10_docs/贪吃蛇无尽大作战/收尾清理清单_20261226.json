@@ -1,0 +1,43 @@
+{
+  "root": "E:/nixiang",
+  "quarantine": "E:/nixiang/99_archive/_trash/nixiang_tcswjdzz_scratch_20261226_005058",
+  "timestamp": "20261226_005058",
+  "mode": "apply",
+  "items": [
+    {
+      "path": "13_scratch/tcswjdzz_bootstrap",
+      "type": "dir",
+      "size_kib": 119,
+      "source": "/e/nixiang/13_scratch/tcswjdzz_bootstrap",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_tcswjdzz_scratch_20261226_005058/13_scratch/tcswjdzz_bootstrap"
+    },
+    {
+      "path": "13_scratch/tcswjdzz_guard_probe",
+      "type": "dir",
+      "size_kib": 12,
+      "source": "/e/nixiang/13_scratch/tcswjdzz_guard_probe",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_tcswjdzz_scratch_20261226_005058/13_scratch/tcswjdzz_guard_probe"
+    },
+    {
+      "path": "13_scratch/tcswjdzz_ndk",
+      "type": "dir",
+      "size_kib": 2319,
+      "source": "/e/nixiang/13_scratch/tcswjdzz_ndk",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_tcswjdzz_scratch_20261226_005058/13_scratch/tcswjdzz_ndk"
+    },
+    {
+      "path": "13_scratch/tcswjdzz_stage",
+      "type": "dir",
+      "size_kib": 1359985,
+      "source": "/e/nixiang/13_scratch/tcswjdzz_stage",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_tcswjdzz_scratch_20261226_005058/13_scratch/tcswjdzz_stage"
+    },
+    {
+      "path": "13_scratch/tcswjdzz_stage2",
+      "type": "dir",
+      "size_kib": 599333,
+      "source": "/e/nixiang/13_scratch/tcswjdzz_stage2",
+      "quarantine": "/e/nixiang/99_archive/_trash/nixiang_tcswjdzz_scratch_20261226_005058/13_scratch/tcswjdzz_stage2"
+    }
+  ]
+}

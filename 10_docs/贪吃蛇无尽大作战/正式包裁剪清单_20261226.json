@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/贪吃蛇无尽大作战",
+  "keep": "贪吃蛇无尽大作战_3.56.5_xgyx-releaseSigned.apk",
+  "keep_size": 1162349001,
+  "keep_md5": "8b194269697372734d28af7c2db49ebe",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "贪吃蛇无尽大作战_3.56.5_xgyx-signed.apk",
+      "size": 1161257352,
+      "md5": "c9d26a3eb2543fca6533a945f3b33413"
+    },
+    {
+      "name": "贪吃蛇无尽大作战_3.56.5_xgyx-signed.apk.idsig",
+      "size": 9152027,
+      "md5": "727f6d5e2455324b7ea7b3a39cb476b6"
+    },
+    {
+      "name": "贪吃蛇无尽大作战_3.56.5_xgyx-unsigned.apk",
+      "size": 1155665542,
+      "md5": "f46cc121b8f945e642ad11ba558edcab"
+    }
+  ],
+  "removed_count": 3
+}
