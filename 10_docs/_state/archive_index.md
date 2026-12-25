@@ -25,7 +25,7 @@
 | [命运](games/命运.md) | 2026-09-23 | ⚠️ 已装机但被 ACE 击杀（灰屏崩溃循环），2026-09-22 用户要求暂停；ACE AB 实验结论见正文 |
 | [东方归言录](games/东方归言录.md) | 2026-12-25 | ✅ 6.6.0/vc92 新菜单 dfgyl 星光版已交付：三项功能、Guard v2 gcb_20261224180747_6bbef21b active、用户人工验收全部正常。 |
 | [消消英雄2](games/消消英雄2.md) | 2026-12-25 | ✅ 1.2.29/vc195 新菜单 xxyx2 星光版已交付；三项功能含 1–10x 伤害滑块；Guard v2 最终构建 active；人工验收通过 |
-| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-25 | ✅ ppkdc2 增量：氮气延长改挂原生 setter 0x295c0（首版挂 C# SetBoost 无效）；Guard v2 新构建 active、预检 PASS_TO_HUMAN，待用户 L3 |
+| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-25 | ✅ ppkdc2 增量交付：氮气延长走原生 setter 0x295c0、快捷球第三字段；Guard v2 新构建 active、预检 PASS、用户 L3 通过 |
 | [遇见](games/遇见.md) | 2026-12-25 | ✅ 2.0.3.0/vc2030 yujian 星光版已交付：四项1:1、Guard v2 gcb_20261224154201_36093a9c active、启动预检 PASS、用户人工验收全部正常；唯一正式包 MD5 0be45da2… / SHA-256 ad2be17e… |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
 | [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |

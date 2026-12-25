@@ -1,0 +1,9 @@
+{
+  "game_dir": "E:/nixiang/08_output/跑跑卡丁车",
+  "keep": "跑跑卡丁车_1.48.2_ppkdc2-releaseSigned.apk",
+  "keep_size": 1476764594,
+  "keep_md5": "0fab0213d72837d49cfa6466616a2122",
+  "mode": "--apply",
+  "removed": [],
+  "removed_count": 0
+}
