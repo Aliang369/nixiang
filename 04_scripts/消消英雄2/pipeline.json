@@ -57,7 +57,12 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-25 16:36:25"
+      "done_at": "2026-12-25 16:36:25",
+      "artifacts": {
+        "E:/nixiang/08_output/消消英雄2/消消英雄2_1.2.29_xgyx-releaseSigned.apk": {
+          "md5": "8cf51230ad7d7e3d56e64cfda59e2cca"
+        }
+      }
     },
     {
       "id": "static_gates",
