@@ -35,14 +35,15 @@
 
 → **下一步：[binge-memdiff.md](./binge-memdiff.md)**（已升级为决策树版：先查固定不变量速查表和**斌哥游戏档案表**——同游戏版本未变直接复用历史 hook 点；未命中再按引擎分流 A 注入 JS 提取 / B 磁盘 vs 内存 diff / C 三态 memdiff / D HybridCLR 方法名过滤；解密按需触发，禁止默认解密）
 
-### 有老木菜单 → 走 `laomu-mod-extract.md`
+### 有老木菜单 → 先走 `laomu-static-capture.md`
 
 先看 `libLaoMu.so` / `libLaoMuXs.so`、`com.android.support.LaoMu|Main|Menu|Preferences`、
 `LaoMuXs0.LaoMuXS` 和菜单脚本的 `window.injectedObject` 组合。命中后按
-**菜单桥参数 → 连续状态槽 → Hook 页 → 最终游戏函数**反推；菜单文案和函数名只作候选，
-必须做运行时只读确认。RVA、base、状态地址不跨版本复用。
+**菜单桥参数 → 连续状态槽 → Hook 页 → 最终游戏函数**反推；菜单文案和函数名只作候选。
 
-→ **[laomu-mod-extract.md](./laomu-mod-extract.md)**
+**静态优先**：先按 [laomu-static-capture.md](./laomu-static-capture.md) 拆包、解菜单配置、列抓点表，再在自己的菜单里直接实现；星光实现不依赖 LaoMu 菜单运行时。菜单 HTML/加密载荷不在包内时，才用 [laomu-mod-extract.md](./laomu-mod-extract.md) 的只读运行期补证与 Hook 页反汇编。RVA、base、状态地址不跨版本复用。
+
+→ **[laomu-static-capture.md](./laomu-static-capture.md)**（静态优先） / **[laomu-mod-extract.md](./laomu-mod-extract.md)**（只读补证）
 
 ---
 
@@ -104,6 +105,7 @@
 |------|------|
 | `binge-menu-v2-wb.md` | **新版 WB 菜单**（`libwbmod.so` + `bin/wb`）识别、`WBTCFG01` 文案解密步骤、直接打热更 DLL 的抓点路径；与旧版 `libSDKloading` 的区分表 |
 | `binge-memdiff.md` | 斌哥壳抓点决策树（最核心：速查表 + 游戏档案表 + A/B/C/D 四路径 + 解密按需触发） |
+| `laomu-static-capture.md` | 老木静态抓点：拆包解菜单、跨过菜单开关、私有菜单直接复刻；静态缺口用缓存/只读补证 |
 | `laomu-mod-extract.md` | 老木菜单抓点：菜单桥参数、状态槽、Hook 页和最终函数的闭环验证 |
 | `hotupdate-fingerprint-recheck.md` | **热更后功能失效**的指纹漂移重校（三查分流 + 先量后拉 + 离线复现先校准基线 + 两级指纹） |
 | `il2cpp-from-scratch.md` | Unity IL2CPP 从零抓点 |

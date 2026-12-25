@@ -2,7 +2,7 @@
 
 # 魔法奇录 · 文档索引
 
-> 生成于 2026-12-15｜4 个文件、0 个子目录。
+> 生成于 2026-12-26｜4 个文件、0 个子目录。
 > 本文件是**检索用清单**，不是分析结论；结论读 `_state/games/魔法奇录.md`。
 > 重新生成：`python3 04_scripts/_common/gen_game_doc_index.py --game 魔法奇录`
 
@@ -20,7 +20,7 @@
 
 ## 其他
 
-- `mfql_menu_template.json`（242B，2026-11-26）
+- `mfql_menu_template.json`（242B，2026-11-26 ⏳）
 
 ---
 

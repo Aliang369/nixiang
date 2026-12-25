@@ -3,6 +3,8 @@
 > 路径：`re-extract/laomu-mod-extract.md`
 > 场景：已有一个可运行的老木改包菜单，需要从菜单功能反推实际游戏 Hook 点。
 > 边界：只做授权范围内的只读分析和离线复现；不改设备进程内存，不把一次包的 RVA、base、状态槽当成跨版本常量。
+>
+> 静态优先：先走 [`laomu-static-capture.md`](laomu-static-capture.md)。本文用于静态缺口（菜单 HTML/加密载荷不在包内）的只读运行期补证、Hook 页反汇编与闭环验证；最终星光实现不依赖 LaoMu 运行时。
 
 ## 适用判据
 

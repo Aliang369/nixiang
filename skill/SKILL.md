@@ -71,9 +71,10 @@ Codex 的 `.agents/skills/nixiang-*/SKILL.md` 是本索引及六个专题的短�
 1. `re-extract/SKILL.md` — 判断斌哥/老木家族 → 走对照还是从零
 2. `re-extract/binge-memdiff.md` — 斌哥壳 memdiff 完整流程（最通用）
 3. `re-extract/laomu-mod-extract.md` — 老木菜单抓点：菜单桥 → 状态槽 → Hook 页 → 最终函数
-4. **已有星光包在跑、游戏内热更后功能失效** → `re-extract/hotupdate-fingerprint-recheck.md`
+4. `re-extract/laomu-static-capture.md` — 老木静态抓点：拆包解菜单、跨过 LaoMu 开关、私有菜单直接复刻；静态缺口用缓存/只读补证
+5. **已有星光包在跑、游戏内热更后功能失效** → `re-extract/hotupdate-fingerprint-recheck.md`
    （三查分流 → 只读重抓 → 离线复现发现逻辑先校准基线 → 两级指纹修复）
-5. 没有斌哥/老木包时按引擎走：
+6. 没有斌哥/老木包时按引擎走：
    - `il2cpp-from-scratch.md` — Unity IL2CPP 从零抓点
    - `cocos-js-from-scratch.md` — Cocos JS 从零抓点 + jsc 解密
    - `hybridclr-runtime.md` — HybridCLR 热更抓点
