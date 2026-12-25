@@ -37,6 +37,24 @@
       "actionId": "gameplay.custom.apply.speed.nitro"
     },
     {
+      "key": "nitro.extend.input",
+      "type": "INPUT",
+      "name": "氮气延长",
+      "default": "0.00",
+      "range": [
+        0,
+        5
+      ],
+      "unit": "秒",
+      "note": "在氮气原本持续时间上追加的秒数；0.00=不延长；最多两位小数"
+    },
+    {
+      "key": "nitro.extend.apply",
+      "type": "ACTION",
+      "name": "应用氮气延长",
+      "actionId": "gameplay.custom.apply.nitro.extend"
+    },
+    {
       "key": "workshop.shortcuts",
       "type": "TOGGLE",
       "name": "快捷悬浮球",
@@ -55,6 +73,18 @@
     ],
     "default_value": 1,
     "decimals": 2,
+    "extend_range": [
+      0,
+      5
+    ],
+    "extend_default": 0,
+    "extend_decimals": 2,
+    "extend_unit": "秒",
+    "fields": [
+      "normal",
+      "nitro",
+      "extend"
+    ],
     "active_persisted": false
   }
 }

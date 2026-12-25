@@ -12,6 +12,10 @@
     <string name="ppkdc2_apply_normal_desc">保存正常车速倍率（1.00–2.00）</string>
     <string name="ppkdc2_apply_nitro_label">应用氮气加速</string>
     <string name="ppkdc2_apply_nitro_desc">保存氮气加速倍率（1.00–2.00）</string>
+    <string name="ppkdc2_extend_label">氮气延长</string>
+    <string name="ppkdc2_extend_desc">仅本机玩家氮气；在原本持续时间上追加秒数（0.00–5.00 秒，默认 0.00）</string>
+    <string name="ppkdc2_apply_extend_label">应用氮气延长</string>
+    <string name="ppkdc2_apply_extend_desc">保存追加秒数（0.00–5.00 秒，最多两位小数）</string>
     <string name="ppkdc2_apply_button">应用</string>
     <string name="ppkdc2_shortcuts_toggle_label">快捷悬浮球</string>
     <string name="ppkdc2_shortcuts_toggle_desc">开启后可在「创意工坊」配置快捷1/2/3并使用快捷悬浮球</string>

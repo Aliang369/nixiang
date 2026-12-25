@@ -17,7 +17,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** 跑跑卡丁车 定制2 创意工坊私有页面：最多 3 个快捷，每个两个倍率输入框。 */
+/** 跑跑卡丁车 定制2 创意工坊私有页面：最多 3 个快捷，每个含正常车速/氮气加速倍率与氮气延长秒数。 */
 public final class Ppkdc2WorkshopView extends ScrollView {
     private static final int INK = 0xFFF5F3FF;
     private static final int INK2 = 0xFFC7C3E8;
@@ -37,6 +37,7 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         Switch show;
         EditText normalInput;
         EditText nitroInput;
+        EditText extendInput;
         Button save;
         TextView error;
     }
@@ -131,8 +132,9 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         stlp.topMargin = dp(2); stlp.bottomMargin = dp(4);
         c.box.addView(c.status, stlp);
 
-        c.normalInput = addInputRow(c.box, "正常车速", host.shortcutNormal(idx));
-        c.nitroInput = addInputRow(c.box, "氮气加速", host.shortcutNitro(idx));
+        c.normalInput = addInputRow(c.box, "正常车速", Ppkdc2MenuHost.formatHundredths(host.shortcutNormal(idx)), "x");
+        c.nitroInput = addInputRow(c.box, "氮气加速", Ppkdc2MenuHost.formatHundredths(host.shortcutNitro(idx)), "x");
+        c.extendInput = addInputRow(c.box, "氮气延长", Ppkdc2MenuHost.formatExtendHundredths(host.shortcutExtend(idx)), "秒");
 
         c.error = new TextView(ctx);
         c.error.setTextColor(DANGER);
@@ -156,7 +158,7 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         return c;
     }
 
-    private EditText addInputRow(LinearLayout parent, String label, int hundredths) {
+    private EditText addInputRow(LinearLayout parent, String label, String valueText, String suffix) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -171,7 +173,7 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         et.setSingleLine(true);
         et.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         et.setFilters(new InputFilter[] { new InputFilter.LengthFilter(5) });
-        et.setText(Ppkdc2MenuHost.formatHundredths(hundredths));
+        et.setText(valueText);
         et.setTextColor(INK);
         et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         et.setGravity(Gravity.CENTER);
@@ -180,7 +182,7 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         et.setPadding(dp(8), dp(6), dp(8), dp(6));
         row.addView(et, new LinearLayout.LayoutParams(dp(86), dp(38)));
         TextView x = new TextView(ctx);
-        x.setText("x");
+        x.setText(suffix);
         x.setTextColor(INK3);
         x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         LinearLayout.LayoutParams xlp = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
@@ -193,15 +195,17 @@ public final class Ppkdc2WorkshopView extends ScrollView {
     private void saveCard(int idx, Card c) {
         int nm = Ppkdc2MenuHost.parseHundredths(c.normalInput.getText().toString());
         int nt = Ppkdc2MenuHost.parseHundredths(c.nitroInput.getText().toString());
-        if (nm < 100 || nt < 100) {
-            c.error.setText("倍率需为 1.00–2.00（最多两位小数），默认 1.00");
+        int ne = Ppkdc2MenuHost.parseExtendHundredths(c.extendInput.getText().toString());
+        if (nm < 100 || nt < 100 || ne < 0) {
+            c.error.setText("正常车速/氮气加速需为 1.00–2.00，氮气延长需为 0.00–5.00（最多两位小数）");
             c.error.setVisibility(View.VISIBLE);
             return;
         }
         c.error.setVisibility(View.GONE);
-        host.setShortcutValues(idx, nm, nt);
+        host.setShortcutValues(idx, nm, nt, ne);
         c.normalInput.setText(Ppkdc2MenuHost.formatHundredths(nm));
         c.nitroInput.setText(Ppkdc2MenuHost.formatHundredths(nt));
+        c.extendInput.setText(Ppkdc2MenuHost.formatExtendHundredths(ne));
     }
 
     private void refresh() {
@@ -240,6 +244,7 @@ public final class Ppkdc2WorkshopView extends ScrollView {
             c.show.setEnabled(ok);
             c.normalInput.setEnabled(ok);
             c.nitroInput.setEnabled(ok);
+            c.extendInput.setEnabled(ok);
             c.save.setEnabled(ok);
             c.box.setAlpha(ok ? 1.0f : 0.55f);
         }

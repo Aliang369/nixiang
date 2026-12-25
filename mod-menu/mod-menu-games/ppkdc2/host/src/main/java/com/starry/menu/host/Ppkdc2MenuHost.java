@@ -31,6 +31,8 @@ public final class Ppkdc2MenuHost implements MenuHost {
     private static final String PREFS = "ppkdc2_shortcuts";
     private static final int MIN = 100;
     private static final int MAX = 200;
+    /** 氮气延长输入上限：5.00 秒，以百分之一秒存储（0..500）。 */
+    private static final int EXTEND_MAX = 500;
     private final LocalMenuHost inner;
     private final SharedPreferences prefs;
     private boolean closed;
@@ -40,6 +42,7 @@ public final class Ppkdc2MenuHost implements MenuHost {
     private final boolean[] shown = new boolean[4];
     private final int[] normal = new int[4];
     private final int[] nitro = new int[4];
+    private final int[] extend = new int[4];
     private final CopyOnWriteArrayList<Runnable> shortcutListeners = new CopyOnWriteArrayList<Runnable>();
 
     private final MenuHost.Listener syncListener = new MenuHost.Listener() {
@@ -54,6 +57,7 @@ public final class Ppkdc2MenuHost implements MenuHost {
             shown[i] = prefs.getBoolean("show_" + i, false);
             normal[i] = clamp(prefs.getInt("normal_" + i, 100));
             nitro[i] = clamp(prefs.getInt("nitro_" + i, 100));
+            extend[i] = clampExtend(prefs.getInt("extend_" + i, 0));
         }
         inner.addListener(syncListener);
         syncState(inner.initialState());
@@ -75,6 +79,24 @@ public final class Ppkdc2MenuHost implements MenuHost {
 
     public static String formatHundredths(int hundredths) {
         return String.format(Locale.US, "%.2f", clamp(hundredths) / 100.0d);
+    }
+
+    public static int clampExtend(int v) { return v < 0 ? 0 : (v > EXTEND_MAX ? EXTEND_MAX : v); }
+
+    /** 解析 0.00–5.00（最多两位小数）为百分之一秒；非法返回 -1。 */
+    public static int parseExtendHundredths(String raw) {
+        if (raw == null) return -1;
+        String s = raw.trim();
+        if (!s.matches("^[0-5](\\.[0-9]{1,2})?$")) return -1;
+        try {
+            double d = Double.parseDouble(s);
+            if (Double.isNaN(d) || d < 0.0d || d > 5.0d) return -1;
+            return (int) Math.round(d * 100.0d);
+        } catch (Throwable ignored) { return -1; }
+    }
+
+    public static String formatExtendHundredths(int hundredths) {
+        return String.format(Locale.US, "%.2f", clampExtend(hundredths) / 100.0d);
     }
 
     private static String stringValue(MenuState state, String id) {
@@ -124,6 +146,7 @@ public final class Ppkdc2MenuHost implements MenuHost {
     public boolean isShortcutShown(int idx) { return idx >= 1 && idx <= 3 && shown[idx]; }
     public int shortcutNormal(int idx) { return idx >= 1 && idx <= 3 ? normal[idx] : 100; }
     public int shortcutNitro(int idx) { return idx >= 1 && idx <= 3 ? nitro[idx] : 100; }
+    public int shortcutExtend(int idx) { return idx >= 1 && idx <= 3 ? extend[idx] : 0; }
 
     public void addShortcutListener(Runnable listener) {
         if (listener != null && !shortcutListeners.contains(listener)) shortcutListeners.add(listener);
@@ -149,12 +172,13 @@ public final class Ppkdc2MenuHost implements MenuHost {
         syncState(inner.initialState());
     }
 
-    public void setShortcutValues(int idx, int normalHundredths, int nitroHundredths) {
+    public void setShortcutValues(int idx, int normalHundredths, int nitroHundredths, int extendHundredths) {
         if (closed || idx < 1 || idx > 3) return;
         normal[idx] = clamp(normalHundredths);
         nitro[idx] = clamp(nitroHundredths);
-        prefs.edit().putInt("normal_" + idx, normal[idx]).putInt("nitro_" + idx, nitro[idx]).apply();
-        Log.i(TAG, "shortcut " + idx + " normal=" + formatHundredths(normal[idx]) + " nitro=" + formatHundredths(nitro[idx]));
+        extend[idx] = clampExtend(extendHundredths);
+        prefs.edit().putInt("normal_" + idx, normal[idx]).putInt("nitro_" + idx, nitro[idx]).putInt("extend_" + idx, extend[idx]).apply();
+        Log.i(TAG, "shortcut " + idx + " normal=" + formatHundredths(normal[idx]) + " nitro=" + formatHundredths(nitro[idx]) + " extend=" + formatExtendHundredths(extend[idx]));
         syncState(inner.initialState());
     }
 
@@ -176,6 +200,7 @@ public final class Ppkdc2MenuHost implements MenuHost {
         if (!shortcutsOk && active != 0) active = 0;
         int baseNormal = 100;
         int baseNitro = 100;
+        int baseExtend = 0;
         if (isEffectivelyAvailable("speed.normal.input")) {
             int p = parseHundredths(stringValue(state, "speed.normal.input"));
             if (p >= MIN) baseNormal = p;
@@ -184,16 +209,22 @@ public final class Ppkdc2MenuHost implements MenuHost {
             int p = parseHundredths(stringValue(state, "speed.nitro.input"));
             if (p >= MIN) baseNitro = p;
         }
+        if (isEffectivelyAvailable("nitro.extend.input")) {
+            int p = parseExtendHundredths(stringValue(state, "nitro.extend.input"));
+            if (p >= 0) baseExtend = p;
+        }
         int effNormal = baseNormal;
         int effNitro = baseNitro;
+        int effExtend = baseExtend;
         if (active >= 1 && active <= 3 && shown[active] && shortcutsOk) {
             effNormal = normal[active];
             effNitro = nitro[active];
+            effExtend = extend[active];
         }
         try {
             Class<?> cls = Class.forName(HOOKS);
-            Method apply = cls.getMethod("applyState", int.class, int.class);
-            apply.invoke(null, effNormal, effNitro);
+            Method apply = cls.getMethod("applyState", int.class, int.class, int.class);
+            apply.invoke(null, effNormal, effNitro, effExtend);
         } catch (Throwable t) {
             Log.w(TAG, "sync native state failed: " + t);
         }
@@ -234,6 +265,22 @@ public final class Ppkdc2MenuHost implements MenuHost {
         String aid = action == null ? "" : action.actionId();
         if (aid != null && aid.startsWith("gameplay.custom.apply.")) {
             String itemId = action.itemId();
+            if ("nitro.extend.apply".equals(itemId)) {
+                String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
+                int v = parseExtendHundredths(raw);
+                if (v < 0) {
+                    if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "氮气延长需为 0.00–5.00 秒（最多两位小数）"));
+                    return;
+                }
+                String normalized = formatExtendHundredths(v);
+                inner.invoke(new MenuAction(action.actionId(), action.itemId(), normalized), new Callback() {
+                    @Override public void onResult(ActionResult result) {
+                        if (result != null && result.ok()) syncState(result.state());
+                        if (callback != null) callback.onResult(result);
+                    }
+                });
+                return;
+            }
             if ("speed.normal.apply".equals(itemId) || "speed.nitro.apply".equals(itemId)) {
                 String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
                 int v = parseHundredths(raw);

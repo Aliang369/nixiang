@@ -56,6 +56,17 @@ public final class StarlightCatalog {
                 .build();
     }
 
+    private static MenuItem extendInput(Context c, String id, int label, int desc) {
+        return MenuItem.builder(id, ItemType.INPUT)
+                .label(c.getString(label))
+                .description(c.getString(desc))
+                .defaultValue("0.00")
+                .maxLength(5)
+                .placeholder("0.00")
+                .risk(Risk.LOW)
+                .build();
+    }
+
     private static MenuTab gameplayTab(Context c) {
         MenuItem shortcutsToggle = MenuItem.builder("workshop.shortcuts", ItemType.TOGGLE)
                 .actionId("gameplay.workshop.shortcuts")
@@ -72,6 +83,9 @@ public final class StarlightCatalog {
                         input(c, "speed.nitro.input", R.string.ppkdc2_nitro_label, R.string.ppkdc2_nitro_desc),
                         apply(c, "speed.nitro.apply", "gameplay.custom.apply.speed.nitro", "speed.nitro.input",
                                 R.string.ppkdc2_apply_nitro_label, R.string.ppkdc2_apply_nitro_desc),
+                        extendInput(c, "nitro.extend.input", R.string.ppkdc2_extend_label, R.string.ppkdc2_extend_desc),
+                        apply(c, "nitro.extend.apply", "gameplay.custom.apply.nitro.extend", "nitro.extend.input",
+                                R.string.ppkdc2_apply_extend_label, R.string.ppkdc2_apply_extend_desc),
                         shortcutsToggle)));
         return new MenuTab(MenuTabIds.GAMEPLAY,
                 c.getString(R.string.tab_gameplay),

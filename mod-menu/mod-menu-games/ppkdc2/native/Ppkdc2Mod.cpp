@@ -1,6 +1,7 @@
 /* ================================================================
  * 跑跑卡丁车 1.48.2 定制2 (com.tencent.tmgp.WePop) — 新 mod-menu 私有 hook
  * 仅本机玩家自己的车加速：正常车速 / 氮气加速（1.00–2.00，默认 1.00）
+ * + 氮气延长：每次本机氮气触发时在游戏原本持续时间上一次性追加 0.00–5.00 秒。
  *
  * 生效链路（1.48.2 实测）：
  *   本机主车实际类 CKartrideModel（KartBase 派生），KartBase.m_dynModel(+0x60)
@@ -9,6 +10,8 @@
  *   libWePopDynCpp.so DynModel_InteralCall::UpdateDynModel。
  *   只对本机主车 m_dynModel 对应调用把 deltaTime 乘有效倍率；其他车、全局时间原样。
  *   氮气状态由本机 KartBase.get_IsInN2OBoost() 选档，不叠乘。
+ *   氮气延长挂 KartDynModel.SetBoost(kind,time,effType)：orig 返回成功后，若为本机 dyn
+ *   且 kind 属于 BoostKindUtil.IsInN2OBoost 集合，则把 [dyn+0xe4]（BoostLeftTime）一次性加 X 秒。
  *   不写 Time.timeScale，不改全局 Time.get_deltaTime。
  * ================================================================ */
 #include <jni.h>
@@ -38,9 +41,12 @@ static const size_t kOffKartData = 0x238;
 static const size_t kOffKartDataCarType = 0x14;
 static const size_t kOffKartDataIndex = 0x1C;
 static const int kEKartTypeMyKart = 0;
+static const size_t kOffDynBoostKind = 0xe0;      /* KartDynModel.BoostKind */
+static const size_t kOffDynBoostLeftTime = 0xe4;  /* KartDynModel.BoostLeftTime (float) */
 
 static std::atomic<int> g_normal{100};
 static std::atomic<int> g_nitro{100};
+static std::atomic<int> g_extendHundredths{0};    /* 氮气延长：百分之一秒，0..500 */
 static std::atomic<void*> g_localKart{nullptr};
 static std::atomic<void*> g_localDyn{nullptr};
 static std::atomic<int> g_lastLogNitro{-1};
@@ -49,6 +55,8 @@ typedef bool (*GetBool_t)(void* self, void* method);
 static GetBool_t g_getIsInN2OBoost = nullptr;
 typedef void (*ManagedDynTick_t)(void* self, float curTime, float deltaTime, void* method);
 static ManagedDynTick_t g_origManagedDynTick = nullptr;
+typedef bool (*DynSetBoost_t)(void* self, int kind, float time, int effType, void* method);
+static DynSetBoost_t g_origDynSetBoost = nullptr;
 typedef void (*VoidSelf_t)(void* self, void* method);
 static VoidSelf_t g_origKbSysUpd = nullptr;
 typedef void* (*GetSystem_t)();
@@ -225,15 +233,61 @@ static bool InstallSysUpdateHook() {
     return true;
 }
 
+/* BoostKindUtil.IsInN2OBoost(kind) 1.48.2（RVA 0x28898c8）的判定集合：
+ * mask 0x00F9F906 的位，或 (kind|1)==0x19；与游戏 KartBase.get_IsInN2OBoost 同口径。 */
+static bool IsN2OKind(int kind) {
+    if (kind >= 0 && kind < 32 && ((0x00F9F906u >> kind) & 1u)) return true;
+    return (kind | 1) == 0x19;
+}
+
+/* KartDynModel.SetBoost(kind,time,effType)：orig 成功后读回 [self+0xe4]，一次性追加 X 秒。 */
+static bool Hooked_DynSetBoost(void* self, int kind, float time, int effType, void* method) {
+    if (!g_origDynSetBoost) return false;
+    bool ok = g_origDynSetBoost(self, kind, time, effType, method);
+    if (ok && self && self == g_localDyn.load() && IsN2OKind(kind)) {
+        int hs = g_extendHundredths.load();
+        if (hs > 0) {
+            float* pLeft = reinterpret_cast<float*>(reinterpret_cast<char*>(self) + kOffDynBoostLeftTime);
+            float before = *pLeft;
+            if (before > 0.0f) {
+                float add = (float)hs / 100.0f;
+                *pLeft = before + add;
+                LOGI("NitroExt apply kind=%d left %.3f -> %.3f add=%.2f", kind, (double)before, (double)*pLeft, (double)add);
+            }
+        }
+    }
+    return ok;
+}
+
+static bool InstallDynSetBoostHook() {
+    if (g_origDynSetBoost) return true;
+    if (!EnsureApi()) return false;
+    auto& api = Il2Cpp::GetApi();
+    void* kd = FindClassNs("", "KartDynModel");
+    if (!kd) kd = api.FindClassByShortName("KartDynModel");
+    if (!kd) { LOGW("KartDynModel class miss"); return false; }
+    void* mi = api.GetMethod(kd, "SetBoost", 3);
+    if (!mi) { LOGW("KartDynModel.SetBoost method miss"); return false; }
+    void* fn = *reinterpret_cast<void**>(mi);
+    if (!fn || !Il2Cpp::IsValidHeapPtr(fn)) { LOGW("KartDynModel.SetBoost bad ptr %p", fn); return false; }
+    if (DobbyHook(fn, (void*)Hooked_DynSetBoost, (void**)&g_origDynSetBoost) != 0) {
+        LOGW("DobbyHook KartDynModel.SetBoost failed @%p", fn);
+        return false;
+    }
+    LOGI("KartDynModel.SetBoost hooked @%p", fn);
+    return true;
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeInit(JNIEnv* env, jclass cls) {
     (void)env; (void)cls;
-    if (g_origManagedDynTick && g_origKbSysUpd) return JNI_TRUE;
+    if (g_origManagedDynTick && g_origKbSysUpd && g_origDynSetBoost) return JNI_TRUE;
     if (!EnsureApi()) { LOGW("nativeInit: il2cpp api not ready"); return JNI_FALSE; }
     bool dynOk = InstallManagedDynTickHook();
     bool sysOk = InstallSysUpdateHook();
-    if (!dynOk || !sysOk) {
-        LOGW("nativeInit incomplete (dynTick=%d sysUpdate=%d)", dynOk ? 1 : 0, sysOk ? 1 : 0);
+    bool sbOk = InstallDynSetBoostHook();
+    if (!dynOk || !sysOk || !sbOk) {
+        LOGW("nativeInit incomplete (dynTick=%d sysUpdate=%d dynSetBoost=%d)", dynOk ? 1 : 0, sysOk ? 1 : 0, sbOk ? 1 : 0);
         return JNI_FALSE;
     }
     LOGI("nativeInit -> 1");
@@ -246,12 +300,14 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeSync(JNIEnv* env, jclass cls, jint normalHundredths, jint nitroHundredths) {
+Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeSync(JNIEnv* env, jclass cls, jint normalHundredths, jint nitroHundredths, jint extendHundredths) {
     (void)env; (void)cls;
     int nm = normalHundredths < 100 ? 100 : (normalHundredths > 200 ? 200 : normalHundredths);
     int nt = nitroHundredths < 100 ? 100 : (nitroHundredths > 200 ? 200 : nitroHundredths);
+    int ex = extendHundredths < 0 ? 0 : (extendHundredths > 500 ? 500 : extendHundredths);
     g_normal.store(nm);
     g_nitro.store(nt);
+    g_extendHundredths.store(ex);
     g_lastLogNitro.store(-1);
-    LOGI("state normal=%.2f nitro=%.2f", nm / 100.0, nt / 100.0);
+    LOGI("state normal=%.2f nitro=%.2f extend=%.2f", nm / 100.0, nt / 100.0, ex / 100.0);
 }
