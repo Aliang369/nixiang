@@ -114,7 +114,11 @@ public final class HlsdOverlayHost {
     private static boolean isGameActivity(Activity activity) {
         if (activity == null) return false;
         String name = activity.getClass().getName();
-        return name.equals("com.xd.t3game.LWMainActivity");
+        if (name.equals("com.xindong.t3game.GamePlayerActivity")) return true;
+        for (Class<?> c = activity.getClass(); c != null; c = c.getSuperclass()) {
+            if ("com.unity3d.player.UnityPlayerActivity".equals(c.getName())) return true;
+        }
+        return false;
     }
 
     private static void maybeAttach(Activity activity) {
