@@ -1,0 +1,136 @@
+{
+  "game": "消消英雄2",
+  "version": "1.2.29 / vc195 / com.blina.match2.tt（TapTap 官方底包；星光 game_id=xxyx2）",
+  "notes": "2026-12-25：新 mod-menu 私有工程 xxyx2；菜单三项（无敌、十倍伤害滑块1–10默认1、解锁自动战斗）；Guard v2 最终 core gcb_20261225083512_8ff209e3 active；用户人工验收三项正常；仅保留当前正式包与现行文档。",
+  "params": {
+    "game_id": "xxyx2",
+    "package": "com.blina.match2.tt",
+    "serial": "emulator-5556",
+    "version_name": "1.2.29",
+    "version_code": 195,
+    "base_apk": "02_apks/消消英雄2/消消英雄2_1.2.29_taptap_official.apk",
+    "release_apk": "08_output/消消英雄2/消消英雄2_1.2.29_xgyx-releaseSigned.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "build_payload",
+      "name": "Guard v2 prepare（新 seed/12 层随机）+ 私有 host 菜单 + xLua native hook",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/xxyx2/scripts/build_payload.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-25 16:35:55"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX cargo + schema2 CoreManifest + 自动登记",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/xxyx2/scripts/pack_payload.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-25 16:36:05"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "私有引导与 GuardBoot 编译为 classes3.dex",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/xxyx2/scripts/build_bootstrap.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-25 16:36:10"
+    },
+    {
+      "id": "assemble",
+      "name": "TapTap 两处改包 + Manifest provider + 官方底包外科组装 + 签名 + XGYX + release verify",
+      "requires": [
+        "pack_payload",
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/xxyx2/scripts/assemble_xxyx2.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/消消英雄2/消消英雄2_1.2.29_xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-25 16:36:25"
+    },
+    {
+      "id": "static_gates",
+      "name": "正式包 Guard/XGYX/源码清洁/框架隔离/私有工程隔离/结构断言",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/消消英雄2/xxyx2_static_gates.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-25 16:36:40"
+    },
+    {
+      "id": "install",
+      "name": "异签名首次替换（用户授权，不备份数据）+ 同签覆盖更新",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "bash 04_scripts/消消英雄2/install_xxyx2.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-25 16:37:00"
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "Guard/overlay/xLua hook 启动预检（不自动化玩法）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 消消英雄2 --serial emulator-5556 --pkg com.blina.match2.tt --idle-min 1",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-25 16:43:50"
+    },
+    {
+      "id": "cleanup",
+      "name": "收尾清理：仅留正式包、官方底包、源码与现行文档",
+      "requires": [
+        "post_install_precheck"
+      ],
+      "command": "bash 04_scripts/_common/clean_private_menu_builds.sh --game xxyx2 --apply",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/消消英雄2/消消英雄2_1.2.29_xgyx-releaseSigned.apk"
+        },
+        {
+          "type": "not_exists",
+          "path": "E:/nixiang/13_scratch/xxyx2_analysis"
+        },
+        {
+          "type": "not_exists",
+          "path": "E:/nixiang/09_test/消消英雄2"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-25 16:50:00"
+    },
+    {
+      "id": "archive",
+      "name": "归档：现行文档、状态与交付 manifest",
+      "requires": [
+        "cleanup"
+      ],
+      "command": "true",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/10_docs/消消英雄2/消消英雄2_1.2.29_新菜单星光版.md"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-25 16:52:00"
+    }
+  ]
+}

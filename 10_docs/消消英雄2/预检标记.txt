@@ -1,0 +1,6 @@
+pkg|com\.blina\.match2\.tt
+menu_load|payload: verified core=|guard available=true|overlay host initialized
+menu_shown|Xxyx2Overlay.*attached to com\.alina\.PuzzleActivity
+hook_hit|\[Xxyx2\].*init ok \(xlua C API\)
+auth_ok|guard available=true core=
+crash_ignore|tombstoned

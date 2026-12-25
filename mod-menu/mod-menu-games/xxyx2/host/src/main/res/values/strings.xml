@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xxyx2_app_name">消消英雄2</string>
+    <string name="xxyx2_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="xxyx2_catalog_version">v1.0.0</string>
+    <string name="xxyx2_section_gameplay">全部功能</string>
+    <string name="xxyx2_invincible_label">无敌</string>
+    <string name="xxyx2_invincible_desc">开启后己方受到敌方攻击时不掉血</string>
+    <string name="xxyx2_damage_label">十倍伤害</string>
+    <string name="xxyx2_damage_desc">己方伤害倍率（1-10倍，默认1倍不放大）</string>
+    <string name="xxyx2_unlock_label">解锁自动战斗</string>
+    <string name="xxyx2_unlock_desc">解锁自动战斗与3倍速，关闭恢复原版判定</string>
+</resources>
