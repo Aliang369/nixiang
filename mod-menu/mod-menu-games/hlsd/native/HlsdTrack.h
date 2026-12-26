@@ -202,6 +202,25 @@ static bool Sub81B50(uint64_t* outObj, int32_t* outInt, void* a4) {
     return true;
 }
 
+
+// ---- sub_40002AF86840：目标有效性判定（84A50/83560 依赖） ----
+static bool Sub86840(uint64_t a2) {
+    if (!g_base) return false;
+    uint64_t v17 = 0; int32_t v16 = 0;
+    bool v5 = Sub81B50(&v17, &v16, nullptr);
+    if (v17 == a2 || !v5) return false;
+    if ((Call2(R_1812A20, a2, 0) & 1) == 0) return false;
+    uint64_t v6 = Call2(R_17E8848, a2, 0);
+    if (!is_ptr(v6)) return false;
+    int32_t v15 = v16;
+    int32_t tmp = v16;
+    if (rdv(v6 + 0x18, tmp)) v15 = tmp;
+    if (v15 == v16) return false;
+    uint64_t v11 = Call2(R_17E9C90, a2, 0);
+    uint64_t v14 = Call2(R_182527C, a2, 0);
+    return (((v11 | v14) ^ 1ULL) & 1ULL) != 0;
+}
+
 // ---- sub_40002AF81F70：命中盒选点（逐行对照 decomp 5888-6955） ----
 struct Cand { float x, y, z, d2, dist, cs; };
 static int Target81F70(uint64_t ctx, int part, void* out, int maxOut,
