@@ -1,7 +1,7 @@
 {
   "game": "流放地牢",
   "version": "1.0 / vc3 / com.lfdl.tap（TapTap 渠道；官方热更 JS 3,249,370 B）",
-  "notes": "2026-12-26 新 mod-menu 私有工程 lfdl / XGYX / Guard v2：伤害倍率上限 100→1000，其余三项功能与 TapTap 登录保持。底包从雷电模拟器-2 emulator-5558 当前安装 TapTap 原版只读拉取并保留在 02_apks；官方热更 JS sha256 7c4becd1…，包内 JS 均 VERIFY_OK。连续正式构建 A/B 验证 Guard 构建级随机，最终 B 已自动登记 active。用户本轮授权卸载原版且不备份；最终包已装机，post_install_precheck PASS_TO_HUMAN；待用户本轮人工实测，当前不写已交付。",
+  "notes": "2026-12-26 新 mod-menu 私有工程 lfdl / XGYX / Guard v2：伤害倍率上限 100→1000，其余三项功能与 TapTap 登录保持。底包从雷电模拟器-2 emulator-5558 当前安装 TapTap 原版只读拉取并保留在 02_apks；官方热更 JS sha256 7c4becd1…，包内 JS 均 VERIFY_OK。连续正式构建 A/B 验证 Guard 构建级随机，最终 B 已自动登记 active。用户本轮授权卸载原版且不备份；最终包已装机，post_install_precheck PASS_TO_HUMAN；用户人工实测全部功能通过、无问题，L3 通过，正式包已交付。",
   "params": {
     "game_id": "lfdl",
     "package": "com.lfdl.tap",
@@ -226,17 +226,11 @@
       ],
       "status": "done",
       "note": "最终 XGYX 正式包已生成并完成 Guard release verify。",
-      "done_at": "2026-12-26 19:37:28",
+      "done_at": "2026-12-26 20:00:42",
       "artifacts": {
         "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": {
           "md5": "ca4f4520b0183ec9bbc0505bd63b299a"
         }
-      },
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex": "b06d63b0c378e3b7afdc9618a5fc3098",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin": "43ea651082c128c363057da2978ea2a2",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json": "419bca16cb64587f1e88ab4f96c2a809",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json": "5b0b59ad9ede23b22889ef613949023f"
       }
     },
     {
@@ -278,7 +272,7 @@
         }
       ],
       "status": "done",
-      "note": "最终包已安装到 emulator-5558（2026-12-26 用户明确授权异签名卸载、清除其应用数据、不备份）；设备 md5 与本地一致；post_install_precheck PASS_TO_HUMAN；待用户本轮人工实测。",
+      "note": "最终包已安装到 emulator-5558（2026-12-26 用户明确授权异签名卸载、清除其应用数据、不备份）；设备 md5 与本地一致；post_install_precheck PASS_TO_HUMAN；用户人工实测全部通过、无问题。",
       "done_at": "2026-12-26 19:41:09",
       "artifacts": {
         "E:/nixiang/04_scripts/流放地牢/.install_ok": {
@@ -302,8 +296,17 @@
           "path": "E:/nixiang/10_docs/流放地牢/流放地牢_1.0_XGYX_星光版.md"
         }
       ],
-      "status": "pending",
-      "note": "机器验证与装机已完成；待用户本轮人工实测后再更新为已交付并归档。"
+      "status": "done",
+      "note": "机器验证、装机预检与用户 L3 人工实测全部通过；2026-12-26 已归档并推送，正式包已交付。",
+      "done_at": "2026-12-26 20:00:26",
+      "artifacts": {
+        "E:/nixiang/10_docs/流放地牢/流放地牢_1.0_XGYX_星光版.md": {
+          "md5": "c2d2c5072e7684a60ead0f175124e024"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/流放地牢/.install_ok": "0d7e141ac4afdef463e7ff701a26e10a"
+      }
     }
   ]
 }
