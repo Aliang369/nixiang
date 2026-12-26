@@ -27,10 +27,11 @@ static std::atomic<int> g_esp{0};
 alignas(16) static uint8_t g_ctx[8464] = {};
 
 // WB 全局（匿名段 0x40002B01C5xx / 0x40002B03D3E0）的等价物
-static int g_depth = 0;      // 0x40002B01C590 counter
-static int g_depth2 = 0;     // 0x40002B01C5F0 counter
-static Vec3 g_normDir{0.0f, 0.0f, 1.0f}; // 0x40002B01C5D0
-static bool g_normValid = false;          // 0x40002B01C5B0
+// 原实现经 sub_40002B006808(key) 取每线程地址；深度/方向缓存必须用 thread_local。
+thread_local static int g_depth = 0;      // 0x40002B01C590 counter
+thread_local static int g_depth2 = 0;     // 0x40002B01C5F0 counter
+thread_local static Vec3 g_normDir{0.0f, 0.0f, 1.0f}; // 0x40002B01C5D0
+thread_local static bool g_normValid = false;          // 0x40002B01C5B0
 static int g_miss = 0;                    // 0x40002B03D3E0
 
 template <typename T> static inline T& ctv(int off) { return *reinterpret_cast<T*>(g_ctx + off); }
@@ -856,8 +857,11 @@ struct alignas(16) RegFrame86 {
     f4 q[8];            // 80..207
     uint64_t sp;        // 208
     uint64_t pad2;      // 216
+    uint64_t x30;       // 224：naked 入口用 bl 调 dispatch，必须自己保存返回地址
 };
-extern "C" __attribute__((naked)) void Hlsd86Entry() {
+static void* g_orig_86da0a = nullptr;
+static void* g_orig_86da0b = nullptr;
+extern "C" __attribute__((naked)) void Hlsd86EntryA() {
     __asm__ __volatile__(
         "sub sp, sp, #0x100\n"
         "stp x0, x1, [sp, #0]\n"
@@ -869,10 +873,34 @@ extern "C" __attribute__((naked)) void Hlsd86Entry() {
         "stp q2, q3, [sp, #112]\n"
         "stp q4, q5, [sp, #144]\n"
         "stp q6, q7, [sp, #176]\n"
+        "str x30, [sp, #224]\n"
         "add x9, sp, #0x100\n"
         "str x9, [sp, #208]\n"
         "mov x0, sp\n"
-        "bl Hlsd86Dispatch\n"
+        "bl Hlsd86DispatchA\n"
+        "ldr x30, [sp, #224]\n"
+        "add sp, sp, #0x100\n"
+        "ret\n"
+    );
+}
+extern "C" __attribute__((naked)) void Hlsd86EntryB() {
+    __asm__ __volatile__(
+        "sub sp, sp, #0x100\n"
+        "stp x0, x1, [sp, #0]\n"
+        "stp x2, x3, [sp, #16]\n"
+        "stp x4, x5, [sp, #32]\n"
+        "stp x6, x7, [sp, #48]\n"
+        "str x8, [sp, #64]\n"
+        "stp q0, q1, [sp, #80]\n"
+        "stp q2, q3, [sp, #112]\n"
+        "stp q4, q5, [sp, #144]\n"
+        "stp q6, q7, [sp, #176]\n"
+        "str x30, [sp, #224]\n"
+        "add x9, sp, #0x100\n"
+        "str x9, [sp, #208]\n"
+        "mov x0, sp\n"
+        "bl Hlsd86DispatchB\n"
+        "ldr x30, [sp, #224]\n"
         "add sp, sp, #0x100\n"
         "ret\n"
     );
@@ -885,11 +913,12 @@ extern "C" __attribute__((naked)) uint64_t HlsdCallFrame86(uint64_t fn, RegFrame
         "mov x19, x1\n"
         "mov x20, sp\n"
         "mov x16, x0\n"
-        "ldr x0, [x19, #8]\n"
-        "ldr x1, [x19, #16]\n"
-        "ldr w2, [x19, #24]\n"
-        "ldr w3, [x19, #32]\n"
-        "ldr x4, [x19, #40]\n"
+        "ldr x0, [x19, #0]\n"
+        "ldr x1, [x19, #8]\n"
+        "ldr w2, [x19, #16]\n"
+        "ldr w3, [x19, #24]\n"
+        "ldr x4, [x19, #32]\n"
+        "ldr x5, [x19, #40]\n"
         "ldr x8, [x19, #64]\n"
         "ldp q0, q1, [x19, #80]\n"
         "ldp q2, q3, [x19, #112]\n"
@@ -911,11 +940,44 @@ extern "C" __attribute__((naked)) uint64_t HlsdCallFrame86(uint64_t fn, RegFrame
         "ret\n"
     );
 }
-extern "C" uint64_t Hlsd86Dispatch(RegFrame86* f) {
-    uint64_t fn = f->x[0];
+// 86DA0 的“直接返回原函数”路径：按入口寄存器原样恢复并调用 Dobby orig，
+// 不经 HlsdCallFrame86 的参数/栈重组，保证 part=0 与 WB 的早退路径一致。
+extern "C" __attribute__((naked)) uint64_t HlsdCallRaw86(uint64_t fn, RegFrame86* f) {
+    __asm__ __volatile__(
+        "stp x29, x30, [sp, #-0x20]!\n"
+        "mov x29, sp\n"
+        "str x19, [sp, #0x10]\n"
+        "mov x16, x0\n"
+        "mov x19, x1\n"
+        "ldp x0, x1, [x19, #0]\n"
+        "ldp x2, x3, [x19, #16]\n"
+        "ldp x4, x5, [x19, #32]\n"
+        "ldp x6, x7, [x19, #48]\n"
+        "ldr x8, [x19, #64]\n"
+        "ldp q0, q1, [x19, #80]\n"
+        "ldp q2, q3, [x19, #112]\n"
+        "ldp q4, q5, [x19, #144]\n"
+        "ldp q6, q7, [x19, #176]\n"
+        "ldr x9, [x19, #208]\n"
+        "sub sp, sp, #0x40\n"
+        "ldp x10, x11, [x9]\n"
+        "stp x10, x11, [sp]\n"
+        "ldp x10, x11, [x9, #16]\n"
+        "stp x10, x11, [sp, #16]\n"
+        "ldp x10, x11, [x9, #32]\n"
+        "stp x10, x11, [sp, #32]\n"
+        "ldp x10, x11, [x9, #48]\n"
+        "stp x10, x11, [sp, #48]\n"
+        "blr x16\n"
+        "mov sp, x29\n"
+        "ldr x19, [sp, #0x10]\n"
+        "ldp x29, x30, [sp], #0x20\n"
+        "ret\n"
+    );
+}
+static uint64_t Hlsd86DispatchCommon(RegFrame86* f, uint64_t fn) {
     float ax = f->q[0][0], ay = f->q[1][0], az = f->q[2][0];
     float bx = f->q[3][0], by = f->q[4][0], bz = f->q[5][0];
-    float* st = reinterpret_cast<float*>(static_cast<uintptr_t>(f->sp));
     int part = 0;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) part = 5;
     else {
@@ -932,24 +994,42 @@ extern "C" uint64_t Hlsd86Dispatch(RegFrame86* f) {
         }
     }
     bool v27 = (GetValue(4) >= 1 && IsEnabled(4)) ? (ctv<int>(16) == 1) : false;
-    if ((part >= 1 || v27) && g_depth == 0) {
-        Vec3 base{};
+    if (!((part >= 1 || v27) && g_depth == 0)) return HlsdCallRaw86(fn, f);
+    bool near = false;
+    Vec3 base{};
+    if (Sub81B50(nullptr, nullptr, &base)) {
+        float dx = ax - base.x, dy = ay - base.y, dz = az - base.z;
+        if (dx*dx + dy*dy + dz*dz <= 16.0f) near = true;
+    }
+    if (!near) {
         if (Sub81B50(nullptr, nullptr, &base)) {
-            float dx = ax - base.x, dy = ay - base.y, dz = az - base.z;
-            if (dx*dx + dy*dy + dz*dz <= 16.0f) {
-                if (part >= 1 && g_depth2 == 0) {
-                    float q[4] = {st[0], st[1], st[2], st[3]};
-                    Aim86A20(q, nullptr, bx, by, bz);
-                    st[0] = q[0]; st[1] = q[1]; st[2] = q[2]; st[3] = q[3];
-                }
-                ++g_depth2;
-                uint64_t r = HlsdCallFrame86(fn, f);
-                --g_depth2;
-                return r;
-            }
+            float dx = bx - base.x, dy = by - base.y, dz = bz - base.z;
+            if (dx*dx + dy*dy + dz*dz <= 16.0f) near = true;
         }
     }
-    return HlsdCallFrame86(fn, f);
+    if (!near) return HlsdCallRaw86(fn, f);
+    // 原 86DA0 在自己的栈帧里写回新四元数；这里先复制 64B 栈参，再改写副本，
+    // 不污染调用方原始栈上的局部变量。
+    alignas(16) uint8_t stackArgs[64];
+    memcpy(stackArgs, reinterpret_cast<const void*>(static_cast<uintptr_t>(f->sp)), sizeof(stackArgs));
+    if (part >= 1 && g_depth2 == 0) {
+        float q[4];
+        memcpy(q, stackArgs, 16);
+        Aim86A20(q, nullptr, bx, by, bz);
+        memcpy(stackArgs, q, 16);
+    }
+    RegFrame86 f2 = *f;
+    f2.sp = (uint64_t)(uintptr_t)stackArgs;
+    ++g_depth2;
+    uint64_t r = HlsdCallFrame86(fn, &f2);
+    --g_depth2;
+    return r;
+}
+extern "C" uint64_t Hlsd86DispatchA(RegFrame86* f) {
+    return Hlsd86DispatchCommon(f, (uint64_t)(uintptr_t)g_orig_86da0a);
+}
+extern "C" uint64_t Hlsd86DispatchB(RegFrame86* f) {
+    return Hlsd86DispatchCommon(f, (uint64_t)(uintptr_t)g_orig_86da0b);
 }
 
 
@@ -1682,6 +1762,7 @@ struct alignas(16) Frame83560 {
     uint64_t x8;   // 32
     uint64_t pad;  // 40
     f4 q[8];       // 48..175
+    float st;      // 176：入口原始栈参数（site B 使用；site A 按 7CAA0 置 0）
 };
 extern "C" __attribute__((naked)) void Hlsd83560EntryA() {
     __asm__ __volatile__(
@@ -1693,6 +1774,7 @@ extern "C" __attribute__((naked)) void Hlsd83560EntryA() {
         "stp q2, q3, [sp, #80]\n"
         "stp q4, q5, [sp, #112]\n"
         "stp q6, q7, [sp, #144]\n"
+        "str wzr, [sp, #176]\n"
         "mov x0, sp\n"
         "bl Hlsd83560DispatchA\n"
         "ldr x30, [sp, #0]\n"
@@ -1710,6 +1792,8 @@ extern "C" __attribute__((naked)) void Hlsd83560EntryB() {
         "stp q2, q3, [sp, #80]\n"
         "stp q4, q5, [sp, #112]\n"
         "stp q6, q7, [sp, #144]\n"
+        "ldr s0, [sp, #0x100]\n"
+        "str s0, [sp, #176]\n"
         "mov x0, sp\n"
         "bl Hlsd83560DispatchB\n"
         "ldr x30, [sp, #0]\n"
@@ -1717,13 +1801,39 @@ extern "C" __attribute__((naked)) void Hlsd83560EntryB() {
         "ret\n"
     );
 }
+extern "C" __attribute__((naked)) uint64_t HlsdCallRaw83560(uint64_t fn, Frame83560* f) {
+    __asm__ __volatile__(
+        "stp x29, x30, [sp, #-0x20]!\n"
+        "mov x29, sp\n"
+        "str x19, [sp, #0x10]\n"
+        "mov x16, x0\n"
+        "mov x19, x1\n"
+        "ldp x0, x1, [x19, #8]\n"
+        "ldr x2, [x19, #24]\n"
+        "ldr x8, [x19, #32]\n"
+        "ldp q0, q1, [x19, #48]\n"
+        "ldp q2, q3, [x19, #80]\n"
+        "ldp q4, q5, [x19, #112]\n"
+        "ldp q6, q7, [x19, #144]\n"
+        "sub sp, sp, #0x10\n"
+        "ldr w9, [x19, #176]\n"
+        "str w9, [sp]\n"
+        "blr x16\n"
+        "mov sp, x29\n"
+        "ldr x19, [sp, #0x10]\n"
+        "ldp x29, x30, [sp], #0x20\n"
+        "ret\n"
+    );
+}
 extern "C" uint64_t Hlsd83560DispatchA(Frame83560* f) {
+    if (g_part.load(std::memory_order_relaxed) == 0) return HlsdCallRaw83560((uint64_t)(uintptr_t)g_orig_83560a, f);
     return Sub83560((uint64_t)(uintptr_t)g_ctx, f->x0, (uint32_t)f->x1, 0, f->x2, (void*)(uintptr_t)f->x8,
                     f->q[0], f->q[1], f->q[2], f->q[3][0], f->q[4][0], f->q[5][0], f->q[6][0], f->q[7][0], 0.0f);
 }
 extern "C" uint64_t Hlsd83560DispatchB(Frame83560* f) {
+    if (g_part.load(std::memory_order_relaxed) == 0) return HlsdCallRaw83560((uint64_t)(uintptr_t)g_orig_83560b, f);
     return Sub83560((uint64_t)(uintptr_t)g_ctx, f->x0, (uint32_t)f->x1, 1, f->x2, (void*)(uintptr_t)f->x8,
-                    f->q[0], f->q[1], f->q[2], f->q[3][0], f->q[4][0], f->q[5][0], f->q[6][0], f->q[7][0], 0.0f);
+                    f->q[0], f->q[1], f->q[2], f->q[3][0], f->q[4][0], f->q[5][0], f->q[6][0], f->q[7][0], f->st);
 }
 
 // ---- site 0x177e480 ← sub_40002AF7CD40 ----
@@ -1775,7 +1885,8 @@ static uint64_t Hook_cd40(uint64_t a1, uint32_t a2, int32_t* a3, int32_t* a4, vo
     float v108 = a9, v107 = a11;
     uint64_t v63 = 0; bool v64 = false; float v65 = 0, v66 = 0;
     bool usedNew = false; float nx = 0, ny = 0, nz = 0;
-    if (!((v28 < 1) && !v49) && a3[3] >= 1) {
+    bool activeEntered = ((v28 >= 1 || v49) && a3[3] >= 1);
+    if (activeEntered) {
         bool have = false; float tx = 0, ty = 0, tz = 0;
         if (ctv<int>(C_AC_VALID)) {
             uint64_t t = ctv<uint64_t>(C_AC_TIME);
@@ -1813,7 +1924,7 @@ static uint64_t Hook_cd40(uint64_t a1, uint32_t a2, int32_t* a3, int32_t* a4, vo
     }
     float ox, oy, oz;
     if (usedNew) { ox = nx; oy = ny; oz = nz; }
-    else if (v38 && g_normValid) { ox = a14[0]; oy = a12[0]; oz = a13[0]; }
+    else if (activeEntered || (v38 && g_normValid)) { ox = a14[0]; oy = a12[0]; oz = a13[0]; }
     else { ox = o12; oy = o13; oz = o14; }
 
     B24 b3, b4, b5, b6, b7;
@@ -1843,8 +1954,8 @@ static void install_core(uintptr_t base) {
     int r8 = DobbyHook((void*)(base + SITE_D6E0), (void*)Hook_d6e0, (void**)&g_orig_d6e0);
     int r9 = DobbyHook((void*)(base + SITE_DAA0), (void*)Hook_daa0, (void**)&g_orig_daa0);
     int r10 = DobbyHook((void*)(base + SITE_C2E0), (void*)Hook_c2e0, (void**)&g_orig_c2e0);
-    int r11 = DobbyHook((void*)(base + SITE_86DA0A), (void*)Hlsd86Entry, nullptr);
-    int r12 = DobbyHook((void*)(base + SITE_86DA0B), (void*)Hlsd86Entry, nullptr);
+    int r11 = DobbyHook((void*)(base + SITE_86DA0A), (void*)Hlsd86EntryA, &g_orig_86da0a);
+    int r12 = DobbyHook((void*)(base + SITE_86DA0B), (void*)Hlsd86EntryB, &g_orig_86da0b);
     int r13 = DobbyHook((void*)(base + SITE_DF60), (void*)Hook_df60, (void**)&g_orig_df60);
     int r14 = DobbyHook((void*)(base + SITE_CD40), (void*)Hook_cd40, (void**)&g_orig_cd40);
     int r15 = DobbyHook((void*)(base + SITE_83560A), (void*)Hlsd83560EntryA, &g_orig_83560a);
