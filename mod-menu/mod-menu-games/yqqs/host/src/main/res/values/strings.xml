@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yqqs_app_name">元气骑士</string>
+    <string name="yqqs_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="yqqs_catalog_version">v1.0.0</string>
+    <string name="yqqs_section_gameplay">全部功能</string>
+    <string name="yqqs_res_label">无限资源</string>
+    <string name="yqqs_res_desc">金币、材料、种子与票券充足并自动回填</string>
+    <string name="yqqs_dmg_label">伤害倍率</string>
+    <string name="yqqs_dmg_desc">本机武器子弹伤害倍率（1-100 倍）</string>
+    <string name="yqqs_inv_label">无敌</string>
+    <string name="yqqs_inv_desc">本机角色受伤保护</string>
+    <string name="yqqs_skill_label">无限技能</string>
+    <string name="yqqs_skill_desc">技能次数补满并重置冷却</string>
+    <string name="yqqs_mspeed_label">移速倍率</string>
+    <string name="yqqs_mspeed_desc">本机角色移动速度倍率（1-3 倍）</string>
+    <string name="yqqs_fspeed_label">射速倍率</string>
+    <string name="yqqs_fspeed_desc">武器攻速与动画速度倍率（1-10 倍）</string>
+</resources>

@@ -57,6 +57,15 @@ Codex 用 `.agents/skills/` 短入口；其他客户端或未命中时看 `skill
 - TapTap 先读 `skill/re-analyze/login/taptap-web-login.md` 现行口径，按 SDK 可达性二选一。强制网页登录仅走游戏 SPI，禁加包名白名单、改 `StarryApp`/`StarryInitProvider`；两份 R8 均须 `-keepnames com.starry.magic.games.**`（`check_framework_isolation.sh`）。
 - 症状 → `skill/diagnosis-index.md` → `skill/re-lessons/SKILL.md`；接手/日常/工具按需查 `PLAYBOOK.md`、`WORKFLOW.md`、`TOOLBOOK.md`（`10_docs/tools/01–07`）。
 
+### 3.4 保护类游戏 / 新菜单接入先判交集（2026-12-26 定）
+
+先做**保护画像**（Manifest Application、`lib/` 保护组件、`DT_NEEDED`、旧文档/旧成功包），并读 `skill/re-analyze/protection/` 对应现行路线；再读**模板源码实际分支**（如新菜单 `GuardBoot`：pin 可先从 XGYX cargo 读、顶层 `libstarryguard.so` 可缺省、可从 `menu.apk` 内取）列出「代码强制 / 样例选择 / 可替换实现」；取交集后才写代码。
+
+- **不得把其他游戏的私有工程样例当成新菜单的硬要求**；样例只作参考。
+- **ACE/TSS 游戏**：官方字节保真 + APK Signing Block 载荷 + 薄引导；不新增 ZIP 条目、不改 Manifest、不 patch 官方 dex。
+- 出现 `libtprt` / `tersafe` / ACE 反证：停止改代码和反复装机，先回路线层报告；每次装机实验先写清验证问题与预期。
+- 通用细节见 `skill/re-analyze/protection/ace-tss.md`「新菜单接入先判交集」；游戏级路线锁定写 `10_docs/{游戏}/路线锁定.md`。
+
 ## 4. 授权、安全边界与用户操作纪律
 
 - **范围即授权**：以用户指定的目标、文件、设备、账户、版本、测试范围为界；范围内本地阅读/检索/构建/离线测试/低成本可逆探索无需逐次请示。真机安装/运行/抓取仅在设备与测试范围已授权时开展；**文档/规范任务不自动授权真机操作**。

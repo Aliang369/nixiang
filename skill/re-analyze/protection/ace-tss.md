@@ -65,6 +65,19 @@ ACE 在 native 层校验 APK 完整性，不仅是签名，还包括文件哈希
 5. **仍然成立**：官方 dex 禁 patch（改 smali 重组 1.2s 闪退）；ACE 扫 `/proc/self/maps`，Dobby inline hook `evalString` 会被抓（雷霆）→ 轻量 JS 旗标可存活；设备残留（frida/ptrace/KSU）会污染其它腾讯游戏 → 会话结束 `cleanup_device_re_residue.sh`。
 6. **验法**：`adb logcat | grep -E 'tersafe|tprt|ACE'`；存活 >25s 只是初筛，要看到真实 Activity + 引擎加载才算过。
 
+
+### 新菜单接入先判交集（2026-12-26 定，跨游戏）
+
+接新菜单/受保护游戏，**不得先套别的游戏的私有工程样例**。按固定顺序做，每步留证据：
+
+1. **保护画像（只读）**：Manifest Application、`lib/` 保护组件（`libtprt`/`libtersafe2`/`libthemis` 等）、`DT_NEEDED`、保护串、旧文档/旧成功包；对照本目录对应保护类型的现行路线。
+2. **读模板源码能力清单**：不是看别人私有工程怎么摆。以新 mod-menu 的 `GuardBoot` 为例：pin **先读 XGYX cargo** 的 `starry_guard_pin.json`，读不到才回退 `assets/`；顶层 `lib/arm64-v8a/libstarryguard.so` **可缺省**，从 `menu.apk` 内取 guard.so；菜单/hook 哈希、host cert 是硬校验。区分「代码强制 / 样例选择 / 可替换实现」。
+3. **求交集再写代码**：ACE/TSS ⇒ 官方字节保真 + APK Signing Block 载荷 + 薄引导；不新增 ZIP 条目、不改 Manifest、不 patch 官方 dex。非 ACE ⇒ 才考虑标准新菜单 `classesN.dex` + Provider + 顶层 guard.so/pin。TapTap ⇒ 先判 dex 可达，再选改包法或运行时 SPI。约束冲突 ⇒ 停下来把选项报给用户，不硬打补丁。
+4. **最小验证/反证停手**：先断言 ZIP 清单/顺序/CRC/size、Manifest、官方 dex/so 字节；再构建、只装一次、看日志。崩在 `libtprt`/`tersafe`/ACE ⇒ 停止改代码和装机，回路线层，不在原假设里换参数反复试。
+5. **沉淀**：游戏级写 `10_docs/{游戏}/路线锁定.md`；跨游戏规律写回本技能。
+
+**实例（元气骑士 8.9.0，2026-12-26）**：ACE 保护。错误路线（新增 classes7.dex / 顶层 guard.so / assets pin / 改 Manifest / patch classes3.dex）→ `libtprt` `SIGSEGV 0xdead1007`；正确路线 = 仅 `classes.dex` 等长 raw-deflate 薄引导 + XGYX cargo（menu.apk、hook.so、meta.json、starry_guard_pin.json）+ 旧 8.8.1 同款 `KillerApplication193`（在 `GuardRuntime` 缓存 Starry hostCert 之后挂）→ 预检 `PASS_TO_HUMAN`。证据见 `10_docs/元气骑士/路线锁定.md`。
+
 ## 设备残留污染问题
 
 **ACE 会检测设备上的逆向工具残留，导致误判：**

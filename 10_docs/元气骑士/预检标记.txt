@@ -1,0 +1,6 @@
+pkg|com.ChillyRoom.DungeonShooter
+menu_load|payload: overlay init ok|guard available=true
+menu_shown|YqqsOverlay.*attached to
+hook_hit|\[Yqqs\].*(hook so loaded|lib ready|state res=|classes ok)
+hook_hit|signature killer mounted
+auth_ok|guard available=true core=

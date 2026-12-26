@@ -1,0 +1,217 @@
+{
+  "game": "元气骑士",
+  "version": "8.9.0 / vc80900 / com.ChillyRoom.DungeonShooter（TapTap 渠道）",
+  "notes": "8.9.0 TapTap 原版；ACE 兼容形态：官方字节保真 + classes.dex 等长薄引导 + XGYX 签名块（pin 在 cargo，guard.so 从 menu.apk 内取）；不新增 ZIP 条目、不改 Manifest、不 patch classes3.dex。 用户 L3 六功能实测通过（2026-12-26）。",
+  "params": {
+    "game_id": "yqqs",
+    "package": "com.ChillyRoom.DungeonShooter",
+    "serial": "emulator-5558",
+    "version_name": "8.9.0",
+    "version_code": 80900,
+    "base_apk": "02_apks/元气骑士/元气骑士_8.9.0_TapTap_原版_base.apk",
+    "base_md5": "876c1823067d6ce76842e3386fe4ca8a",
+    "base_sha256": "723aa311c20fff257a5a0cb0b41cf670d2e481e598d2354ae30b1513776aef4c",
+    "release_apk": "08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk",
+    "release_apk_size": 842421989,
+    "release_apk_md5": "0172747c91423f99cff0af0c2bb065d7",
+    "release_apk_sha256": "f5b85090247adcaa5fd285de473c9b52419d481e57e8d6e872863e592a44172e",
+    "channel": "TapTap",
+    "install_state": "delivered",
+    "core_build_id": "gcb_20261226140059_4c767596",
+    "watermark": "wm_20261226140059_95783a",
+    "template_hash": "86674f839db396edec669ee5d332e01ed50d8cc2506d1b7d938a69867f4f1f2e",
+    "hook_hash": "c931b6e8693146a329c19131bfacc00ad4a1992f6dea036fdc97ac67a4da8aaf",
+    "guard_hash": "0c8764df150e419c946969aa2a1388c0daafd7c6a72196cb4736cf6595f2d3cf",
+    "params_variant": 1282831766,
+    "layer_order": [
+      1,
+      6,
+      7,
+      3,
+      10,
+      4,
+      5,
+      11,
+      8,
+      0,
+      9,
+      2
+    ],
+    "guard_registered": true,
+    "user_manual_acceptance": "2026-12-26 用户反馈：功能都测试完没有问题",
+    "official_cert_md5": "ec8fa0daa69e8ffb4109b4fa6401f121",
+    "tap_gate": "TAP_MODE_CHECK=0 (ACE route: old 8.8.1 signature killer in classes.dex; classes3.dex untouched)"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "build_payload",
+      "name": "构建 Guard v2 host 载荷与 yqqs 私有 hook",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/yqqs/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libyqqs_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libstarryguard.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 22:01:32",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/menu.apk": {
+          "md5": "2e6ec6be0349bcc35703c4f68ff0b1dc"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libyqqs_hook.so": {
+          "md5": "0e1e3feeb8b729d779660f018277d491"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libstarryguard.so": {
+          "md5": "dc13202f6d9f5ab3059ade6d1c3a8526"
+        }
+      }
+    },
+    {
+      "id": "pack_payload",
+      "name": "Guard schema2 finalize + 登记 + cargo/pin",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yqqs/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 22:01:45",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/cargo.bin": {
+          "md5": "5e1ddda8e99f2a7709e4ebcd0d904f3c"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/starry_guard_pin.json": {
+          "md5": "82e841f0f14fb4d0a0b9d7dbe50db7a5"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/menu.apk": "2e6ec6be0349bcc35703c4f68ff0b1dc",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libyqqs_hook.so": "0e1e3feeb8b729d779660f018277d491",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libstarryguard.so": "dc13202f6d9f5ab3059ade6d1c3a8526"
+      }
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "构建 yqqs bootstrap（classes7.dex）+ 共享 GuardBoot",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/yqqs/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 21:37:01",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex": {
+          "md5": "81b00067fd5f4e357759dd41175d38a4"
+        }
+      }
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装 + 签名 + XGYX + Guard verify",
+      "requires": [
+        "pack_payload",
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/yqqs/scripts/assemble_yqqs.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 22:02:28",
+      "artifacts": {
+        "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": {
+          "md5": "0172747c91423f99cff0af0c2bb065d7"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/cargo.bin": "5e1ddda8e99f2a7709e4ebcd0d904f3c",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/starry_guard_pin.json": "82e841f0f14fb4d0a0b9d7dbe50db7a5",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex": "81b00067fd5f4e357759dd41175d38a4"
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "装机前静态门禁（release / 清洁 / 隔离 / pre_install / Guard）",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/元气骑士/yqqs_static_gates.sh",
+      "status": "done",
+      "done_at": "2026-12-26 22:03:37",
+      "artifacts": {},
+      "inputs": {
+        "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": "0172747c91423f99cff0af0c2bb065d7"
+      }
+    },
+    {
+      "id": "install",
+      "name": "卸载原版清数据并安装星光包（已授权）",
+      "requires": [
+        "assemble",
+        "static_gates"
+      ],
+      "command": "bash 04_scripts/元气骑士/yqqs_install.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/元气骑士/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-26 22:04:26",
+      "artifacts": {
+        "E:/nixiang/04_scripts/元气骑士/.install_ok": {
+          "md5": "f7d6dfe1dd3a9d151031cb912cadf2ce"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": "0172747c91423f99cff0af0c2bb065d7"
+      }
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "装机后运行时预检（启动/菜单加载/无崩溃）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 元气骑士 --serial emulator-5558 --idle-min 3",
+      "status": "done",
+      "done_at": "2026-12-26 22:08:10",
+      "artifacts": {},
+      "inputs": {
+        "E:/nixiang/04_scripts/元气骑士/.install_ok": "f7d6dfe1dd3a9d151031cb912cadf2ce"
+      }
+    }
+  ],
+  "env": {
+    "NIXIANG": "E:/nixiang",
+    "SERIAL": "emulator-5558"
+  }
+}
