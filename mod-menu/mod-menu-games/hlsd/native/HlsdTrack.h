@@ -1009,6 +1009,110 @@ static uint64_t Hook_df60(uint64_t a1, uint64_t a2, uint64_t a3) {
     return g_orig_df60(a1,a2,a3);
 }
 
+
+// ---- site 0x177e480 ← sub_40002AF7CD40 ----
+struct B24 { uint64_t a, b, c; };
+typedef uint64_t (*OrigCd40)(uint64_t, uint32_t, void*, void*, void*, void*, void*, uint64_t, float, float, float, f4, f4, f4, f4);
+static OrigCd40 g_orig_cd40 = nullptr;
+static uint64_t Hook_cd40(uint64_t a1, uint32_t a2, int32_t* a3, int32_t* a4, void* a5, void* a6, void* a7, uint64_t a8,
+                          float a9, float a10, float a11, f4 a12, f4 a13, f4 a14, f4 a15) {
+    (void)a15;
+    int v28 = 0; bool v33 = false;
+    if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v28 = 5;
+    else {
+        v28 = GetValue(1);
+        if (!IsEnabled(1) || ctv<int>(4) != 1) v28 = 0;
+        else if ((unsigned)(v28 - 1) >= 4) {
+            if (v28 != 5) v28 = 0;
+            else {
+                v28 = ctv<int>(C_PART_CACHE);
+                if ((unsigned)(v28 - 1) >= 5) {
+                    v28 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v28; ctv<uint64_t>(C_PART_TIME) = NowNs();
+                }
+            }
+        }
+    }
+    if (GetValue(4) >= 1 && IsEnabled(4)) v33 = (ctv<int>(16) == 1);
+    bool v38 = (v28 > 0 || v33) ? IsLocal81260(a1) : false;
+
+    float o12 = a12[0], o13 = a13[0], o14 = a14[0];
+    if (g_normValid) { a14[0] = g_normDir.x; a12[0] = g_normDir.y; a13[0] = g_normDir.z; }
+    else {
+        float n = sqrtf(a14[0]*a14[0] + a12[0]*a12[0] + a13[0]*a13[0]);
+        if (n >= 0.00001f) {
+            float inv = 1.0f / n;
+            float n12 = o13 * inv, n13 = o14 * inv, n14 = o12 * inv;
+            a12[0] = n12; a13[0] = n13; a14[0] = n14;
+        } else { a12[0] = 0.0f; a13[0] = 1.0f; a14[0] = 0.0f; }
+    }
+    uint64_t v48 = NowNs();
+    bool v49 = false;
+    if (v33 && v38) {
+        if (ctv<int>(C_AIM_STATE) && a3[3] >= 1 && a4[3] >= 1 && *(uint64_t*)a4 != 0) {
+            uint64_t t = ctv<uint64_t>(C_AIM_TIME);
+            if (v48 >= t && v48 - t < 0xBEBC200ULL) {
+                a9 = ctv<float>(C_AIM_X); a10 = ctv<float>(C_AIM_Y); a11 = ctv<float>(C_AIM_Z);
+                v49 = true;
+            }
+        }
+    }
+    float v108 = a9, v107 = a11;
+    uint64_t v63 = 0; bool v64 = false; float v65 = 0, v66 = 0;
+    bool usedNew = false; float nx = 0, ny = 0, nz = 0;
+    if (!((v28 < 1) && !v49) && a3[3] >= 1) {
+        bool have = false; float tx = 0, ty = 0, tz = 0;
+        if (ctv<int>(C_AC_VALID)) {
+            uint64_t t = ctv<uint64_t>(C_AC_TIME);
+            if (v48 >= t && v48 - t < 0xBEBC200ULL) { tx = ctv<float>(C_AC_X); ty = ctv<float>(C_AC_Y); tz = ctv<float>(C_AC_Z); have = true; }
+        }
+        if (!have && ctv<int>(C_CD_VALID)) {
+            uint64_t t = ctv<uint64_t>(C_CD_TIME);
+            if (v48 >= t && v48 - t < 0xBEBC200ULL) { tx = ctv<float>(C_CD_X); ty = ctv<float>(C_CD_Y); tz = ctv<float>(C_CD_Z); have = true; }
+        }
+        if (have) {
+            float v74 = tx - a9, v75 = ty - a10, v76 = tz - a11;
+            float v77 = v74*v74 + v75*v75 + v76*v76;
+            if (v77 > 0.0001f) {
+                float v79 = 1.0f / sqrtf(v77);
+                nx = v74 * v79; ny = v75 * v79; nz = v76 * v79; usedNew = true;
+                int v80 = ctv<int>(7740); int offYaw = ctv<int>(7724); int offPitch = ctv<int>(7728); int offExtra = ctv<int>(7732);
+                if (v80 >= 1 && offYaw >= 1 && offPitch >= 1) {
+                    uint64_t v84 = 0;
+                    if (rdv(a1 + (uint64_t)v80, v84) && is_ptr(v84)) {
+                        uint32_t oldYaw = 0, oldPitch = 0;
+                        bool ok1 = rdv(v84 + (uint64_t)offYaw, oldYaw);
+                        bool ok2 = rdv(v84 + (uint64_t)offPitch, oldPitch);
+                        if (ok1 && ok2) {
+                            float yaw = atan2f(nx, nz) * 57.296f;
+                            float pitch = asinf(fmaxf(fminf(ny, 0.999f), -0.999f)) * -57.296f;
+                            v63 = v84; v64 = true; v65 = (float&)oldYaw; v66 = (float&)oldPitch;
+                            *(float*)(v84 + (uint64_t)offYaw) = yaw;
+                            *(float*)(v84 + (uint64_t)offPitch) = pitch;
+                            if (offExtra >= 1) *(float*)(v84 + (uint64_t)offExtra) = yaw + 1.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    float ox, oy, oz;
+    if (usedNew) { ox = nx; oy = ny; oz = nz; }
+    else if (v38 && g_normValid) { ox = a14[0]; oy = a12[0]; oz = a13[0]; }
+    else { ox = o12; oy = o13; oz = o14; }
+
+    B24 b3, b4, b5, b6, b7;
+    memcpy(&b3, a3, 24); memcpy(&b4, a4, 24); memcpy(&b5, a5, 24); memcpy(&b6, a6, 24); memcpy(&b7, a7, 24);
+    f4 q3 = {ox, 0, 0, 0}, q4 = {oy, 0, 0, 0}, q5 = {oz, 0, 0, 0}, q6 = {a10, 0, 0, 0};
+    uint64_t result = g_orig_cd40(a1, a2, &b3, &b4, &b5, &b6, &b7, a8, v108, a10, v107, q3, q4, q5, q6);
+    if (v63 && v64) {
+        int offYaw = ctv<int>(7724); int offPitch = ctv<int>(7728);
+        *(float*)(v63 + (uint64_t)offYaw) = v65;
+        *(float*)(v63 + (uint64_t)offPitch) = v66;
+    }
+    if (v38) ctv<int>(C_AIM_STATE) = 0;
+    return result;
+}
+
 static void install_core(uintptr_t base) {
     g_base = base;
     init_ctx_constants();
@@ -1026,7 +1130,8 @@ static void install_core(uintptr_t base) {
     int r11 = DobbyHook((void*)(base + SITE_86DA0A), (void*)Hlsd86Entry, nullptr);
     int r12 = DobbyHook((void*)(base + SITE_86DA0B), (void*)Hlsd86Entry, nullptr);
     int r13 = DobbyHook((void*)(base + SITE_DF60), (void*)Hook_df60, (void**)&g_orig_df60);
-    __android_log_print(ANDROID_LOG_INFO, "Hlsd", "[Hlsd] tracking install rc=%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,r13);
+    int r14 = DobbyHook((void*)(base + SITE_CD40), (void*)Hook_cd40, (void**)&g_orig_cd40);
+    __android_log_print(ANDROID_LOG_INFO, "Hlsd", "[Hlsd] tracking install rc=%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,r13,r14);
 }
 static void sync(int part, int esp) {
     if (part < 0) part = 0; if (part > 5) part = 5;
