@@ -16,7 +16,7 @@ static const char* kPatchJsFmt = R"JS(
 (function(){
 if(window.__STARRY_L)return;window.__STARRY_L=1;
 function on(i){try{var M=window.MOD;return !!(M&&M['feature'+i])}catch(e){return false}}
-function mul(){try{var v=(window.MOD&&window.MOD.dmg)|0;return v>100?100:(v<1?1:v)}catch(e){return 1}}
+function mul(){try{var v=(window.MOD&&window.MOD.dmg)|0;return v>1000?1000:(v<1?1:v)}catch(e){return 1}}
 function spd(){try{var v=(window.MOD&&window.MOD.spd)|0;return v>5?5:(v<1?1:v)}catch(e){return 1}}
 function mods(){try{var S=(typeof System!=='undefined'&&System)?System:window.System;return (S&&S.entries)?S.entries():null}catch(e){return null}}
 function find(n){var it=mods();if(!it)return null;try{if(typeof it.forEach==='function'){var h=null;it.forEach(function(v,k){if(k===n)h=v});return h}var r=it[Symbol.iterator](),x;while(!(x=r.next()).done){if(x.value[0]===n)return x.value[1]}}catch(e){}return null}
@@ -55,7 +55,7 @@ window.__STARRY_TICK=tick;setInterval(tick,1500);tick();
 extern "C" JNIEXPORT void JNICALL
 Java_com_starry_magic_lfdl_LfdlHooks_nativeSync(JNIEnv* env, jclass cls, jint dmg, jint inv, jint speed, jint noad) {
     (void) env; (void) cls;
-    int d = dmg < 1 ? 1 : (dmg > 100 ? 100 : dmg);
+    int d = dmg < 1 ? 1 : (dmg > 1000 ? 1000 : dmg);
     int sp = speed < 1 ? 1 : (speed >5 ? 5 : speed);
     g_dmg.store(d);
     g_inv.store(inv != 0 ? 1 : 0);

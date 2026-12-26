@@ -1,30 +1,30 @@
 {
   "game": "流放地牢",
-  "version": "1.0 / vc3 / com.lfdl.tap（TapTap 渠道；官方热更 JS 3,197,371 B）",
-  "notes": "2026-12-19 新 mod-menu 私有工程 lfdl / XGYX / Guard v2。底包从雷电 emulator-5554 当前安装 TapTap 原版只读拉取并保留在 02_apks；官方热更 JS sha256 1273ceef…（applyResolution 压缩形参名变化，模块/方法名未变）。用户已授权异签名卸载重装且不备份；最终包已装机，post_install_precheck PASS_TO_HUMAN；用户人工实测通过、功能无问题，已交付。",
+  "version": "1.0 / vc3 / com.lfdl.tap（TapTap 渠道；官方热更 JS 3,249,370 B）",
+  "notes": "2026-12-26 新 mod-menu 私有工程 lfdl / XGYX / Guard v2：伤害倍率上限 100→1000，其余三项功能与 TapTap 登录保持。底包从雷电模拟器-2 emulator-5558 当前安装 TapTap 原版只读拉取并保留在 02_apks；官方热更 JS sha256 7c4becd1…，包内 JS 均 VERIFY_OK。连续正式构建 A/B 验证 Guard 构建级随机，最终 B 已自动登记 active。用户本轮授权卸载原版且不备份；最终包已装机，post_install_precheck PASS_TO_HUMAN；待用户本轮人工实测，当前不写已交付。",
   "params": {
     "game_id": "lfdl",
     "package": "com.lfdl.tap",
-    "serial": "emulator-5554",
+    "serial": "emulator-5558",
     "version": "1.0",
     "version_code": 3,
     "base_apk": "02_apks/流放地牢/流放地牢_1.0_tap.apk",
     "base_apk_sha256": "6c533de915e095f75427d33ae3dc844ef53d9637c53b1b60ca65cf79d9d77173",
     "base_apk_md5": "d883f6080c6bf660e744476b7092c70b",
-    "hot_index_sha256": "1273ceef3adc71e27a17381dc73e5c0efdcb59d364a2a36dc3a4f7e00f4d5bbf",
-    "hot_index_size": 3197371,
+    "hot_index_sha256": "7c4becd1d25880702026a671a377f3eb77ef3e7f68ec61a809c0ec9cdbb65ea2",
+    "hot_index_size": 3249370,
     "payload_block_id": "XGYX",
     "release_apk": "08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk",
-    "release_apk_size": 194672119,
-    "release_apk_md5": "fbe0a008ed5a228a06211c7826efb7ba",
-    "release_apk_sha256": "a39c3ce83c833881ce076e7ad07ca863d410bf146a47ecae195870c1dfdcbb56",
-    "hot_index_md5": "6e1d6d4ff6366d4f7cff7da3aa1160fd",
-    "core_build_id": "gcb_20261219142334_0306db9f",
-    "watermark": "wm_20261219142334_7b59a8",
-    "params_variant": 50781087,
-    "template_hash": "8b20991b6efda8fda0969c34ff8957456b3ae65e8c8e571f16dfe42a0723c19b",
-    "hook_hash": "82960fc5f3b6f05d7c9773c349fc17406991f34d6b6959ded6f7dd4a20e696cd",
-    "guard_hash": "f8053bd0ba6ca3ca20359a980e1280952cf31c64610a01000677895a80ad038a"
+    "release_apk_size": 194676199,
+    "release_apk_md5": "ca4f4520b0183ec9bbc0505bd63b299a",
+    "release_apk_sha256": "6ff1911dc9c421d8af4d3d87adc658ef9f44786d7f4502c02728003cdb1c843b",
+    "hot_index_md5": "c991b3f97b057e2077663f3b9f03e318",
+    "core_build_id": "gcb_20261226113559_da565acd",
+    "watermark": "wm_20261226113559_539104",
+    "params_variant": 3663092429,
+    "template_hash": "be7fa997e440e583e0a7a205856da7b5ec39d0f4c6cf917e715623b9b358c6c2",
+    "hook_hash": "20f8156fb9e730e0bc54fa2af6b43e7be110561685a43339c50816a43433f607",
+    "guard_hash": "4dc470070b9a92762d8b053d34444d3a2efdd76ced197f8f42a51364fc6ff213"
   },
   "workdir": "E:/nixiang",
   "stages": [
@@ -56,8 +56,13 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 21:56:07",
-      "note": "只读拉取当前安装原版；192,882,197 B，md5 d883f608…，sha256 6c533de9…；按用户当轮要求保留在 02_apks。"
+      "done_at": "2026-12-26 19:32:19",
+      "note": "只读拉取当前安装原版；192,882,197 B，md5 d883f608…，sha256 6c533de9…；按用户当轮要求保留在 02_apks。",
+      "artifacts": {
+        "E:/nixiang/02_apks/流放地牢/流放地牢_1.0_tap.apk": {
+          "md5": "d883f6080c6bf660e744476b7092c70b"
+        }
+      }
     },
     {
       "id": "inspect_runtime",
@@ -68,10 +73,10 @@
       "command": "bash 04_scripts/流放地牢/inspect_runtime_lfdl.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-19 21:56:37",
+      "done_at": "2026-12-26 19:32:28",
       "artifacts": {},
       "inputs": {
-        "E:/nixiang/04_scripts/流放地牢/.base_apk_path": "63551b3daf99add72d2d78b986bc53b0"
+        "E:/nixiang/02_apks/流放地牢/流放地牢_1.0_tap.apk": "d883f6080c6bf660e744476b7092c70b"
       }
     },
     {
@@ -88,9 +93,8 @@
         }
       ],
       "status": "pending",
-      "done_at": "2026-12-19 21:57:55",
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-26": [
           "E:/nixiang/13_scratch/lfdl_hotupdate/assets/main/index.js"
         ]
       },
@@ -110,9 +114,8 @@
         }
       ],
       "status": "pending",
-      "done_at": "2026-12-19 22:00:27",
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-26": [
           "E:/nixiang/13_scratch/lfdl_analysis/lib_arm64-v8a_libcocos.so"
         ]
       },
@@ -130,9 +133,8 @@
         }
       ],
       "status": "pending",
-      "done_at": "2026-12-19 22:18:56",
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-26": [
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex"
         ]
       },
@@ -166,9 +168,8 @@
         }
       ],
       "status": "pending",
-      "done_at": "2026-12-19 22:23:53",
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-26": [
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/menu.apk",
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/libstarryguard.so",
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/liblfdl_hook.so",
@@ -200,9 +201,8 @@
         }
       ],
       "status": "pending",
-      "done_at": "2026-12-19 22:23:54",
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-26": [
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin",
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json",
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json"
@@ -225,19 +225,19 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 22:24:23",
+      "note": "最终 XGYX 正式包已生成并完成 Guard release verify。",
+      "done_at": "2026-12-26 19:37:28",
       "artifacts": {
         "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": {
-          "md5": "fbe0a008ed5a228a06211c7826efb7ba"
+          "md5": "ca4f4520b0183ec9bbc0505bd63b299a"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex": "00dde743595401f63ad00b8d92f513bc",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin": "8210e356025fb24d758214a04a45fabb",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json": "cbd112dc6edd0ba78e520402f2413eda",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json": "676ea7547d2ba00df3fe9b38100bf9ff"
-      },
-      "note": "最终 XGYX 正式包已生成并完成 Guard release verify。"
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex": "b06d63b0c378e3b7afdc9618a5fc3098",
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin": "43ea651082c128c363057da2978ea2a2",
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json": "419bca16cb64587f1e88ab4f96c2a809",
+        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json": "5b0b59ad9ede23b22889ef613949023f"
+      }
     },
     {
       "id": "gate",
@@ -253,16 +253,16 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 22:24:29",
+      "note": "check_release_code_clean、check_release_apk、guard verify --release、apksigner min-sdk21 v1/v2/v3 全部通过。",
+      "done_at": "2026-12-26 19:37:35",
       "artifacts": {
         "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": {
-          "md5": "fbe0a008ed5a228a06211c7826efb7ba"
+          "md5": "ca4f4520b0183ec9bbc0505bd63b299a"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": "fbe0a008ed5a228a06211c7826efb7ba"
-      },
-      "note": "check_release_code_clean、check_release_apk、guard verify --release、apksigner min-sdk21 v1/v2/v3 全部通过。"
+        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": "ca4f4520b0183ec9bbc0505bd63b299a"
+      }
     },
     {
       "id": "install",
@@ -278,16 +278,16 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 22:24:34",
+      "note": "最终包已安装到 emulator-5558（2026-12-26 用户明确授权异签名卸载、清除其应用数据、不备份）；设备 md5 与本地一致；post_install_precheck PASS_TO_HUMAN；待用户本轮人工实测。",
+      "done_at": "2026-12-26 19:41:09",
       "artifacts": {
         "E:/nixiang/04_scripts/流放地牢/.install_ok": {
-          "md5": "0b9d841f69db2d94abb8faa7f560fbc1"
+          "md5": "0d7e141ac4afdef463e7ff701a26e10a"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": "fbe0a008ed5a228a06211c7826efb7ba"
-      },
-      "note": "最终包已安装到 emulator-5554；post_install_precheck PASS_TO_HUMAN；2026-12-19 用户人工实测通过、功能无问题。"
+        "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": "ca4f4520b0183ec9bbc0505bd63b299a"
+      }
     },
     {
       "id": "archive",
@@ -302,9 +302,8 @@
           "path": "E:/nixiang/10_docs/流放地牢/流放地牢_1.0_XGYX_星光版.md"
         }
       ],
-      "status": "done",
-      "note": "2026-12-19 已归档并推送；用户人工实测通过。",
-      "done_at": "2026-12-19 23:00:00"
+      "status": "pending",
+      "note": "机器验证与装机已完成；待用户本轮人工实测后再更新为已交付并归档。"
     }
   ]
 }

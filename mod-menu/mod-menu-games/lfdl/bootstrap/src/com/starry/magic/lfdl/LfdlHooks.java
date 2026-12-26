@@ -24,7 +24,7 @@ public final class LfdlHooks {
     private LfdlHooks() { }
 
     public static void applyState(int dmg, int inv, int speed, int noad) {
-        int d = dmg < 1 ? 1 : (dmg > 100 ? 100 : dmg);
+        int d = dmg < 1 ? 1 : (dmg > 1000 ? 1000 : dmg);
         int sp = speed < 1 ? 1 : (speed > 5 ? 5 : speed);
         RET.set(0, inv != 0 ? 1 : 0);
         RET.set(1, d > 1 ? 1 : 0);

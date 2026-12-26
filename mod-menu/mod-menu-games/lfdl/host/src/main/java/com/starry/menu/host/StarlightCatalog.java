@@ -47,7 +47,7 @@ public final class StarlightCatalog {
                                 .actionId("gameplay.combat.damageMultiplier")
                                 .label(c.getString(R.string.lfdl_damage_label))
                                 .description(c.getString(R.string.lfdl_damage_desc))
-                                .range(1d, 100d, 1d)
+                                .range(1d, 1000d, 1d)
                                 .unit("x")
                                 .decimals(0)
                                 .defaultValue(1d)

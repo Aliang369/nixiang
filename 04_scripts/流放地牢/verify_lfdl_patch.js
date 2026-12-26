@@ -290,6 +290,47 @@ assert.strictEqual(multiplied.healthDamage, 30);
 assert.strictEqual(multiplied.appliedDamage, 30);
 assert.strictEqual(multiplied.defenderHealthAfter, enemyHealthBeforeMultiplier - 30);
 
+// 上限从 100 放宽到 1000：101 和 1000 必须真实进入倍率计算，超过 1000 仍回落。
+function applyPlayerHit(multiplier, overrides = {}) {
+  windowObject.MOD.dmg = multiplier;
+  enemyHealth.currentHealth = enemyHealth.maxHealth;
+  const hit = resolution(overrides);
+  new DamageApplicationSystem().applyResolution(
+    battleWorld,
+    { sourceEntityId: 1, targetEntityId: 2 },
+    playerHealth,
+    enemyHealth,
+    hit,
+  );
+  return hit;
+}
+
+const atOldMax = applyPlayerHit(100);
+assert.strictEqual(atOldMax.finalDamage, 1000);
+assert.strictEqual(atOldMax.healthDamage, 80);
+
+const justAboveOldMax = applyPlayerHit(101);
+assert.strictEqual(justAboveOldMax.finalDamage, 1010);
+assert.strictEqual(justAboveOldMax.healthDamage, 80);
+assert.strictEqual(justAboveOldMax.appliedDamage, 80);
+assert.strictEqual(justAboveOldMax.overkillDamage, 930);
+assert.strictEqual(justAboveOldMax.defenderHealthAfter, 0);
+
+const atNewMax = applyPlayerHit(1000);
+assert.strictEqual(atNewMax.finalDamage, 10000);
+assert.strictEqual(atNewMax.healthDamage, 80);
+assert.strictEqual(atNewMax.appliedDamage, 80);
+assert.strictEqual(atNewMax.overkillDamage, 9920);
+assert.strictEqual(atNewMax.defenderHealthAfter, 0);
+
+const aboveNewMax = applyPlayerHit(1001);
+assert.strictEqual(aboveNewMax.finalDamage, 10000);
+assert.strictEqual(aboveNewMax.overkillDamage, 9920);
+
+const belowMin = applyPlayerHit(0);
+assert.strictEqual(belowMin.finalDamage, 10);
+assert.strictEqual(belowMin.healthDamage, 10);
+
 windowObject.MOD.spd = 3;
 const speed = new FixedStepClock().advance(0.05, () => {});
 assert(Math.abs(speed.clamped - 0.15) < 1e-9);

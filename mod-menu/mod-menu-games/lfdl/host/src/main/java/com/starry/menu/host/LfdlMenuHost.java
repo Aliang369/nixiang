@@ -91,7 +91,7 @@ public final class LfdlMenuHost implements MenuHost {
         boolean inv = isEffectivelyAvailable("combat.invincible")
                 && boolValue(state, "combat.invincible", false);
         int dmg = isEffectivelyAvailable("combat.damageMultiplier")
-                ? intValue(state, "combat.damageMultiplier", 1, 1, 100) : 1;
+                ? intValue(state, "combat.damageMultiplier", 1, 1, 1000) : 1;
         int speed = isEffectivelyAvailable("combat.battleSpeed")
                 ? intValue(state, "combat.battleSpeed", 1, 1, 5) : 1;
         boolean noad = isEffectivelyAvailable("ads.noAds")
