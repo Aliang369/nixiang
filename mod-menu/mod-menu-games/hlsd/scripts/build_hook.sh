@@ -12,6 +12,7 @@ STAGE="$NIXIANG/13_scratch/hlsd_ndk"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/src/Dobby/arm64-v8a" "$STAGE/obj" "$STAGE/libs"
 cp "$HLSD/native/HlsdMod.cpp" "$HLSD/native/Android.mk" "$HLSD/native/Application.mk" "$STAGE/src/"
+cp "$HLSD/native/HlsdTrack.h" "$STAGE/src/"
 cp "$NIXIANG/mod菜单/starry-mod-menu/app/src/main/jni/Dobby/dobby.h" "$STAGE/src/Dobby/"
 cp "$NIXIANG/mod菜单/starry-mod-menu/app/src/main/jni/Dobby/arm64-v8a/libdobby.a" "$STAGE/src/Dobby/arm64-v8a/"
 w() { cygpath -m "$1"; }

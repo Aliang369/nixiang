@@ -13,6 +13,7 @@
 #include <sys/uio.h>
 #include <sys/syscall.h>
 #include "dobby.h"
+#include "HlsdTrack.h"
 
 #define LOG_TAG "Hlsd"
 #define TPL_LOG "[Hlsd]"
@@ -211,11 +212,12 @@ static void install_slot3() {
 
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
     (void)vm; (void)reserved;
-    LOGI(TPL_LOG " hook so loaded (slot3 port)");
+    LOGI(TPL_LOG " hook so loaded (slot3+tracking core port)");
     uintptr_t base = 0;
     if (find_lib_base("libil2cpp.so", &base)) {
         g_base = base;
         install_slot3();
+        hlsd_track::install_core(base);
     } else {
         LOGW(TPL_LOG " libil2cpp base not found");
     }
@@ -228,5 +230,6 @@ Java_com_starry_magic_hlsd_HlsdHooks_nativeSync(JNIEnv* env, jclass cls, jint pa
     int p = (int)part; if (p < 0) p = 0; if (p > 5) p = 5;
     g_part.store(p);
     g_esp.store(esp != 0 ? 1 : 0);
+    hlsd_track::sync(p, esp != 0 ? 1 : 0);
     LOGI(TPL_LOG " state part=%d esp=%d", p, esp != 0 ? 1 : 0);
 }
