@@ -79,6 +79,7 @@ static constexpr uintptr_t R_16D68C4 = 0x16d68c4;
 static constexpr uintptr_t R_1812A20 = 0x1812a20;
 static constexpr uintptr_t R_17E9C90 = 0x17e9c90;
 static constexpr uintptr_t R_182527C = 0x182527c;
+static constexpr uintptr_t R_1822A3C = 0x1822a3c;
 static constexpr uintptr_t R_17E836C = 0x17e836c;
 static constexpr uintptr_t R_17E8848 = 0x17e8848;
 static constexpr uintptr_t R_17E8FB0 = 0x17e8fb0;
@@ -826,6 +827,188 @@ GATE:
     return g_orig_c2e0(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10 & 1,a11,a12,a13);
 }
 
+
+// ---- 86DA0 family (sites 0x17eb5a4 / 0x17ecc28): full register capture ----
+// 该 handler 用 x0 作为原函数指针，参数含 x1..x5、q0..q5、栈上 quat(16B)+float；
+// 用 C 形参无法表达 x0=fn 与栈上 16B，这里用 naked 入口保存全部参数寄存器。
+struct alignas(16) RegFrame86 {
+    uint64_t x[9];      // 0..71
+    uint64_t pad;       // 72
+    f4 q[8];            // 80..207
+    uint64_t sp;        // 208
+    uint64_t pad2;      // 216
+};
+extern "C" __attribute__((naked)) void Hlsd86Entry() {
+    __asm__ __volatile__(
+        "sub sp, sp, #0x100\n"
+        "stp x0, x1, [sp, #0]\n"
+        "stp x2, x3, [sp, #16]\n"
+        "stp x4, x5, [sp, #32]\n"
+        "stp x6, x7, [sp, #48]\n"
+        "str x8, [sp, #64]\n"
+        "stp q0, q1, [sp, #80]\n"
+        "stp q2, q3, [sp, #112]\n"
+        "stp q4, q5, [sp, #144]\n"
+        "stp q6, q7, [sp, #176]\n"
+        "add x9, sp, #0x100\n"
+        "str x9, [sp, #208]\n"
+        "mov x0, sp\n"
+        "bl Hlsd86Dispatch\n"
+        "add sp, sp, #0x100\n"
+        "ret\n"
+    );
+}
+extern "C" __attribute__((naked)) uint64_t HlsdCallFrame86(uint64_t fn, RegFrame86* f) {
+    __asm__ __volatile__(
+        "sub sp, sp, #32\n"
+        "stp x19, x20, [sp, #0]\n"
+        "str x30, [sp, #16]\n"
+        "mov x19, x1\n"
+        "mov x20, sp\n"
+        "mov x16, x0\n"
+        "ldr x0, [x19, #8]\n"
+        "ldr x1, [x19, #16]\n"
+        "ldr w2, [x19, #24]\n"
+        "ldr w3, [x19, #32]\n"
+        "ldr x4, [x19, #40]\n"
+        "ldr x8, [x19, #64]\n"
+        "ldp q0, q1, [x19, #80]\n"
+        "ldp q2, q3, [x19, #112]\n"
+        "ldp q4, q5, [x19, #144]\n"
+        "ldr x9, [x19, #208]\n"
+        "sub sp, sp, #0x40\n"
+        "ldp x10, x11, [x9]\n"
+        "stp x10, x11, [sp]\n"
+        "ldp x10, x11, [x9, #16]\n"
+        "stp x10, x11, [sp, #16]\n"
+        "ldp x10, x11, [x9, #32]\n"
+        "stp x10, x11, [sp, #32]\n"
+        "ldp x10, x11, [x9, #48]\n"
+        "stp x10, x11, [sp, #48]\n"
+        "blr x16\n"
+        "mov sp, x20\n"
+        "ldr x30, [sp, #16]\n"
+        "ldp x19, x20, [sp], #32\n"
+        "ret\n"
+    );
+}
+extern "C" uint64_t Hlsd86Dispatch(RegFrame86* f) {
+    uint64_t fn = f->x[0];
+    float ax = f->q[0][0], ay = f->q[1][0], az = f->q[2][0];
+    float bx = f->q[3][0], by = f->q[4][0], bz = f->q[5][0];
+    float* st = reinterpret_cast<float*>(static_cast<uintptr_t>(f->sp));
+    int part = 0;
+    if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) part = 5;
+    else {
+        part = GetValue(1);
+        if (!IsEnabled(1) || ctv<int>(4) != 1) part = 0;
+        else if ((unsigned)(part - 1) >= 4) {
+            if (part != 5) part = 0;
+            else {
+                part = ctv<int>(C_PART_CACHE);
+                if ((unsigned)(part - 1) >= 5) {
+                    part = RandomPart81600(); ctv<int>(C_PART_CACHE) = part; ctv<uint64_t>(C_PART_TIME) = NowNs();
+                }
+            }
+        }
+    }
+    bool v27 = (GetValue(4) >= 1 && IsEnabled(4)) ? (ctv<int>(16) == 1) : false;
+    if ((part >= 1 || v27) && g_depth == 0) {
+        Vec3 base{};
+        if (Sub81B50(nullptr, nullptr, &base)) {
+            float dx = ax - base.x, dy = ay - base.y, dz = az - base.z;
+            if (dx*dx + dy*dy + dz*dz <= 16.0f) {
+                if (part >= 1 && g_depth2 == 0) {
+                    float q[4] = {st[0], st[1], st[2], st[3]};
+                    Aim86A20(q, nullptr, bx, by, bz);
+                    st[0] = q[0]; st[1] = q[1]; st[2] = q[2]; st[3] = q[3];
+                }
+                ++g_depth2;
+                uint64_t r = HlsdCallFrame86(fn, f);
+                --g_depth2;
+                return r;
+            }
+        }
+    }
+    return HlsdCallFrame86(fn, f);
+}
+
+
+// ---- site 0x1956638 ← sub_40002AF7DF60 ----
+static uint64_t (*g_orig_df60)(uint64_t,uint64_t,uint64_t) = nullptr;
+static uint64_t Hook_df60(uint64_t a1, uint64_t a2, uint64_t a3) {
+    int part = 0; bool active = false;
+    if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) { part = 5; active = true; }
+    else {
+        part = GetValue(1);
+        if (IsEnabled(1) && ctv<int>(4) == 1) {
+            if ((unsigned)(part - 1) < 4) active = true;
+            else if (part == 5) {
+                part = ctv<int>(C_PART_CACHE);
+                if ((unsigned)(part - 1) >= 5) {
+                    part = RandomPart81600(); ctv<int>(C_PART_CACHE) = part; ctv<uint64_t>(C_PART_TIME) = NowNs();
+                }
+                active = part >= 1;
+            }
+        }
+    }
+    if (!active) return g_orig_df60(a1,a2,a3);
+    if (!is_ptr(a2)) return g_orig_df60(a1,a2,a3);
+    uint64_t v61 = 0; int32_t v60 = 0;
+    if (!Sub81B50(&v61, &v60, nullptr)) return g_orig_df60(a1,a2,a3);
+    uint16_t v22 = 0;
+    if (v61) {
+        uint64_t v18 = 16ULL + v61;
+        uint64_t v63 = 0;
+        if (rdv(v18, v63) && v63) {
+            uint16_t t = 0;
+            if (rdv(v63 + 72ULL, t)) v22 = t;
+        }
+    }
+    if ((Call2(R_1812A20, a2, 0) & 1) != 0) {
+        uint64_t v25 = Call2(R_17E8848, a2, 0);
+        if (is_ptr(v25)) {
+            int32_t v63 = 0; uint16_t v62 = 0;
+            bool ok1 = rdv(v25 + 0x18, v63);
+            bool ok2 = rdv(v25 + 0x1c, v62);
+            if (ok1 && ok2 && v22 && v63 == v60 && v62 == v22) {
+                if ((Call2(R_17E836C, a2, 0) & 1) != 0 && (Call2(R_1822A3C, a2, 0) & 1) != 0) {
+                    uint64_t v32 = Call2(R_17E8FB0, a2, 0);
+                    uint64_t v33 = Call2(R_17E8D18, a2, 0);
+                    if (is_ptr(v32) && is_ptr(v33)) {
+                        float* v34 = (float*)(v33 + 0x18);
+                        float v35 = v34[0], v36 = v34[1], v37 = v34[2];
+                        float v38 = sqrtf(v35*v35 + v36*v36 + v37*v37);
+                        if (v38 > 0.1f) {
+                            float* v40 = (float*)(v32 + 0x18);
+                            float v6 = v40[0], v43 = v40[1], v7 = v40[2];
+                            float v3, v5, v4;
+                            if (v38 >= 0.00001f) { float inv = 1.0f / v38; v3 = v35*inv; v5 = v36*inv; v4 = v37*inv; }
+                            else { v4 = 1.0f; v3 = 0.0f; v5 = 0.0f; }
+                            if (ctv<int>(20)) {
+                                Cand c[16];
+                                if (Target81F70(0, part, c, 16, v6, v43, v7, v3, v5, v4) >= 1) {
+                                    float v45 = c[0].x - v6, v46 = c[0].y - v43, v47 = c[0].z - v7;
+                                    float v48 = sqrtf(v47*v47 + v46*v46 + v45*v45);
+                                    float v50, v51, v49;
+                                    if (v48 >= 0.00001f) { float inv = 1.0f / v48; v50 = v45*inv; v51 = v46*inv; v49 = v47*inv; }
+                                    else { v49 = 1.0f; v50 = 0.0f; v51 = 0.0f; }
+                                    float* v53 = (float*)(v33 + 0x18);
+                                    v53[0] = v38 * v50; v53[1] = v38 * v51; v53[2] = v38 * v49;
+                                    Vec4 q = Quat853E0(v50, v51, v49);
+                                    float* v54 = (float*)(v32 + 0x24);
+                                    v54[0] = q.x; v54[1] = q.y; v54[2] = q.z; v54[3] = q.w;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return g_orig_df60(a1,a2,a3);
+}
+
 static void install_core(uintptr_t base) {
     g_base = base;
     init_ctx_constants();
@@ -840,7 +1023,10 @@ static void install_core(uintptr_t base) {
     int r8 = DobbyHook((void*)(base + SITE_D6E0), (void*)Hook_d6e0, (void**)&g_orig_d6e0);
     int r9 = DobbyHook((void*)(base + SITE_DAA0), (void*)Hook_daa0, (void**)&g_orig_daa0);
     int r10 = DobbyHook((void*)(base + SITE_C2E0), (void*)Hook_c2e0, (void**)&g_orig_c2e0);
-    __android_log_print(ANDROID_LOG_INFO, "Hlsd", "[Hlsd] tracking install rc=%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10);
+    int r11 = DobbyHook((void*)(base + SITE_86DA0A), (void*)Hlsd86Entry, nullptr);
+    int r12 = DobbyHook((void*)(base + SITE_86DA0B), (void*)Hlsd86Entry, nullptr);
+    int r13 = DobbyHook((void*)(base + SITE_DF60), (void*)Hook_df60, (void**)&g_orig_df60);
+    __android_log_print(ANDROID_LOG_INFO, "Hlsd", "[Hlsd] tracking install rc=%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,r13);
 }
 static void sync(int part, int esp) {
     if (part < 0) part = 0; if (part > 5) part = 5;
