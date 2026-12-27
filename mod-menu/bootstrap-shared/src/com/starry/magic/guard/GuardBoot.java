@@ -29,6 +29,8 @@ import java.util.zip.ZipInputStream;
 /** 引导层载荷校验：XGYX + assets/starry_guard_pin.json + Ed25519 CoreManifest + 哈希/宿主证书绑定。 */
 public final class GuardBoot {
     private static final String BLOCK_ID = "XGYX";
+    /** 兼容块 ID：部分游戏（元气骑士）必须用官方容器 id PPKD，否则被游戏侧判非法包体。 */
+    private static final String FALLBACK_BLOCK_ID = "PPKD";
     private static final String PIN_ASSET = "starry_guard_pin.json";
     private static final String CORE_PUBKEY_HEX = "fe22783e158441baf37a498db384feee1dea127867f6a639095b30eb9da13d04";
     private static final char[] HEX = "0123456789abcdef".toCharArray();
@@ -71,8 +73,15 @@ public final class GuardBoot {
         if (!edSelfTest()) throw new IllegalStateException("ed25519_selftest_failed");
         String apkPath = app.getApplicationInfo().sourceDir;
         if (apkPath == null || apkPath.isEmpty()) throw new IllegalStateException("sourceDir missing");
+        // 块 ID：元气骑士改用官方自带的 PPKD 容器 id（XGYX 会游戏侧被判非法包体）；其余游戏仍用 XGYX。
         byte[] block = readSigningBlock(new File(apkPath), BLOCK_ID);
-        if (block == null) throw new IllegalStateException("XGYX signing block missing");
+        if (block == null) block = readSigningBlock(new File(apkPath), FALLBACK_BLOCK_ID);
+        if (block == null) throw new IllegalStateException(BLOCK_ID + "/" + FALLBACK_BLOCK_ID + " signing block missing");
+        // ACE 静态扫描签名块：cargo 整包 XOR 混淆后写入。以明文魔数为判据自动识别，
+        // 兼容未混淆的旧包（明文首 4 字节即 XGYX），无需额外开关。
+        if (block.length >= 4 && !(block[0] == 'X' && block[1] == 'G' && block[2] == 'Y' && block[3] == 'X')) {
+            block = xorAll(block, CARGO_XOR_KEY);
+        }
         Container c = parseContainer(block);
         if (!cfg.gameId.equals(c.gameId)) throw new IllegalStateException("container game id mismatch");
 
@@ -113,9 +122,13 @@ public final class GuardBoot {
         byte[] hostCert = hostCertSha256(app);
         String hostCertHex = toHex(hostCert);
         JSONArray certs = m.optJSONArray("host_certs");
-        boolean certOk = false;
-        if (certs != null) for (int i = 0; i < certs.length(); i++) if (hostCertHex.equalsIgnoreCase(certs.optString(i, ""))) certOk = true;
-        if (!certOk) throw new IllegalStateException("host_cert_mismatch");
+        if (!certListed(certs, hostCertHex)) {
+            // 签名 killer 已在加载器内先把 PackageManager 的签名替换成官方证书，
+            // 此时 GET_SIGNING_CERTIFICATES 读到的是官方证书，与清单绑定的 Starry 证书不符。
+            // 正确做法：不信 PackageManager，改为直接解析本 APK 的 v2 签名块取真实签名证书。
+            String realHex = toHex(apkSignerCertSha256(new File(app.getApplicationInfo().sourceDir)));
+            if (!certListed(certs, realHex)) throw new IllegalStateException("host_cert_mismatch");
+        }
         if (!toHex(sha256(menu)).equals(m.optString("template_hash", ""))) throw new IllegalStateException("menu.apk hash mismatch");
         if (!toHex(sha256(guardBytes)).equals(m.optString("guard_hash", ""))) throw new IllegalStateException("guard.so hash mismatch");
         if (!toHex(sha256(hook)).equals(m.optString("hook_hash", ""))) throw new IllegalStateException("hook hash mismatch");
@@ -177,6 +190,15 @@ public final class GuardBoot {
         int version;
         int flags;
         final Map<String, byte[]> entries = new HashMap<String, byte[]>();
+    }
+
+    /** cargo 整包 XOR 密钥：与 mod-menu/tools/xgyx_tool.py 的 --xor 一致（8.8.1 验证过的 0xA5）。 */
+    private static final int CARGO_XOR_KEY = 0xA5;
+
+    private static byte[] xorAll(byte[] b, int key) {
+        byte[] out = new byte[b.length];
+        for (int i = 0; i < b.length; i++) out[i] = (byte) (b[i] ^ key);
+        return out;
     }
 
     private static Container parseContainer(byte[] b) throws Exception {
@@ -265,6 +287,44 @@ public final class GuardBoot {
         } finally { raf.close(); }
     }
 
+    private static boolean certListed(JSONArray certs, String hex) {
+        if (certs == null || hex == null) return false;
+        for (int i = 0; i < certs.length(); i++) {
+            if (hex.equalsIgnoreCase(certs.optString(i, ""))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * 从 APK 的 v2 签名块（0x7109871a）解析出签名证书的 DER，返回其 SHA-256。
+     * 不经过 PackageManager，因此不受签名 killer 替换结果影响。
+     */
+    private static byte[] apkSignerCertSha256(File apk) {
+        try {
+            byte[] block = readSigningBlockById(apk, 0x7109871a);
+            if (block == null) throw new IllegalStateException("v2 block missing");
+            // signer sequence: uint32 len -> signer; signer: len-prefixed 3 sequences
+            int p = 0;
+            long signerSeqLen = u32(block, p); p += 4;
+            long signerLen = u32(block, p); p += 4;
+            if (signerLen <= 0 || p + signerLen > block.length) throw new IllegalStateException("bad signer length");
+            long signedDataLen = u32(block, p); p += 4;
+            if (signedDataLen <= 0 || p + signedDataLen > block.length) throw new IllegalStateException("bad signed data");
+            int sdStart = p;
+            int q = sdStart;
+            long digestsLen = u32(block, q); q += 4 + (int) digestsLen;
+            long certsLen = u32(block, q); q += 4;
+            if (certsLen <= 0) throw new IllegalStateException("no certificates");
+            long certLen = u32(block, q); q += 4;
+            if (certLen <= 0 || certLen > certsLen) throw new IllegalStateException("bad certificate length");
+            byte[] der = new byte[(int) certLen];
+            System.arraycopy(block, q, der, 0, (int) certLen);
+            return sha256(der);
+        } catch (Throwable t) {
+            throw new IllegalStateException("apk signer cert digest failed: " + t.getMessage());
+        }
+    }
+
     private static byte[] hostCertSha256(Context context) {
         try {
             PackageManager pm = context.getPackageManager();
@@ -290,6 +350,54 @@ public final class GuardBoot {
         } catch (Exception e) {
             throw new IllegalStateException("sha256 unavailable");
         }
+    }
+
+    /** 按 4 字节 id（小端存储）读取 APK Signing Block 中的某一对内容。 */
+    private static byte[] readSigningBlockById(File apk, int wantId) throws Exception {
+        RandomAccessFile raf = new RandomAccessFile(apk, "r");
+        try {
+            long size = raf.length();
+            int back = (int) Math.min(size, 22 + 65535 + 22);
+            raf.seek(size - back);
+            byte[] tail = new byte[back];
+            raf.readFully(tail);
+            int eocd = -1;
+            for (int i = tail.length - 22; i >= 0; i--) {
+                if (tail[i] == 0x50 && tail[i + 1] == 0x4b && tail[i + 2] == 0x05 && tail[i + 3] == 0x06) {
+                    int clen = u16(tail, i + 20);
+                    if (i + 22 + clen == tail.length) { eocd = i; break; }
+                }
+            }
+            if (eocd < 0) return null;
+            long cdOff = u32(tail, eocd + 16) & 0xffffffffL;
+            if (cdOff < 24) return null;
+            raf.seek(cdOff - 24);
+            byte[] footer = new byte[24];
+            raf.readFully(footer);
+            long blockSize = u64(footer, 0);
+            byte[] magic = new byte[16];
+            System.arraycopy(footer, 8, magic, 0, 16);
+            if (!"APK Sig Block 42".equals(new String(magic, StandardCharsets.US_ASCII))) return null;
+            long start = cdOff - blockSize - 8;
+            if (start < 0 || blockSize < 24 || blockSize > 64L * 1024 * 1024) return null;
+            int bodyLen = (int) (blockSize - 24);
+            byte[] body = new byte[bodyLen];
+            raf.seek(start + 8);
+            raf.readFully(body);
+            int p = 0;
+            while (p + 12 <= body.length) {
+                long len = u64(body, p);
+                if (len < 4 || len > body.length - p - 8) break;
+                int id = (int) u32(body, p + 8);
+                if (id == wantId) {
+                    byte[] val = new byte[(int) len - 4];
+                    System.arraycopy(body, p + 12, val, 0, val.length);
+                    return val;
+                }
+                p += 8 + (int) len;
+            }
+            return null;
+        } finally { raf.close(); }
     }
 
     private static String toHex(byte[] data) {

@@ -12,7 +12,7 @@ STAGE="$NIXIANG/13_scratch/yqqs_ndk"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/src" "$STAGE/obj" "$STAGE/libs"
 cp "$YQQS/native/YqqsMod.cpp" "$YQQS/native/Android.mk" "$YQQS/native/Application.mk" "$STAGE/src/"
-cp -r "$YQQS/native/Unity" "$YQQS/native/xDL" "$YQQS/native/Includes" "$STAGE/src/"
+cp -r "$YQQS/native/Unity" "$YQQS/native/xDL" "$YQQS/native/Includes" "$YQQS/native/Dobby" "$STAGE/src/"
 w() { cygpath -m "$1"; }
 "$NDK_BUILD" -C "$(w "$STAGE/src")" \
   NDK_PROJECT_PATH="$(w "$STAGE/src")" \

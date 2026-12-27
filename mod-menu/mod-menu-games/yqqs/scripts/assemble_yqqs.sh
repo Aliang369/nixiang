@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 元气骑士 8.9.0 — ACE 兼容星光版外科组装：官方字节保真 + 薄引导进 classes.dex + XGYX 载荷（pin 在 cargo）
+# 元气骑士 8.9.0 — ACE 兼容星光版外科组装：官方字节保真 + 薄引导进 classes.dex + PPKD 载荷（pin 在 cargo）
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 YQQS="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -45,9 +45,13 @@ PY
 "$JAVA_BIN" -Xmx2g -jar "$SMALI_DIR/baksmali-fat.jar" d "$WORK/work/classes.dex" -o "$WORK/work/smali" -j 4 --debug-info false >/dev/null
 "$JAVA_BIN" -Xmx2g -jar "$SMALI_DIR/baksmali-fat.jar" d "$BOOT" -o "$WORK/work/boot_smali" -j 4 --debug-info false >/dev/null
 echo "  bake signature killer (KillerApplication193, pkg=$PKG, official cert $OFFICIAL_CERT_MD5)"
-JAVA_HOME="$NIXIANG_JAVA17" PYTHON="$PY" bash "$KILLER_SCRIPT" --pkg "$PKG" --base-apk "$BASE" --expect-cert-md5 "$OFFICIAL_CERT_MD5" \
-  --smali-src "$KILLER_SMALI_SRC" --merge-into "$WORK/work/smali" --out "$WORK/work/killer.dex" > "$WORK/work/killer_bake.log" 2>&1 || { cat "$WORK/work/killer_bake.log"; exit 1; }
-tail -2 "$WORK/work/killer_bake.log"
+# killer 合进 boot_smali（= 签名块内 framework dex 的来源），不进官方 classes.dex。
+# 注意：killer 由 pack_payload 阶段烘焙进 framework.dex；此处只对官方 dex 做薄调用注入。
+if [ "${YQQS_KILLER_IN_ASSEMBLE:-0}" = "1" ]; then
+  JAVA_HOME="$NIXIANG_JAVA17" PYTHON="$PY" bash "$KILLER_SCRIPT" --pkg "$PKG" --base-apk "$BASE" --expect-cert-md5 "$OFFICIAL_CERT_MD5" \
+    --smali-src "$KILLER_SMALI_SRC" --merge-into "$WORK/work/boot_smali" --out "$WORK/work/killer.dex" > "$WORK/work/killer_bake.log" 2>&1 || { cat "$WORK/work/killer_bake.log"; exit 1; }
+  tail -2 "$WORK/work/killer_bake.log"
+fi
 "$PY" - "$WORK/work/smali" "$WORK/work/boot_smali" <<'PY'
 import os, shutil, sys
 smali, boot_smali = sys.argv[1], sys.argv[2]
@@ -56,22 +60,35 @@ t = open(p, encoding='utf-8').read()
 if 'YqqsBoot' in t: raise SystemExit('BasePlayerApplication already patched')
 anchor = '    invoke-super {p0}, Lcom/ace/gshell/AceApplication;->onCreate()V'
 if t.count(anchor) != 1: raise SystemExit('BasePlayerApplication onCreate anchor count %d != 1' % t.count(anchor))
-call = '    invoke-static {p0}, Lcom/starry/magic/yqqs/YqqsBoot;->bootstrap(Landroid/content/Context;)V\n\n'
+# 注入官方 dex 的只有 Cargo 加载器一个类（框架类全在签名块的独立 framework dex 内）
+call = '    invoke-static {p0}, Lcom/starry/magic/yqqs/YqqsCargo;->bootstrap(Landroid/content/Context;)V\n\n'
 t = t.replace(anchor, call + anchor, 1)
+
+# attachBaseContext 早于 onCreate：ACE 在 invoke-super AceApplication.attachBaseContext 里
+# 加载 libtprt 并做校验。签名 killer 必须在这里就装上，否则游戏在 onCreate 之前读到真实证书。
+abc_anchor = '    invoke-super {p0, p1}, Lcom/ace/gshell/AceApplication;->attachBaseContext(Landroid/content/Context;)V'
+if t.count(abc_anchor) != 1: raise SystemExit('attachBaseContext anchor count %d != 1' % t.count(abc_anchor))
+# 注意：attachBaseContext 的 p0 在此刻尚未绑定 base（invoke-super 还没执行），
+# 取 getApplicationInfo() 会 NPE；必须传入参 p1。
+abc_call = '    invoke-static {p1}, Lcom/starry/magic/yqqs/YqqsCargo;->mountEarly(Landroid/content/Context;)V\n\n'
+t = t.replace(abc_anchor, abc_call + abc_anchor, 1)
 open(p, 'w', encoding='utf-8').write(t)
-print('  BasePlayerApplication.onCreate: YqqsBoot.bootstrap inserted')
+print('  BasePlayerApplication.onAttachBaseContext: YqqsCargo.mountEarly inserted')
+print('  BasePlayerApplication.onCreate: YqqsCargo.bootstrap inserted')
+# 只把 YqqsCargo 加载器合进官方 dex；其余框架类走签名块内的 framework dex（不合并）
 copied = 0
 for root, _, files in os.walk(boot_smali):
     for f in files:
         if not f.endswith('.smali'): continue
+        if not f.startswith('YqqsCargo'): continue
         src = os.path.join(root, f)
         rel = os.path.relpath(src, boot_smali)
         dst = os.path.join(smali, rel)
-        if os.path.exists(dst): raise SystemExit('bootstrap class collides with official: ' + rel)
+        if os.path.exists(dst): raise SystemExit('cargo class collides with official: ' + rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copyfile(src, dst)
         copied += 1
-print('  merged bootstrap smali classes=%d' % copied)
+print('  merged cargo smali classes=%d (framework stays in signing block)' % copied)
 for root, _, files in os.walk(boot_smali):
     for f in files:
         if 'YqqsInitProvider' in f: raise SystemExit('YqqsInitProvider should not be in bootstrap')
@@ -83,8 +100,12 @@ raw_path, inject_path, stream_path = sys.argv[1:4]
 RAW_SIZE = 8630644
 COMP_SIZE = 3471478
 d = bytearray(open(raw_path, "rb").read())
-for token in (b'Lcom/starry/magic/yqqs/YqqsBoot;', b'Lcom/starry/magic/yqqs/YqqsPayloadLoader;', b'Lcom/starry/magic/yqqs/YqqsHooks;', b'Lcom/starry/magic/guard/GuardBoot;', b'com.starry.menu.host.YqqsOverlayHost'):
-    if token not in d: raise SystemExit('merged dex missing token: ' + token.decode())
+# 合并进官方 dex 的只应有 Cargo 加载器；框架类必须**不在**官方 dex 里
+if b'Lcom/starry/magic/yqqs/YqqsCargo;' not in d: raise SystemExit('merged dex missing YqqsCargo')
+for bad in (b'Lcom/starry/magic/yqqs/YqqsBoot;', b'Lcom/starry/magic/yqqs/YqqsPayloadLoader;',
+            b'Lcom/starry/magic/yqqs/UiBridge;', b'Lcom/starry/magic/guard/GuardBoot;',
+            b'Lbin/mt/signature/KillerApplication193;'):
+    if bad in d: raise SystemExit('framework class leaked into official dex: ' + bad.decode())
 if b'YqqsInitProvider' in d: raise SystemExit('merged dex still contains YqqsInitProvider')
 if len(d) > RAW_SIZE: raise SystemExit('smali dex too large: %d > %d' % (len(d), RAW_SIZE))
 print('  smali dex=%d pad_zeros=%d' % (len(d), RAW_SIZE - len(d)))
@@ -119,26 +140,34 @@ PY
 
 echo "[2/7] surgical APK repack (official Manifest/local ZIP metadata kept; NO added ZIP entries)"
 cp -f "$BASE" "$UNSIGNED"
-(cd "$OUT" && zip -dq "$(basename "$UNSIGNED")" 'META-INF/*')
+# 只删官方签名文件（CHILLYRO.SF/.RSA/MANIFEST.MF），保留其余 49 个 META-INF 条目
+# （含 com.android.games.engine.build_fingerprint、services/、androidx.*.version）。
+# 之前用 'META-INF/*' 整目录删除会让包内条目数与官方不符（6642 -> 6593），游戏侧判非法包体。
+(cd "$OUT" && zip -dq "$(basename "$UNSIGNED")" \
+  'META-INF/CHILLYRO.SF' 'META-INF/CHILLYRO.RSA' 'META-INF/MANIFEST.MF' \
+  'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC')
 "$PY" "$YQQS/scripts/merge_apk_yqqs.py" --apk "$UNSIGNED" --classes-stream "$WORK/work/classes_stream.deflate" --classes-dex "$WORK/work/classes_inject.dex"
 
 echo "[3/7] zipalign + sign"
 "$NIXIANG_ZIPALIGN" -f -p 4 "$UNSIGNED" "$WORK/work/aligned.apk"
 rm -f "$SIGNED" "$FINAL" "$FINAL.idsig"
+# 签名形态必须与官方底包一致：官方是 v1+v2（无 v3）、v1 signer name CHILLYRO。
+# 实测（2026-12-27 三包对照）：只要包内带 v3 签名块，游戏即报「非法包体」；
+# 证书是谁的无关（官方证书之外的 Starry 证书在 v1+v2 形态下同样不弹）。
 "$NIXIANG_APKSIGNER" sign --ks "$NIXIANG/01_tools/starry_release.jks" --ks-key-alias starry \
   --ks-pass pass:starry2026 --key-pass pass:starry2026 \
-  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-  --v1-signer-name CERT --out "$SIGNED" "$WORK/work/aligned.apk"
+  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false \
+  --v1-signer-name CHILLYRO --out "$SIGNED" "$WORK/work/aligned.apk"
 
-echo "[4/7] insert XGYX"
-"$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" insert --in "$SIGNED" --out "$FINAL" --id XGYX --value "$CARGO"
+echo "[4/7] insert PPKD"
+"$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" insert --in "$SIGNED" --out "$FINAL" --id PPKD --value "$CARGO"
 
 echo "[5/7] verify signature/container/guard"
 "$NIXIANG_APKSIGNER" verify --verbose --print-certs --min-sdk-version 21 "$FINAL" | sed -n "1,14p"
-XGYX_OUT="$("$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" verify "$FINAL" --id XGYX)"
+XGYX_OUT="$("$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" verify "$FINAL" --id PPKD --xor 0xA5)"
 echo "$XGYX_OUT"
-echo "$XGYX_OUT" | grep -q 'starry_guard_pin.json' || { echo "ERROR: XGYX cargo missing starry_guard_pin.json" >&2; exit 1; }
-"$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$YQQS" --game-id yqqs --package "$PKG" --release --apksigner "$NIXIANG_APKSIGNER"
+echo "$XGYX_OUT" | grep -q 'starry_guard_pin.json' || { echo "ERROR: PPKD cargo missing starry_guard_pin.json" >&2; exit 1; }
+"$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$YQQS" --game-id yqqs --package "$PKG" --release --no-v3 --apksigner "$NIXIANG_APKSIGNER"
 
 echo "[6/7] static assertions"
 "$PY" - "$BASE" "$FINAL" <<'PY'
@@ -177,8 +206,13 @@ if (iff.compress_size, iff.file_size, iff.CRC) != (ib.compress_size, ib.file_siz
     raise SystemExit('classes.dex ZIP header metadata changed')
 c1 = raw_read(final, iff)
 if len(c1) != ib.file_size: raise SystemExit('classes.dex inflated size mismatch')
-for token in (b'Lcom/starry/magic/yqqs/YqqsBoot;', b'Lcom/starry/magic/yqqs/YqqsPayloadLoader;', b'Lcom/starry/magic/yqqs/YqqsHooks;', b'Lcom/starry/magic/guard/GuardBoot;', b'com.starry.menu.host.YqqsOverlayHost', b'Lcom/starry/magic/yqqs/UiBridge;', b'Lbin/mt/signature/KillerApplication193;'):
-    if token not in c1: raise SystemExit('classes.dex missing token: ' + token.decode())
+# 最终包校验：官方 classes.dex 内只应有 Cargo；框架类必须在签名块的 framework dex 里
+if b'Lcom/starry/magic/yqqs/YqqsCargo;' not in c1: raise SystemExit('classes.dex missing YqqsCargo')
+for bad in (b'Lcom/starry/magic/yqqs/YqqsBoot;', b'Lcom/starry/magic/yqqs/YqqsPayloadLoader;',
+            b'Lcom/starry/magic/yqqs/YqqsHooks;', b'Lcom/starry/magic/guard/GuardBoot;',
+            b'com.starry.menu.host.YqqsOverlayHost', b'Lcom/starry/magic/yqqs/UiBridge;',
+            b'Lbin/mt/signature/KillerApplication193;'):
+    if bad in c1: raise SystemExit('framework class leaked into official dex: ' + bad.decode())
 for bad in (b'YqqsInitProvider', b'SignSpoof', b'StarryInitProvider', b'libstarry_magic'):
     if bad in c1: raise SystemExit('classes.dex contains legacy marker ' + bad.decode())
 if hashlib.sha256(zb.read('AndroidManifest.xml')).digest() != hashlib.sha256(zf.read('AndroidManifest.xml')).digest():

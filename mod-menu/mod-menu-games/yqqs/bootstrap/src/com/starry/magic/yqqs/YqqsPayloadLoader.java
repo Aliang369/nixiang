@@ -44,6 +44,9 @@ public final class YqqsPayloadLoader {
                 return;
             }
             doBootstrap(context);
+            // 时机规避：载荷装载（Guard 已用真实 Starry 证书算完 host_cert）后立刻挂 killer，
+            // 不等 overlay 初始化，尽量抢在 Unity/热更侧首次读签名之前。
+            mountSignatureKiller();
         } catch (Throwable t) {
             Log.e(TAG, "payload loader failed", t);
         }

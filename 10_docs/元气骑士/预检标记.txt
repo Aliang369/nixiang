@@ -4,3 +4,4 @@ menu_shown|YqqsOverlay.*attached to
 hook_hit|\[Yqqs\].*(hook so loaded|lib ready|state res=|classes ok)
 hook_hit|signature killer mounted
 auth_ok|guard available=true core=
+hook_hit|\[Yqqs\].*hotfix V14 patched

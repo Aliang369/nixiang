@@ -123,9 +123,21 @@ def cmd_pack(a):
     ]
     if getattr(a, "pin", None):
         entries.append((4, "starry_guard_pin.json", open(a.pin, "rb").read()))
+    # 框架 dex（ACE 形态：注入官方 dex 的只有 Cargo 加载器，框架代码全在这个独立 dex 里）
+    if getattr(a, "framework_dex", None):
+        fw = open(a.framework_dex, "rb").read()
+        entries.append((5, "framework.dex", fw))
+        meta["framework_sha256"] = hashlib.sha256(fw).hexdigest()
+        meta["framework_size"] = len(fw)
+        meta_bytes = json.dumps(meta, ensure_ascii=False, indent=2).encode("utf-8")
     blob = pack_container(a.game_id, entries)
+    # ACE 会静态扫描签名块：明文 cargo 命中检测。整包 XOR（8.8.1 验证过的 0xA5）后再写入，
+    # 运行时由 GuardBoot 先解密再解析。--xor 0 可显式关闭（仅用于对照实验）。
+    xor_key = int(getattr(a, "xor", 0) or 0)
+    if xor_key:
+        blob = bytes(b ^ xor_key for b in blob)
     open(a.out, "wb").write(blob)
-    print("packed %s: %d bytes, game=%s, entries=%d" % (a.out, len(blob), a.game_id, len(entries)))
+    print("packed %s: %d bytes, game=%s, entries=%d, xor=0x%02x" % (a.out, len(blob), a.game_id, len(entries), xor_key))
 
 def cmd_list(a):
     with open(a.apk, "rb") as f:
@@ -199,6 +211,12 @@ def cmd_verify(a):
     want = _idbytes(a.id)
     for pid, val in blk["pairs"]:
         if pid == want:
+            # 与 pack --xor 对应：明文首 4 字节不是魔数时先解密（兼容未混淆的旧包）
+            if val[:4] != CONTAINER_MAGIC:
+                key = int(getattr(a, "xor", 0) or 0)
+                if not key:
+                    raise SystemExit("cargo 已混淆，请传 --xor 0xA5 指定密钥")
+                val = bytes(b ^ key for b in val)
             c = parse_container(val)
             print("XGYX game=%s v%d entries=%d" % (c["game_id"], c["version"], len(c["entries"])))
             for etype, name, data in c["entries"]:
@@ -213,12 +231,18 @@ def main():
     p.add_argument("--menu-apk", required=True); p.add_argument("--hook-so", required=True)
     p.add_argument("--pin", default=None)
     p.add_argument("--out", required=True); p.add_argument("--game-id", default="gyzw")
+    p.add_argument("--xor", type=lambda x: int(x, 0), default=0,
+                   help="整包 XOR 混淆密钥（默认 0=不混淆）；ACE 保护游戏用 0xA5")
+    p.add_argument("--framework-dex", default=None,
+                   help="框架 dex（ACE 形态：注入官方 dex 的只有 Cargo 加载器，框架放这里）")
     p.set_defaults(fn=cmd_pack)
     p = sub.add_parser("list"); p.add_argument("apk"); p.set_defaults(fn=cmd_list)
     p = sub.add_parser("extract"); p.add_argument("apk"); p.add_argument("--id", default=DEFAULT_ID); p.add_argument("--out", required=True); p.set_defaults(fn=cmd_extract)
     p = sub.add_parser("insert"); p.add_argument("--in", dest="apk_in", required=True); p.add_argument("--out", dest="apk_out", required=True)
     p.add_argument("--id", default=DEFAULT_ID); p.add_argument("--value", required=True); p.set_defaults(fn=cmd_insert)
-    p = sub.add_parser("verify"); p.add_argument("apk"); p.add_argument("--id", default=DEFAULT_ID); p.set_defaults(fn=cmd_verify)
+    p = sub.add_parser("verify"); p.add_argument("apk"); p.add_argument("--id", default=DEFAULT_ID)
+    p.add_argument("--xor", type=lambda x: int(x, 0), default=0, help="cargo 混淆密钥（与 pack 对应）")
+    p.set_defaults(fn=cmd_verify)
     a = ap.parse_args()
     sys.exit(a.fn(a))
 

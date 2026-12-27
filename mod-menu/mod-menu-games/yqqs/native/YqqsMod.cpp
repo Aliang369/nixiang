@@ -38,6 +38,7 @@
 
 #include "Includes/SecStrings.hpp"
 #include "Unity/Il2CppApi.h"
+#include "Dobby/dobby.h"
 
 #define YLOG_TAG "Yqqs"
 #define YLOGI(...) __android_log_print(ANDROID_LOG_INFO, YLOG_TAG, __VA_ARGS__)
@@ -909,7 +910,101 @@ inline int ClampInt(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi :
 
 } // namespace
 
+/* ================================================================
+ *  8.9.0 热更 DLL 自检绕过（2026-12-28）
+ *  RGScript.Util.LifeCycle.VerifyRealNameState.V14() 是 V0/V4/V11 的 Android 平台总开关；
+ *  下载的热更 DLL（files/hotfix/<md5>.dll，解密后 31,086,080 B）里 V14 返回 true 会触发
+ *  SignatureSelfCheck（直读 APK 签名块证书）→「非法包体」。热更文件有 MD5 校验，改磁盘会被
+ *  重新下载覆盖；这里仿汉克旅店走「加载边界改字节」：hook AOT System.Reflection.Assembly.Load(byte[])，
+ *  收到的 byte[] 若为热更 DLL（MZ + 31,086,080 B），原地把 V14 的 IL 首字节改成 ldc.i4.0;ret
+ *  （27 字节 codeSize 不变，余下 NOP）→ V14() 恒 false → 不再触发自检。
+ * ================================================================ */
+static const uint32_t kHotfixDllLen = 31086080u;
+static const uint32_t kV14Off = 0x87279fu;
+static const uint8_t  kV14Orig[27] = { 0x28,0x81,0x1e,0x00,0x0a,0x1f,0x0b,0x33,0x10,0x28,0x7d,0x94,0x00,0x06,0x2d,0x09,0x28,0x70,0x94,0x00,0x06,0x16,0xfe,0x01,0x2a,0x16,0x2a };
+static const uint8_t  kV14Patched[27] = { 0x16,0x2a,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 };
+
+typedef void* (*AsmLoadBytes_t)(void* rawAssembly, const void* method);
+typedef int (*TypeGetType_t)(void* type);
+static AsmLoadBytes_t g_origAsmLoad = nullptr;
+static TypeGetType_t g_typeGetType = nullptr;
+static std::atomic<bool> g_asmHookDone{false};
+static std::atomic<bool> g_asmHookTried{false};
+
+static void* HookAssemblyLoad(void* rawAssembly, const void* method) {
+    AsmLoadBytes_t orig = g_origAsmLoad;
+    if (!orig) return nullptr;
+    if (rawAssembly) {
+        const int64_t len = *(const int64_t*)((const char*)rawAssembly + 0x18);
+        const uint8_t* data = (const uint8_t*)rawAssembly + 0x20;
+        if (len > 2 && len < 200 * 1024 * 1024 && data[0] == 'M' && data[1] == 'Z') {
+            YLOGI(YTAG "Assembly.Load(byte[]) len=%lld MZ", (long long)len);
+            if ((uint32_t)len == kHotfixDllLen) {
+                if (memcmp(data + kV14Off, kV14Orig, sizeof(kV14Orig)) == 0) {
+                    memcpy((void*)(data + kV14Off), kV14Patched, sizeof(kV14Patched));
+                    YLOGI(YTAG "hotfix V14 patched -> false (len=%u)", (unsigned)len);
+                } else {
+                    YLOGW(YTAG "hotfix len match but V14 IL mismatch (already patched or new build)");
+                }
+            }
+        }
+    }
+    return orig(rawAssembly, method);
+}
+
+static void InstallHotfixAssemblyHook() {
+    if (g_asmHookDone.load() || g_asmHookTried.exchange(true)) return;
+    auto& api = GetApi();
+    if (!api.ready) { g_asmHookTried.store(false); return; }
+    if (!g_typeGetType) g_typeGetType = (TypeGetType_t)Il2Cpp::ResolveExport("il2cpp_type_get_type");
+    void* corlib = api.GetCorlib();
+    if (!corlib || !g_typeGetType) { YLOGW(YTAG "hook: corlib/type_get_type unavailable"); return; }
+    void* klass = api.ClassFromName(corlib, "System.Reflection", "Assembly");
+    if (!klass) { YLOGW(YTAG "hook: System.Reflection.Assembly not found"); return; }
+    void* mi = nullptr;
+    if (api.class_methods && api.method_get_name && api.method_param && api.method_param_count) {
+        void* iter = nullptr;
+        while (void* m = api.class_methods(klass, &iter)) {
+            const char* mn = api.method_get_name(m);
+            if (!mn || strcmp(mn, "Load") != 0) continue;
+            if ((int)api.method_param_count(m) != 1) continue;
+            void* pt = api.method_param(m, 0);
+            if (pt && g_typeGetType(pt) == 0x1d /* SZARRAY = byte[] */) { mi = m; break; }
+        }
+    }
+    if (!mi) { YLOGW(YTAG "hook: Assembly.Load(byte[]) not found"); return; }
+    void* target = *(void**)mi;
+    /* 注：LDPlayer/houdini 下 arm64 的 libil2cpp 映射只有 r--p / rw-p（没有 x 位），
+     * IsExecutableRange 恒 false —— 与阿瑞斯病毒在雷电2 上用 DobbyHook 直钩 libil2cpp RVA
+     * 的既有实证一致；这里改判可读范围即可（DobbyHook 自己会 mprotect）。 */
+    if (!target || !Il2Cpp::IsReadableRange((uintptr_t)target, 16)) {
+        YLOGW(YTAG "hook: methodPointer %p not readable", target);
+        g_asmHookTried.store(false);
+        return;
+    }
+    void* origPtr = nullptr;
+    if (DobbyHook(target, (void*)HookAssemblyLoad, &origPtr) != 0 || !origPtr) {
+        YLOGW(YTAG "hook: DobbyHook failed @%p", target);
+        return;
+    }
+    g_origAsmLoad = (AsmLoadBytes_t)origPtr;
+    g_asmHookDone.store(true);
+    YLOGI(YTAG "hook: Assembly.Load(byte[]) installed mi=%p target=%p orig=%p", mi, target, origPtr);
+}
+
 static bool LibMapped(const char* name) {
+    /* 2026-12-28：LDPlayer arm64/libhoudini 下 dlopen("libil2cpp.so", RTLD_NOLOAD) 在 App 的
+     * 链接命名空间里永远返回 null（worker 实测一直 waiting libil2cpp mapped），改扫
+     * /proc/self/maps 判定是否已映射，再走 xdl_open（dl_iterate_phdr）解析符号。 */
+    FILE* f = fopen("/proc/self/maps", "r");
+    if (f) {
+        char line[512]; bool found = false;
+        while (fgets(line, sizeof(line), f)) {
+            if (strstr(line, name)) { found = true; break; }
+        }
+        fclose(f);
+        if (found) return true;
+    }
     void* h = dlopen(name, RTLD_NOW | RTLD_NOLOAD);
     if (!h) return false;
     dlclose(h);
@@ -936,6 +1031,7 @@ bool Yqqs_TryInit(JavaVM* vm) {
     }
     g_libReady.store(true);
     YLOGI(YTAG "lib ready managedCtx=1");
+    InstallHotfixAssemblyHook();
     return true;
 }
 bool Yqqs_IsReady() { return g_libReady.load(); }
@@ -1003,11 +1099,15 @@ void Yqqs_ForceClear() {
 
 static std::atomic<bool> g_workerStarted{false};
 static void* YqqsWorker(void*) {
-    while (!LibMapped(kLib)) usleep(200000);
+    YLOGI(YTAG "worker: start");
+    int w = 0;
+    while (!LibMapped(kLib)) { if ((w++ % 25) == 0) YLOGW(YTAG "worker: waiting libil2cpp mapped"); usleep(200000); }
+    YLOGI(YTAG "worker: libil2cpp mapped");
     usleep(3000000);
+    int f = 0;
     while (true) {
         if (!g_libReady.load()) {
-            if (!Yqqs_TryInit(nullptr)) { usleep(1000000); continue; }
+            if (!Yqqs_TryInit(nullptr)) { if ((++f % 5) == 1) YLOGW(YTAG "worker: TryInit not ready (#%d)", f); usleep(1000000); continue; }
         }
         Yqqs_Tick();
         usleep(200000);

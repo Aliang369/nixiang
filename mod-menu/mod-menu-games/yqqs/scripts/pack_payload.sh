@@ -25,10 +25,16 @@ done
   --game-id yqqs \
   --pin-out "$PIN" \
   --register-out "$REG"
+# ACE 静态扫描签名块：明文 cargo 会被检测（8.8.1 用 0xA5 混淆通过，8.9.0 曾漏做）。
+# 整包 XOR 0xA5 后再写入，GuardBoot 侧按同一密钥先解密再解析。
+FW_DEX="$YQQS/build/bootstrap/framework.dex"
+[ -f "$FW_DEX" ] || { echo "ERROR: missing $FW_DEX (run build_bootstrap first)" >&2; exit 1; }
 "$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" pack \
   --menu-apk "$PAYLOAD/menu.apk" \
   --hook-so "$PAYLOAD/libyqqs_hook.so" \
   --pin "$PIN" \
+  --framework-dex "$FW_DEX" \
   --out "$CARGO" \
-  --game-id yqqs
+  --game-id yqqs \
+  --xor 0xA5
 echo "[pack_payload] done cargo=$CARGO pin=$PIN"

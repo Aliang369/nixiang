@@ -470,7 +470,7 @@ def parse_container(blob: bytes) -> dict:
     return {'version': version, 'flags': flags, 'game_id': gid, 'entries': entries}
 
 
-def run_apksigner(apksigner: str, apk: str) -> str:
+def run_apksigner(apksigner: str, apk: str, require_no_v3: bool = False) -> str:
     min_sdk = '21'
     try:
         with zipfile.ZipFile(apk) as _z:
@@ -486,9 +486,16 @@ def run_apksigner(apksigner: str, apk: str) -> str:
         r = subprocess.run([apksigner, 'verify', '--min-sdk-version', min_sdk, '--verbose', '--print-certs', apk],
                            capture_output=True, text=True)
     out = (r.stdout or '') + (r.stderr or '')
-    if r.returncode != 0 or 'Verifies' not in out or 'Verified using v2 scheme (APK Signature Scheme v2): true' not in out \
-            or 'Verified using v3 scheme (APK Signature Scheme v3): true' not in out:
+    if r.returncode != 0 or 'Verifies' not in out or 'Verified using v2 scheme (APK Signature Scheme v2): true' not in out:
         raise SystemExit('apksigner verify failed: ' + out[:2000])
+    # 默认仍要求带 v3（其他游戏的既有口径不变）；只有显式要求「与官方底包同形态」时
+    # 才断言 v3 必须为 false —— 元气骑士 2026-12-27 三包对照实测：包内带 v3 即被判「非法包体」。
+    if require_no_v3:
+        if 'Verified using v3 scheme (APK Signature Scheme v3): false' not in out:
+            raise SystemExit('v3 scheme must be disabled (official APK is v1+v2 only): ' + out[:2000])
+    else:
+        if 'Verified using v3 scheme (APK Signature Scheme v3): true' not in out:
+            raise SystemExit('apksigner verify failed (v3 expected): ' + out[:2000])
     return out
 
 
@@ -496,9 +503,14 @@ def verify(args) -> dict:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     pub = load_public(args.public_key)
     out_lines = []
-    cargo = read_apk_pair(args.apk, b'XGYX')
+    cargo = read_apk_pair(args.apk, b'PPKD')
     if not cargo:
-        raise SystemExit('XGYX signing block pair missing')
+        cargo = read_apk_pair(args.apk, b'XGYX')
+    if not cargo:
+        raise SystemExit('PPKD/XGYX signing block pair missing')
+    # ACE 保护游戏的 cargo 整包 XOR 混淆（pack --xor）；明文首 4 字节非魔数即先解密
+    if cargo[:4] != b'XGYX':
+        cargo = bytes(b ^ 0xA5 for b in cargo)
     container = parse_container(cargo)
     entries = container['entries']
     with zipfile.ZipFile(args.apk) as z:
@@ -560,7 +572,7 @@ def verify(args) -> dict:
     if len(guard_bytes) != guard_meta.get('size') or sha256_bytes(guard_bytes) != guard_meta.get('sha256'):
         raise SystemExit('guard.so size mismatch with manifest artifacts')
     if args.apksigner:
-        out = run_apksigner(args.apksigner, args.apk)
+        out = run_apksigner(args.apksigner, args.apk, require_no_v3=getattr(args, "no_v3", False))
         signer_cert = ''
         for line in out.splitlines():
             if 'certificate SHA-256 digest:' in line:
@@ -630,6 +642,8 @@ def main() -> int:
     ap.add_argument('--registered-file', default='')
     ap.add_argument('--apksigner', default=os.environ.get('NIXIANG_APKSIGNER', ''))
     ap.add_argument('--release', action='store_true')
+    ap.add_argument('--no-v3', dest='no_v3', action='store_true',
+                    help='要求签名不含 v3（与官方底包同形态；ACE 游戏带 v3 会被判非法包体）')
     args = ap.parse_args()
     if args.init_key or args.command == 'init-key':
         pub = init_key(args.private_key)

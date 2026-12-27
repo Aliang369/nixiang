@@ -7,7 +7,7 @@ NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 GAME="元气骑士"
 VERSION="8.9.0"
 PKG="com.ChillyRoom.DungeonShooter"
-SERIAL="${YQQS_SERIAL:-emulator-5558}"
+SERIAL="${YQQS_SERIAL:-${SERIAL:-emulator-5556}}"
 APK="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_yqqs-releaseSigned.apk"
 INSTALL_OK="$SCRIPT_DIR/.install_ok"
 md5f() { md5 -q "$1" 2>/dev/null || md5sum "$1" | awk '{print $1}'; }

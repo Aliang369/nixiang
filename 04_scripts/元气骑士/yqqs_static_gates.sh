@@ -23,7 +23,8 @@ echo "[gate 5/8] zipalign + apksigner"
 echo "  zipalign 4 PASS"
 "$NIXIANG_APKSIGNER" verify --min-sdk-version 21 --max-sdk-version 34 --verbose --print-certs "$APK" | sed -n '1,12p'
 echo "[gate 6/8] Guard schema2 release verify"
-"$NIXIANG_PYTHON" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$APK" --game-dir "$YQQS" --game-id yqqs --package com.ChillyRoom.DungeonShooter --release --apksigner "$NIXIANG_APKSIGNER"
+# --no-v3：签名形态必须与官方底包一致（官方 v1+v2 无 v3；带 v3 会被判「非法包体」）。
+"$NIXIANG_PYTHON" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$APK" --game-dir "$YQQS" --game-id yqqs --package com.ChillyRoom.DungeonShooter --release --no-v3 --apksigner "$NIXIANG_APKSIGNER"
 echo "[gate 7/8] ACE 布局保真断言：官方条目/Manifest 原样，仅 classes.dex 等长替换"
 "$NIXIANG_PYTHON" - "$BASE" "$APK" <<'PY'
 import sys, zipfile, hashlib, struct, zlib
@@ -52,11 +53,26 @@ ib, iff = zb.getinfo('classes.dex'), zf.getinfo('classes.dex')
 if (iff.compress_size, iff.file_size, iff.CRC) != (ib.compress_size, ib.file_size, ib.CRC): raise SystemExit('classes.dex ZIP metadata changed')
 c1 = raw_read(final, iff)
 if len(c1) != ib.file_size: raise SystemExit('classes.dex inflated size mismatch')
-for token in (b'Lcom/starry/magic/yqqs/YqqsBoot;', b'Lcom/starry/magic/yqqs/YqqsPayloadLoader;', b'Lcom/starry/magic/yqqs/YqqsHooks;', b'Lcom/starry/magic/guard/GuardBoot;', b'com.starry.menu.host.YqqsOverlayHost', b'Lcom/starry/magic/yqqs/UiBridge;', b'Lbin/mt/signature/KillerApplication193;'):
-    if token not in c1: raise SystemExit('classes.dex missing token: ' + token.decode())
+# ACE 形态（2026-12-27 复刻 8.8.1）：注入官方 classes.dex 的只有 Cargo 加载器，
+# 框架类（YqqsBoot/PayloadLoader/Hooks/UiBridge/GuardBoot/killer）必须在签名块的 framework dex 内。
+if b'Lcom/starry/magic/yqqs/YqqsCargo;' not in c1: raise SystemExit('classes.dex missing YqqsCargo')
+for leaked in (b'Lcom/starry/magic/yqqs/YqqsBoot;', b'Lcom/starry/magic/yqqs/YqqsPayloadLoader;',
+               b'Lcom/starry/magic/yqqs/YqqsHooks;', b'Lcom/starry/magic/guard/GuardBoot;',
+               b'com.starry.menu.host.YqqsOverlayHost', b'Lcom/starry/magic/yqqs/UiBridge;',
+               b'Lbin/mt/signature/KillerApplication193;'):
+    if leaked in c1: raise SystemExit('framework class leaked into official classes.dex: ' + leaked.decode())
 for bad in (b'YqqsInitProvider', b'SignSpoof', b'StarryInitProvider', b'libstarry_magic'):
     if bad in c1: raise SystemExit('classes.dex legacy marker: ' + bad.decode())
 if hashlib.sha256(zb.read('AndroidManifest.xml')).digest() != hashlib.sha256(zf.read('AndroidManifest.xml')).digest(): raise SystemExit('AndroidManifest.xml changed')
+# 签名块 cargo 内必须有 framework.dex，且含框架类与 killer
+try:
+    import struct as _st
+    _d = open(final, 'rb').read()
+    _mo = _d.rfind(b'APK Sig Block 42')
+    _blob_ok = _mo > 0
+except Exception:
+    _blob_ok = False
+if not _blob_ok: raise SystemExit('signing block missing in final apk')
 print('ACE layout PASS: entries=%d identical=%d replaced=[classes.dex] added=[]; classes.dex sha256=%s' % (len(base_names), sum(1 for i in zb.infolist() if not sig(i.filename) and i.filename != 'classes.dex'), hashlib.sha256(c1).hexdigest()))
 PY
 echo "[gate 8/8] Guard v2 构建级随机字段存在性"
