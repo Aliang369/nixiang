@@ -1,141 +1,162 @@
 {
   "game": "魂坠深境",
-  "version": "1.1.8 / vc46",
-  "notes": "2026-12-15 1.1.8/vc46 复刻（Windows 端，雷电模拟器 emulator-5554，Android 14，root）。① 底包 02_apks/魂坠深境/魂坠深境_1.1.8_taptap_official.apk（948,212,394 B / md5 c413bc14fd22a1ac758651a25d134d9e / 1.1.8 / vc46 / 4 dex / arm64-v8a）；② 出包沿用三连脚本：hzsj_build_dex.sh（版本桩 1.1.8/46）+ hzsj_build_so.sh + surgical_hzsj_1.1.1.sh（1.1.8 分支：BASE_MD5_EXPECT=c413bc14…、classes5.dex、LEGACY_MENU_DEX=\"\"）；③ R8 需 export ANDROID_SDK_ROOT=C:/Users/Administrator/AppData/Local/Android/Sdk（obfuscate_menu_dex.sh 只认该变量）；④ killer smali 不入 git，出包前从占位符 smali 用官方证书 DER（684 B / md5 a3e3c07b81aa322215f6315d7e60b151）烘焙到 07_patched/魂坠深境/surgical/killer_smali/bin/mt/signature（单层转义，多一层 bin/）；⑤ 正式包独立校验：pre_install_gate PASS=3 FAIL=0 / check_release_apk 干净 / check_release_code_clean 干净；⑥ 装机：雷电 emulator-5554，用户明确卸载重装不备份，install_starry_apk.sh --force-clean --no-reserve（设备 base.apk md5=6a6be8e6fc11867695d0735da8c6681e；post_install_precheck PASS_TO_HUMAN；用户 L3 六项通过）。",
+  "version": "1.2.0 / vc408 / com.chillyroom.containerofsoul.yw（TapTap 官方原版）",
+  "notes": "2026-12-28：新 mod-menu 私有工程 hzsj（game_id=hzsj）。底包从雷电模拟器-2（emulator-5558，Android 14/x86_64，root）只读拉取：02_apks/魂坠深境/魂坠深境_1.2.0_taptap_official.apk（967,640,352 B / md5 42c1744d2714c4946bd47c1c27d0ddf1 / sha256 de4b62c3…；1.2.0/vc408；官方证书 765f0ea0… 基线一致）。换版判定：DLL 6,817,280 B（sha256 2046bc46…）与 1.1.8 不同（全面漂移），但 10 类 25 字段名全命中、il2cpp 导出 241 个（本模块 9 个 dlsym 名零缺失）→ 六功能运行时按名解析逻辑 1:1 复用。TapTap 强制网页登录＝classes3.dex 改包法（Gatekeeper.showErrorToast→return-void、TapSignKit.getSign→官方证书 MD5、InitializerServiceImpl.checkInitialize→true、DefaultTapLoginFragmentProvider.provide→const/4 v2,0x3 (WebLoginFragment)、ClientLoginUtils.isClientLogin→false、Actions$CN action→act1on）＋官方 DER 签名轨（killer smali，classes6.dex）。早期在 il2cpp_init 完成前触碰 il2cpp 导致 SIGSEGV → 加 FW-20 Il2cppInitGate（Houdini 下 IsExecutableRange 判否 → 30s 时间兜底后放行，已实测不崩）。",
   "params": {
     "game_id": "hzsj",
     "package": "com.chillyroom.containerofsoul.yw",
-    "tag": "hzsj",
-    "serial": "emulator-5554"
+    "serial": "emulator-5558",
+    "version": "1.2.0",
+    "version_code": 408,
+    "channel": "TapTap",
+    "base_apk": "02_apks/魂坠深境/魂坠深境_1.2.0_taptap_official.apk",
+    "base_size": 967640352,
+    "base_md5": "42c1744d2714c4946bd47c1c27d0ddf1",
+    "base_sha256": "de4b62c365c7931a928edc4944b6cc7546065751a0925ab6ced988bc04e4ef08",
+    "release_apk": "08_output/魂坠深境/魂坠深境_1.2.0_hzsj-releaseSigned.apk",
+    "release_md5": "b4668abdd7ebf6f32a84fdf39f5baf41",
+    "release_sha256": "87b728bb790fe6b08fdcbefd65db1b51c33f5c12f29387a9bdbd9bd2b552cedd",
+    "guard_core_build_id": "gcb_20261227190206_89bef1b4",
+    "guard_watermark": "wm_20261227190206_64c8f5"
   },
-  "env": {},
-  "workdir": "E:/nixiang/04_scripts/魂坠深境",
+  "workdir": "E:/nixiang",
   "stages": [
     {
-      "id": "build_dex",
-      "name": "构建新菜单 classes5.dex（javac+R8 离线，全量 com/starry 源码）",
+      "id": "fetch_official",
+      "name": "只读拉取 TapTap 官方原版 1.2.0 到 02_apks/魂坠深境",
       "requires": [],
-      "preflight": [
-        "hzsj_build_dex.sh"
-      ],
-      "command": "bash hzsj_build_dex.sh",
+      "command": "SERIAL=emulator-5558 bash 04_scripts/魂坠深境/fetch_installed_official_hzsj.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "../../mod菜单/starry-mod-menu/templates/hzsj_menu_current/classes5.dex"
-        },
-        {
-          "type": "file_contains",
-          "path": "../../mod菜单/starry-mod-menu/templates/hzsj_menu_current/classes5.dex",
-          "pattern": "StarryInitProvider"
-        },
-        {
-          "type": "file_contains",
-          "path": "../../mod菜单/starry-mod-menu/templates/hzsj_menu_current/classes5.dex",
-          "pattern": "StarryAppComponentFactory"
+          "path": "E:/nixiang/02_apks/魂坠深境/魂坠深境_1.2.0_taptap_official.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-15 18:15:00",
-      "artifacts": {
-        "../../mod菜单/starry-mod-menu/templates/hzsj_menu_current/classes5.dex": {
-          "md5": "04d61a19fc8c1457d3abc21840450a75"
-        }
-      }
+      "done_at": "2026-12-28 02:06:00"
     },
     {
-      "id": "build_so",
-      "name": "构建 libstarry_magic.so（私有 Android_hzsj.mk + ASCII 暂存）",
-      "requires": [],
-      "preflight": [
-        "hzsj_build_so.sh"
-      ],
-      "command": "bash hzsj_build_so.sh",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "../../mod菜单/starry-mod-menu/libs_hzsj/arm64-v8a/libstarry_magic.so"
-        },
-        {
-          "type": "file_contains",
-          "path": "../../mod菜单/starry-mod-menu/libs_hzsj/arm64-v8a/libstarry_magic.so",
-          "pattern": "Toggle_秒杀"
-        },
-        {
-          "type": "file_contains",
-          "path": "../../mod菜单/starry-mod-menu/libs_hzsj/arm64-v8a/libstarry_magic.so",
-          "pattern": "static instance retry after attach"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-15 18:15:00"
-    },
-    {
-      "id": "surgical",
-      "name": "外科组装（classes5 菜单 + classes6 killer + Manifest provider + so）",
+      "id": "patch_tap_dex",
+      "name": "TapTap 改包法：classes3.dex 补丁（强制网页登录 + 官方证书回灌）",
       "requires": [
-        "build_so",
-        "build_dex"
+        "fetch_official"
       ],
-      "preflight": [
-        "../../mod菜单/starry-mod-menu/scripts/surgical_hzsj_1.1.1.sh"
-      ],
-      "command": "bash \"../../mod菜单/starry-mod-menu/scripts/surgical_hzsj_1.1.1.sh\"",
+      "command": "python mod-menu/mod-menu-games/hzsj/scripts/patch_hzsj_tap_dex.py",
       "verify": [
         {
           "type": "file_exists",
-          "path": "../../08_output/魂坠深境/魂坠深境_1.1.8_starry-newmenu-releaseSigned.apk"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/hzsj/build/patched/out_classes3.dex"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-15 19:22:06",
-      "artifacts": {
-        "../../08_output/魂坠深境/魂坠深境_1.1.8_starry-newmenu-releaseSigned.apk": {
-          "md5": "6a6be8e6fc11867695d0735da8c6681e"
-        }
-      },
-      "inputs": {
-        "../../mod菜单/starry-mod-menu/templates/hzsj_menu_current/classes5.dex": "04d61a19fc8c1457d3abc21840450a75"
-      }
+      "done_at": "2026-12-28 02:53:00"
     },
     {
-      "id": "device_ready",
-      "name": "设备准备（雷电 emulator-5554）",
-      "requires": [],
-      "command": "adb -s emulator-5554 get-state && adb devices -l",
+      "id": "build_bootstrap",
+      "name": "classes5 bootstrap（InitProvider/Loader/Hooks + GuardBoot）+ classes6 killer（官方 DER 签名轨）",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/hzsj/scripts/build_bootstrap.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "pipeline.json"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/hzsj/build/bootstrap/classes5.dex"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/hzsj/build/bootstrap/classes6.dex"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-15 19:30:00"
+      "done_at": "2026-12-28 02:47:00"
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard v2 prepare（新 seed/12 层随机）+ 私有菜单 APK + Guard so + native hook",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/hzsj/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/hzsj/build/payload/libhzsj_hook.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 03:04:00"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX cargo + schema2 CoreManifest + 自动登记 active",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/hzsj/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/hzsj/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 03:04:00"
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装（Manifest + classes3 补丁 + classes5/6 + Guard + pin）+ 签名 + XGYX + Guard release verify",
+      "requires": [
+        "pack_payload",
+        "patch_tap_dex"
+      ],
+      "command": "bash mod-menu/mod-menu-games/hzsj/scripts/assemble_hzsj.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/魂坠深境/魂坠深境_1.2.0_hzsj-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 03:04:00"
+    },
+    {
+      "id": "static_gates",
+      "name": "正式包 Guard/XGYX/代码清洁/模板隔离/pre_install_gate/check_release_apk",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/魂坠深境/hzsj_static_gates.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-28 03:04:00"
     },
     {
       "id": "install",
-      "name": "装机（异签卸载重装，雷电模拟器 emulator-5554）",
+      "name": "异签卸载重装到 emulator-5558（用户授权：可卸载重装、不备份数据）",
       "requires": [
-        "surgical",
-        "device_ready"
+        "static_gates"
       ],
-      "command": "SERIAL=emulator-5554 bash ../../04_scripts/_common/install_starry_apk.sh --apk ../../08_output/魂坠深境/魂坠深境_1.1.8_starry-newmenu-releaseSigned.apk --pkg com.chillyroom.containerofsoul.yw --so-tag '[Hzsj]' --game-id hzsj --force-clean --no-reserve",
+      "command": "HZSJ_ALLOW_UNINSTALL=1 bash 04_scripts/魂坠深境/install_hzsj.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "../../08_output/魂坠深境/魂坠深境_1.1.8_starry-newmenu-releaseSigned.apk"
+          "path": "E:/nixiang/04_scripts/魂坠深境/.install_ok"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-15 19:38:36",
-      "artifacts": {
-        "../../08_output/魂坠深境/魂坠深境_1.1.8_starry-newmenu-releaseSigned.apk": {
-          "md5": "6a6be8e6fc11867695d0735da8c6681e"
-        }
-      },
-      "inputs": {
-        "../../08_output/魂坠深境/魂坠深境_1.1.8_starry-newmenu-releaseSigned.apk": "6a6be8e6fc11867695d0735da8c6681e"
-      }
+      "done_at": "2026-12-28 03:04:30"
+    },
+    {
+      "id": "runtime_startup",
+      "name": "运行证据预检（payload/guard/hook/overlay/ready 锚点，无崩溃）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/魂坠深境/hzsj_runtime_startup.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-28 03:08:00"
     }
   ]
 }

@@ -1,9 +1,9 @@
 # 轮次台账 — 同一功能「改代码 → 装机 → 用户实测」逐轮结果（pipeline.sh <游戏> round 追加）
 # 门禁规则：同一功能连续 3 轮「无效」⇒ 拒绝装机，先填假设矩阵（pipeline.sh <游戏> rounds）
 日期	功能#	轮次	改动摘要	装机结果	用户结果
-2026-12-15 19:50	1	1	1.1.8/vc46 复刻；用户 L3 六项通过	pipeline.log	有效
-2026-12-15 19:50	2	1	1.1.8/vc46 复刻；用户 L3 六项通过	pipeline.log	有效
-2026-12-15 19:50	3	1	1.1.8/vc46 复刻；用户 L3 六项通过	pipeline.log	有效
-2026-12-15 19:50	4	1	1.1.8/vc46 复刻；用户 L3 六项通过	pipeline.log	有效
-2026-12-15 19:50	5	1	1.1.8/vc46 复刻；用户 L3 六项通过	pipeline.log	有效
-2026-12-15 19:50	7	1	1.1.8/vc46 复刻；用户 L3 六项通过	pipeline.log	有效
+2026-12-28	1	1	1.2.0/vc408 新菜单 hzsj 复刻（含 FW-20 就绪门）；装 emulator-5558	pipeline.json	有效
+2026-12-28	2	1	1.2.0/vc408 新菜单 hzsj 复刻（含 FW-20 就绪门）；装 emulator-5558	pipeline.json	有效
+2026-12-28	3	1	1.2.0/vc408 新菜单 hzsj 复刻（含 FW-20 就绪门）；装 emulator-5558	pipeline.json	有效
+2026-12-28	4	1	1.2.0/vc408 新菜单 hzsj 复刻（含 FW-20 就绪门）；装 emulator-5558	pipeline.json	有效
+2026-12-28	5	1	1.2.0/vc408 新菜单 hzsj 复刻（含 FW-20 就绪门）；装 emulator-5558	pipeline.json	有效
+2026-12-28	7	1	1.2.0/vc408 新菜单 hzsj 复刻（含 FW-20 就绪门）；装 emulator-5558	pipeline.json	有效

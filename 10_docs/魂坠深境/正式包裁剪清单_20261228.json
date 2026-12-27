@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/魂坠深境",
+  "keep": "魂坠深境_1.2.0_hzsj-releaseSigned.apk",
+  "keep_size": 968859387,
+  "keep_md5": "b4668abdd7ebf6f32a84fdf39f5baf41",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "魂坠深境_1.2.0_hzsj-signed.apk",
+      "size": 967832314,
+      "md5": "0b82aa081480587e78de3308168857ea"
+    },
+    {
+      "name": "魂坠深境_1.2.0_hzsj-signed.apk.idsig",
+      "size": 7628315,
+      "md5": "1123e4da0d754cbc9eac15b9feccb12c"
+    },
+    {
+      "name": "魂坠深境_1.2.0_hzsj-unsigned.apk",
+      "size": 967592946,
+      "md5": "ff112265e2564c044073077c385f60b5"
+    }
+  ],
+  "removed_count": 3
+}

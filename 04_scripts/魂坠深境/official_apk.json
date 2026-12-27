@@ -1,0 +1,31 @@
+{
+  "package": "com.chillyroom.containerofsoul.yw",
+  "game": "魂坠深境",
+  "channel": "taptap",
+  "kind": "official_from_device",
+  "apk_path": "E:/nixiang/02_apks/魂坠深境/魂坠深境_1.2.0_taptap_official.apk",
+  "apk_exists": true,
+  "version_name": "1.2.0",
+  "version_code": 408,
+  "installer": "com.taptap",
+  "primary_cpu_abi": "arm64-v8a",
+  "serial": "emulator-5558",
+  "remote_path": "/data/app/~~A69gL110trHuEPv8MIBgEg==/com.chillyroom.containerofsoul.yw-bCXYXX16Cdfo8SRHaWf8_Q==/base.apk",
+  "size": 967640352,
+  "sha256": "de4b62c365c7931a928edc4944b6cc7546065751a0925ab6ced988bc04e4ef08",
+  "md5": "42c1744d2714c4946bd47c1c27d0ddf1",
+  "signer_dn": "O=Chillyroom",
+  "signer_sha256": "765f0ea053b08151a961fce09d02576ac993c876682a1ebd900c29b58ca9e516",
+  "signer_sha1": "923a8d15f68f91202463250fef0a4fdba9588419",
+  "official_signer_sha256_baseline": "765f0ea053b08151a961fce09d02576ac993c876682a1ebd900c29b58ca9e516",
+  "cert_baseline_ok": true,
+  "no_starry_lib": true,
+  "starry_hits": [],
+  "so_count": 20,
+  "dex_count": 4,
+  "key_entry_sizes": {
+    "lib/arm64-v8a/libil2cpp.so": 103690360,
+    "lib/arm64-v8a/libunity.so": 21619752,
+    "assets/bin/Data/Managed/Metadata/global-metadata.dat": 14735928
+  }
+}

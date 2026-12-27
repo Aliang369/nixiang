@@ -2,7 +2,7 @@
 
 # 迷雾大陆 · 文档索引
 
-> 生成于 2026-12-20｜8 个文件、0 个子目录。
+> 生成于 2026-12-28｜8 个文件、0 个子目录。
 > 本文件是**检索用清单**，不是分析结论；结论读 `_state/games/迷雾大陆.md`。
 > 重新生成：`python3 04_scripts/_common/gen_game_doc_index.py --game 迷雾大陆`
 
@@ -27,7 +27,7 @@
 ## 其他
 
 - `delivery_manifest.json`（3KB，2026-12-19）
-- `mwdl_menu_template.json`（582B，2026-11-28）
+- `mwdl_menu_template.json`（582B，2026-11-28 ⏳）
 
 ---
 

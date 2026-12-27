@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hzsj_app_name">魂坠深境</string>
+    <string name="hzsj_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="hzsj_catalog_version">v1.0.0</string>
+    <string name="hzsj_section_gameplay">全部功能</string>
+    <string name="hzsj_seckill_label">秒杀</string>
+    <string name="hzsj_seckill_desc">开启后敌方血量直接降为 1</string>
+    <string name="hzsj_invincible_label">无敌</string>
+    <string name="hzsj_invincible_desc">开启后我方血量每 tick 回满至上限</string>
+    <string name="hzsj_infcard_label">无限卡牌</string>
+    <string name="hzsj_infcard_desc">开启后卡牌冷却清零、消耗归零</string>
+    <string name="hzsj_infcoin_label">无限金币</string>
+    <string name="hzsj_infcoin_desc">开启后金币补满至 999 上限</string>
+    <string name="hzsj_infcrystal_label">无限魂晶</string>
+    <string name="hzsj_infcrystal_desc">开启后魂晶补满至 999 上限</string>
+    <string name="hzsj_autowin_label">自动胜利</string>
+    <string name="hzsj_autowin_desc">进入战斗后敌方血量归零走自然死亡链</string>
+</resources>
