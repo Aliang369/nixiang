@@ -1,0 +1,134 @@
+{
+  "game": "战魂铭人",
+  "version": "3.9.0 / vc20690 / hotfix 3.9.0.2 / com.chillyroom.zhmr.yw（TapTap）",
+  "notes": "2026-12-28：雷电-2（emulator-5558）只读拉取 TapTap 原版 3.9.0；新 mod-menu 私有工程 zhmr 复刻 3.8.0 的 8 项功能（无删减）；Guard v2 构建级随机 core=gcb_20261227153735_0130051d；用户实测 8 项全通过。三条硬坑见 10_docs/战魂铭人/战魂铭人_3.9.0_新菜单星光版.md §3。",
+  "params": {
+    "game_id": "zhmr",
+    "package": "com.chillyroom.zhmr.yw",
+    "serial": "emulator-5558",
+    "version": "3.9.0",
+    "version_code": 20690,
+    "channel": "TapTap",
+    "hotfix": "3.9.0.2",
+    "base_apk": "02_apks/战魂铭人/zhmr_3.9.0_taptap_原版.apk",
+    "base_size": 1088135056,
+    "base_md5": "17b4ecfc07c80fc415955d72c1b9de2e",
+    "release_apk": "08_output/战魂铭人/战魂铭人_3.9.0_zhmr-xgyx-releaseSigned.apk",
+    "release_size": 1089546202,
+    "release_md5": "1633cc970da59466252655755fb5dd26"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "base_ready",
+      "name": "雷电-2 只读拉取 TapTap 官方原版到底包目录",
+      "requires": [],
+      "command": "test -s \"02_apks/战魂铭人/zhmr_3.9.0_taptap_原版.apk\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "02_apks/战魂铭人/zhmr_3.9.0_taptap_原版.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-27 22:47:00"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes4.dex，最小空闲下标）",
+      "requires": [
+        "base_ready"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zhmr/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "mod-menu/mod-menu-games/zhmr/build/bootstrap/classes4.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 00:12:00"
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard prepare 新 seed + menu.apk + hook + guard.so",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zhmr/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "mod-menu/mod-menu-games/zhmr/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "mod-menu/mod-menu-games/zhmr/build/payload/libzhmr_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "mod-menu/mod-menu-games/zhmr/build/payload/libstarryguard.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 00:00:00"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema2 签发 + 自动登记",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "source 04_scripts/_common/env.sh && \"$NIXIANG_PYTHON\" mod-menu/tools/pack_guard_payload.py --game-dir mod-menu/mod-menu-games/zhmr --game-id zhmr --package com.chillyroom.zhmr.yw --version 1.0.0 --menu-apk mod-menu/mod-menu-games/zhmr/build/payload/menu.apk --hook-so mod-menu/mod-menu-games/zhmr/build/payload/libzhmr_hook.so --hook-name libzhmr_hook.so --guard-so mod-menu/mod-menu-games/zhmr/build/payload/libstarryguard.so --cargo-out mod-menu/mod-menu-games/zhmr/build/payload/cargo.bin --pin-out mod-menu/mod-menu-games/zhmr/build/payload/starry_guard_pin.json",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "mod-menu/mod-menu-games/zhmr/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "mod-menu/mod-menu-games/zhmr/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 00:15:00"
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装（zip -0 更新，保留 28 个中文条目原始字节）+ 签名 + XGYX",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zhmr/scripts/assemble_zhmr.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/战魂铭人/战魂铭人_3.9.0_zhmr-xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 00:27:00",
+      "artifacts": {
+        "08_output/战魂铭人/战魂铭人_3.9.0_zhmr-xgyx-releaseSigned.apk": {
+          "md5": "1633cc970da59466252655755fb5dd26"
+        }
+      }
+    },
+    {
+      "id": "install",
+      "name": "装机（异签名按用户授权卸载，不备份）",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zhmr/scripts/install_zhmr.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "08_output/战魂铭人/战魂铭人_3.9.0_zhmr-xgyx-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 00:29:00"
+    }
+  ]
+}

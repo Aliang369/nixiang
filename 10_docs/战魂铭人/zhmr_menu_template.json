@@ -2,39 +2,15 @@
   "template_id": "zhmr",
   "name": "战魂铭人",
   "package": "com.chillyroom.zhmr.yw",
-  "source": "app/src/main/jni/Main.cpp g_featureList + Games/ZhmrMod.h（3.8.0 / vc20685 / hotfix 3.8.0.1，8 功能）",
+  "source": "mod-menu/mod-menu-games/zhmr/host/.../StarlightCatalog.java（3.9.0 / vc20690 / hotfix 3.9.0.2，8 功能）",
   "features": [
-    {
-      "feat_num": 1,
-      "name": "无敌（主角免伤锁血）"
-    },
-    {
-      "feat_num": 2,
-      "name": "秒杀（敌人0.1血+破盾）"
-    },
-    {
-      "feat_num": 3,
-      "name": "无限技能（CD恒结束+次数补满）"
-    },
-    {
-      "feat_num": 4,
-      "name": "局内无限金币（背包 coin_base 9999）"
-    },
-    {
-      "feat_num": 6,
-      "name": "无限货币"
-    },
-    {
-      "feat_num": 7,
-      "name": "无限道具（高封号操作）"
-    },
-    {
-      "feat_num": 9,
-      "name": "解锁全角色与技能"
-    },
-    {
-      "feat_num": 10,
-      "name": "解锁全皮肤"
-    }
+    { "feat_num": 1, "key": "combat.invincible", "name": "无敌（主角免伤锁血）" },
+    { "feat_num": 2, "key": "combat.oneHitKill", "name": "秒杀（敌人0.1血+破盾）" },
+    { "feat_num": 3, "key": "skill.infiniteSkill", "name": "无限技能（CD恒结束+次数补满）" },
+    { "feat_num": 4, "key": "economy.infiniteCoin", "name": "局内无限金币（背包 coin_base 9999）" },
+    { "feat_num": 5, "key": "economy.infiniteCurrency", "name": "无限货币（三石 9999）" },
+    { "feat_num": 6, "key": "economy.infiniteItems", "name": "无限道具（999，高封号风险）" },
+    { "feat_num": 7, "key": "unlock.allHeroesAndSkills", "name": "解锁全角色与技能" },
+    { "feat_num": 8, "key": "unlock.allSkins", "name": "解锁全皮肤" }
   ]
 }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zhmr_app_name">战魂铭人</string>
+    <string name="zhmr_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="zhmr_catalog_version">v3.9.0 · 星光版</string>
+    <string name="zhmr_section_combat">战斗</string>
+    <string name="zhmr_section_resources">资源</string>
+
+    <string name="zhmr_god_label">无敌</string>
+    <string name="zhmr_god_desc">主角免伤锁血，持续保持满血状态</string>
+    <string name="zhmr_onehit_label">秒杀</string>
+    <string name="zhmr_onehit_desc">敌人血量压至 0.1 并破盾，一击即溃</string>
+    <string name="zhmr_skill_label">无限技能</string>
+    <string name="zhmr_skill_desc">技能冷却恒结束，可用次数保持满</string>
+    <string name="zhmr_coin_label">局内无限金币</string>
+    <string name="zhmr_coin_desc">局内背包金币保持 9999，花不完</string>
+
+    <string name="zhmr_currency_label">无限货币</string>
+    <string name="zhmr_currency_desc">灵魂石 / 蓝石 / 红石 全部拉满 9999</string>
+    <string name="zhmr_items_label">无限道具</string>
+    <string name="zhmr_items_desc">兑换碎片、历练之钥、扭蛋币等保持 999（高封号风险）</string>
+    <string name="zhmr_unlock_label">解锁全角色与技能</string>
+    <string name="zhmr_unlock_desc">全部角色解锁，技能与流派全部可用</string>
+    <string name="zhmr_skin_label">解锁全皮肤</string>
+    <string name="zhmr_skin_desc">全部英雄皮肤标记为已拥有</string>
+</resources>

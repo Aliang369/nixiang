@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/战魂铭人",
+  "keep": "战魂铭人_3.9.0_zhmr-xgyx-releaseSigned.apk",
+  "keep_size": 1089546202,
+  "keep_md5": "1633cc970da59466252655755fb5dd26",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "战魂铭人_3.9.0_zhmr-signed.apk",
+      "size": 1088526445,
+      "md5": "466788485aef8bcb6a9079304f9c7f5b"
+    },
+    {
+      "name": "战魂铭人_3.9.0_zhmr-signed.apk.idsig",
+      "size": 8582683,
+      "md5": "f9fc2546e6350c936f4044cbfab3f1ad"
+    },
+    {
+      "name": "战魂铭人_3.9.0_zhmr-unsigned.apk",
+      "size": 1086343163,
+      "md5": "fb84c94609e59721e21d9d7afa39e5a4"
+    }
+  ],
+  "removed_count": 3
+}
