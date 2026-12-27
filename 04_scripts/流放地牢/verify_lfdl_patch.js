@@ -123,6 +123,7 @@ class BattleHealthComponent {
     this.currentHealth = currentHealth;
     this.maxHealth = maxHealth;
     this.currentShield = currentShield;
+    this.maxShield = currentShield;
     this.dead = false;
   }
 }
@@ -177,6 +178,8 @@ const windowObject = {
     feature2: false,
     feature3: false,
     feature4: false,
+    feature5: false,
+    ik: false,
     dmg: 1,
     spd: 1,
   },
@@ -330,6 +333,56 @@ assert.strictEqual(aboveNewMax.overkillDamage, 9920);
 const belowMin = applyPlayerHit(0);
 assert.strictEqual(belowMin.finalDamage, 10);
 assert.strictEqual(belowMin.healthDamage, 10);
+
+// 秒杀：玩家命中时把目标生命与护盾清零，且开启时不叠加伤害倍率
+function applyKillHit(multiplier, overrides = {}) {
+  windowObject.MOD.dmg = multiplier;
+  enemyHealth.currentHealth = enemyHealth.maxHealth;
+  enemyHealth.currentShield = 15;
+  const hit = resolution(overrides);
+  new DamageApplicationSystem().applyResolution(
+    battleWorld,
+    { sourceEntityId: 1, targetEntityId: 2 },
+    playerHealth,
+    enemyHealth,
+    hit,
+  );
+  return hit;
+}
+
+windowObject.MOD.ik = true;
+const killed = applyKillHit(1);
+assert.strictEqual(killed.healthDamage, enemyHealth.maxHealth);
+assert.strictEqual(killed.shieldDamage, enemyHealth.maxShield);
+assert.strictEqual(killed.appliedDamage, enemyHealth.maxHealth + enemyHealth.maxShield);
+assert.strictEqual(killed.defenderHealthAfter, 0);
+assert.strictEqual(killed.defenderShieldAfter, 0);
+assert.strictEqual(killed.overkillDamage, 0);
+
+// 秒杀开启 + 倍率 1000：结果必须是秒杀数值，证明两条路径不叠乘
+const killNoStack = applyKillHit(1000);
+assert.strictEqual(killNoStack.finalDamage, enemyHealth.maxHealth + enemyHealth.maxShield);
+assert.strictEqual(killNoStack.healthDamage, enemyHealth.maxHealth);
+assert.strictEqual(killNoStack.defenderHealthAfter, 0);
+
+// 秒杀开启时敌方打玩家不受影响（技能只对玩家来源生效）
+const enemyHitOnKill = resolution();
+new DamageApplicationSystem().applyResolution(
+  battleWorld,
+  { sourceEntityId: 2, targetEntityId: 1 },
+  enemyHealth,
+  playerHealth,
+  enemyHitOnKill,
+);
+assert.strictEqual(enemyHitOnKill.healthDamage, 10);
+assert.strictEqual(enemyHitOnKill.appliedDamage, 10);
+assert.strictEqual(enemyHitOnKill.defenderHealthAfter, 70);
+
+// 关闭秒杀后回到倍率路径
+windowObject.MOD.ik = false;
+const afterKillOff = applyKillHit(3);
+assert.strictEqual(afterKillOff.healthDamage, 30);
+assert.strictEqual(afterKillOff.defenderHealthAfter, enemyHealth.maxHealth - 30);
 
 windowObject.MOD.spd = 3;
 const speed = new FixedStepClock().advance(0.05, () => {});

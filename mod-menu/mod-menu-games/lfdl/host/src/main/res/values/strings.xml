@@ -6,6 +6,8 @@
     <string name="lfdl_section_gameplay">全部功能</string>
     <string name="lfdl_invincible_label">无敌</string>
     <string name="lfdl_invincible_desc">玩家受到伤害时清零，并将生命回满</string>
+    <string name="lfdl_instantkill_label">秒杀</string>
+    <string name="lfdl_instantkill_desc">玩家造成的伤害直接清零目标生命与护盾；开启时不叠加伤害倍率</string>
     <string name="lfdl_damage_label">伤害倍率</string>
     <string name="lfdl_damage_desc">1 为原倍率，最高 1000 倍</string>
     <string name="lfdl_speed_label">战斗速度</string>

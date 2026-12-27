@@ -96,10 +96,12 @@ public final class LfdlMenuHost implements MenuHost {
                 ? intValue(state, "combat.battleSpeed", 1, 1, 5) : 1;
         boolean noad = isEffectivelyAvailable("ads.noAds")
                 && boolValue(state, "ads.noAds", false);
+        boolean ik = isEffectivelyAvailable("combat.instantKill")
+                && boolValue(state, "combat.instantKill", false);
         try {
             Class<?> cls = Class.forName(HOOKS);
-            Method apply = cls.getMethod("applyState", int.class, int.class, int.class, int.class);
-            apply.invoke(null, dmg, inv ? 1 : 0, speed, noad ? 1 : 0);
+            Method apply = cls.getMethod("applyState", int.class, int.class, int.class, int.class, int.class);
+            apply.invoke(null, dmg, inv ? 1 : 0, speed, noad ? 1 : 0, ik ? 1 : 0);
         } catch (Throwable t) {
             Log.w(TAG, "sync native state failed: " + t);
         }

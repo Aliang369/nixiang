@@ -43,6 +43,13 @@ public final class StarlightCatalog {
                                 .defaultValue(Boolean.FALSE)
                                 .risk(Risk.MEDIUM)
                                 .build(),
+                        MenuItem.builder("combat.instantKill", ItemType.TOGGLE)
+                                .actionId("gameplay.combat.instantKill")
+                                .label(c.getString(R.string.lfdl_instantkill_label))
+                                .description(c.getString(R.string.lfdl_instantkill_desc))
+                                .defaultValue(Boolean.FALSE)
+                                .risk(Risk.MEDIUM)
+                                .build(),
                         MenuItem.builder("combat.damageMultiplier", ItemType.SLIDER)
                                 .actionId("gameplay.combat.damageMultiplier")
                                 .label(c.getString(R.string.lfdl_damage_label))

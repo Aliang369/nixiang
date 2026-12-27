@@ -11,6 +11,7 @@ static std::atomic<int> g_dmg{1};
 static std::atomic<int> g_inv{0};
 static std::atomic<int> g_speed{1};
 static std::atomic<int> g_noad{0};
+static std::atomic<int> g_ik{0};
 
 static const char* kPatchJsFmt = R"JS(
 (function(){
@@ -18,6 +19,7 @@ if(window.__STARRY_L)return;window.__STARRY_L=1;
 function on(i){try{var M=window.MOD;return !!(M&&M['feature'+i])}catch(e){return false}}
 function mul(){try{var v=(window.MOD&&window.MOD.dmg)|0;return v>1000?1000:(v<1?1:v)}catch(e){return 1}}
 function spd(){try{var v=(window.MOD&&window.MOD.spd)|0;return v>5?5:(v<1?1:v)}catch(e){return 1}}
+function ikOn(){try{var M=window.MOD;return !!(M&&M.ik)}catch(e){return false}}
 function mods(){try{var S=(typeof System!=='undefined'&&System)?System:window.System;return (S&&S.entries)?S.entries():null}catch(e){return null}}
 function find(n){var it=mods();if(!it)return null;try{if(typeof it.forEach==='function'){var h=null;it.forEach(function(v,k){if(k===n)h=v});return h}var r=it[Symbol.iterator](),x;while(!(x=r.next()).done){if(x.value[0]===n)return x.value[1]}}catch(e){}return null}
 function wrap(C,m,mk,f){try{var p=C&&C.prototype;if(!p)return false;var o=p[m];if(typeof o!=='function'||o[mk])return false;var w=f(o);w[mk]=1;p[m]=w;return true}catch(e){return false}}
@@ -32,7 +34,12 @@ function dmgM(){var m=find('chunks:///_virtual/SideScrollBattleSystems.ts');if(!
 if(!has(m.DamageApplicationSystem,'applyResolution','__s')){D.dmg=wrap(m.DamageApplicationSystem,'applyResolution','__s',function(f){return function(world,evt,atk,def,res){try{
 if(res&&res.outcome==='applied'&&def){var s=sides(world,evt?evt.sourceEntityId:null,evt?evt.targetEntityId:null),n=mul();
 if(on(1)&&s.dP){res.finalDamage=0;res.healthDamage=0;res.appliedDamage=0;res.overkillDamage=0;res.shieldDamage=0;res.universalShieldDamage=0;res.elementShieldDamage=0;res.elementShieldConsumptions=[];res.executionDamage=0;res.executed=false;res.lifeStealHealing=0;res.lifeStealBaseDamage=0;res.revivalHealth=0;res.defenderHealthAfter=def.currentHealth;res.defenderShieldAfter=def.currentShield}
-else if(n>1&&s.aP){var hp=(typeof res.healthDamage==='number'&&isFinite(res.healthDamage))?res.healthDamage:0,nf=(typeof res.finalDamage==='number'&&isFinite(res.finalDamage))?res.finalDamage:0;
+else if(s.aP&&ikOn()){
+var th=(typeof def.currentHealth==='number'&&isFinite(def.currentHealth)&&def.currentHealth>0)?def.currentHealth:0,tsh=(typeof def.currentShield==='number'&&isFinite(def.currentShield)&&def.currentShield>0)?def.currentShield:0,hitk=th+tsh;
+if(hitk>0){var ohp=(typeof res.healthDamage==='number'&&isFinite(res.healthDamage))?res.healthDamage:0;
+res.finalDamage=hitk;res.healthDamage=th;res.shieldDamage=hitk-th;res.appliedDamage=hitk;res.overkillDamage=0;res.defenderHealthAfter=0;res.defenderShieldAfter=0;
+if(res.lifeStealHealing>0&&atk&&atk.maxHealth&&ohp>0){var rooms=Math.max(0,atk.maxHealth-atk.currentHealth),nk=Math.min(rooms,Math.round(res.lifeStealHealing*(th/ohp)));res.lifeStealHealing=nk;res.attackerHealthAfter=atk.currentHealth+nk}}}
+else if(n>1&&s.aP&&!ikOn()){var hp=(typeof res.healthDamage==='number'&&isFinite(res.healthDamage))?res.healthDamage:0,nf=(typeof res.finalDamage==='number'&&isFinite(res.finalDamage))?res.finalDamage:0;
 if(nf>0||hp>0){var sh=(typeof res.shieldDamage==='number'&&isFinite(res.shieldDamage))?res.shieldDamage:0,nfin=nf*n,nhp=Math.min(Math.max(0,def.currentHealth),hp*n);
 res.finalDamage=nfin;res.healthDamage=nhp;res.appliedDamage=nhp+sh;res.overkillDamage=Math.max(0,nfin-nhp-sh);res.defenderHealthAfter=def.currentHealth-nhp;
 if(res.lifeStealHealing>0&&atk&&atk.maxHealth){var room=Math.max(0,atk.maxHealth-atk.currentHealth);res.lifeStealHealing=Math.min(room,Math.round(res.lifeStealHealing*n));res.attackerHealthAfter=atk.currentHealth+res.lifeStealHealing}}}}
@@ -53,7 +60,7 @@ window.__STARRY_TICK=tick;setInterval(tick,1500);tick();
 )JS";
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_starry_magic_lfdl_LfdlHooks_nativeSync(JNIEnv* env, jclass cls, jint dmg, jint inv, jint speed, jint noad) {
+Java_com_starry_magic_lfdl_LfdlHooks_nativeSync(JNIEnv* env, jclass cls, jint dmg, jint inv, jint speed, jint noad, jint ik) {
     (void) env; (void) cls;
     int d = dmg < 1 ? 1 : (dmg > 1000 ? 1000 : dmg);
     int sp = speed < 1 ? 1 : (speed >5 ? 5 : speed);
@@ -61,7 +68,9 @@ Java_com_starry_magic_lfdl_LfdlHooks_nativeSync(JNIEnv* env, jclass cls, jint dm
     g_inv.store(inv != 0 ? 1 : 0);
     g_speed.store(sp);
     g_noad.store(noad != 0 ? 1 : 0);
-    LFDL_LOGI("[Lfdl] state dmg=%d inv=%d speed=%d noad=%d", d, inv != 0 ? 1 : 0, sp, noad != 0 ? 1 : 0);
+    g_ik.store(ik != 0 ? 1 : 0);
+    LFDL_LOGI("[Lfdl] state dmg=%d inv=%d speed=%d noad=%d ik=%d",
+              d, inv != 0 ? 1 : 0, sp, noad != 0 ? 1 : 0, ik != 0 ? 1 : 0);
 }
 
 extern "C" JNIEXPORT jstring JNICALL
