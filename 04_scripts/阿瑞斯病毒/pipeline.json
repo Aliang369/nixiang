@@ -176,13 +176,13 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 02:35:04",
+      "done_at": "2026-12-27 20:37:51",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/menu.apk": {
-          "md5": "995cd98ec01d3bfe2b79b75f7769b430"
+          "md5": "3b2575376e0ca3eb877f034cab726828"
         },
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libstarryguard.so": {
-          "md5": "d9c6f5930faaa9411b5196e30fd812ce"
+          "md5": "2450c82f5e821793a560845c81185fc0"
         },
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libarsbd_hook.so": {
           "md5": "5e2abb06cca8c7a13b8b1fe7d092cd8f"
@@ -210,18 +210,18 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 02:35:14",
+      "done_at": "2026-12-27 20:37:53",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/cargo.bin": {
-          "md5": "f6615e7ab32fec882cd01649cb375e59"
+          "md5": "ba517df3b1ba194912d7cab15ecd6fb0"
         },
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/starry_guard_pin.json": {
-          "md5": "4b8596b6a5662c3418e2bea2f0328864"
+          "md5": "7c7dd1828b84034cf3fe6be41bce477c"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/menu.apk": "995cd98ec01d3bfe2b79b75f7769b430",
-        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libstarryguard.so": "d9c6f5930faaa9411b5196e30fd812ce",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/menu.apk": "3b2575376e0ca3eb877f034cab726828",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libstarryguard.so": "2450c82f5e821793a560845c81185fc0",
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/libarsbd_hook.so": "5e2abb06cca8c7a13b8b1fe7d092cd8f"
       }
     },
@@ -239,10 +239,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 02:08:01",
+      "done_at": "2026-12-27 20:37:57",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/bootstrap/classes5.dex": {
-          "md5": "6f9016fcb12f73b8b7724a07b2acc33b"
+          "md5": "bf84b26c793cba1f3f1e509943e726b0"
         }
       },
       "inputs": {
@@ -265,17 +265,17 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 02:35:42",
+      "done_at": "2026-12-27 20:38:35",
       "artifacts": {
         "E:/nixiang/08_output/阿瑞斯病毒/阿瑞斯病毒_2.0.0_xgyx-releaseSigned.apk": {
-          "md5": "042e09a6fb206c4928d9c48b8e5841e9"
+          "md5": "6a83d6610ea6a78ae090b1481d449cd0"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/cargo.bin": "f6615e7ab32fec882cd01649cb375e59",
-        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/starry_guard_pin.json": "4b8596b6a5662c3418e2bea2f0328864",
-        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/bootstrap/classes5.dex": "6f9016fcb12f73b8b7724a07b2acc33b",
-        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/tapdex/classes3.dex": "12da564f34cd681c1079a9a44e048565"
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/cargo.bin": "ba517df3b1ba194912d7cab15ecd6fb0",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/payload/starry_guard_pin.json": "7c7dd1828b84034cf3fe6be41bce477c",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/bootstrap/classes5.dex": "bf84b26c793cba1f3f1e509943e726b0",
+        "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/tapdex/classes3.dex": "296d86c6e531b2db28e9b21dd2bed3de"
       }
     },
     {
@@ -287,10 +287,10 @@
       "command": "bash 04_scripts/阿瑞斯病毒/arsbd_static_gates.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-24 02:36:07",
+      "done_at": "2026-12-27 20:38:44",
       "artifacts": {},
       "inputs": {
-        "E:/nixiang/08_output/阿瑞斯病毒/阿瑞斯病毒_2.0.0_xgyx-releaseSigned.apk": "042e09a6fb206c4928d9c48b8e5841e9"
+        "E:/nixiang/08_output/阿瑞斯病毒/阿瑞斯病毒_2.0.0_xgyx-releaseSigned.apk": "6a83d6610ea6a78ae090b1481d449cd0"
       }
     },
     {
@@ -307,10 +307,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 02:08:09",
+      "done_at": "2026-12-27 20:38:06",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/arsbd/build/tapdex/classes3.dex": {
-          "md5": "12da564f34cd681c1079a9a44e048565"
+          "md5": "296d86c6e531b2db28e9b21dd2bed3de"
         }
       },
       "inputs": {

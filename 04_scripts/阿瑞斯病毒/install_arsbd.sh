@@ -6,7 +6,7 @@ NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 APK="$(cygpath -m "$NIXIANG/08_output/阿瑞斯病毒/阿瑞斯病毒_2.0.0_xgyx-releaseSigned.apk")"
 PKG="com.zzonegame.aresvirus"
-SERIAL="emulator-5554"
+SERIAL="${ANDROID_SERIAL:-emulator-5558}"
 [ -s "$APK" ] || { echo "ERROR: missing $APK" >&2; exit 1; }
 bash "$NIXIANG/04_scripts/_common/install_starry_apk.sh" --apk "$APK" --pkg "$PKG" --serial "$SERIAL" --clean --no-reserve
 bash "$NIXIANG/04_scripts/_common/verify_installed_apk.sh" "$SERIAL" "$PKG" "$APK" --su
