@@ -224,7 +224,7 @@
           "path": "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json"
         }
       ],
-      "status": "done",
+      "status": "pending",
       "cleaned": {
         "2026-12-26": [
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin",
@@ -232,26 +232,7 @@
           "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json"
         ]
       },
-      "note": "构建/登记已完成，生成物已清理；需要重建时重跑本阶段（build_payload 每次生成新 Guard seed）。",
-      "done_at": "2026-12-27 21:49:40",
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin": {
-          "md5": "2629b13dcadc86a19df0ac2baaacecfe"
-        },
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json": {
-          "md5": "f1a179aefc9e7977a89fbcfedd979af9"
-        },
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json": {
-          "md5": "963fabbeb617d4cdb4c330192da448a4"
-        }
-      },
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/menu.apk": "2a95810c2d5f8327b07b961321065b9f",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/libstarryguard.so": "19a1cf2b1542c05e2cf35cb857328aae",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/liblfdl_hook.so": "0199b84323ce2516fa2313246da01a84",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/state.json": "8dd582d743cb2583bf44ba4e1dd8008b",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/host/src/main/cpp/guard_params.h": "a03fc045145c6498c7f64f80e31ccc51"
-      }
+      "note": "构建/登记已完成，生成物已清理；需要重建时重跑本阶段（build_payload 每次生成新 Guard seed）。"
     },
     {
       "id": "assemble",
@@ -269,17 +250,11 @@
       ],
       "status": "done",
       "note": "最终 XGYX 正式包已生成并完成 Guard release verify。",
-      "done_at": "2026-12-27 21:50:10",
+      "done_at": "2026-12-27 22:25:17",
       "artifacts": {
         "E:/nixiang/08_output/流放地牢/流放地牢_1.0_xgyx-releaseSigned.apk": {
           "md5": "43a3a955623576c79308154babe68985"
         }
-      },
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/bootstrap/classes4.dex": "35f305caa2dccc2c6d22f3a0e57b2bf7",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/cargo.bin": "2629b13dcadc86a19df0ac2baaacecfe",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/payload/starry_guard_pin.json": "f1a179aefc9e7977a89fbcfedd979af9",
-        "E:/nixiang/mod-menu/mod-menu-games/lfdl/build/guard/registered.json": "963fabbeb617d4cdb4c330192da448a4"
       }
     },
     {
@@ -345,8 +320,17 @@
           "path": "E:/nixiang/10_docs/流放地牢/流放地牢_1.0_XGYX_星光版.md"
         }
       ],
-      "status": "pending",
-      "note": "机器验证、装机预检与用户 L3 人工实测全部通过；2026-12-26 已归档并推送，正式包已交付。"
+      "status": "done",
+      "note": "机器验证、装机预检与用户 L3 人工实测全部通过；2026-12-26 已归档并推送，正式包已交付。",
+      "done_at": "2026-12-27 22:25:03",
+      "artifacts": {
+        "E:/nixiang/10_docs/流放地牢/流放地牢_1.0_XGYX_星光版.md": {
+          "md5": "f750ee2750dbba4ec0da0b5e07b04ab8"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/流放地牢/.install_ok": "febd8ed10e07655198bb06d15b493041"
+      }
     }
   ]
 }
