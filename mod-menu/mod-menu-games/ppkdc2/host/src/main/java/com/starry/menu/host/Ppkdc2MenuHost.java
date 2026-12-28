@@ -17,11 +17,14 @@ import com.starry.menu.model.MenuAction;
 import com.starry.menu.model.MenuHost;
 import com.starry.menu.model.MenuItem;
 import com.starry.menu.model.MenuManifest;
+import com.starry.menu.model.MenuOption;
 import com.starry.menu.model.MenuState;
 
 import java.lang.reflect.Method;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /** 包装模板 LocalMenuHost：校验两个车速输入、仲裁默认/快捷档位并同步 native。 */
@@ -29,12 +32,15 @@ public final class Ppkdc2MenuHost implements MenuHost {
     private static final String TAG = "Ppkdc2MenuHost";
     private static final String HOOKS = "com.starry.magic.ppkdc2.Ppkdc2Hooks";
     private static final String PREFS = "ppkdc2_shortcuts";
+    private static final String ITEM_PROB_PREFS = "ppkdc2_item_probs";
     private static final int MIN = 100;
     private static final int MAX = 200;
     /** 氮气延长输入上限：5.00 秒，以百分之一秒存储（0..500）。 */
     private static final int EXTEND_MAX = 500;
     private final LocalMenuHost inner;
     private final SharedPreferences prefs;
+    private final SharedPreferences itemProbPrefs;
+    private final LinkedHashMap<Integer, Integer> itemProbs = new LinkedHashMap<Integer, Integer>();
     private boolean closed;
     /** 当前生效快捷：0=无（用游戏功能默认配置），1..3=快捷编号。不持久化，进程重启默认关闭。 */
     private int active = 0;
@@ -43,6 +49,8 @@ public final class Ppkdc2MenuHost implements MenuHost {
     private final int[] normal = new int[4];
     private final int[] nitro = new int[4];
     private final int[] extend = new int[4];
+    @SuppressWarnings("unchecked")
+    private final Map<Integer, Integer>[] shortcutItemProbs = new Map[4];
     private final CopyOnWriteArrayList<Runnable> shortcutListeners = new CopyOnWriteArrayList<Runnable>();
 
     private final MenuHost.Listener syncListener = new MenuHost.Listener() {
@@ -58,12 +66,71 @@ public final class Ppkdc2MenuHost implements MenuHost {
             normal[i] = clamp(prefs.getInt("normal_" + i, 100));
             nitro[i] = clamp(prefs.getInt("nitro_" + i, 100));
             extend[i] = clampExtend(prefs.getInt("extend_" + i, 0));
+            shortcutItemProbs[i] = new LinkedHashMap<Integer, Integer>();
         }
+        loadShortcutItemProbs();
+        this.itemProbPrefs = context.getApplicationContext().getSharedPreferences(ITEM_PROB_PREFS, Context.MODE_PRIVATE);
+        loadItemProbs();
         inner.addListener(syncListener);
         syncState(inner.initialState());
     }
 
     public static int clamp(int v) { return v < MIN ? MIN : (v > MAX ? MAX : v); }
+
+    public static int clampPct(int v) { return v < 0 ? 0 : (v > 100 ? 100 : v); }
+
+    public Map<Integer, Integer> shortcutItemProbs(int idx) {
+        return idx >= 1 && idx <= 3 ? shortcutItemProbs[idx] : new LinkedHashMap<Integer, Integer>();
+    }
+
+    private void loadShortcutItemProbs() {
+        try {
+            Map<String, ?> all = prefs.getAll();
+            for (Map.Entry<String, ?> e : all.entrySet()) {
+                String k = e.getKey();
+                if (k == null || !k.startsWith("sp_")) continue;
+                String[] parts = k.split("_");
+                if (parts.length != 3) continue;
+                try {
+                    int idx = Integer.parseInt(parts[1]);
+                    int id = Integer.parseInt(parts[2]);
+                    if (idx < 1 || idx > 3 || id <= 0) continue;
+                    Object v = e.getValue();
+                    if (!(v instanceof Number)) continue;
+                    int pct = clampPct(((Number) v).intValue());
+                    if (pct > 0) shortcutItemProbs[idx].put(id, pct);
+                } catch (Throwable ignored) { }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "load shortcut item probs failed: " + t);
+        }
+    }
+
+    public void setShortcutItemProb(int idx, int itemId, int pct) {
+        if (closed || idx < 1 || idx > 3 || itemId <= 0) return;
+        if (!isItemProbFeatureAllowed()) return;
+        int v = clampPct(pct);
+        if (v <= 0) {
+            shortcutItemProbs[idx].remove(itemId);
+            prefs.edit().remove("sp_" + idx + "_" + itemId).apply();
+        } else {
+            shortcutItemProbs[idx].put(itemId, v);
+            prefs.edit().putInt("sp_" + idx + "_" + itemId, v).apply();
+        }
+        Log.i(TAG, "shortcut " + idx + " item=" + itemId + " pct=" + v);
+        syncState(inner.initialState());
+    }
+
+    public void clearShortcutItemProbs(int idx) {
+        if (closed || idx < 1 || idx > 3) return;
+        shortcutItemProbs[idx].clear();
+        SharedPreferences.Editor ed = prefs.edit();
+        for (String k : prefs.getAll().keySet()) {
+            if (k != null && k.startsWith("sp_" + idx + "_")) ed.remove(k);
+        }
+        ed.apply();
+        syncState(inner.initialState());
+    }
 
     /** 解析 1.00–2.00（最多两位小数）为百分之一倍率；非法返回 -1。 */
     public static int parseHundredths(String raw) {
@@ -191,6 +258,81 @@ public final class Ppkdc2MenuHost implements MenuHost {
         syncState(inner.initialState());
     }
 
+    private String itemLabel(String value) {
+        MenuItem sel = inner.manifest().findItem("itemprob.select");
+        if (sel != null) {
+            MenuOption o = sel.option(value);
+            if (o != null) return o.label();
+        }
+        return value;
+    }
+
+    private void loadItemProbs() {
+        itemProbs.clear();
+        try {
+            Map<String, ?> all = itemProbPrefs.getAll();
+            for (Map.Entry<String, ?> e : all.entrySet()) {
+                String k = e.getKey();
+                if (k == null || !k.startsWith("p_")) continue;
+                Object v = e.getValue();
+                if (!(v instanceof Number)) continue;
+                int pct = ((Number) v).intValue();
+                if (pct <= 0 || pct > 100) continue;
+                try {
+                    int id = Integer.parseInt(k.substring(2));
+                    if (id > 0) itemProbs.put(id, pct);
+                } catch (Throwable ignored) { }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "load item probs failed: " + t);
+        }
+    }
+
+    /** 道具概率功能是否被后台放行（选择道具 + 概率权重 两个功能项都要放行）。 */
+    public boolean isItemProbFeatureAllowed() {
+        return !closed && isEffectivelyAvailable("itemprob.select") && isEffectivelyAvailable("itemprob.percent.input");
+    }
+
+    private void pushItemProbs() {
+        int[] ids;
+        int[] ws;
+        boolean allowed = isItemProbFeatureAllowed();
+        boolean useShortcut = allowed && shortcutsEnabled && active >= 1 && active <= 3 && shown[active]
+                && shortcutItemProbs[active] != null && !shortcutItemProbs[active].isEmpty();
+        if (!allowed) {
+            ids = new int[0];
+            ws = new int[0];
+        } else if (useShortcut) {
+            int n = shortcutItemProbs[active].size();
+            ids = new int[n];
+            ws = new int[n];
+            int k = 0;
+            for (Map.Entry<Integer, Integer> e : shortcutItemProbs[active].entrySet()) {
+                ids[k] = e.getKey().intValue();
+                ws[k] = e.getValue().intValue();
+                k++;
+            }
+        } else {
+            int n = itemProbs.size();
+            ids = new int[n];
+            ws = new int[n];
+            int k = 0;
+            for (Map.Entry<Integer, Integer> e : itemProbs.entrySet()) {
+                ids[k] = e.getKey().intValue();
+                ws[k] = e.getValue().intValue();
+                k++;
+            }
+        }
+        try {
+            Class<?> cls = Class.forName(HOOKS);
+            Method m = cls.getMethod("applyItemProbs", int[].class, int[].class);
+            m.invoke(null, ids, ws);
+        } catch (Throwable t) {
+            Log.w(TAG, "sync item probs failed: " + t);
+        }
+        Log.i(TAG, "item probs synced count=" + ids.length + " shortcut=" + useShortcut);
+    }
+
     private void syncState(MenuState state) {
         if (closed) return;
         if (state == null) state = inner.initialState();
@@ -228,6 +370,7 @@ public final class Ppkdc2MenuHost implements MenuHost {
         } catch (Throwable t) {
             Log.w(TAG, "sync native state failed: " + t);
         }
+        pushItemProbs();
         notifyShortcutListeners();
     }
 
@@ -263,6 +406,69 @@ public final class Ppkdc2MenuHost implements MenuHost {
             return;
         }
         String aid = action == null ? "" : action.actionId();
+        if ("gameplay.itemprob.select.apply".equals(aid)) {
+            String value = action.value() == null ? "" : String.valueOf(action.value()).trim();
+            inner.invoke(new MenuAction("gameplay.itemprob.select", "itemprob.select", value), new Callback() {
+                @Override public void onResult(ActionResult result) {
+                    if (result != null && result.ok()) syncState(result.state());
+                    if (callback != null) callback.onResult(result);
+                }
+            });
+            return;
+        }
+        if ("gameplay.itemprob.reset".equals(aid)) {
+            itemProbs.clear();
+            itemProbPrefs.edit().clear().apply();
+            pushItemProbs();
+            if (callback != null) callback.onResult(ActionResult.success(inner.initialState(), "已清空道具概率设置"));
+            return;
+        }
+        if ("gameplay.custom.apply.itemprob".equals(aid)) {
+            if (!isItemProbFeatureAllowed()) {
+                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.UNAVAILABLE, "道具概率功能未放行"));
+                return;
+            }
+            String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
+            if (!raw.matches("\\d{1,3}")) {
+                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "概率权重需为 0–100 的整数"));
+                return;
+            }
+            int pct = Integer.parseInt(raw);
+            if (pct < 0 || pct > 100) {
+                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "概率权重需为 0–100 的整数"));
+                return;
+            }
+            String sel = stringValue(inner.initialState(), "itemprob.select");
+            int itemId = -1;
+            try { itemId = Integer.parseInt(sel); } catch (Throwable ignored) { }
+            if (itemId <= 0) {
+                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "请先选择道具"));
+                return;
+            }
+            if (pct == 0) {
+                itemProbs.remove(itemId);
+                itemProbPrefs.edit().remove("p_" + itemId).apply();
+            } else {
+                itemProbs.put(itemId, pct);
+                itemProbPrefs.edit().putInt("p_" + itemId, pct).apply();
+            }
+            pushItemProbs();
+            final String label0 = itemLabel(sel);
+            final int pctFinal = pct;
+            inner.invoke(new MenuAction(action.actionId(), action.itemId(), String.valueOf(pct)), new Callback() {
+                @Override public void onResult(ActionResult result) {
+                    if (result != null && result.ok()) syncState(result.state());
+                    if (callback != null) {
+                        if (result != null && result.ok()) {
+                            callback.onResult(ActionResult.success(result.state(), "已设置 " + label0 + " 权重 " + pctFinal + "%"));
+                        } else {
+                            callback.onResult(result);
+                        }
+                    }
+                }
+            });
+            return;
+        }
         if (aid != null && aid.startsWith("gameplay.custom.apply.")) {
             String itemId = action.itemId();
             if ("nitro.extend.apply".equals(itemId)) {

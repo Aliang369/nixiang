@@ -22,6 +22,15 @@ public final class Ppkdc2Hooks {
         applyState(100, 100, 0);
     }
 
+    /** 道具概率配置：ids/weights 一一对应，weight 为 1..100；空数组表示不干预（原版）。 */
+    public static void applyItemProbs(int[] ids, int[] weights) {
+        try {
+            int[] safeIds = ids == null ? new int[0] : ids;
+            int[] safeWeights = weights == null ? new int[0] : weights;
+            nativeSetItemProbs(safeIds, safeWeights);
+        } catch (Throwable ignored) { }
+    }
+
     /** 由菜单宿主在主线程延迟调用：此时 IL2CPP 已初始化，按名解析并装钩。 */
     public static boolean install() {
         try {
@@ -37,5 +46,6 @@ public final class Ppkdc2Hooks {
     }
 
     private static native void nativeSync(int normalHundredths, int nitroHundredths, int extendHundredths);
+    private static native void nativeSetItemProbs(int[] ids, int[] weights);
     private static native boolean nativeInit();
 }

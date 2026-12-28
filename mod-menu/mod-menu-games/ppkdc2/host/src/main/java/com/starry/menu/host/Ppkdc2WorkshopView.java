@@ -17,6 +17,8 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.util.Map;
+
 /** 跑跑卡丁车 定制2 创意工坊私有页面：最多 3 个快捷，每个含正常车速/氮气加速倍率与氮气延长秒数。 */
 public final class Ppkdc2WorkshopView extends ScrollView {
     private static final int INK = 0xFFF5F3FF;
@@ -38,6 +40,13 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         EditText normalInput;
         EditText nitroInput;
         EditText extendInput;
+        EditText itemPctInput;
+        Button itemBtn;
+        Button itemApplyBtn;
+        Button itemClearBtn;
+        TextView itemSummary;
+        LinearLayout itemPanel;
+        int pickItemId;
         Button save;
         TextView error;
     }
@@ -135,6 +144,44 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         c.normalInput = addInputRow(c.box, "正常车速", Ppkdc2MenuHost.formatHundredths(host.shortcutNormal(idx)), "x");
         c.nitroInput = addInputRow(c.box, "氮气加速", Ppkdc2MenuHost.formatHundredths(host.shortcutNitro(idx)), "x");
         c.extendInput = addInputRow(c.box, "氮气延长", Ppkdc2MenuHost.formatExtendHundredths(host.shortcutExtend(idx)), "秒");
+        c.pickItemId = 0;
+        c.itemBtn = addItemSelectRow(c.box, c);
+        c.itemPctInput = addInputRow(c.box, "概率权重", "0", "%");
+        LinearLayout itemBtnRow = new LinearLayout(ctx);
+        itemBtnRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams ibRowLp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        ibRowLp.topMargin = dp(6);
+        c.itemApplyBtn = new Button(ctx);
+        c.itemApplyBtn.setText("应用");
+        c.itemApplyBtn.setAllCaps(false);
+        c.itemApplyBtn.setTextColor(Color.WHITE);
+        c.itemApplyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        c.itemApplyBtn.setBackground(bg(0xFF6D4DE8, 0x66C4B5FD, 18));
+        c.itemClearBtn = new Button(ctx);
+        c.itemClearBtn.setText("清空");
+        c.itemClearBtn.setAllCaps(false);
+        c.itemClearBtn.setTextColor(INK2);
+        c.itemClearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        c.itemClearBtn.setBackground(bg(0x22FFFFFF, 0x33FFFFFF, 18));
+        LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
+        half.rightMargin = dp(4);
+        itemBtnRow.addView(c.itemApplyBtn, half);
+        itemBtnRow.addView(c.itemClearBtn, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        c.box.addView(itemBtnRow, ibRowLp);
+        c.itemSummary = new TextView(ctx);
+        c.itemSummary.setTextColor(INK3);
+        c.itemSummary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        LinearLayout.LayoutParams sumLp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        sumLp.topMargin = dp(4);
+        c.box.addView(c.itemSummary, sumLp);
+        final int fi = idx;
+        c.itemApplyBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { applyItemProb(fi, c); }
+        });
+        c.itemClearBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { clearItemProb(fi, c); }
+        });
+        updateItemSummary(idx, c);
 
         c.error = new TextView(ctx);
         c.error.setTextColor(DANGER);
@@ -192,6 +239,78 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         return et;
     }
 
+    private String itemText(int id) {
+        if (id <= 0) return "未选择";
+        for (String[] it : StarlightCatalog.ITEM_PROB_ITEMS) {
+            if (Integer.parseInt(it[0]) == id) return it[1] + " (" + id + ")";
+        }
+        return String.valueOf(id);
+    }
+
+    private Button addItemSelectRow(LinearLayout parent, final Card c) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = dp(6);
+        TextView tv = new TextView(ctx);
+        tv.setText("道具");
+        tv.setTextColor(INK2);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        row.addView(tv, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        final Button b = new Button(ctx);
+        b.setAllCaps(false);
+        b.setText(itemText(c.pickItemId));
+        b.setTextColor(INK);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        b.setBackground(bg(0x33FFFFFF, 0x44FFFFFF, 10));
+        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        row.addView(b, new LinearLayout.LayoutParams(dp(150), dp(38)));
+        parent.addView(row, rlp);
+        c.itemPanel = buildItemPanel(c);
+        c.itemPanel.setVisibility(View.GONE);
+        parent.addView(c.itemPanel);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (c.itemPanel != null) {
+                    c.itemPanel.setVisibility(c.itemPanel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+                }
+            }
+        });
+        return b;
+    }
+
+    private LinearLayout buildItemPanel(final Card c) {
+        LinearLayout panel = new LinearLayout(ctx);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(8), dp(4), dp(8), dp(4));
+        panel.setBackground(bg(0x22FFFFFF, 0x33FFFFFF, 10));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        plp.topMargin = dp(4);
+        panel.setLayoutParams(plp);
+        addItemOption(panel, c, "未选择（使用游戏功能默认）", 0);
+        for (String[] it : StarlightCatalog.ITEM_PROB_ITEMS) {
+            addItemOption(panel, c, it[1] + " (" + it[0] + ")", Integer.parseInt(it[0]));
+        }
+        return panel;
+    }
+
+    private void addItemOption(LinearLayout panel, final Card c, final String label, final int id) {
+        TextView tv = new TextView(ctx);
+        tv.setText(label);
+        tv.setTextColor(INK);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        tv.setPadding(dp(6), dp(8), dp(6), dp(8));
+        tv.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                c.pickItemId = id;
+                if (c.itemBtn != null) c.itemBtn.setText(itemText(id));
+                if (c.itemPanel != null) c.itemPanel.setVisibility(View.GONE);
+            }
+        });
+        panel.addView(tv, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+    }
+
     private void saveCard(int idx, Card c) {
         int nm = Ppkdc2MenuHost.parseHundredths(c.normalInput.getText().toString());
         int nt = Ppkdc2MenuHost.parseHundredths(c.nitroInput.getText().toString());
@@ -206,6 +325,68 @@ public final class Ppkdc2WorkshopView extends ScrollView {
         c.normalInput.setText(Ppkdc2MenuHost.formatHundredths(nm));
         c.nitroInput.setText(Ppkdc2MenuHost.formatHundredths(nt));
         c.extendInput.setText(Ppkdc2MenuHost.formatExtendHundredths(ne));
+    }
+
+    private String itemName(int id) {
+        for (String[] it : StarlightCatalog.ITEM_PROB_ITEMS) {
+            if (Integer.parseInt(it[0]) == id) return it[1];
+        }
+        return String.valueOf(id);
+    }
+
+    private void updateItemSummary(int idx, Card c) {
+        if (c.itemSummary == null) return;
+        if (!host.isItemProbFeatureAllowed()) {
+            c.itemSummary.setText("道具概率功能未放行（后台已关闭）");
+            return;
+        }
+        Map<Integer, Integer> m = host.shortcutItemProbs(idx);
+        if (m == null || m.isEmpty()) {
+            c.itemSummary.setText("未配置快捷道具概率（使用游戏功能默认配置）");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("已配置: ");
+        boolean first = true;
+        for (Map.Entry<Integer, Integer> e : m.entrySet()) {
+            if (!first) sb.append("、");
+            first = false;
+            sb.append(itemName(e.getKey().intValue())).append(" ").append(e.getValue()).append("%");
+        }
+        c.itemSummary.setText(sb.toString());
+    }
+
+    private void applyItemProb(int idx, Card c) {
+        if (!host.isItemProbFeatureAllowed()) {
+            c.error.setText("道具概率功能未放行（后台已关闭）");
+            c.error.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (c.pickItemId <= 0) {
+            c.error.setText("请先点「道具」选择要设置的道具");
+            c.error.setVisibility(View.VISIBLE);
+            return;
+        }
+        String raw = c.itemPctInput.getText().toString().trim();
+        if (!raw.matches("\\d{1,3}")) {
+            c.error.setText("概率权重需为 0–100 的整数（0=移除该道具）");
+            c.error.setVisibility(View.VISIBLE);
+            return;
+        }
+        int pct = Integer.parseInt(raw);
+        if (pct < 0 || pct > 100) {
+            c.error.setText("概率权重需为 0–100 的整数（0=移除该道具）");
+            c.error.setVisibility(View.VISIBLE);
+            return;
+        }
+        c.error.setVisibility(View.GONE);
+        host.setShortcutItemProb(idx, c.pickItemId, pct);
+        c.itemPctInput.setText(String.valueOf(pct));
+        updateItemSummary(idx, c);
+    }
+
+    private void clearItemProb(int idx, Card c) {
+        host.clearShortcutItemProbs(idx);
+        updateItemSummary(idx, c);
     }
 
     private void refresh() {
@@ -245,6 +426,12 @@ public final class Ppkdc2WorkshopView extends ScrollView {
             c.normalInput.setEnabled(ok);
             c.nitroInput.setEnabled(ok);
             c.extendInput.setEnabled(ok);
+            boolean itemOk = ok && host.isItemProbFeatureAllowed();
+            c.itemBtn.setEnabled(itemOk);
+            c.itemPctInput.setEnabled(itemOk);
+            c.itemApplyBtn.setEnabled(itemOk);
+            c.itemClearBtn.setEnabled(itemOk);
+            updateItemSummary(i, c);
             c.save.setEnabled(ok);
             c.box.setAlpha(ok ? 1.0f : 0.55f);
         }

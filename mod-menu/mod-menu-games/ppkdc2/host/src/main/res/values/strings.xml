@@ -19,4 +19,15 @@
     <string name="ppkdc2_apply_button">应用</string>
     <string name="ppkdc2_shortcuts_toggle_label">快捷悬浮球</string>
     <string name="ppkdc2_shortcuts_toggle_desc">开启后可在「创意工坊」配置快捷1/2/3并使用快捷悬浮球</string>
+    <string name="ppkdc2_itemprob_section">道具概率调整</string>
+    <string name="ppkdc2_itemprob_select_label">选择道具</string>
+    <string name="ppkdc2_itemprob_select_desc">选择要调整出现概率的道具，选好后点「选择」确认</string>
+    <string name="ppkdc2_itemprob_select_apply_button">选择</string>
+    <string name="ppkdc2_itemprob_percent_label">概率权重</string>
+    <string name="ppkdc2_itemprob_percent_desc">0–100 的整数；撞道具箱时按已配置道具的权重占比随机（如 A=50、B=50 即各 50%）；设为 0 或清空则恢复原版</string>
+    <string name="ppkdc2_itemprob_apply_label">应用道具概率</string>
+    <string name="ppkdc2_itemprob_apply_desc">把输入的概率权重保存到当前选中的道具</string>
+    <string name="ppkdc2_itemprob_reset_label">清空道具概率</string>
+    <string name="ppkdc2_itemprob_reset_desc">清空全部道具概率设置，恢复原版出货</string>
+    <string name="ppkdc2_itemprob_reset_button">清空</string>
 </resources>

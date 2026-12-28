@@ -75,7 +75,7 @@ public final class StarlightCatalog {
                 .defaultValue(Boolean.FALSE)
                 .risk(Risk.LOW)
                 .build();
-        List<MenuSection> sections = Collections.singletonList(
+        List<MenuSection> sections = Arrays.asList(
                 new MenuSection("speed", c.getString(R.string.ppkdc2_section_gameplay), Arrays.asList(
                         input(c, "speed.normal.input", R.string.ppkdc2_normal_label, R.string.ppkdc2_normal_desc),
                         apply(c, "speed.normal.apply", "gameplay.custom.apply.speed.normal", "speed.normal.input",
@@ -86,7 +86,8 @@ public final class StarlightCatalog {
                         extendInput(c, "nitro.extend.input", R.string.ppkdc2_extend_label, R.string.ppkdc2_extend_desc),
                         apply(c, "nitro.extend.apply", "gameplay.custom.apply.nitro.extend", "nitro.extend.input",
                                 R.string.ppkdc2_apply_extend_label, R.string.ppkdc2_apply_extend_desc),
-                        shortcutsToggle)));
+                        shortcutsToggle)),
+                itemProbSection(c));
         return new MenuTab(MenuTabIds.GAMEPLAY,
                 c.getString(R.string.tab_gameplay),
                 "bolt", "violet",
@@ -94,6 +95,76 @@ public final class StarlightCatalog {
                 c.getString(R.string.tab_gameplay_desc),
                 c.getString(R.string.tab_gameplay_subtitle),
                 sections);
+    }
+
+    /** 道具赛实际会掉落的道具（EFFECT_ITEM_TYPE 值，来自对局实测掉落池）。 */
+    public static final String[][] ITEM_PROB_ITEMS = new String[][] {
+            {"10001", "氮气"},
+            {"10007", "护盾"},
+            {"10008", "香蕉皮"},
+            {"10010", "云雾"},
+            {"10012", "磁铁"},
+            {"10013", "导弹"},
+            {"10015", "水苍蝇"},
+            {"10017", "电磁波"},
+            {"10018", "恶魔"},
+            {"10020", "路障"},
+            {"10022", "闪电"},
+            {"10028", "超级导弹"},
+            {"10033", "超级护盾"},
+            {"10061", "黄金导弹"},
+            {"10076", "黄金氮气"},
+            {"10078", "冰苍蝇"},
+            {"10003", "弱化"},
+            {"10005", "泡泡"},
+    };
+    private static MenuSection itemProbSection(Context c) {
+        MenuItem.Builder sel = MenuItem.builder("itemprob.select", ItemType.DROPDOWN)
+                .actionId("gameplay.itemprob.select")
+                .label(c.getString(R.string.ppkdc2_itemprob_select_label))
+                .description(c.getString(R.string.ppkdc2_itemprob_select_desc))
+                .defaultValue(ITEM_PROB_ITEMS[0][0])
+                .risk(Risk.LOW);
+        for (int i = 0; i < ITEM_PROB_ITEMS.length; i++) {
+            sel.option(ITEM_PROB_ITEMS[i][0], ITEM_PROB_ITEMS[i][1] + " (" + ITEM_PROB_ITEMS[i][0] + ")");
+        }
+        MenuItem selectDropdown = sel.build();
+        MenuItem selectApply = MenuItem.builder("itemprob.select.apply", ItemType.ACTION)
+                .actionId("gameplay.itemprob.select.apply")
+                .label(c.getString(R.string.ppkdc2_itemprob_select_label))
+                .description(c.getString(R.string.ppkdc2_itemprob_select_desc))
+                .buttonLabel(c.getString(R.string.ppkdc2_itemprob_select_apply_button))
+                .inputItemId("itemprob.select")
+                .tone(ActionTone.PRIMARY)
+                .risk(Risk.LOW)
+                .build();
+        MenuItem percentInput = MenuItem.builder("itemprob.percent.input", ItemType.INPUT)
+                .label(c.getString(R.string.ppkdc2_itemprob_percent_label))
+                .description(c.getString(R.string.ppkdc2_itemprob_percent_desc))
+                .defaultValue("0")
+                .maxLength(3)
+                .placeholder("0-100")
+                .risk(Risk.LOW)
+                .build();
+        MenuItem applyBtn = MenuItem.builder("itemprob.apply", ItemType.ACTION)
+                .actionId("gameplay.custom.apply.itemprob")
+                .label(c.getString(R.string.ppkdc2_itemprob_apply_label))
+                .description(c.getString(R.string.ppkdc2_itemprob_apply_desc))
+                .buttonLabel(c.getString(R.string.ppkdc2_apply_button))
+                .inputItemId("itemprob.percent.input")
+                .tone(ActionTone.PRIMARY)
+                .risk(Risk.LOW)
+                .build();
+        MenuItem reset = MenuItem.builder("itemprob.reset", ItemType.ACTION)
+                .actionId("gameplay.itemprob.reset")
+                .label(c.getString(R.string.ppkdc2_itemprob_reset_label))
+                .description(c.getString(R.string.ppkdc2_itemprob_reset_desc))
+                .buttonLabel(c.getString(R.string.ppkdc2_itemprob_reset_button))
+                .tone(ActionTone.GHOST)
+                .risk(Risk.LOW)
+                .build();
+        return new MenuSection("itemprob", c.getString(R.string.ppkdc2_itemprob_section), Arrays.asList(
+                selectDropdown, selectApply, percentInput, applyBtn, reset));
     }
 
     private static MenuTab workshopTab(Context c) {

@@ -61,6 +61,42 @@
       "default": false,
       "actionId": "gameplay.workshop.shortcuts",
       "note": "游戏功能总开关；开启后创意工坊快捷1/2/3可用"
+    },
+    {
+      "key": "itemprob.select",
+      "type": "DROPDOWN",
+      "name": "选择道具",
+      "default": "10001",
+      "actionId": "gameplay.itemprob.select",
+      "note": "对局实测掉落池 18 项：10001/10007/10008/10010/10012/10013/10015/10017/10018/10020/10022/10028/10033/10061/10076/10078/10003/10005"
+    },
+    {
+      "key": "itemprob.select.apply",
+      "type": "ACTION",
+      "name": "选择道具",
+      "actionId": "gameplay.itemprob.select.apply",
+      "inputItemId": "itemprob.select"
+    },
+    {
+      "key": "itemprob.percent.input",
+      "type": "INPUT",
+      "name": "概率权重",
+      "default": "0",
+      "range": [0, 100],
+      "note": "0–100 整数；总和<100 时剩余概率回退原版随机，总和≥100 时按权重归一化"
+    },
+    {
+      "key": "itemprob.apply",
+      "type": "ACTION",
+      "name": "应用道具概率",
+      "actionId": "gameplay.custom.apply.itemprob",
+      "inputItemId": "itemprob.percent.input"
+    },
+    {
+      "key": "itemprob.reset",
+      "type": "ACTION",
+      "name": "清空道具概率",
+      "actionId": "gameplay.itemprob.reset"
     }
   ],
   "shortcuts": {
@@ -83,8 +119,11 @@
     "fields": [
       "normal",
       "nitro",
-      "extend"
+      "extend",
+      "itemprobs"
     ],
+    "itemprob_pct_range": [0, 100],
+    "itemprob_multi": true,
     "active_persisted": false
   }
 }

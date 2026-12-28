@@ -35,7 +35,7 @@
 | [贪吃蛇无尽大作战](games/贪吃蛇无尽大作战.md) | 2026-12-26 | ✅ 3.56.5 TapTap 原版新菜单星光版 tcswjdzz 已交付：Guard v2、3.58.2 热更 splice、TapTap 网页登录路由与四项功能人工验收全部通过 |
 | [东方归言录](games/东方归言录.md) | 2026-12-25 | ✅ 6.6.0/vc92 新菜单 dfgyl 星光版已交付：三项功能、Guard v2 gcb_20261224180747_6bbef21b active、用户人工验收全部正常。 |
 | [消消英雄2](games/消消英雄2.md) | 2026-12-25 | ✅ 1.2.29/vc195 新菜单 xxyx2 星光版已交付；三项功能含 1–10x 伤害滑块；Guard v2 最终构建 active；人工验收通过 |
-| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-25 | ✅ ppkdc2 增量交付：氮气延长走原生 setter 0x295c0、快捷球第三字段；Guard v2 新构建 active、预检 PASS、用户 L3 通过 |
+| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-25 | ✅ ppkdc2 增量交付：道具概率调整（SendGetItemReq 改写 + 快捷球多道具概率 + 后台放行门控）；Guard v2 新构建 active、预检 PASS、用户 L3 通过 |
 | [遇见](games/遇见.md) | 2026-12-25 | ✅ 2.0.3.0/vc2030 yujian 星光版已交付：四项1:1、Guard v2 gcb_20261224154201_36093a9c active、启动预检 PASS、用户人工验收全部正常；唯一正式包 MD5 0be45da2… / SHA-256 ad2be17e… |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
 | [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |

@@ -20,6 +20,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <ctime>
+#include <mutex>
 #include <dlfcn.h>
 #include <link.h>
 #include <pthread.h>
@@ -331,6 +333,8 @@ static bool InstallNativeDynSetBoostHook() {
     return true;
 }
 
+static bool InstallItemProbHooks();
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeInit(JNIEnv* env, jclass cls) {
     (void)env; (void)cls;
@@ -345,7 +349,128 @@ Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeInit(JNIEnv* env, jclass cls) {
         return JNI_FALSE;
     }
     LOGI("nativeInit -> 1");
+    InstallItemProbHooks();
     return JNI_TRUE;
+}
+
+/* ================================================================
+ * 道具概率调整（正式功能）
+ * 撞道具箱时客户端用 SendGetItemReq(kart, kart, 10000=RANDOM) 请求随机道具；
+ * 本模块在请求发出前按菜单配置的概率权重抽选目标道具并替换第 3 个参数
+ * （a3: 10000 -> 目标道具 ID），服务器按正常流程下发该道具并做槽位同步，
+ * 不修改任何响应/槽位消息。未配置权重或抽中“回退原版”时保持原值 10000。
+ * ================================================================ */
+#define ITEMPROB_MAX 32
+static std::mutex g_itemProbMu;
+static int g_itemProbIds[ITEMPROB_MAX];
+static int g_itemProbWeights[ITEMPROB_MAX];
+static int g_itemProbCount = 0;
+static uint32_t g_itemProbRng = 0;
+
+static uint32_t ItemProbNextRand() {
+    if (g_itemProbRng == 0) {
+        g_itemProbRng = (uint32_t)time(nullptr) ^ ((uint32_t)getpid() << 16) ^ 0x9E3779B9u;
+        if (g_itemProbRng == 0) g_itemProbRng = 0x1234567u;
+    }
+    uint32_t x = g_itemProbRng;
+    x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+    g_itemProbRng = x;
+    return x;
+}
+
+/* 绝对概率语义：总和>=100 按权重归一化必出一个配置道具；
+ * 总和<100 时 r 取 0..99，落在 [0,total) 才出配置道具，否则返回 0=保留原版随机。 */
+static int ItemProbPick() {
+    int ids[ITEMPROB_MAX];
+    int ws[ITEMPROB_MAX];
+    int n = 0;
+    {
+        std::lock_guard<std::mutex> lk(g_itemProbMu);
+        n = g_itemProbCount;
+        for (int i = 0; i < n; ++i) { ids[i] = g_itemProbIds[i]; ws[i] = g_itemProbWeights[i]; }
+    }
+    if (n <= 0) return 0;
+    int total = 0;
+    for (int i = 0; i < n; ++i) if (ws[i] > 0) total += ws[i];
+    if (total <= 0) return 0;
+    int r;
+    if (total >= 100) {
+        r = (int)(ItemProbNextRand() % (uint32_t)total);
+    } else {
+        r = (int)(ItemProbNextRand() % 100u);
+        if (r >= total) return 0;
+    }
+    int acc = 0;
+    for (int i = 0; i < n; ++i) {
+        if (ws[i] <= 0) continue;
+        acc += ws[i];
+        if (r < acc) return ids[i];
+    }
+    return 0;
+}
+
+typedef void* (*ItemReq_t)(void* self, void* a1, void* a2, void* a3, void* a4, void* method);
+static ItemReq_t g_origItemReq = nullptr;
+
+/* SendGetItemReq(kart, kart, itemType=10000): 本地玩家的请求把 RANDOM 换成本次抽中的道具 ID */
+static void* Hooked_ItemReq(void* self, void* a1, void* a2, void* a3, void* a4, void* method) {
+    void* local = g_localKart.load();
+    int reqId = (int)(uintptr_t)a3;
+    if (reqId == 10000 && local && (a1 == local || a2 == local)) {
+        int pick = ItemProbPick();
+        if (pick > 0) {
+            a3 = (void*)(uintptr_t)pick;
+            LOGI("[ItemProb] SendGetItemReq 10000 -> %d", pick);
+        }
+    }
+    return ((ItemReq_t)g_origItemReq)(self, a1, a2, a3, a4, method);
+}
+
+static bool InstallItemProbHooks() {
+    if (g_origItemReq) return true;
+    if (!EnsureApi()) return false;
+    void* fn = ResolveMethodByShortClass("ItemSyncNetProxy", "SendGetItemReq", 4);
+    if (!fn) { LOGW("ItemProb: SendGetItemReq resolve miss"); return false; }
+    if (DobbyHook(fn, (void*)Hooked_ItemReq, (void**)&g_origItemReq) != 0) {
+        LOGW("ItemProb: DobbyHook SendGetItemReq failed @%p", fn);
+        return false;
+    }
+    LOGI("ItemProb hooked SendGetItemReq @%p", fn);
+    return true;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeSetItemProbs(JNIEnv* env, jclass cls, jintArray ids, jintArray weights) {
+    (void)cls;
+    if (!env) return;
+    jsize n = ids ? env->GetArrayLength(ids) : 0;
+    jsize m = weights ? env->GetArrayLength(weights) : 0;
+    if (n > m) n = m;
+    if (n < 0) n = 0;
+    if (n > ITEMPROB_MAX) n = ITEMPROB_MAX;
+    jint idBuf[ITEMPROB_MAX];
+    jint wBuf[ITEMPROB_MAX];
+    for (int i = 0; i < ITEMPROB_MAX; ++i) { idBuf[i] = 0; wBuf[i] = 0; }
+    if (n > 0) {
+        env->GetIntArrayRegion(ids, 0, n, idBuf);
+        env->GetIntArrayRegion(weights, 0, n, wBuf);
+        if (env->ExceptionCheck()) { env->ExceptionClear(); return; }
+    }
+    int count = 0;
+    {
+        std::lock_guard<std::mutex> lk(g_itemProbMu);
+        for (int i = 0; i < n; ++i) {
+            int id = idBuf[i];
+            int w = wBuf[i];
+            if (id <= 0 || w <= 0) continue;
+            if (w > 100) w = 100;
+            g_itemProbIds[count] = id;
+            g_itemProbWeights[count] = w;
+            ++count;
+        }
+        g_itemProbCount = count;
+    }
+    LOGI("[ItemProb] config count=%d", count);
 }
 
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
