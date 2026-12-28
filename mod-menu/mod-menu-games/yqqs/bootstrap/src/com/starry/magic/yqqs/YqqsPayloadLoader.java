@@ -44,9 +44,7 @@ public final class YqqsPayloadLoader {
                 return;
             }
             doBootstrap(context);
-            // 时机规避：载荷装载（Guard 已用真实 Starry 证书算完 host_cert）后立刻挂 killer，
-            // 不等 overlay 初始化，尽量抢在 Unity/热更侧首次读签名之前。
-            mountSignatureKiller();
+            // killer 不在 bootstrap 挂：必须等 enter() 里 YqqsOverlayHost.init（GuardRuntime 缓存真实 Starry 宿主证书）之后。
         } catch (Throwable t) {
             Log.e(TAG, "payload loader failed", t);
         }
@@ -154,8 +152,10 @@ public final class YqqsPayloadLoader {
         Log.i(TAG, "payload: ui bridge started");
         File dexDir = new File(dir, "dex");
         if (!dexDir.exists()) dexDir.mkdirs();
+        // 父加载器必须是 framework dex 的加载器：host 侧 YqqsMenuHost 通过 Class.forName 找
+        // com.starry.magic.yqqs.YqqsHooks 同步六项开关；用 app.getClassLoader() 会 ClassNotFoundException。
         DexClassLoader cl = new DexClassLoader(menuFile.getAbsolutePath(), dexDir.getAbsolutePath(),
-                app.getApplicationInfo().nativeLibraryDir, app.getClassLoader());
+                app.getApplicationInfo().nativeLibraryDir, YqqsPayloadLoader.class.getClassLoader());
         Class<?> guardNative = Class.forName("com.starry.menu.host.guard.GuardNative", true, cl);
         guardNative.getMethod("loadFrom", String.class).invoke(null, guardFile.getAbsolutePath());
         Log.i(TAG, "payload: guard loaded");

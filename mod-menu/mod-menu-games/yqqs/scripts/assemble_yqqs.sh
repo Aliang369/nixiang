@@ -64,16 +64,7 @@ if t.count(anchor) != 1: raise SystemExit('BasePlayerApplication onCreate anchor
 call = '    invoke-static {p0}, Lcom/starry/magic/yqqs/YqqsCargo;->bootstrap(Landroid/content/Context;)V\n\n'
 t = t.replace(anchor, call + anchor, 1)
 
-# attachBaseContext 早于 onCreate：ACE 在 invoke-super AceApplication.attachBaseContext 里
-# 加载 libtprt 并做校验。签名 killer 必须在这里就装上，否则游戏在 onCreate 之前读到真实证书。
-abc_anchor = '    invoke-super {p0, p1}, Lcom/ace/gshell/AceApplication;->attachBaseContext(Landroid/content/Context;)V'
-if t.count(abc_anchor) != 1: raise SystemExit('attachBaseContext anchor count %d != 1' % t.count(abc_anchor))
-# 注意：attachBaseContext 的 p0 在此刻尚未绑定 base（invoke-super 还没执行），
-# 取 getApplicationInfo() 会 NPE；必须传入参 p1。
-abc_call = '    invoke-static {p1}, Lcom/starry/magic/yqqs/YqqsCargo;->mountEarly(Landroid/content/Context;)V\n\n'
-t = t.replace(abc_anchor, abc_call + abc_anchor, 1)
 open(p, 'w', encoding='utf-8').write(t)
-print('  BasePlayerApplication.onAttachBaseContext: YqqsCargo.mountEarly inserted')
 print('  BasePlayerApplication.onCreate: YqqsCargo.bootstrap inserted')
 # 只把 YqqsCargo 加载器合进官方 dex；其余框架类走签名块内的 framework dex（不合并）
 copied = 0

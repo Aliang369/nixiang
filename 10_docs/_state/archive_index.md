@@ -25,11 +25,11 @@
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [虚无之刃](games/虚无之刃.md) | 2026-10-15 | ⚠️ 1.39.160 未完成（20260909 盘点更正）：仅有 xwzr_so_only.sh 重编 so 塞已有外科签包 |
 | [命运](games/命运.md) | 2026-09-23 | ⚠️ 已装机但被 ACE 击杀（灰屏崩溃循环），2026-09-22 用户要求暂停；ACE AB 实验结论见正文 |
+| [元气骑士](games/元气骑士.md) | 2026-12-28 | ✅ 8.9.0 TapTap ACE 兼容星光版已交付：仅 YqqsCargo 进官方 classes.dex、framework.dex 走 PPKD 签名块(XOR 0xA5,5 entries)、killer 在 GuardRuntime.init 之后挂；native Assembly.Load(byte[]) hook 内存改热更 V14 绕过 SignatureSelfCheck；预检 PASS_TO_HUMAN，用户 L3 六功能实测通过 |
 | [战魂铭人](games/战魂铭人.md) | 2026-12-28 | ✅ 3.9.0（vc20690 / hotfix 3.9.0.2）新菜单星光版已交付：8 功能全部保留、用户实测通过；正式包 1,089,546,202 B（md5 1633cc970da59466252655755fb5dd26），Guard v2 构建级随机 core=gcb_20261227153735_0130051d |
 | [魂坠深境](games/魂坠深境.md) | 2026-12-28 | ✅ 1.2.0/vc408 新 mod-menu 私有工程 hzsj 已交付：装机 emulator-5558（异签卸载重装），用户 L3 六项实测通过 |
 | [流放地牢](games/流放地牢.md) | 2026-12-27 | ✅ 1.0 TapTap 原版新 mod-menu 私有工程 lfdl：新增秒杀（开启时不叠加伤害倍率、对所有敌方生效），原四项功能保持；Guard v2 新构建 gcb_20261227134847_3c4b3c8f 已登记装机，PASS_TO_HUMAN，用户人工实测全部通过，已交付 |
 | [阿瑞斯病毒](games/阿瑞斯病毒.md) | 2026-12-27 | ✅ 2.0.0/vc50 星光版已交付：按文档方法原样复刻，五项功能人工验收通过，Guard v2 新 seed 已登记。 |
-| [元气骑士](games/元气骑士.md) | 2026-12-26 | ✅ 8.9.0 TapTap ACE 兼容星光版：仅 YqqsCargo 进官方 classes.dex、framework.dex 走 PPKD 签名块(XOR 0xA5,5 entries)、B0 早挂 killer；native Assembly.Load(byte[]) hook 内存改热更 V14 绕过 SignatureSelfCheck；预检 PASS_TO_HUMAN，用户 L3 待实测 |
 | [贪吃蛇无尽大作战](games/贪吃蛇无尽大作战.md) | 2026-12-26 | ✅ 3.56.5 TapTap 原版新菜单星光版 tcswjdzz 已交付：Guard v2、3.58.2 热更 splice、TapTap 网页登录路由与四项功能人工验收全部通过 |
 | [东方归言录](games/东方归言录.md) | 2026-12-25 | ✅ 6.6.0/vc92 新菜单 dfgyl 星光版已交付：三项功能、Guard v2 gcb_20261224180747_6bbef21b active、用户人工验收全部正常。 |
 | [消消英雄2](games/消消英雄2.md) | 2026-12-25 | ✅ 1.2.29/vc195 新菜单 xxyx2 星光版已交付；三项功能含 1–10x 伤害滑块；Guard v2 最终构建 active；人工验收通过 |

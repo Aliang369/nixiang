@@ -27,63 +27,8 @@ public final class YqqsCargo {
     private static final byte[] MAGIC = {'X', 'G', 'Y', 'X'};
     private static final int XOR_KEY = 0xA5;
     private static volatile boolean sDone;
-    private static volatile boolean sEarlyDone;
-    private static ClassLoader sEarlyLoader;
 
     private YqqsCargo() {}
-
-    /**
-     * 早期挂载入口：由官方 attachBaseContext 首行（invoke-super 之前）调用。
-     *
-     * 为什么必须在这里：attachBaseContext 早于 onCreate，ACE 的 AceApplication 正是在
-     * attachBaseContext 里加载 libtprt 并做校验；游戏/TapTap 若在该阶段或更早取签名，
-     * 只在 onCreate 挂 killer 就已经晚了（实测 probe 显示挂载后 PackageManager 已是官方值，
-     * 但游戏仍上报真实证书 SHA-1）。
-     * 这里只做「装签名 killer」这一件轻量的事，DEX 解压与框架装载仍留给 bootstrap，
-     * 避免在 attachBaseContext 阶段做重 IO 拖慢启动。
-     */
-    public static void mountEarly(Context ctx) {
-        if (ctx == null || sEarlyDone) return;
-        sEarlyDone = true;
-        try {
-            android.content.pm.ApplicationInfo ai = ctx.getApplicationInfo();
-            String apk = ai.sourceDir;
-            // attachBaseContext 阶段 getCodeCacheDir()/getCacheDir() 可能尚未可用，
-            // 用 ApplicationInfo.dataDir（invoke-super 之前就确定）拼出同一目录。
-            File dir = ai.dataDir == null ? new File(ctx.getCodeCacheDir(), DIR_NAME)
-                    : new File(ai.dataDir + "/code_cache/" + DIR_NAME);
-            // 复用上次已解出的 framework dex；没有就先解一次（解压是幂等的）
-            File[] dexes = dir.listFiles();
-            boolean hasDex = false;
-            if (dexes != null) {
-                for (File f : dexes) if (f.getName().endsWith(".dex")) { hasDex = true; break; }
-            }
-            if (!hasDex && !extract(apk, dir)) {
-                Log.e(TAG, "early: payload not found in signing block");
-                return;
-            }
-            List<String> dexList = new ArrayList<String>();
-            File[] files = dir.listFiles();
-            if (files != null) {
-                for (File f : files) if (f.getName().endsWith(".dex")) dexList.add(f.getAbsolutePath());
-            }
-            if (dexList.isEmpty()) { Log.e(TAG, "early: no dex in payload dir"); return; }
-            StringBuilder sb = new StringBuilder();
-            for (String s : dexList) {
-                if (sb.length() > 0) sb.append(File.pathSeparator);
-                sb.append(s);
-            }
-            File opt = new File(dir, "opt");
-            if (!opt.isDirectory()) opt.mkdirs();
-            sEarlyLoader = new dalvik.system.DexClassLoader(
-                    sb.toString(), opt.getAbsolutePath(), null, ctx.getClassLoader());
-            probeSign("early-before", ctx);
-            mountSignatureKiller(sEarlyLoader, ctx);
-            probeSign("early-after", ctx);
-        } catch (Throwable t) {
-            Log.e(TAG, "early mount failed", t);
-        }
-    }
 
     public static void bootstrap(Context ctx) {
         if (ctx == null || sDone) return;
@@ -110,95 +55,19 @@ public final class YqqsCargo {
             }
             File opt = new File(dir, "opt");
             if (!opt.isDirectory()) opt.mkdirs();
-            ClassLoader cl = sEarlyLoader;
-            if (cl != null) {
-                Log.i(TAG, "reuse early loader (killer mounted in attachBaseContext)");
-            } else {
-                cl = new dalvik.system.DexClassLoader(
-                        sb.toString(), opt.getAbsolutePath(), null, ctx.getClassLoader());
-                // 【8.8.1 形态】killer 必须在加载器内无条件先挂，不能等 Guard 校验。
-                // 8.9 曾把它挪到 Guard 之后，Guard 任一环失败就整链 return，killer 永不执行。
-                probeSign("before", ctx);
-                mountSignatureKiller(cl, ctx);
-                probeSign("after", ctx);
-            }
-            // 框架 dex 内的 YqqsBoot 负责：Guard 校验 → 载荷装载 → overlay（失败不影响 killer）。
+            ClassLoader cl = new dalvik.system.DexClassLoader(
+                    sb.toString(), opt.getAbsolutePath(), null, ctx.getClassLoader());
+            // 框架 dex 内的 YqqsBoot 负责：Guard 校验 → 载荷装载 → overlay → 之后才挂 killer
+            // （killer 必须在 GuardRuntime.init 读真实 Starry 证书之后挂，否则 host_cert 变官方证书 → 防御拦截）。
             try {
                 Class<?> boot = Class.forName("com.starry.magic.yqqs.YqqsBoot", true, cl);
                 boot.getMethod("bootstrap", Context.class).invoke(null, ctx);
             } catch (Throwable t) {
-                Log.e(TAG, "framework bootstrap failed (killer already mounted)", t);
+                Log.e(TAG, "framework bootstrap failed", t);
             }
             Log.i(TAG, "framework loaded dex=" + dexList.size());
         } catch (Throwable t) {
             Log.e(TAG, "bootstrap failed", t);
-        }
-    }
-
-    /**
-     * 挂 TapTap 签名 killer（与 8.8.1 的 Cargo.bootstrap 同位置、同语义）。
-     *
-     * KillerApplication193 的 <clinit> 才真正执行 killPM / killOpen：它把 PackageManager 读到的
-     * 签名替换成烘焙进类里的官方证书。类加载（initialize=true）即触发，不需要再 new 实例。
-     * 失败只记日志，不影响后续流程 —— 与 8.8.1 的 try/catch 语义一致。
-     */
-    /** 诊断探针：用两条主流路径各读一次签名 SHA-1，用于判定 killer 是否真的改变了返回值。 */
-    private static void probeSign(String stage, Context ctx) {
-        try {
-            android.content.pm.PackageManager pm = ctx.getPackageManager();
-            String pkg = ctx.getPackageName();
-            // 路径1：GET_SIGNATURES(0x40) -> PackageInfo.signatures（tapad/sb 与 TapSignKit 都用这条）
-            android.content.pm.PackageInfo i1 = pm.getPackageInfo(pkg, 0x40);
-            String s1 = "null";
-            if (i1 != null && i1.signatures != null && i1.signatures.length > 0) {
-                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
-                byte[] dg = md.digest(i1.signatures[0].toByteArray());
-                StringBuilder sb = new StringBuilder();
-                for (byte b : dg) sb.append(String.format("%02X", b));
-                s1 = sb.toString();
-            }
-            // 路径2：GET_SIGNING_CERTIFICATES(0x08000000) -> signingInfo
-            String s2 = "na";
-            try {
-                android.content.pm.PackageInfo i2 = pm.getPackageInfo(pkg, 0x08000000);
-                if (i2 != null && i2.signingInfo != null) {
-                    android.content.pm.Signature[] arr = i2.signingInfo.getApkContentsSigners();
-                    if (arr != null && arr.length > 0) {
-                        java.security.MessageDigest md2 = java.security.MessageDigest.getInstance("SHA-1");
-                        byte[] dg2 = md2.digest(arr[0].toByteArray());
-                        StringBuilder sb2 = new StringBuilder();
-                        for (byte b : dg2) sb2.append(String.format("%02X", b));
-                        s2 = sb2.toString();
-                    }
-                }
-            } catch (Throwable ignored) { }
-            Log.i(TAG, "probe[" + stage + "] GET_SIGNATURES.sha1=" + s1 + " SIGNING_CERTS.sha1=" + s2);
-        } catch (Throwable t) {
-            Log.e(TAG, "probe[" + stage + "] failed", t);
-        }
-    }
-
-    private static void mountSignatureKiller(ClassLoader cl, Context ctx) {
-        // 与 8.8.1 的 Cargo.bootstrap 完全同路径：先 B0.a(ctx)，由它触发
-        // KillerApplication193 的 <clinit> 完成 killPM/killOpen（日志 tag StarrySigKiller）。
-        // 直接 forName(killer) 只是加载类，不保证 hook 装到游戏读签名的时机上；
-        // 8.8.1 实测成功的路径就是 B0，所以这里以 B0 为准，killer 直挂作为兜底。
-        boolean mounted = false;
-        try {
-            Class<?> b0 = Class.forName("com.starry.magic.o.B0", true, cl);
-            b0.getMethod("a", Context.class).invoke(null, ctx);
-            mounted = true;
-            Log.i(TAG, "signature killer mounted via B0");
-        } catch (Throwable t) {
-            Log.w(TAG, "B0 mount failed, fallback to direct killer", t);
-        }
-        if (!mounted) {
-            try {
-                Class.forName("bin.mt.signature.KillerApplication193", true, cl);
-                Log.i(TAG, "signature killer mounted");
-            } catch (Throwable t) {
-                Log.e(TAG, "signature killer mount failed", t);
-            }
         }
     }
 

@@ -1,49 +1,68 @@
 {
   "game": "元气骑士",
   "version": "8.9.0 / vc80900 / com.ChillyRoom.DungeonShooter（TapTap 渠道）",
-  "notes": "8.9.0 TapTap 原版；ACE 兼容形态：官方字节保真 + classes.dex 等长薄引导（YqqsCargo 注入）+ XGYX 签名块（cargo 5 entries 含 framework.dex 与 pin；guard.so 从 menu.apk 内取）+ v1/v2 签名；不新增 ZIP 条目、不改 Manifest、不 patch 官方 dex。8.9.0 启动下载的热更 DLL 带 SignatureSelfCheck（直读 APK 签名块证书）→ native Dobby hook System.Reflection.Assembly.Load(byte[]) 内存改 V14 恒 false（磁盘 DLL 与 MD5 校验不动）。 2026-12-28 预检 PASS_TO_HUMAN（emulator-5556，3 分钟空转无崩溃；日志确认 hook 安装 + hotfix V14 patched -> false，无 sign_error_dialog）；用户 L3 六功能待实测。注意 emulator-5556 环境：游戏进 PlayingState 后 30–55 s 必崩（ARM libc/houdini），官方原版底包同数据对照同栈崩溃，与包无关。",
+  "notes": "8.9.0 TapTap 原版；ACE 兼容形态：官方字节保真 + classes.dex 等长薄引导（仅 YqqsCargo 加载器）+ PPKD 签名块（XOR 0xA5，cargo 5 entries 含 framework.dex 与 pin；guard.so 从 menu.apk 内取）+ v1/v2 签名（v1 signer CHILLYRO，v3 关）。热更 SignatureSelfCheck（直读 APK 签名块证书）→ native Dobby hook System.Reflection.Assembly.Load(byte[]) 内存改 V14 恒 false（磁盘热更 DLL 不动）。killer 在 GuardRuntime.init 之后挂（否则 host_cert_mismatch 防御拦截→禁止使用）；menu DexClassLoader 父加载器为 framework 加载器（修 YqqsHooks ClassNotFound，开关同步）。Guard 新构建 gcb_20261227201951_176eeafd registered=true；预检 PASS_TO_HUMAN（emulator-5558，15:27:19）；用户 L3 六功能通过。",
   "params": {
     "game_id": "yqqs",
     "package": "com.ChillyRoom.DungeonShooter",
-    "serial": "emulator-5556",
+    "serial": "emulator-5558",
     "version_name": "8.9.0",
     "version_code": 80900,
     "base_apk": "02_apks/元气骑士/元气骑士_8.9.0_TapTap_原版_base.apk",
     "base_md5": "876c1823067d6ce76842e3386fe4ca8a",
     "base_sha256": "723aa311c20fff257a5a0cb0b41cf670d2e481e598d2354ae30b1513776aef4c",
     "release_apk": "08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk",
-    "release_apk_size": 842506722,
-    "release_apk_md5": "28b0d1cc5ca4936aaf04b7a243188205",
-    "release_apk_sha256": "f9d203f866f636ebba4a48f3f904c22ebf6851c2a71b7fbffcd1e18da066a697",
+    "release_apk_size": 842506690,
+    "release_apk_md5": "8b39de9cc0733a5dd736ff5b9a45b143",
+    "release_apk_sha256": "09b794119089a9ab6893710e013d992284985fc807cb8d153bb933dcf5207b4c",
     "channel": "TapTap",
     "install_state": "delivered",
-    "core_build_id": "gcb_20261227103314_639d2232",
-    "watermark": "wm_20261227103314_8e58ac",
-    "template_hash": "d2b8ba0e5c7d1432283c39efd2abd1c8bed46d0cc63110ec047732adde46796e",
+    "core_build_id": "gcb_20261227201951_176eeafd",
+    "watermark": "wm_20261227201951_069896",
+    "template_hash": "3fbbb0018e5d584e20bf954c3e0287f22edca6cb2207845f2a9c3fc3b4d5e385",
     "hook_hash": "4b9163149b1d9ded87d7b3fd4a635af844a38773dae539bbe6767ad5593a9106",
-    "guard_hash": "a1e24cd89907db59864f4bcba977e7196c4e4e575bf0a5cff3f92a1820d52d4c",
-    "params_variant": 1671242290,
+    "guard_hash": "e8261b64c48ebd2069ad86c2162cec0170c4299bd2b2c5bc47f01aab82904ac1",
+    "params_variant": 393145085,
     "layer_order": [
-      2,
-      6,
-      3,
       4,
-      8,
+      0,
+      11,
       10,
       7,
+      6,
+      8,
       5,
-      11,
-      0,
       9,
-      1
+      2,
+      1,
+      3
     ],
     "guard_registered": true,
-    "user_manual_acceptance": "待用户 2026-12-28 实测六功能（雷电模拟器-1 emulator-5556 存在与官方底包相同的 houdini 延迟崩溃，见 notes）",
+    "user_manual_acceptance": "2026-12-28 用户 L3 六功能实测：功能都测试完没有问题",
     "official_cert_md5": "ec8fa0daa69e8ffb4109b4fa6401f121",
     "tap_gate": "TAP_MODE_CHECK=0 (ACE route: official bytes kept; classes.dex thin bootstrap; XGYX payload; hotfix DLL SignatureSelfCheck bypassed in-memory via native Assembly.Load(byte[]) hook)"
   },
   "workdir": "E:/nixiang",
   "stages": [
+    {
+      "id": "build_bootstrap",
+      "name": "构建 yqqs bootstrap（classes7.dex）+ 共享 GuardBoot",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/yqqs/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-28 15:27:00",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex": {
+          "md5": "563b08d38c135167a8b2eb77201b771c"
+        }
+      }
+    },
     {
       "id": "build_payload",
       "name": "构建 Guard v2 host 载荷与 yqqs 私有 hook",
@@ -64,16 +83,16 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-28 03:49:39",
+      "done_at": "2026-12-28 15:27:00",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/menu.apk": {
-          "md5": "c93cd3fb2c1748dd02964f82c155d013"
+          "md5": "fb0f4fbf4de0313ff318686b8449a5bd"
         },
         "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libyqqs_hook.so": {
           "md5": "36172bfda16826f2ce6a39999178567f"
         },
         "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libstarryguard.so": {
-          "md5": "548aa12ac12da136387f161bf0251fb4"
+          "md5": "84e6c8be1f62558e65b16228760c0b1c"
         }
       }
     },
@@ -81,7 +100,8 @@
       "id": "pack_payload",
       "name": "Guard schema2 finalize + 登记 + cargo/pin",
       "requires": [
-        "build_payload"
+        "build_payload",
+        "build_bootstrap"
       ],
       "command": "bash mod-menu/mod-menu-games/yqqs/scripts/pack_payload.sh",
       "verify": [
@@ -95,38 +115,20 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-28 03:49:41",
+      "done_at": "2026-12-28 15:27:00",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/cargo.bin": {
-          "md5": "1cbe23e6018c0aea53763b00aaac4ff2"
+          "md5": "513099a910abb5718c37195c3143322a"
         },
         "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/starry_guard_pin.json": {
-          "md5": "1f5be2b888f3f1ce48c84f505c4df346"
+          "md5": "6f0aeeb6bc52e40c512f46e92ce4b792"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/menu.apk": "c93cd3fb2c1748dd02964f82c155d013",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex": "563b08d38c135167a8b2eb77201b771c",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/menu.apk": "fb0f4fbf4de0313ff318686b8449a5bd",
         "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libyqqs_hook.so": "36172bfda16826f2ce6a39999178567f",
-        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libstarryguard.so": "548aa12ac12da136387f161bf0251fb4"
-      }
-    },
-    {
-      "id": "build_bootstrap",
-      "name": "构建 yqqs bootstrap（classes7.dex）+ 共享 GuardBoot",
-      "requires": [],
-      "command": "bash mod-menu/mod-menu-games/yqqs/scripts/build_bootstrap.sh",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-28 03:49:43",
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex": {
-          "md5": "6b491ab982000ab031cbfccd73d21961"
-        }
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/libstarryguard.so": "84e6c8be1f62558e65b16228760c0b1c"
       }
     },
     {
@@ -144,16 +146,16 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-28 03:49:46",
+      "done_at": "2026-12-28 15:27:00",
       "artifacts": {
         "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": {
-          "md5": "28b0d1cc5ca4936aaf04b7a243188205"
+          "md5": "8b39de9cc0733a5dd736ff5b9a45b143"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/cargo.bin": "1cbe23e6018c0aea53763b00aaac4ff2",
-        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/starry_guard_pin.json": "1f5be2b888f3f1ce48c84f505c4df346",
-        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex": "6b491ab982000ab031cbfccd73d21961"
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/cargo.bin": "513099a910abb5718c37195c3143322a",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/payload/starry_guard_pin.json": "6f0aeeb6bc52e40c512f46e92ce4b792",
+        "E:/nixiang/mod-menu/mod-menu-games/yqqs/build/bootstrap/bootstrap.dex": "563b08d38c135167a8b2eb77201b771c"
       }
     },
     {
@@ -164,10 +166,10 @@
       ],
       "command": "bash 04_scripts/元气骑士/yqqs_static_gates.sh",
       "status": "done",
-      "done_at": "2026-12-28 03:49:49",
+      "done_at": "2026-12-28 15:27:00",
       "artifacts": {},
       "inputs": {
-        "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": "28b0d1cc5ca4936aaf04b7a243188205"
+        "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": "8b39de9cc0733a5dd736ff5b9a45b143"
       }
     },
     {
@@ -185,16 +187,14 @@
         }
       ],
       "status": "done",
-      "failed_at": "2026-12-27 18:44:38",
-      "error": "命令退出码 1（详见日志尾部）",
-      "done_at": "2026-12-28 03:50:11",
+      "done_at": "2026-12-28 15:27:08",
       "artifacts": {
         "E:/nixiang/04_scripts/元气骑士/.install_ok": {
-          "md5": "53511973e39a2b6b14af3538f4938af8"
+          "md5": "fe61c57f6051913e373e2da96f001905"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": "28b0d1cc5ca4936aaf04b7a243188205"
+        "E:/nixiang/08_output/元气骑士/元气骑士_8.9.0_yqqs-releaseSigned.apk": "8b39de9cc0733a5dd736ff5b9a45b143"
       }
     },
     {
@@ -203,19 +203,17 @@
       "requires": [
         "install"
       ],
-      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 元气骑士 --serial emulator-5556 --idle-min 3",
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 元气骑士 --serial emulator-5558 --idle-min 3",
       "status": "done",
-      "failed_at": "2026-12-28 03:54:21",
-      "error": "命令退出码 1（详见日志尾部）",
-      "done_at": "2026-12-28 04:02:56",
+      "done_at": "2026-12-28 15:30:24",
       "artifacts": {},
       "inputs": {
-        "E:/nixiang/04_scripts/元气骑士/.install_ok": "53511973e39a2b6b14af3538f4938af8"
+        "E:/nixiang/04_scripts/元气骑士/.install_ok": "fe61c57f6051913e373e2da96f001905"
       }
     }
   ],
   "env": {
     "NIXIANG": "E:/nixiang",
-    "SERIAL": "emulator-5556"
+    "SERIAL": "emulator-5558"
   }
 }
