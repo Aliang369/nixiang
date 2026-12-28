@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 140 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 141 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -26,6 +26,7 @@
 | [笑傲江湖：群侠传](games/笑傲江湖_群侠传.md) | 2026-11-26 | ⚠️ 判停：战斗为服务器权威重放制（客户端只上传指令时间线+randomSeed，服务器用属性快照重放裁决），无敌/秒杀客户端无效，加速无独立价值 ⇒ 不交付功能包，仅留技术结论 |
 | [阿比斯少年冒险团](games/阿比斯少年冒险团.md) | 2026-11-21 | 🟡 v2.1 三问题修复已交付并用户实测通过（倍率只对玩家来源生效 / 无敌改为伤害同帧拦截+属性兜底 / 无限技能两桩补开关透传）⇒ 唯一正式包 abssnmxt_2.36_v1.1.apk md5 33551ecb…(1,133,647,158 B) |
 | [元气骑士](games/元气骑士.md) | 2026-12-28 | ✅ 8.9.0 TapTap ACE 兼容星光版已交付：官方字节保真+PPKD 载荷；热更 V14 按 IL 结构扫描内存绕过 SignatureSelfCheck（不绑长度/偏移）；预检 PASS_TO_HUMAN，用户 L3 六功能实测通过 |
+| [境界刀鸣九游](games/境界刀鸣九游.md) | 2026-12-28 | ✅ 1.45.225098 九游官方版已用新 mod-menu 私有工程 jjdm-jy 构建、Guard v2 active（gcb_20261228151740_ea118b7a）、装 emulator-5558，三项功能用户实测通过并完成收尾。 |
 | [异环](games/异环.md) | 2026-12-28 | ✅ 1.6.0 星光版 yh：修复热更库失配（按指纹等待受支持 libUnreal，支持 1.6.0/1.6.8 两版 63 钩）；正式包 md5 715a3c39 / sha256 29a083cd；预检 PASS_TO_HUMAN、六项用户实测通过 |
 | [战魂铭人](games/战魂铭人.md) | 2026-12-28 | ✅ 3.9.0（vc20690 / hotfix 3.9.0.2）新菜单星光版已交付：8 功能全部保留、用户实测通过；正式包 1,089,546,202 B（md5 1633cc970da59466252655755fb5dd26），Guard v2 构建级随机 core=gcb_20261227153735_0130051d |
 | [魂坠深境](games/魂坠深境.md) | 2026-12-28 | ✅ 1.2.0/vc408 新 mod-menu 私有工程 hzsj 已交付：装机 emulator-5558（异签卸载重装），用户 L3 六项实测通过 |

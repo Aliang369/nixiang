@@ -1,0 +1,451 @@
+{
+  "package": "com.hermes.blade.aligames",
+  "game": "境界刀鸣九游",
+  "channel": "九游",
+  "kind": "official_from_device",
+  "apk_path": "E:/nixiang/02_apks/境界刀鸣九游/境界刀鸣_1.45.225098_九游_official_from_device.apk",
+  "apk_exists": true,
+  "version_name": "1.45.225098",
+  "version_code": 45,
+  "installer": "com.android.packageinstaller",
+  "primary_cpu_abi": "arm64-v8a",
+  "serial": "emulator-5558",
+  "remote_path": "/data/app/~~nMG7GisuoSftQMhySqOPqQ==/com.hermes.blade.aligames-A-AbipOiUH59ECOjVtuc9g==/base.apk",
+  "size": 1923088599,
+  "sha256": "15807762374340ca9676b6a24290105ef4038a3acf66a6ec3e51b371b30c5157",
+  "md5": "57e50d71ad25c9fc1fbaf0242385665f",
+  "signer_dn": "CN=9Game, OU=LX, O=LX, L=GuangZhou, ST=GuangDong Province, C=CN",
+  "signer_sha256": "b18cdee4364a21d4555f1764c8029fe25b9964967c58d0ac0507f9c3645c212e",
+  "signer_sha1": "fa910c8bfe19feee0de122c2f205103040d44c45",
+  "signer_is_starry": false,
+  "no_starry_lib": true,
+  "starry_hits": [],
+  "so_count": 91,
+  "dex_count": 13,
+  "key_entry_sizes": {
+    "lib/arm64-v8a/libil2cpp.so": 100916168,
+    "lib/arm64-v8a/libgame.so": 8619928,
+    "lib/arm64-v8a/libunity.so": 21240440,
+    "assets/bin/Data/Managed/Metadata/global-metadata.dat": 17849288
+  },
+  "so_entries": [
+    {
+      "name": "lib/arm64-v8a/libsmash.so",
+      "size": 3386968
+    },
+    {
+      "name": "lib/arm64-v8a/libgsdk_base.so",
+      "size": 18184
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth.so",
+      "size": 176504
+    },
+    {
+      "name": "lib/arm64-v8a/libkeva.so",
+      "size": 314720
+    },
+    {
+      "name": "lib/arm64-v8a/libdxo10.so",
+      "size": 644340
+    },
+    {
+      "name": "lib/arm64-v8a/libAudio360.so",
+      "size": 3339440
+    },
+    {
+      "name": "lib/arm64-v8a/libmeta_reflector.so",
+      "size": 6912
+    },
+    {
+      "name": "lib/arm64-v8a/libflipped.so",
+      "size": 14160
+    },
+    {
+      "name": "lib/arm64-v8a/libcvt.so",
+      "size": 62900
+    },
+    {
+      "name": "lib/arm64-v8a/libtoyger.so",
+      "size": 764072
+    },
+    {
+      "name": "lib/arm64-v8a/libttcrypto.so",
+      "size": 1226408
+    },
+    {
+      "name": "lib/arm64-v8a/libhdiffpatch.so",
+      "size": 517776
+    },
+    {
+      "name": "lib/arm64-v8a/libbdsword.so",
+      "size": 59648
+    },
+    {
+      "name": "lib/arm64-v8a/libstatic-webp.so",
+      "size": 391992
+    },
+    {
+      "name": "lib/arm64-v8a/libgifimage.so",
+      "size": 39408
+    },
+    {
+      "name": "lib/arm64-v8a/libsliver.so",
+      "size": 83984
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth_dumper.so",
+      "size": 106328
+    },
+    {
+      "name": "lib/arm64-v8a/libTTWebViewSdkFlipped.so",
+      "size": 14240
+    },
+    {
+      "name": "lib/arm64-v8a/libhermes.so",
+      "size": 1913560
+    },
+    {
+      "name": "lib/arm64-v8a/libnative-filters.so",
+      "size": 22536
+    },
+    {
+      "name": "lib/arm64-v8a/libAudio360-JNI.so",
+      "size": 157880
+    },
+    {
+      "name": "lib/arm64-v8a/libsecuritydevice.so",
+      "size": 3975872
+    },
+    {
+      "name": "lib/arm64-v8a/libbuffer.so",
+      "size": 10008
+    },
+    {
+      "name": "lib/arm64-v8a/libaliyunaf.so",
+      "size": 55624
+    },
+    {
+      "name": "lib/arm64-v8a/libsscronet.so",
+      "size": 5080560
+    },
+    {
+      "name": "lib/arm64-v8a/libgp.so",
+      "size": 4248544
+    },
+    {
+      "name": "lib/arm64-v8a/libtgrpdownloader.so",
+      "size": 953888
+    },
+    {
+      "name": "lib/arm64-v8a/libtapsdkcore.so",
+      "size": 4212056
+    },
+    {
+      "name": "lib/arm64-v8a/libimagepipeline.so",
+      "size": 264328
+    },
+    {
+      "name": "lib/arm64-v8a/libhermes-inspector.so",
+      "size": 1186248
+    },
+    {
+      "name": "lib/arm64-v8a/libopus.so",
+      "size": 386960
+    },
+    {
+      "name": "lib/arm64-v8a/libgame.so",
+      "size": 8619928
+    },
+    {
+      "name": "lib/arm64-v8a/libbdzstd.so",
+      "size": 231248
+    },
+    {
+      "name": "lib/arm64-v8a/libeidjni.so",
+      "size": 276832
+    },
+    {
+      "name": "lib/arm64-v8a/libglog_init.so",
+      "size": 30760
+    },
+    {
+      "name": "lib/arm64-v8a/libmonitorcollector-lib.so",
+      "size": 313744
+    },
+    {
+      "name": "lib/arm64-v8a/libAVProVideo2Native.so",
+      "size": 1062056
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth_dl.so",
+      "size": 27456
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth_bt.so",
+      "size": 7344
+    },
+    {
+      "name": "lib/arm64-v8a/libunity.so",
+      "size": 21240440
+    },
+    {
+      "name": "lib/arm64-v8a/libAPSE_J.so",
+      "size": 827336
+    },
+    {
+      "name": "lib/arm64-v8a/libjsinspector.so",
+      "size": 43040
+    },
+    {
+      "name": "lib/arm64-v8a/libjsijniprofiler.so",
+      "size": 38944
+    },
+    {
+      "name": "lib/arm64-v8a/libnpthanos.so",
+      "size": 100680
+    },
+    {
+      "name": "lib/arm64-v8a/libsamplerate-android.so",
+      "size": 22560
+    },
+    {
+      "name": "lib/arm64-v8a/libgpm.so",
+      "size": 985368
+    },
+    {
+      "name": "lib/arm64-v8a/libAkUnitySoundEngine.so",
+      "size": 41836840
+    },
+    {
+      "name": "lib/arm64-v8a/libfolly_futures.so",
+      "size": 334976
+    },
+    {
+      "name": "lib/arm64-v8a/libapplog_rust.so",
+      "size": 846160
+    },
+    {
+      "name": "lib/arm64-v8a/libopusJNI.so",
+      "size": 10120
+    },
+    {
+      "name": "lib/arm64-v8a/libthemis.so",
+      "size": 853816
+    },
+    {
+      "name": "lib/arm64-v8a/libttgame_tps_client.so",
+      "size": 530640
+    },
+    {
+      "name": "lib/arm64-v8a/libalog.so",
+      "size": 68008
+    },
+    {
+      "name": "lib/arm64-v8a/libEncryptor.so",
+      "size": 83928
+    },
+    {
+      "name": "lib/arm64-v8a/libresample-rh.so",
+      "size": 255616
+    },
+    {
+      "name": "lib/arm64-v8a/libttboringssl.so",
+      "size": 367512
+    },
+    {
+      "name": "lib/arm64-v8a/lib_burst_generated.so",
+      "size": 851976
+    },
+    {
+      "name": "lib/arm64-v8a/libping.so",
+      "size": 18112
+    },
+    {
+      "name": "lib/arm64-v8a/libEncryptorTHanos.so",
+      "size": 75736
+    },
+    {
+      "name": "lib/arm64-v8a/libhermes-executor-release.so",
+      "size": 309288
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth_repair.so",
+      "size": 27896
+    },
+    {
+      "name": "lib/arm64-v8a/libAPSE_7.0.1.so",
+      "size": 4007568
+    },
+    {
+      "name": "lib/arm64-v8a/libboost_multidex.so",
+      "size": 10016
+    },
+    {
+      "name": "lib/arm64-v8a/libcpuinfogp.so",
+      "size": 18536
+    },
+    {
+      "name": "lib/arm64-v8a/libnpthanos_dumper.so",
+      "size": 109384
+    },
+    {
+      "name": "lib/arm64-v8a/libmain.so",
+      "size": 72320
+    },
+    {
+      "name": "lib/arm64-v8a/libhermes-executor-debug.so",
+      "size": 313384
+    },
+    {
+      "name": "lib/arm64-v8a/libfolly_json.so",
+      "size": 309288
+    },
+    {
+      "name": "lib/arm64-v8a/libzkfv_tj.so",
+      "size": 461640
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth_logcat.so",
+      "size": 16856
+    },
+    {
+      "name": "lib/arm64-v8a/libglog.so",
+      "size": 153752
+    },
+    {
+      "name": "lib/arm64-v8a/libgeckox_bspatch.so",
+      "size": 115688
+    },
+    {
+      "name": "lib/arm64-v8a/libc++_shared.so",
+      "size": 919888
+    },
+    {
+      "name": "lib/arm64-v8a/libshadowhook_nothing.so",
+      "size": 1112
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth_unwind.so",
+      "size": 221960
+    },
+    {
+      "name": "lib/arm64-v8a/libfrankie_sh_util.so",
+      "size": 350928
+    },
+    {
+      "name": "lib/arm64-v8a/libbytehook.so",
+      "size": 59016
+    },
+    {
+      "name": "lib/arm64-v8a/libgsdk_unbridge.so",
+      "size": 296840
+    },
+    {
+      "name": "lib/arm64-v8a/libfb.so",
+      "size": 5968
+    },
+    {
+      "name": "lib/arm64-v8a/libil2cpp.so",
+      "size": 100916168
+    },
+    {
+      "name": "lib/arm64-v8a/libreactnativeblob.so",
+      "size": 84008
+    },
+    {
+      "name": "lib/arm64-v8a/libreactnativejni.so",
+      "size": 862376
+    },
+    {
+      "name": "lib/arm64-v8a/libCtaApiLib.so",
+      "size": 939544
+    },
+    {
+      "name": "lib/arm64-v8a/libnpth_unw.so",
+      "size": 26016
+    },
+    {
+      "name": "lib/arm64-v8a/libshadowhook.so",
+      "size": 79440
+    },
+    {
+      "name": "lib/arm64-v8a/libjscexecutor.so",
+      "size": 313400
+    },
+    {
+      "name": "lib/arm64-v8a/libfile_lock.so",
+      "size": 10008
+    },
+    {
+      "name": "lib/arm64-v8a/libyoga.so",
+      "size": 159920
+    },
+    {
+      "name": "lib/arm64-v8a/libdownloader.so",
+      "size": 1117208
+    },
+    {
+      "name": "lib/arm64-v8a/libfbjni.so",
+      "size": 952784
+    },
+    {
+      "name": "lib/arm64-v8a/libhhld-rt.so",
+      "size": 1199664
+    }
+  ],
+  "dex_entries": [
+    {
+      "name": "classes7.dex",
+      "size": 1777376
+    },
+    {
+      "name": "classes3.dex",
+      "size": 6092728
+    },
+    {
+      "name": "classes9.dex",
+      "size": 2285052
+    },
+    {
+      "name": "classes.dex",
+      "size": 1587448
+    },
+    {
+      "name": "classes5.dex",
+      "size": 6557708
+    },
+    {
+      "name": "classes6.dex",
+      "size": 6743228
+    },
+    {
+      "name": "classes8.dex",
+      "size": 1995600
+    },
+    {
+      "name": "classes11.dex",
+      "size": 7969104
+    },
+    {
+      "name": "classes12.dex",
+      "size": 646044
+    },
+    {
+      "name": "classes13.dex",
+      "size": 7708700
+    },
+    {
+      "name": "classes2.dex",
+      "size": 10962580
+    },
+    {
+      "name": "classes10.dex",
+      "size": 6400416
+    },
+    {
+      "name": "classes4.dex",
+      "size": 3031968
+    }
+  ]
+}
