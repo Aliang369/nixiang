@@ -26,8 +26,7 @@
 
 static const char* kTargetLib = "libUnreal.so";
 static const uint64_t kLoad1Delta = 0x4000; /* ELF LOAD2: vaddr = fileoff + 0x4000 */
-static const char* kAnchorSym = "Java_com_epicgames_unreal_GameActivity_nativeIsShippingBuild";
-static const uint64_t kAnchorVma = 0x2a65098ULL;
+enum { kBuild160Hot = 0, kBuild168Hot = 1 }; /* 37341b... / 8f5d9ea... */
 
 static std::atomic<int> g_dmg{1};
 static std::atomic<int> g_move{1};
@@ -37,7 +36,8 @@ static std::atomic<bool> g_skill{false};
 static std::atomic<bool> g_range{false};
 static std::atomic<bool> g_installed{false};
 static std::atomic<bool> g_workerStarted{false};
-static uintptr_t g_anchor = 0;
+static uintptr_t g_lib_base = 0;
+static int g_lib_build = -1;
 static std::atomic<int> g_range_active{0};
 static std::atomic<int> g_jump_flag{0};
 static std::atomic<long long> g_jump_last_ms{0};
@@ -859,9 +859,27 @@ static const uint8_t kP_Range3[12] = {0xfd,0x7b,0xbd,0xa9,0xf6,0x57,0x01,0xa9,0x
 static const uint8_t kP_Range4[12] = {0xff,0x83,0x02,0xd1,0xea,0x33,0x00,0xfd,0xe9,0x23,0x07,0x6d};
 static const uint8_t kP_JumpPress[12] = {0xfd,0x7b,0xbd,0xa9,0xf6,0x57,0x01,0xa9,0xfd,0x03,0x00,0x91};
 static const uint8_t kP_JumpRelease[12] = {0xfd,0x7b,0xbe,0xa9,0xf4,0x4f,0x01,0xa9,0xfd,0x03,0x00,0x91};
+static const uint8_t kP_InvC2_168[12] = {0x6b,0x45,0x9e,0x97,0x40,0x13,0x40,0xf9,0x40,0x00,0x00,0xb4};
+
+/* 1.6.8 热更库（8f5d9ea...）相对 12-21 抓点库（37341b...）的 file_off 重定位 */
+static uint64_t Reloc168(uint64_t off) {
+    if (off < 0x9690684ULL) return off;
+    if (off <= 0x98197d0ULL) return off + 144;
+    if (off <= 0x9fcb194ULL) return off + 1204;
+    if (off == 0xa791854ULL) return off + 316;
+    if (off <= 0xbfe5550ULL) return off + 660;
+    if (off == 0xc2a19acULL) return off + 616;
+    return 0;
+}
 
 static int InstallOne(const char* tag, uint64_t fileoff, const uint8_t* prologue, void* hook, void** orig) {
-    void* target = (void*)(g_anchor + (fileoff + kLoad1Delta) - kAnchorVma);
+    uint64_t off = fileoff;
+    if (g_lib_build == kBuild168Hot) {
+        off = Reloc168(fileoff);
+        if (off == 0) { LOGW(TPL_LOG " %s reloc missing", tag); return 0; }
+        if (fileoff == 0xc2a19acULL) prologue = kP_InvC2_168;
+    }
+    void* target = (void*)(g_lib_base + off + kLoad1Delta);
     if (!CheckPrologue(target, prologue, 12)) {
         LOGW(TPL_LOG " %s prologue mismatch at %p", tag, target);
         return 0;
@@ -942,18 +960,47 @@ static void InstallAll() {
     LOGI(TPL_LOG " install pass ok=%d/63", ok);
 }
 
+struct LibScanCtx { uintptr_t base; int build; };
+
+static int DetectLibBuild(uintptr_t base) {
+    if (memcmp((void*)(base + 0x9690684ULL + kLoad1Delta), kP_Fwd3, 12) == 0 &&
+        memcmp((void*)(base + 0x9fcb194ULL + kLoad1Delta), kP_SpeedC, 12) == 0 &&
+        memcmp((void*)(base + 0x98128dcULL + kLoad1Delta), kP_Range, 12) == 0)
+        return kBuild160Hot;
+    if (memcmp((void*)(base + 0x9690714ULL + kLoad1Delta), kP_Fwd3, 12) == 0 &&
+        memcmp((void*)(base + 0x9fcb648ULL + kLoad1Delta), kP_SpeedC, 12) == 0 &&
+        memcmp((void*)(base + 0x981296cULL + kLoad1Delta), kP_Range, 12) == 0)
+        return kBuild168Hot;
+    return -1;
+}
+
+static int FindLibCallback(struct dl_phdr_info* info, size_t size, void* data) {
+    (void)size;
+    const char* name = info->dlpi_name;
+    if (!name || !name[0]) return 0;
+    size_t n = strlen(name), m = strlen(kTargetLib);
+    if (n < m || strcmp(name + n - m, kTargetLib) != 0) return 0;
+    int b = DetectLibBuild((uintptr_t)info->dlpi_addr);
+    if (b < 0) return 0;
+    LibScanCtx* c = (LibScanCtx*)data;
+    c->base = (uintptr_t)info->dlpi_addr;
+    c->build = b;
+    return 1;
+}
+
 static void* WorkerThread(void*) {
-    void* handle = nullptr;
     while (true) {
-        handle = dlopen("libUnreal.so", RTLD_NOLOAD | RTLD_NOW);
-        if (!handle) handle = dlopen("/data/user/0/com.hottagames.yh.laohu/app_libs/HT/So/arm64-v8a/libUnreal.so", RTLD_NOLOAD | RTLD_NOW);
-        void* anchor = handle ? dlsym(handle, kAnchorSym) : nullptr;
-        if (!anchor) anchor = dlsym(RTLD_DEFAULT, kAnchorSym);
-        if (anchor) { g_anchor = (uintptr_t)anchor; break; }
-        usleep(3000);
+        LibScanCtx ctx = {0, -1};
+        dl_iterate_phdr(FindLibCallback, &ctx);
+        if (ctx.build >= 0) {
+            g_lib_base = ctx.base;
+            g_lib_build = ctx.build;
+            LOGI(TPL_LOG " libUnreal build=%d base=%p", ctx.build, (void*)ctx.base);
+            InstallAll();
+            return nullptr;
+        }
+        usleep(50000);
     }
-    InstallAll();
-    return nullptr;
 }
 
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
