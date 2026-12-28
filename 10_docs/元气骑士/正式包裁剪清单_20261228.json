@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/元气骑士",
+  "keep": "元气骑士_8.9.0_yqqs-releaseSigned.apk",
+  "keep_size": 842507002,
+  "keep_md5": "753695e968112a22ff2e83a21eb91f91",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "元气骑士_8.9.0_yqqs-signed.apk",
+      "size": 841436991,
+      "md5": "e7ea9eb032dfca1acadda61a9b9e7787"
+    },
+    {
+      "name": "元气骑士_8.9.0_yqqs-signed.apk.idsig",
+      "size": 6632987,
+      "md5": "c799fa42bb6e898ef9ad4438adaa0991"
+    },
+    {
+      "name": "元气骑士_8.9.0_yqqs-unsigned.apk",
+      "size": 840887273,
+      "md5": "3d642d87bf2d68f8010cf37273b67921"
+    }
+  ],
+  "removed_count": 3
+}

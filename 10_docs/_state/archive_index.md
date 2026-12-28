@@ -25,7 +25,7 @@
 | [动物大联盟](games/动物大联盟.md) | 2026-11-10 | 🟡 壳已过（c2 证书指纹修正），改包仍卡「数据检查」：点同意不发起资源请求。apksecurefile 已全解（MDXZ+zstd+AES，3 dex 可反编译），但 0x66210 哈希是壳必需材料，改容器须重算 KEY（派生未逆出）… |
 | [虚无之刃](games/虚无之刃.md) | 2026-10-15 | ⚠️ 1.39.160 未完成（20260909 盘点更正）：仅有 xwzr_so_only.sh 重编 so 塞已有外科签包 |
 | [命运](games/命运.md) | 2026-09-23 | ⚠️ 已装机但被 ACE 击杀（灰屏崩溃循环），2026-09-22 用户要求暂停；ACE AB 实验结论见正文 |
-| [元气骑士](games/元气骑士.md) | 2026-12-28 | ✅ 8.9.0 TapTap ACE 兼容星光版已交付：仅 YqqsCargo 进官方 classes.dex、framework.dex 走 PPKD 签名块(XOR 0xA5,5 entries)、killer 在 GuardRuntime.init 之后挂；native Assembly.Load(byte[]) hook 内存改热更 V14 绕过 SignatureSelfCheck；预检 PASS_TO_HUMAN，用户 L3 六功能实测通过 |
+| [元气骑士](games/元气骑士.md) | 2026-12-28 | ✅ 8.9.0 TapTap ACE 兼容星光版已交付：官方字节保真+PPKD 载荷；热更 V14 按 IL 结构扫描内存绕过 SignatureSelfCheck（不绑长度/偏移）；预检 PASS_TO_HUMAN，用户 L3 六功能实测通过 |
 | [异环](games/异环.md) | 2026-12-28 | ✅ 1.6.0 星光版 yh：修复热更库失配（按指纹等待受支持 libUnreal，支持 1.6.0/1.6.8 两版 63 钩）；正式包 md5 715a3c39 / sha256 29a083cd；预检 PASS_TO_HUMAN、六项用户实测通过 |
 | [战魂铭人](games/战魂铭人.md) | 2026-12-28 | ✅ 3.9.0（vc20690 / hotfix 3.9.0.2）新菜单星光版已交付：8 功能全部保留、用户实测通过；正式包 1,089,546,202 B（md5 1633cc970da59466252655755fb5dd26），Guard v2 构建级随机 core=gcb_20261227153735_0130051d |
 | [魂坠深境](games/魂坠深境.md) | 2026-12-28 | ✅ 1.2.0/vc408 新 mod-menu 私有工程 hzsj 已交付：装机 emulator-5558（异签卸载重装），用户 L3 六项实测通过 |

@@ -913,16 +913,41 @@ inline int ClampInt(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi :
 /* ================================================================
  *  8.9.0 热更 DLL 自检绕过（2026-12-28）
  *  RGScript.Util.LifeCycle.VerifyRealNameState.V14() 是 V0/V4/V11 的 Android 平台总开关；
- *  下载的热更 DLL（files/hotfix/<md5>.dll，解密后 31,086,080 B）里 V14 返回 true 会触发
+ *  下载的热更 DLL（files/hotfix/<md5>.dll）里 V14 返回 true 会触发
  *  SignatureSelfCheck（直读 APK 签名块证书）→「非法包体」。热更文件有 MD5 校验，改磁盘会被
  *  重新下载覆盖；这里仿汉克旅店走「加载边界改字节」：hook AOT System.Reflection.Assembly.Load(byte[])，
- *  收到的 byte[] 若为热更 DLL（MZ + 31,086,080 B），原地把 V14 的 IL 首字节改成 ldc.i4.0;ret
+ *  收到的 byte[] 若为 MZ 热更程序集，按 V14 的 IL 结构扫描定位后原地把首字节改成 ldc.i4.0;ret
  *  （27 字节 codeSize 不变，余下 NOP）→ V14() 恒 false → 不再触发自检。
+ *
+ *  2026-12-28 晚复发：官方热更更新为 cabeb7a6…（31,110,656 B）。V14 源码逻辑不变，但两个 call
+ *  的 metadata token 与文件偏移都变了（旧 2fbeb15c… 31,086,080 B @0x87279f → 新包 @0x87542f），
+ *  旧的固定长度+偏移条件必然漏过。现按结构扫描（3 个 call 的 4 字节 token 通配，其余操作码/
+ *  常量逐字节比对）；同一结构在旧包（0x87279f）与新包（0x87542f）内均唯一命中。
  * ================================================================ */
-static const uint32_t kHotfixDllLen = 31086080u;
-static const uint32_t kV14Off = 0x87279fu;
-static const uint8_t  kV14Orig[27] = { 0x28,0x81,0x1e,0x00,0x0a,0x1f,0x0b,0x33,0x10,0x28,0x7d,0x94,0x00,0x06,0x2d,0x09,0x28,0x70,0x94,0x00,0x06,0x16,0xfe,0x01,0x2a,0x16,0x2a };
+static const uint8_t  kV14Pattern[27] = { 0x28,0xEE,0xEE,0xEE,0xEE,0x1f,0x0b,0x33,0x10,0x28,0xEE,0xEE,0xEE,0xEE,0x2d,0x09,0x28,0xEE,0xEE,0xEE,0xEE,0x16,0xfe,0x01,0x2a,0x16,0x2a };
 static const uint8_t  kV14Patched[27] = { 0x16,0x2a,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 };
+
+static bool V14ILMatchAt(const uint8_t* p) {
+    for (int i = 0; i < (int)sizeof(kV14Pattern); ++i) {
+        if (kV14Pattern[i] != 0xEE && p[i] != kV14Pattern[i]) return false;
+    }
+    return true;
+}
+
+/* 返回 V14 IL 文件偏移；未找到返回 0；出现多个候选返回 0xFFFFFFFF。 */
+static uint32_t FindV14IL(const uint8_t* data, uint32_t len) {
+    if (len < sizeof(kV14Pattern)) return 0;
+    uint32_t hit = 0;
+    int count = 0;
+    for (uint32_t off = 1; off + sizeof(kV14Pattern) <= len; ++off) {
+        if (data[off] != 0x28 || data[off + 5] != 0x1f || data[off + 6] != 0x0b) continue;
+        if (!V14ILMatchAt(data + off)) continue;
+        ++count;
+        hit = off;
+        if (count > 1) return 0xFFFFFFFFu;
+    }
+    return hit;
+}
 
 typedef void* (*AsmLoadBytes_t)(void* rawAssembly, const void* method);
 typedef int (*TypeGetType_t)(void* type);
@@ -939,12 +964,19 @@ static void* HookAssemblyLoad(void* rawAssembly, const void* method) {
         const uint8_t* data = (const uint8_t*)rawAssembly + 0x20;
         if (len > 2 && len < 200 * 1024 * 1024 && data[0] == 'M' && data[1] == 'Z') {
             YLOGI(YTAG "Assembly.Load(byte[]) len=%lld MZ", (long long)len);
-            if ((uint32_t)len == kHotfixDllLen) {
-                if (memcmp(data + kV14Off, kV14Orig, sizeof(kV14Orig)) == 0) {
-                    memcpy((void*)(data + kV14Off), kV14Patched, sizeof(kV14Patched));
-                    YLOGI(YTAG "hotfix V14 patched -> false (len=%u)", (unsigned)len);
-                } else {
-                    YLOGW(YTAG "hotfix len match but V14 IL mismatch (already patched or new build)");
+            if (len >= 1024 * 1024) {
+                uint32_t off = FindV14IL(data, (uint32_t)len);
+                if (off != 0 && off != 0xFFFFFFFFu) {
+                    if (memcmp(data + off, kV14Patched, sizeof(kV14Patched)) == 0) {
+                        YLOGI(YTAG "hotfix V14 already false (len=%lld off=0x%x)", (long long)len, off);
+                    } else {
+                        memcpy((void*)(data + off), kV14Patched, sizeof(kV14Patched));
+                        YLOGI(YTAG "hotfix V14 patched -> false (len=%lld off=0x%x)", (long long)len, off);
+                    }
+                } else if (off == 0xFFFFFFFFu) {
+                    YLOGW(YTAG "hotfix V14 pattern ambiguous (len=%lld) - skip", (long long)len);
+                } else if (len >= 5 * 1024 * 1024) {
+                    YLOGW(YTAG "hotfix V14 pattern not found (new build?) len=%lld", (long long)len);
                 }
             }
         }
