@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zjmc_app_name">追迹迷城</string>
+    <string name="zjmc_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="zjmc_catalog_version">v1.0.20261221</string>
+    <string name="zjmc_section_gameplay">全部功能</string>
+    <string name="zjmc_seckill_label">秒杀</string>
+    <string name="zjmc_seckill_desc">开启后怪物受伤被大幅放大</string>
+    <string name="zjmc_invincible_label">无敌</string>
+    <string name="zjmc_invincible_desc">开启后玩家受到伤害时不会掉血</string>
+    <string name="zjmc_aoe_label">全屏秒杀</string>
+    <string name="zjmc_aoe_desc">开启后每帧清理当前波次存活敌人</string>
+    <string name="zjmc_skill_label">无限技能</string>
+    <string name="zjmc_skill_desc">开启后玩家与伙伴技能不再受消耗和冷却限制</string>
+    <string name="zjmc_noad_label">免广告</string>
+    <string name="zjmc_noad_desc">开启后观看广告直接领取奖励，不播放广告视频</string>
+</resources>
