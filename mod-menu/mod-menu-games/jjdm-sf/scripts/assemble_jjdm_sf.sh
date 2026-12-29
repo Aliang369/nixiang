@@ -20,13 +20,14 @@ JAVA_BIN="$NIXIANG_JAVA17/bin/java.exe"
 [ -f "$JAVA_BIN" ] || JAVA_BIN="$NIXIANG_JAVA17/bin/java"
 APKTOOL_JAR="$NIXIANG/01_tools/apktool/apktool.jar"
 BOOT="$GAME_DIR/build/bootstrap/classes17.dex"
-GUARD_SO="$GAME_DIR/build/payload/libstarryguard.so"
+GUARD_SO="$GAME_DIR/build/payload/libstarryguard-arm64-v8a.so"
+GUARD_SO_X86="$GAME_DIR/build/payload/libstarryguard-x86_64.so"
 CARGO="$GAME_DIR/build/payload/cargo.bin"
 PIN="$GAME_DIR/build/payload/starry_guard_pin.json"
 UNSIGNED="$OUT/${GAME}_${VERSION}_${GAME_ID}-unsigned.apk"
 SIGNED="$OUT/${GAME}_${VERSION}_${GAME_ID}-signed.apk"
 FINAL="$OUT/${GAME}_${VERSION}_${GAME_ID}-releaseSigned.apk"
-for f in "$BASE" "$BOOT" "$GUARD_SO" "$CARGO" "$PIN"; do
+for f in "$BASE" "$BOOT" "$GUARD_SO" "$GUARD_SO_X86" "$CARGO" "$PIN"; do
   [ -f "$f" ] || { echo "ERROR: missing $f" >&2; exit 1; }
 done
 for f in "$ZIPALIGN" "$APKSIGNER" "$APKTOOL_JAR"; do
@@ -82,9 +83,9 @@ open(sys.argv[2], "wb").write(zipfile.ZipFile(sys.argv[1]).read("AndroidManifest
 print("manifest bytes", len(open(sys.argv[2], "rb").read()))
 PYEXTRACT
 
-echo "[2/8] merge APK (manifest + classes17 + Guard so x86_64 + pin + hhld NOP)"
+echo "[2/8] merge APK (manifest + classes17 + Guard so arm64/x86_64 + pin + hhld NOP)"
 "$PY" "$GAME_DIR/scripts/merge_apk_jjdm_sf.py" --base "$BASE" --manifest "$WORK/AndroidManifest.xml" \
-  --bootstrap "$BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
+  --bootstrap "$BOOT" --guard-so "$GUARD_SO" --guard-so-x86 "$GUARD_SO_X86" --pin "$PIN" --out "$UNSIGNED"
 
 echo "[3/8] zipalign + sign (v1/v2/v3)"
 "$ZIPALIGN" -f -p 4 "$UNSIGNED" "$WORK/aligned.apk"
@@ -116,7 +117,7 @@ def digest(z, name):
             h.update(b)
     return h.digest()
 replaced = {"AndroidManifest.xml", "lib/x86_64/libhhld-rt.so"}
-added_expected = {"classes17.dex", "lib/x86_64/libstarryguard.so", "assets/starry_guard_pin.json"}
+added_expected = {"classes17.dex", "lib/arm64-v8a/libstarryguard.so", "lib/x86_64/libstarryguard.so", "assets/starry_guard_pin.json"}
 zn = set(zf.namelist())
 unchanged = 0
 for info in zb.infolist():

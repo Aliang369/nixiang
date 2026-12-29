@@ -39,6 +39,16 @@ public final class JjdmsfPayloadLoader {
         }
     }
 
+    private static String deviceAbi() {
+        String[] abis = android.os.Build.SUPPORTED_ABIS;
+        if (abis != null) {
+            for (String abi : abis) {
+                if ("arm64-v8a".equals(abi) || "x86_64".equals(abi)) return abi;
+            }
+        }
+        return "arm64-v8a";
+    }
+
     private static Application getApplication(Context context) throws Exception {
         Context appCtx = context == null ? null : context.getApplicationContext();
         if (appCtx instanceof Application) return (Application) appCtx;
@@ -85,18 +95,19 @@ public final class JjdmsfPayloadLoader {
         File dir = new File(app.getCodeCacheDir(), "jjdm-sf");
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("mkdirs failed: " + dir);
         File menuFile = new File(dir, "menu.apk");
-        File hookFile = new File(dir, "libjjdm_sf_hook.so");
-        File guardFile = new File(dir, "libstarryguard.so");
+        String abi = deviceAbi();
+        File hookFile = new File(dir, "libjjdm_sf_hook-" + abi + ".so");
+        File guardFile = new File(dir, "libstarryguard-" + abi + ".so");
         File metaFile = new File(dir, "meta.json");
         if (menuFile.exists()) { menuFile.setWritable(true); menuFile.delete(); }
         writeFile(menuFile, res.menuBytes);
         if (!menuFile.setReadOnly()) throw new IOException("menu.apk setReadOnly failed");
         writeFile(hookFile, res.hookBytes);
-        byte[] guardBytes = readZipEntry(res.menuBytes, "lib/x86_64/libstarryguard.so");
-        if (guardBytes == null || guardBytes.length == 0) throw new IOException("guard.so missing in menu.apk");
+        byte[] guardBytes = readZipEntry(res.menuBytes, "lib/" + abi + "/libstarryguard.so");
+        if (guardBytes == null || guardBytes.length == 0) throw new IOException("guard.so missing in menu.apk for " + abi);
         writeFile(guardFile, guardBytes);
         if (res.metaBytes != null) writeFile(metaFile, res.metaBytes);
-        Log.i(TAG, "payload: extracted menu=" + res.menuBytes.length + " hook=" + res.hookBytes.length + " guard=" + guardBytes.length);
+        Log.i(TAG, "payload: abi=" + abi + " extracted menu=" + res.menuBytes.length + " hook=" + res.hookBytes.length + " guard=" + guardBytes.length);
         System.load(hookFile.getAbsolutePath());
         Log.i(TAG, "payload: hook loaded");
         File dexDir = new File(dir, "dex");

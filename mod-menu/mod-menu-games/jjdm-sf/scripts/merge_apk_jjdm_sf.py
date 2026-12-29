@@ -34,13 +34,15 @@ def main():
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--bootstrap", required=True)
     ap.add_argument("--guard-so", required=True)
+    ap.add_argument("--guard-so-x86", required=True)
     ap.add_argument("--pin", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     repl = {"AndroidManifest.xml": open(a.manifest, "rb").read()}
     new_entries = [
         ("classes17.dex", open(a.bootstrap, "rb").read(), zipfile.ZIP_DEFLATED),
-        ("lib/x86_64/libstarryguard.so", open(a.guard_so, "rb").read(), zipfile.ZIP_STORED),
+        ("lib/arm64-v8a/libstarryguard.so", open(a.guard_so, "rb").read(), zipfile.ZIP_STORED),
+        ("lib/x86_64/libstarryguard.so", open(a.guard_so_x86, "rb").read(), zipfile.ZIP_STORED),
         ("assets/starry_guard_pin.json", open(a.pin, "rb").read(), zipfile.ZIP_DEFLATED),
     ]
     with zipfile.ZipFile(a.base, "r") as zin, zipfile.ZipFile(a.out, "w", allowZip64=True) as zout:
@@ -82,7 +84,7 @@ def main():
                 raise SystemExit("ERROR: duplicate new entry: " + name)
             write_bytes(zout, name, data, ctype)
             seen.add(name)
-    print("merged entries=%d replaced=2 added=3 hhld_nop=%d" % (len(seen), n_hh))
+    print("merged entries=%d replaced=2 added=4 hhld_nop=%d" % (len(seen), n_hh))
 
 if __name__ == "__main__":
     main()

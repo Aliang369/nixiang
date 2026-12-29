@@ -68,6 +68,16 @@ public final class GuardBoot {
         }
     }
 
+    private static String deviceAbi() {
+        String[] abis = Build.SUPPORTED_ABIS;
+        if (abis != null) {
+            for (String abi : abis) {
+                if ("arm64-v8a".equals(abi) || "x86_64".equals(abi)) return abi;
+            }
+        }
+        return "arm64-v8a";
+    }
+
     public static Result verifyAndParse(Application app, Config cfg) throws Exception {
         if (app == null || cfg == null || cfg.gameId == null || cfg.hookEntryName == null) throw new IllegalStateException("bad config");
         if (!edSelfTest()) throw new IllegalStateException("ed25519_selftest_failed");
@@ -110,13 +120,15 @@ public final class GuardBoot {
         if (games != null) for (int i = 0; i < games.length(); i++) if (cfg.gameId.equals(games.optString(i))) gameOk = true;
         if (!gameOk) throw new IllegalStateException("game not in manifest");
 
+        String abi = deviceAbi();
         byte[] menu = c.entries.get(cfg.menuEntryName);
-        byte[] hook = c.entries.get(cfg.hookEntryName);
+        byte[] hook = c.entries.get("libjjdm_sf_hook-" + abi + ".so");
         byte[] meta = c.entries.get(cfg.metaEntryName);
-        if (menu == null || hook == null) throw new IllegalStateException("payload entries missing");
-        byte[] topGuard = readApkEntry(apkPath, "lib/x86_64/libstarryguard.so");
-        byte[] innerGuard = readZipEntryBytes(menu, "lib/x86_64/libstarryguard.so");
-        if (innerGuard == null) throw new IllegalStateException("inner guard.so missing");
+        if (menu == null || hook == null) throw new IllegalStateException("payload entries missing for " + abi);
+        String guardEntry = "lib/" + abi + "/libstarryguard.so";
+        byte[] topGuard = readApkEntry(apkPath, guardEntry);
+        byte[] innerGuard = readZipEntryBytes(menu, guardEntry);
+        if (innerGuard == null) throw new IllegalStateException("inner guard.so missing for " + abi);
         if (topGuard != null && !MessageDigest.isEqual(innerGuard, topGuard)) throw new IllegalStateException("inner guard.so mismatch");
         byte[] guardBytes = topGuard != null ? topGuard : innerGuard;
         byte[] hostCert = hostCertSha256(app);
@@ -130,14 +142,47 @@ public final class GuardBoot {
             if (!certListed(certs, realHex)) throw new IllegalStateException("host_cert_mismatch");
         }
         if (!toHex(sha256(menu)).equals(m.optString("template_hash", ""))) throw new IllegalStateException("menu.apk hash mismatch");
-        if (!toHex(sha256(guardBytes)).equals(m.optString("guard_hash", ""))) throw new IllegalStateException("guard.so hash mismatch");
-        if (!toHex(sha256(hook)).equals(m.optString("hook_hash", ""))) throw new IllegalStateException("hook hash mismatch");
+        String guardHash = toHex(sha256(guardBytes));
+        String hookHash = toHex(sha256(hook));
+        JSONObject guardHashes = m.optJSONObject("guard_hashes");
+        JSONObject hookHashes = m.optJSONObject("hook_hashes");
+        if (guardHashes != null && !guardHash.equalsIgnoreCase(guardHashes.optString(abi, ""))) {
+            throw new IllegalStateException("guard.so hash mismatch for " + abi);
+        }
+        if (hookHashes != null && !hookHash.equalsIgnoreCase(hookHashes.optString(abi, ""))) {
+            throw new IllegalStateException("hook hash mismatch for " + abi);
+        }
+        if (guardHashes == null && !guardHash.equals(m.optString("guard_hash", ""))) throw new IllegalStateException("guard.so hash mismatch");
+        if (hookHashes == null && !hookHash.equals(m.optString("hook_hash", ""))) throw new IllegalStateException("hook hash mismatch");
         JSONObject artifacts = m.optJSONObject("artifacts");
         if (artifacts != null) {
-            JSONObject hookMeta = artifacts.optJSONObject("hook");
-            if (hookMeta != null && (hookMeta.optLong("size", -1) != hook.length
-                    || !hookMeta.optString("sha256", "").equalsIgnoreCase(toHex(sha256(hook))))) {
+            JSONArray hooks = artifacts.optJSONArray("hooks");
+            JSONObject hookMeta = null;
+            if (hooks != null) {
+                for (int i = 0; i < hooks.length(); i++) {
+                    JSONObject o = hooks.optJSONObject(i);
+                    if (o != null && abi.equals(o.optString("abi", ""))) hookMeta = o;
+                }
+            } else {
+                hookMeta = artifacts.optJSONObject("hook");
+            }
+            if (hookMeta != null && hookHashes == null && (hookMeta.optLong("size", -1) != hook.length
+                    || !hookMeta.optString("sha256", "").equalsIgnoreCase(hookHash))) {
                 throw new IllegalStateException("hook artifact metadata mismatch");
+            }
+            JSONArray guards = artifacts.optJSONArray("guards");
+            JSONObject guardMeta = null;
+            if (guards != null) {
+                for (int i = 0; i < guards.length(); i++) {
+                    JSONObject o = guards.optJSONObject(i);
+                    if (o != null && abi.equals(o.optString("abi", ""))) guardMeta = o;
+                }
+            } else {
+                guardMeta = artifacts.optJSONObject("guard.so");
+            }
+            if (guardMeta != null && guardHashes == null && (guardMeta.optLong("size", -1) != guardBytes.length
+                    || !guardMeta.optString("sha256", "").equalsIgnoreCase(guardHash))) {
+                throw new IllegalStateException("guard artifact metadata mismatch");
             }
         }
         return new Result(menu, hook, meta, coreId, coreVersion, watermark);

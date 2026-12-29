@@ -15,7 +15,7 @@ NIXIANG = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))
 sys.path.insert(0, os.path.join(NIXIANG, "mod-menu", "tools"))
 import guard_build as gb
 
-GUARD_ENTRY = "lib/x86_64/libstarryguard.so"
+GUARD_ENTRIES = ["lib/arm64-v8a/libstarryguard.so", "lib/x86_64/libstarryguard.so"]
 
 def run_apksigner(apksigner: str, apk: str) -> str:
     min_sdk = "21"
@@ -56,15 +56,19 @@ def main() -> int:
                 raise SystemExit("assets/starry_guard_pin.json missing from APK")
             pin_bytes = z.read("assets/starry_guard_pin.json")
         pin = json.loads(pin_bytes.decode("utf-8"))
-        top_guard = z.read(GUARD_ENTRY) if GUARD_ENTRY in names else None
+        top_guards = {e: z.read(e) for e in GUARD_ENTRIES if e in names}
     menu_bytes = entries.get("menu.apk")
     if menu_bytes is None:
         raise SystemExit("XGYX menu.apk missing")
     with zipfile.ZipFile(io.BytesIO(menu_bytes)) as mz:
-        inner_guard = mz.read(GUARD_ENTRY)
-    if top_guard is not None and inner_guard != top_guard:
-        raise SystemExit("menu.apk inner libstarryguard.so != top-level guard.so")
-    guard_bytes = top_guard if top_guard is not None else inner_guard
+        inner_guards = {e: mz.read(e) for e in GUARD_ENTRIES if e in mz.namelist()}
+    if not inner_guards:
+        raise SystemExit("menu.apk missing libstarryguard.so")
+    for e, b in top_guards.items():
+        if inner_guards.get(e) != b:
+            raise SystemExit("menu.apk inner libstarryguard.so != top-level guard.so: " + e)
+    guard_entries = top_guards if top_guards else inner_guards
+    guard_bytes = next(iter(guard_entries.values()))
     if pin.get("schema") != 2:
         raise SystemExit("pin schema != 2")
     if pin.get("game_id") != a.game_id:
@@ -91,19 +95,39 @@ def main() -> int:
         raise SystemExit("pin/manifest identity mismatch")
     if a.game_id not in (manifest.get("games") or []):
         raise SystemExit("game_id not in manifest games")
-    if gb.sha256_bytes(guard_bytes) != manifest.get("guard_hash"):
+    guard_hashes = manifest.get("guard_hashes")
+    if guard_hashes:
+        for entry, b in guard_entries.items():
+            abi = entry.split("/")[1]
+            if gb.sha256_bytes(b) != guard_hashes.get(abi):
+                raise SystemExit("libstarryguard.so sha256 != manifest guard_hashes for " + abi)
+    elif gb.sha256_bytes(guard_bytes) != manifest.get("guard_hash"):
         raise SystemExit("libstarryguard.so sha256 != manifest guard_hash")
     if (core_id or "").encode() not in guard_bytes or (manifest.get("watermark") or "").encode() not in guard_bytes:
         raise SystemExit("guard.so embedding core_build_id/watermark mismatch")
     if gb.sha256_bytes(menu_bytes) != manifest.get("template_hash"):
         raise SystemExit("menu.apk sha256 != manifest template_hash")
-    hook_meta = (manifest.get("artifacts") or {}).get("hook") or {}
-    hook_name = hook_meta.get("name") or ""
-    hook_bytes = entries.get(hook_name)
-    if hook_bytes is None:
-        raise SystemExit("XGYX hook entry missing: " + hook_name)
-    if gb.sha256_bytes(hook_bytes) != manifest.get("hook_hash") or len(hook_bytes) != hook_meta.get("size"):
-        raise SystemExit("hook sha256/size != manifest")
+    artifacts = manifest.get("artifacts") or {}
+    hooks = artifacts.get("hooks") or []
+    if hooks:
+        for hm in hooks:
+            abi = hm.get("abi") or ""
+            hook_name = hm.get("name") or ""
+            hook_bytes = entries.get(hook_name)
+            if hook_bytes is None:
+                raise SystemExit("XGYX hook entry missing: " + hook_name)
+            if gb.sha256_bytes(hook_bytes) != hm.get("sha256") or len(hook_bytes) != hm.get("size"):
+                raise SystemExit("hook sha256/size != manifest for " + abi)
+            if gb.sha256_bytes(hook_bytes) != (manifest.get("hook_hashes") or {}).get(abi, ""):
+                raise SystemExit("hook hash mismatch for " + abi)
+    else:
+        hook_meta = artifacts.get("hook") or {}
+        hook_name = hook_meta.get("name") or ""
+        hook_bytes = entries.get(hook_name)
+        if hook_bytes is None:
+            raise SystemExit("XGYX hook entry missing: " + hook_name)
+        if gb.sha256_bytes(hook_bytes) != manifest.get("hook_hash") or len(hook_bytes) != hook_meta.get("size"):
+            raise SystemExit("hook sha256/size != manifest")
     guard_meta = (manifest.get("artifacts") or {}).get("guard.so") or {}
     if len(guard_bytes) != guard_meta.get("size") or gb.sha256_bytes(guard_bytes) != guard_meta.get("sha256"):
         raise SystemExit("guard.so size mismatch with manifest artifacts")
@@ -135,7 +159,7 @@ def main() -> int:
         "host_certs": host_certs,
         "signer_cert": signer_cert,
         "game_id": pin.get("game_id"),
-        "guard_entry": GUARD_ENTRY,
+        "guard_entries": sorted(guard_entries),
         "menu_apk_entries": len(entries),
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
