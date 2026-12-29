@@ -1,0 +1,10 @@
+// Read Gradle configuration only. No signing, packaging, installation or device access.
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(":app")
+    def actual = app.android.defaultConfig.ndk.abiFilters.toList().sort()
+    def expected = gradle.startParameter.projectProperties["expectedStandaloneAbis"].split(",").toList().sort()
+    if (actual != expected) {
+        throw new GradleException("standalone ABI mismatch: expected ${expected}, found ${actual}")
+    }
+    println "ABI_CHECK=" + actual.join(",")
+}

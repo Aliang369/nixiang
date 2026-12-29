@@ -11,6 +11,16 @@ def storePass = env.STARRY_KEYSTORE_PASSWORD ?: signingProps.getProperty('storeP
 def keyAliasName = env.STARRY_KEY_ALIAS ?: signingProps.getProperty('keyAlias') ?: 'starry'
 def keyPass = env.STARRY_KEY_PASSWORD ?: signingProps.getProperty('keyPassword') ?: storePass
 
+apply from: file('../gradle/standalone-abis.gradle')
+
+// Opt in only on this invocation. Global Gradle properties must not change old builds.
+def abiProfile = gradle.startParameter.projectProperties['standaloneAbiProfile']
+def standaloneProfiles = project.ext.standaloneAbiProfiles
+if (abiProfile != null && !standaloneProfiles.containsKey(abiProfile)) {
+    throw new GradleException("Invalid standaloneAbiProfile; choose arm64-v8a, x86_64 or dual")
+}
+def standaloneAbis = abiProfile == null ? ['arm64-v8a', 'armeabi-v7a', 'x86_64'] : standaloneProfiles[abiProfile]
+
 android {
     namespace 'com.starry.menu.host'
     compileSdk 35
@@ -23,7 +33,7 @@ android {
         versionCode 1
         versionName '1.0.0'
         ndk {
-            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+            abiFilters(*standaloneAbis)
         }
     }
 

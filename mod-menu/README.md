@@ -18,6 +18,12 @@ app/          Android 应用外壳：星夜舞台背景、悬浮球、本地宿�
 
 ## 构建
 
+### 独立宿主的架构选择
+
+仅对直接调用 Gradle 的独立 `:app` 生效。未传参数时保留 `arm64-v8a`、`armeabi-v7a`、`x86_64`；显式传 `-PstandaloneAbiProfile=arm64-v8a`、`-PstandaloneAbiProfile=x86_64` 或 `-PstandaloneAbiProfile=dual`（两种 64 位架构同包）。其他值会在配置阶段报错。
+
+例如在本目录执行 `bash gradlew --offline :app:assembleDebug -PstandaloneAbiProfile=dual`。参数只读取本次命令行，不从全局配置继承。此选项不改变发布、签发或加载工具的支持范围。详见[独立宿主回归](tests/abi-host/README.md)。
+
 - 工具链：JDK 17、Gradle 8.13 wrapper、AGP 8.6.0；`compileSdk 35`、`targetSdk 35`、`minSdk 21`。
 - 依赖：仅 Android framework API，无 AndroidX、无第三方库、无 WebView、无 Compose。
 - 环境变量：`JAVA_HOME` 指向 JDK 17，`ANDROID_HOME` 指向 Android SDK；不写 `local.properties`。

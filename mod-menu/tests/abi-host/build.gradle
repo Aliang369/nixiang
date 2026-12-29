@@ -1,0 +1,48 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.6.0' }
+}
+apply plugin: 'com.android.application'
+apply from: file('../../gradle/standalone-abis.gradle')
+def hostProfiles = project.ext.standaloneAbiProfiles
+
+// Project dependencies include the Android resource linker, not just the plugin.
+repositories {
+    google()
+    mavenCentral()
+}
+
+// Independent project: no dependency on the outer app or any business module.
+android {
+    namespace 'org.example.abihost'
+    compileSdk 35
+    ndkVersion '27.0.12077973'
+    defaultConfig {
+        applicationId 'org.example.abihost'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    flavorDimensions 'architecture'
+    productFlavors {
+        armOnly {
+            dimension 'architecture'
+            ndk { abiFilters(*hostProfiles['arm64-v8a']) }
+        }
+        x64Only {
+            dimension 'architecture'
+            ndk { abiFilters(*hostProfiles['x86_64']) }
+        }
+        dual {
+            dimension 'architecture'
+            ndk { abiFilters(*hostProfiles['dual']) }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path file('src/main/cpp/CMakeLists.txt')
+            version '4.1.1'
+        }
+    }
+}

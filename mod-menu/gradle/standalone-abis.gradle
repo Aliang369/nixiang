@@ -1,0 +1,6 @@
+// Only for standalone Android applications. No global settings or ABI guessing.
+ext.standaloneAbiProfiles = [
+    'arm64-v8a': ['arm64-v8a'].asImmutable(),
+    'x86_64'   : ['x86_64'].asImmutable(),
+    'dual'     : ['arm64-v8a', 'x86_64'].asImmutable()
+].asImmutable()
