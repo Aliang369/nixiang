@@ -1,0 +1,53 @@
+{
+  "package": "com.mxyzt.gzmy",
+  "version_name": "1.5.9",
+  "version_code": 159,
+  "channel": "TapTap",
+  "serial": "emulator-5558",
+  "apk_sha256": "b4f885fc20c5c96dfe7bd15c68b3936bbda2da2fcee6ad18337369d767d21a67",
+  "apk_size": 883778213,
+  "libil2cpp": {
+    "size": 87013984,
+    "md5": "ab8935f68619ff4715d0b3664888e356",
+    "sha256": "d3bcea8f0dc76e007436e37f783541ec2a345a9123f767ff58c2690103753298"
+  },
+  "global_metadata": {
+    "size": 13324172,
+    "head": "af1bb1fa1d000000",
+    "version": 29,
+    "sha256": "0cdea2cb18965bdb7ab1d819eb964ea328634ab15870612e05825d9751512ba0"
+  },
+  "apk_container": {
+    "name": "assets/dataroot/95d30e2bdf8fbf25564bd77272c8c242.unity3d",
+    "size": 9133368,
+    "sha256": "ead1d2b919ef6722b69a4d9e603b9d81ca03de4e00d753571cdab7dc038af9c1"
+  },
+  "apk_embedded_dll": {
+    "name": "Assembly-CSharp.dll",
+    "size": 21671936,
+    "sha256": "ceab1132b321996a630e256d4750231a8920caa983ea26c0335e05de22b4f9ae",
+    "head": "4d5a90000300000004000000ffff0000"
+  },
+  "device_aotupdate_container": {
+    "name": "680efefa937ead0f962cc2f3cc59ea2e.unity3d",
+    "size": 10312947,
+    "sha256": "edcc94f8d852429d598dce89c0a2ac377c7427910e9a57cce7aeb24fca80b8eb"
+  },
+  "device_aotupdate_dll": {
+    "name": "Assembly-CSharp.dll",
+    "size": 24527872,
+    "sha256": "badfb77e47f1efffeb7d20e482e6b6bb21791f57c24c209d82a8e469db5f5378",
+    "head": "4d5a90000300000004000000ffff0000"
+  },
+  "native_rvas": {
+    "interp_entry": "0x207F798",
+    "push_frame": "0x207DCCC",
+    "shared_stub": "0x207F04C"
+  },
+  "old_known": {
+    "libil2cpp_md5": "ab8935f68619ff4715d0b3664888e356",
+    "apk_dll_sha256": "ceab1132b321996a630e256d4750231a8920caa983ea26c0333e05de22b4f9ae",
+    "apk_dll_size": 21671936
+  },
+  "conclusion": "libil2cpp 与旧文档同一构建(md5 相同，三条 native RVA 成立)；APK 内置 DLL 是旧 2.0.1 内容(sha256 同旧文档)；设备 AotUpdate 热更 DLL 为新内容(尺寸/sha256 均变化)，玩法以热更 DLL 为准。"
+}

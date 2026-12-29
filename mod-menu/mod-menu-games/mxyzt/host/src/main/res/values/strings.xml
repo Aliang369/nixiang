@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mxyzt_app_name">冒险与征途</string>
+    <string name="mxyzt_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="mxyzt_catalog_version">v1.5.9</string>
+    <string name="mxyzt_section_gameplay">全部功能</string>
+    <string name="mxyzt_kill_label">秒杀小怪</string>
+    <string name="mxyzt_kill_desc">开启后对普通小怪一击必杀（首领不受影响）</string>
+    <string name="mxyzt_invincible_label">无敌</string>
+    <string name="mxyzt_invincible_desc">开启后己方角色受到敌方攻击不受伤</string>
+    <string name="mxyzt_skill_label">全模式技能伤害增加</string>
+    <string name="mxyzt_skill_desc">技能投射物扇出倍率（1-5，1=关闭）</string>
+    <string name="mxyzt_noad_label">免广告</string>
+    <string name="mxyzt_noad_desc">观看广告时直接领取奖励，不播放广告视频</string>
+</resources>

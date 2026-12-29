@@ -1,0 +1,45 @@
+{
+  "game_dir": "E:/nixiang/08_output/冒险与征途",
+  "keep": "冒险与征途_1.5.9_mxyzt-releaseSigned.apk",
+  "keep_size": 885122388,
+  "keep_md5": "7b9973e09f74ecb8eb0aa62d1aaf5ee0",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "冒险与征途_1.5.9_mxyzt-diag-signed.apk",
+      "size": 883897204,
+      "md5": "a77f07e684fe4e6fa5a08e658fb8b5d5"
+    },
+    {
+      "name": "冒险与征途_1.5.9_mxyzt-diag-signed.apk.idsig",
+      "size": 6968859,
+      "md5": "455d8e0e91041252a8ca4414ad4726b4"
+    },
+    {
+      "name": "冒险与征途_1.5.9_mxyzt-diag-unsigned.apk",
+      "size": 883202857,
+      "md5": "4dd3891bea7d2b4dce49789000963730"
+    },
+    {
+      "name": "冒险与征途_1.5.9_mxyzt-diag.apk",
+      "size": 885124264,
+      "md5": "df3234e3f1f13dc48e0bc149a2c6db97"
+    },
+    {
+      "name": "冒险与征途_1.5.9_mxyzt-signed.apk",
+      "size": 883897204,
+      "md5": "d2f11c409843651cd33dd0368e2f6396"
+    },
+    {
+      "name": "冒险与征途_1.5.9_mxyzt-signed.apk.idsig",
+      "size": 6968859,
+      "md5": "ba7515bcf9b604bbab2d7783f00ee4cb"
+    },
+    {
+      "name": "冒险与征途_1.5.9_mxyzt-unsigned.apk",
+      "size": 883202771,
+      "md5": "7fe6c70fbe868b612638771bd9935f9c"
+    }
+  ],
+  "removed_count": 7
+}
