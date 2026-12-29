@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nhsy2dz_app_name">霓虹深渊2（定制）</string>
+    <string name="nhsy2dz_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="nhsy2dz_catalog_version">v2026.12.23.b745b114b06</string>
+    <string name="nhsy2dz_section_combat">战斗</string>
+    <string name="nhsy2dz_invincible_label">无敌</string>
+    <string name="nhsy2dz_invincible_desc">玩家受到的伤害无效</string>
+    <string name="nhsy2dz_jump_label">无限跳</string>
+    <string name="nhsy2dz_jump_desc">解除跳跃次数限制</string>
+    <string name="nhsy2dz_weapon_label">武器升级</string>
+    <string name="nhsy2dz_weapon_desc">点击一次，武器提升一级</string>
+    <string name="nhsy2dz_weapon_action">升级</string>
+    <string name="nhsy2dz_char_label">解锁全部角色</string>
+    <string name="nhsy2dz_char_desc">本地解锁全部可选角色（可回退）</string>
+</resources>

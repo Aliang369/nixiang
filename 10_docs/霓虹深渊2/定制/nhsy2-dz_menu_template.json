@@ -1,0 +1,32 @@
+{
+  "template_id": "nhsy2-dz",
+  "name": "霓虹深渊2（定制）",
+  "package": "com.veewo.neonabyss2",
+  "game_id": "nhsy2-dz",
+  "source": "mod-menu/mod-menu-games/nhsy2-dz/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 2026.12.23",
+  "features": [
+    {
+      "key": "combat.invincible",
+      "name": "无敌",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "movement.infiniteJump",
+      "name": "无限跳",
+      "type": "TOGGLE",
+      "default": false
+    },
+    {
+      "key": "weapon.upgrade",
+      "name": "武器升级",
+      "type": "ACTION"
+    },
+    {
+      "key": "unlock.allCharacters",
+      "name": "解锁全部角色",
+      "type": "TOGGLE",
+      "default": false
+    }
+  ]
+}

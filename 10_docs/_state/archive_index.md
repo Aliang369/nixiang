@@ -41,7 +41,7 @@
 | [遇见](games/遇见.md) | 2026-12-25 | ✅ 2.0.3.0/vc2030 yujian 星光版已交付：四项1:1、Guard v2 gcb_20261224154201_36093a9c active、启动预检 PASS、用户人工验收全部正常；唯一正式包 MD5 0be45da2… / SHA-256 ad2be17e… |
 | [伊莫](games/伊莫.md) | 2026-12-24 | ✅ 1.2.0 TapTap 原版新菜单星光版 yimo/ym：Guard v2 构建级随机 12 层、TapTap 内嵌网页登录、Lua 直写 eModel:SetVelocity 移速、六项人工验收通过 |
 | [勇士之心](games/勇士之心.md) | 2026-12-24 | ✅ 1.0.7 星光版（XGYX 签名块 + 薄引导）：入口合理化（killer-only appComponentFactory + YszxInitProvider + libsecret 2 处补丁）+ evalString splice + 11 项功能 + 结算上报合理化；唯一正式包 勇士之心_1.0.7_xgyx-releaseSigned.apk md5 57e999ff… |
-| [霓虹深渊2](games/霓虹深渊2.md) | 2026-12-24 | ✅ 2026.12.23/vc1042 新菜单 nhsy2 星光版已交付：12 项功能，Guard v2 构建级随机，TapTap 双轨，用户人工验收通过 |
+| [霓虹深渊2](games/霓虹深渊2.md) | 2026-12-24 | ✅ 2026.12.23/vc1042：正式版 nhsy2（12 项）已交付；定制版 nhsy2-dz（4 项：无敌/无限跳/武器升级/解锁全部角色）已交付，Guard v2 新构建，用户验收通过 |
 | [月圆之夜](games/月圆之夜.md) | 2026-12-23 | ✅ 1.6.30.5/vc415 星光版正式交付：1:1 照斌哥包过检测（EasySafe/TapToast/SDK 串全照抄、除 META-INF 外 ZIP 条目与官方一致、pin 走 XGYX 签名块），上报游戏名 月圆之夜，百倍伤害默认 1；用户人工实测三项功能通过 |
 | [生存33天](games/生存33天.md) | 2026-12-23 | ✅ TapTap 1.0.26（vc60，热更 222）新 mod-menu sc33 星光版：原五项 + 战斗加速 1–5×，Guard v2 随机构建，用户人工实测全部正常 |
 | [白银之城](games/白银之城.md) | 2026-12-23 | ✅ 1.0.0.0/vc52 星光版正式交付：TapTap 网页登录+官方DER签名校验、17 hook/5项功能，Guard v2 构建 gcb_20261223102450_94bca102，用户人工验收通过 |
