@@ -45,9 +45,10 @@ STABLE = [
     ("ATK_CUR_SP-ATK_CAN_USE", "RVA_ATK_CAN_USE", "RVA_ATK_CUR_SP", 0x1C),
     ("PARTNER_CUR_SP-PARTNER_CAN_USE", "RVA_PARTNER_CAN_USE", "RVA_PARTNER_CUR_SP", 0x34),
     ("ADS_USED-ADS_REMAINING", "RVA_GET_FREE_SKIP_ADS", "RVA_GET_FREE_SKIP_ADS_USED", 0x17C),
-    ("ADS_USE-ADS_USED", "RVA_GET_FREE_SKIP_ADS_USED", "RVA_USE_FREE_SKIP_ADS", 0x24),
 ]
 INFO = [
+    # 1.0.20261221：Used 与 Use 之间新增 CanSkipAdsForFree（0x2F10A70），旧 +0x24 间距不再适用
+    ("ADS_USE-ADS_USED", "RVA_GET_FREE_SKIP_ADS_USED", "RVA_USE_FREE_SKIP_ADS"),
     ("LP_CHECK_2-LP_CHECK_1", "RVA_LP_CHECK_1", "RVA_LP_CHECK_2"),
     ("MONSTER_HP-MONSTER_PDH", "RVA_MONSTER_PROCESS_DMG", "RVA_MONSTER_CHANGE_HP"),
     ("LP_HP-LP_PDH", "RVA_LP_PROCESS_DMG", "RVA_LP_CHANGE_HP"),
@@ -174,7 +175,7 @@ def main():
         for p in problems:
             print("  - %s" % p)
         return 1
-    print("\n全部 17 个目标命中且间距与上版一致")
+    print("\n全部 17 个目标命中；STABLE 间距全部一致")
     return 0
 
 

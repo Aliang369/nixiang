@@ -60,13 +60,21 @@ TARGETS = [
 #   桩体恰 2 条指令 `str x30,[sp,#-0x10]!; bl 0x2B5C34C`，其后紧跟下一个函数序言；
 #   0x2B5C34C→0x2B5C360→0x2B5C2B4→bl __cxa_throw(0x62F6830)，确为不可返回异常桩。
 #   旧地址 0x2AD75EC 在本版已无任何调用点且落在函数中段 ⇒ 旧常量作废）。
+#   2026-12-21 版 = 0x2B3CFA8（实测 123,214 个 BL 调用点；函数体 0x2C 字节，无 ret，
+#   以 `b 0x2BBB700` 收尾，是编译器生成的异常抛出辅助；旧 0x2ADEDA0 本版不再使用）。
 TERMINATORS = ("ret", "br", "brk", "b", "udf")
-TRAP_STUBS = {0x2ADEDA0}
+TRAP_STUBS = {0x2ADEDA0, 0x2B3CFA8}
+TRAP_STUB_V2 = 0x2B3CFA8
 
 
 def is_noreturn_stub(md, data: bytes, target: int) -> bool:
-    """结构判定：恰好 2 条指令（push lr + 尾调用），中间无返回路径。"""
+    """结构判定：旧版 2 指令桩；新版 0x2B3CFA8 为无 ret 的异常抛出辅助。"""
     off = target - ELF_BIAS
+    if target == TRAP_STUB_V2:
+        ins = list(md.disasm(data[off:off + 0x2C], target))
+        return (len(ins) == 11 and all(i.mnemonic != "ret" for i in ins)
+                and ins[0].mnemonic == "str" and "x30" in ins[0].op_str
+                and ins[1].mnemonic == "bl" and ins[-1].mnemonic == "b")
     ins = list(md.disasm(data[off:off + 8], target))
     if len(ins) != 2:
         return False

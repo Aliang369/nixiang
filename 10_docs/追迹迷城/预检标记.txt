@@ -1,4 +1,4 @@
-# 追迹迷城 装机预检标记（2026-12-12，1.0.20261201 星空包）
+# 追迹迷城 装机预检标记（2026-12-29，1.0.20261221 / vc108501）
 pkg|com.TeaMelo.DungeonChasers
 menu_load|StarryMagic
 menu_shown|native menu shown

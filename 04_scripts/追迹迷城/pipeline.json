@@ -1,91 +1,100 @@
 {
   "game": "追迹迷城",
-  "version": "1.0.20261201",
-  "notes": "1.0.20261201（vc106504，TapTap）星空版重刻 · 单轨静态改包：底包＝雷电模拟器 emulator-5554 现装官方包（1,198,073,865 B，md5 dc4b2dfd…，证书 4684a2b2… 未变，单 base APK 无 split，设备 ABI arm64-v8a 翻译层）；IL2CPP 指纹全变（libil2cpp e5a807a5…、metadata 03252cd2…）⇒ 重 dump 后 17 目标按名重定位，verify_rva_zjmc.py 起点/签名/调用关系 17/17 PASS（本版不可返回桩 0x2ADEDA0）；官方本版只有 5 dex ⇒ 星光 dex 落点 classes6.dex；so 走游戏私有 mk Android_zjmc.mk（Windows 暂存 13_scratch/zjmc_ndk 构建）；Manifest v5 最小补丁（provider 21→22 / service 17→18 / 权限 21→23，activity 114 不变）；TapSDK classes4 三处静态补丁；五项功能集不变（秒杀/无敌/全屏秒杀/无限技能/免广告）。",
+  "version": "1.0.20261221 / vc108501 / com.TeaMelo.DungeonChasers（TapTap 官方底包；星光 game_id=zjmc）",
+  "notes": "2026-12-29：雷电-2 emulator-5558 只读拉取 TapTap 官方 1.0.20261221；zjmc 私有工程仅含五项开关与 TapTap 登录；17 挂点按名重定位并代码反推 17/17 PASS；修复 Houdini 无 r-xp 映射的最低映射基址 + RVA 兜底；Guard v2 gcb_20261229142422_d0b664b5 已登记 active；静态、运行预检和人工验收均通过，进入收尾。",
   "params": {
     "game_id": "zjmc",
-    "package": "com.TeaMelo.DungeonChasers"
+    "package": "com.TeaMelo.DungeonChasers",
+    "serial": "emulator-5558",
+    "version_name": "1.0.20261221",
+    "version_code": 108501,
+    "base_apk": "02_apks/追迹迷城/追迹迷城_1.0.20261221_official.apk",
+    "base_size": 1289752147,
+    "base_md5": "64986a1669bec613b4c9f813b90d2540",
+    "base_sha256": "e48047d1cd06b97c488d4158ece9f760962d4ae4b4dd9f612da2cd2e3660b161",
+    "release_apk": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
+    "release_size": 1285160756,
+    "release_md5": "46f7e275ba96ecd911816d393bbb4046",
+    "release_sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654",
+    "guard_core_build_id": "gcb_20261229142422_d0b664b5",
+    "guard_watermark": "wm_20261229142422_90225d",
+    "guard_params_variant": 3501614261,
+    "guard_layer_order": [
+      9,
+      7,
+      10,
+      11,
+      6,
+      3,
+      4,
+      2,
+      5,
+      1,
+      0,
+      8
+    ]
   },
-  "env": {
-    "PKG": "com.TeaMelo.DungeonChasers",
-    "GAME": "追迹迷城"
-  },
-  "workdir": "/Users/aliang/Documents/nixiang",
+  "workdir": "E:/nixiang",
   "stages": [
     {
       "id": "device_ready",
-      "name": "设备准备（自动识别唯一真机 + root 检查）",
+      "name": "雷电-2 emulator-5558 root 与原版身份确认",
       "requires": [],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/device_ready_zjmc.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/device_ready_zjmc.sh"
-      ],
+      "command": "ZJMC_SERIAL=emulator-5558 bash 04_scripts/追迹迷城/device_ready_zjmc.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "04_scripts/追迹迷城/.device_serial"
+          "path": "E:/nixiang/04_scripts/追迹迷城/.device_serial"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-12 23:02:13",
+      "done_at": "2026-12-29 21:47:00",
       "artifacts": {
         "04_scripts/追迹迷城/.device_serial": {
-          "md5": "3e4571c14722b029184fcec22c987b65"
+          "md5": "b5b936348def5bbd7db9b40fedd676f2"
         }
       }
     },
     {
-      "id": "pull_device",
-      "name": "真机只读提取官方单一 base APK",
+      "id": "fetch_official",
+      "name": "只读拉取 TapTap 官方单一 base APK 到 02_apks/追迹迷城",
       "requires": [
         "device_ready"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/fetch_installed_zjmc.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/fetch_installed_zjmc.sh"
-      ],
+      "command": "bash 04_scripts/追迹迷城/fetch_installed_zjmc.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "04_scripts/追迹迷城/official_apk.json"
+          "path": "E:/nixiang/04_scripts/追迹迷城/official_apk.json"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-12 23:02:13",
+      "done_at": "2026-12-29 21:48:00",
       "artifacts": {
         "04_scripts/追迹迷城/official_apk.json": {
-          "md5": "d0a1d3ae5defaced6327f3ed02aaa596"
+          "md5": "e09544ac2afc59ee525c34661f550d7e"
         }
-      },
-      "inputs": {
-        "04_scripts/追迹迷城/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },
     {
       "id": "check_apk",
-      "name": "核对包名、版本、签名与 IL2CPP 输入",
+      "name": "核对包名、版本、签名与 IL2CPP 指纹",
       "requires": [
-        "pull_device"
+        "fetch_official"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/check_zjmc_apk.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/check_zjmc_apk.sh"
-      ],
+      "command": "bash 04_scripts/追迹迷城/check_zjmc_apk.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "04_scripts/追迹迷城/check_summary.json"
+          "path": "E:/nixiang/04_scripts/追迹迷城/check_summary.json"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-12 23:02:14",
+      "done_at": "2026-12-29 21:49:00",
       "artifacts": {
         "04_scripts/追迹迷城/check_summary.json": {
-          "md5": "1d5cfa1142a12cd36b1ee3b86fb4eb57"
+          "md5": "96a001bd92f33c3287819d3c0c81c9f1"
         }
-      },
-      "inputs": {
-        "04_scripts/追迹迷城/official_apk.json": "d0a1d3ae5defaced6327f3ed02aaa596"
       }
     },
     {
@@ -94,322 +103,190 @@
       "requires": [
         "check_apk"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/dump_zjmc.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/dump_zjmc.sh"
-      ],
+      "command": "bash 04_scripts/追迹迷城/dump_zjmc.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "03_decompiled/追迹迷城/current/AndroidManifest.xml"
-        },
-        {
-          "type": "file_exists",
-          "path": "06_dumped/追迹迷城/current/dump.cs"
-        },
-        {
-          "type": "file_exists",
-          "path": "06_dumped/追迹迷城/current/script.json"
+          "path": "E:/nixiang/06_dumped/追迹迷城/1.0.20261221_il2cpp/dump.cs"
         }
       ],
       "status": "done",
-      "cleaned": {
-        "2026-11-11": [
-          "03_decompiled/追迹迷城/apktool_1.0.20261111"
-        ]
-      },
-      "note": "2026-11-11 收尾清理: 03_decompiled/追迹迷城/current/AndroidManifest.xml; 原 md5=d0edcf6ef2b1223786798f9bc42d6878",
-      "done_at": "2026-12-12 23:02:14",
-      "artifacts": {
-        "03_decompiled/追迹迷城/current/AndroidManifest.xml": {
-          "md5": "b0ded992c401b2854f2e4020d6d26528"
-        },
-        "06_dumped/追迹迷城/current/dump.cs": {
-          "md5": "9d8d339face70efecb9ba8887a30109f"
-        },
-        "06_dumped/追迹迷城/current/script.json": {
-          "md5": "d123e5642b6ae095eb1f4e9bf99aed28"
-        }
-      },
-      "inputs": {
-        "04_scripts/追迹迷城/check_summary.json": "1d5cfa1142a12cd36b1ee3b86fb4eb57"
-      }
+      "done_at": "2026-12-29 21:55:00"
     },
     {
-      "id": "anchor",
-      "name": "五功能锚点重定位与反推验证（17 目标按名命中 + verify_rva_zjmc.py）",
+      "id": "anchor_verify",
+      "name": "17 挂点按名重定位 + 代码反推验证",
       "requires": [
         "dump"
       ],
-      "command": "true",
+      "command": "bash 04_scripts/追迹迷城/zjmc_anchor_verify.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/追迹迷城/路线锁定.md"
-        },
-        {
-          "type": "file_contains",
-          "path": "10_docs/追迹迷城/路线锁定.md",
-          "pattern": "RVA_BM_UPDATE"
+          "path": "E:/nixiang/06_dumped/追迹迷城/1.0.20261221_il2cpp/rva_verify.json"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-12 23:18:11",
+      "done_at": "2026-12-29 21:58:00"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "zjmc 私有引导 + GuardBoot 编译为 classes6.dex",
+      "requires": [
+        "anchor_verify"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zjmc/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zjmc/build/bootstrap/classes6.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-29 22:02:00"
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard v2 prepare + 私有菜单 APK + guard.so + hook.so",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zjmc/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zjmc/build/payload/libzjmc_hook.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-29 22:06:00"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX cargo + schema2 CoreManifest + 自动登记 active",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zjmc/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/zjmc/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-29 22:07:00"
+    },
+    {
+      "id": "assemble",
+      "name": "TapTap classes4 三补丁 + Manifest provider + 外科组装 + 签名 + XGYX + release verify",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/zjmc/scripts/assemble_zjmc.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-29 22:11:00",
       "artifacts": {
-        "10_docs/追迹迷城/路线锁定.md": {
-          "md5": "1b2d0696b2656f69973a170fbabec5cb"
+        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
+          "md5": "46f7e275ba96ecd911816d393bbb4046"
         }
       }
     },
     {
-      "id": "impl_mod",
-      "name": "功能实现（17 目标 RVA 重定位 + 单轨最小 Manifest v5 缓存，不改 appComponentFactory）",
+      "id": "static_gates",
+      "name": "Guard/XGYX/apksigner/代码清洁/模板隔离/结构断言",
       "requires": [
-        "anchor"
+        "assemble"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/zjmc_manifest_minimal.sh\"",
-      "preflight": [
-        "mod菜单/starry-mod-menu/app/src/main/jni/Main.cpp",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/ZjmcMod.cpp",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Games/ZjmcMod.h",
-        "mod菜单/starry-mod-menu/app/src/main/jni/Android.mk",
-        "04_scripts/追迹迷城/zjmc_manifest_minimal.sh",
-        "04_scripts/追迹迷城/patch_zjmc_binary_manifest_v5_minimal.py"
-      ],
+      "command": "bash 04_scripts/追迹迷城/zjmc_static_gates.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "10_docs/追迹迷城/路线锁定.md"
-        },
-        {
-          "type": "file_exists",
-          "path": "10_docs/追迹迷城/zjmc_menu_template.json"
+          "path": "E:/nixiang/08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-12 23:02:15",
+      "done_at": "2026-12-29 22:15:00",
       "artifacts": {
-        "10_docs/追迹迷城/路线锁定.md": {
-          "md5": "bc6a94d504b255b227dcbc0de2bda1b6"
-        },
-        "10_docs/追迹迷城/zjmc_menu_template.json": {
-          "md5": "1c168e2e4bce2b396a91dccbdb7263c9"
+        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
+          "md5": "46f7e275ba96ecd911816d393bbb4046"
         }
-      }
-    },
-    {
-      "id": "build_so",
-      "name": "构建 libstarry_magic.so（ZJMC 标签 + 免广告串校验）",
-      "requires": [
-        "impl_mod"
-      ],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/zjmc_build_so.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/zjmc_build_so.sh"
-      ],
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "mod菜单/starry-mod-menu/libs_zjmc/arm64-v8a/libstarry_magic.so"
-        }
-      ],
-      "status": "done",
-      "note": "2026-09-30 收尾清理: /Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_*",
-      "done_at": "2026-12-12 23:02:15",
-      "artifacts": {
-        "mod菜单/starry-mod-menu/libs_zjmc/arm64-v8a/libstarry_magic.so": {
-          "md5": "cefe048fb2ebc9916976dcf179a23001"
-        }
-      },
-      "inputs": {
-        "10_docs/追迹迷城/zjmc_menu_template.json": "1c168e2e4bce2b396a91dccbdb7263c9"
-      }
-    },
-    {
-      "id": "surgical",
-      "name": "单轨外科组装（TapSDK 三处静态补丁进 classes4 + 新增 classes6 仅星光无 killer + 最小 Manifest 不改 Factory；classes/2/3/5/6 + arsc 零改动）",
-      "requires": [
-        "build_so"
-      ],
-      "command": "bash \"$NIXIANG/mod菜单/starry-mod-menu/scripts/surgical_zjmc_1.0.20261201.sh\"",
-      "preflight": [
-        "mod菜单/starry-mod-menu/scripts/surgical_zjmc_1.0.20261201.sh"
-      ],
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-12 23:02:16",
-      "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": {
-          "md5": "24f0d39f0cf5c8124b44d5efb5e5463b"
-        }
-      },
-      "inputs": {
-        "mod菜单/starry-mod-menu/libs_zjmc/arm64-v8a/libstarry_magic.so": "cefe048fb2ebc9916976dcf179a23001"
-      }
-    },
-    {
-      "id": "sign",
-      "name": "成品包验收（verify_zjmc_singletrack.py：身份/外科铁证/TapSDK 三补丁/无 killer/Manifest/so 菜单 全项断言）",
-      "requires": [
-        "surgical"
-      ],
-      "command": "python3 \"$NIXIANG/04_scripts/追迹迷城/verify_zjmc_singletrack.py\" \"$NIXIANG/08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk\" \"$NIXIANG/02_apks/追迹迷城/追迹迷城_1.0.20261201_official.apk\" \"$NIXIANG/07_patched/追迹迷城/surgical_1.0.20261201_singletrack/verify_report.json\"",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk"
-        },
-        {
-          "type": "file_contains",
-          "path": "07_patched/追迹迷城/surgical_1.0.20261201_singletrack/verify_report.json",
-          "pattern": "\"verdict\": \"PASS\""
-        }
-      ],
-      "status": "done",
-      "preflight": [
-        "04_scripts/追迹迷城/verify_zjmc_singletrack.py"
-      ],
-      "done_at": "2026-12-12 23:02:18",
-      "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": {
-          "md5": "24f0d39f0cf5c8124b44d5efb5e5463b"
-        }
-      },
-      "inputs": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": "24f0d39f0cf5c8124b44d5efb5e5463b"
-      }
-    },
-    {
-      "id": "uninstall_official",
-      "name": "卸载官方包（用户 2026-10-10 明确选择「直接替换，不备份」）",
-      "requires": [
-        "sign",
-        "device_ready"
-      ],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/uninstall_official_zjmc.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/uninstall_official_zjmc.sh"
-      ],
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "04_scripts/追迹迷城/uninstall_done.json"
-        }
-      ],
-      "status": "done",
-      "done_at": "2026-12-12 23:08:29",
-      "artifacts": {
-        "04_scripts/追迹迷城/uninstall_done.json": {
-          "md5": "a26a955e7a694000b4990d77a664d87f"
-        }
-      },
-      "inputs": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": "24f0d39f0cf5c8124b44d5efb5e5463b",
-        "04_scripts/追迹迷城/.device_serial": "3e4571c14722b029184fcec22c987b65"
       }
     },
     {
       "id": "install",
-      "name": "安装星空包并校验设备 base.apk MD5",
+      "name": "用户授权：卸载官方包并安装星光版（不备份数据）",
       "requires": [
-        "uninstall_official",
-        "sign"
+        "static_gates"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/install_zjmc.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/install_zjmc.sh"
-      ],
+      "command": "bash 04_scripts/追迹迷城/install_zjmc_121.sh --confirm \"$ZJMC_INSTALL_CONFIRM\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "04_scripts/追迹迷城/uninstall_done.json"
+          "path": "E:/nixiang/04_scripts/追迹迷城/.device_serial"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-12 23:08:33",
+      "done_at": "2026-12-29 22:15:30",
       "artifacts": {
-        "04_scripts/追迹迷城/uninstall_done.json": {
-          "md5": "a26a955e7a694000b4990d77a664d87f"
+        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
+          "md5": "46f7e275ba96ecd911816d393bbb4046"
         }
-      },
-      "inputs": {
-        "04_scripts/追迹迷城/uninstall_done.json": "a26a955e7a694000b4990d77a664d87f",
-        "08_output/追迹迷城/追迹迷城_1.0.20261201_starry-singletrack-final-releaseSigned.apk": "24f0d39f0cf5c8124b44d5efb5e5463b"
       }
     },
     {
-      "id": "cleanup",
-      "name": "收官清理（本作可再生中间物 + 设备本次临时 APK）",
-      "requires": [],
-      "command": "bash \"$NIXIANG/04_scripts/追迹迷城/cleanup_zjmc.sh\"",
-      "preflight": [
-        "04_scripts/追迹迷城/cleanup_zjmc.sh"
+      "id": "runtime_startup",
+      "name": "Guard/hook/menu 启动锚点只读预检（不自动玩法测试）",
+      "requires": [
+        "install"
       ],
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "04_scripts/追迹迷城/cleanup_summary.json"
-        },
-        {
-          "type": "file_exists",
-          "path": "10_docs/追迹迷城/清理清单_20261212.json"
-        },
-        {
-          "type": "file_exists",
-          "path": "10_docs/追迹迷城/正式包裁剪清单_20261212.json"
-        }
-      ],
+      "command": "bash 04_scripts/追迹迷城/zjmc_runtime_startup.sh",
+      "verify": [],
       "status": "done",
-      "done_at": "2026-12-12 23:17:41",
+      "done_at": "2026-12-29 22:28:30",
       "artifacts": {
-        "04_scripts/追迹迷城/cleanup_summary.json": {
-          "md5": "6abd0955bf30ac80d3e5ab1ad14c0733"
-        },
-        "10_docs/追迹迷城/清理清单_20261212.json": {
-          "md5": "686e84845d75df016e3f1eca9003955c"
-        },
-        "10_docs/追迹迷城/正式包裁剪清单_20261212.json": {
-          "md5": "7aea9742edbdec51420b10917ddb6873"
+        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
+          "md5": "46f7e275ba96ecd911816d393bbb4046"
         }
       }
     },
     {
       "id": "archive",
-      "name": "收尾文档与 Git 固化（只提交本作路径）",
+      "name": "收尾：仅留正式包/底包/源码/现行文档，清理缓存",
       "requires": [
-        "cleanup"
+        "runtime_startup"
       ],
-      "command": "true",
-      "preflight": [
-        "04_scripts/追迹迷城/archive_zjmc.sh"
-      ],
+      "command": "bash 04_scripts/_common/clean_private_menu_builds.sh --game zjmc --apply",
       "verify": [
         {
-          "type": "file_exists",
-          "path": "10_docs/追迹迷城/收尾清单_20261212.md"
+          "type": "path_absent",
+          "path": "03_decompiled/追迹迷城"
         },
         {
-          "type": "file_contains",
-          "path": "10_docs/_state/games/追迹迷城.md",
-          "pattern": "status: delivered"
+          "type": "path_absent",
+          "path": "06_dumped/追迹迷城"
+        },
+        {
+          "type": "path_absent",
+          "path": "mod-menu/mod-menu-games/zjmc/build"
+        },
+        {
+          "type": "single_release_apk",
+          "path": "08_output/追迹迷城"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-12 23:18:19",
+      "done_at": "2026-12-29 22:52:00",
       "artifacts": {
-        "10_docs/追迹迷城/收尾清单_20261212.md": {
-          "md5": "8310c8e37449c0b7c9cd055996747b44"
+        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
+          "md5": "46f7e275ba96ecd911816d393bbb4046"
         }
-      },
-      "inputs": {
-        "04_scripts/追迹迷城/cleanup_summary.json": "6abd0955bf30ac80d3e5ab1ad14c0733",
-        "10_docs/追迹迷城/清理清单_20261212.json": "686e84845d75df016e3f1eca9003955c",
-        "10_docs/追迹迷城/正式包裁剪清单_20261212.json": "7aea9742edbdec51420b10917ddb6873"
       }
     }
   ]

@@ -1,4 +1,4 @@
 时间	游戏	门禁	结论	证据	记入者
-2026-12-12 23:05	追迹迷城	G1	通过	静态：verify_zjmc_singletrack 28/28；pre_install_gate PASS5/FAIL0/WARN0/SKIP2；preflight PASS13；包内 so md5 cefe048f==构建产物；classes/2/3/5+arsc+il2cpp+metadata 逐字节不变	ai
-2026-12-12 23:06	追迹迷城	G2	通过	L2 预检 PASS_TO_HUMAN：RegisterNatives 20/20、native menu shown mode=ACTIVITY、auth game_id synced zjmc、[Zjmc] hooked Monster.ChangeHP @0x3212F74、空转 2min 无崩溃；设备 base.apk md5 24f0d39f==产物、运行 so md5 cefe048f==包内	ai
-2026-12-12 23:16	追迹迷城	G3	通过	用户终审：「功能都测试完没有问题」（秒杀/无敌/全屏秒杀/无限技能/免广告 + TapTap 登录）	ai
+2026-12-29 22:15	追迹迷城	G1	通过	Guard release verify、XGYX、apksigner v1/v2/v3、代码清洁、模板隔离、APK结构/官方指纹、Manifest差异、classes4 TapSDK回读共8/8通过；正式包MD5 46f7e275ba96ecd911816d393bbb4046	ai
+2026-12-29 22:28	追迹迷城	G2	通过	Guard available=true；payload verified；附着 UnityPlayerActivity；17个hook全部成功；无FATAL/ANR；设备包MD5与正式包一致	ai
+2026-12-29 22:38	追迹迷城	G3	通过	用户确认秒杀、无敌、全屏秒杀、无限技能、免广告及TapTap登录全部正常	ai
