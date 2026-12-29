@@ -1,0 +1,212 @@
+{
+  "game": "境界刀鸣私服",
+  "version": "1.27.174003 / vc27 / com.blade.bd（私服渠道原版，Android Debug 签名）",
+  "notes": "新 mod-menu 私有工程 jjdm-sf（game_id=jjdm-sf，显示名 境界刀鸣（定制））；三项功能按旧渠道 Lua 方法语义复刻并在 1.27 私服版复核；Guard v2 每次构建新 seed/12 层随机；不改共享模板与其他游戏私有工程。",
+  "params": {
+    "game_id": "jjdm-sf",
+    "game_id_fallback": "jjdmsf",
+    "package": "com.blade.bd",
+    "serial": "emulator-5558",
+    "version": "1.27.174003",
+    "version_code": 27,
+    "channel": "私服",
+    "base_apk": "02_apks/境界刀鸣私服/境界刀鸣_1.27.174003_私服_official_from_device.apk",
+    "base_size": 2001366496,
+    "base_sha256": "306c06d39ea77665d669aa4fb94273f7ab3c487898ba3d99543a1ffd5556b3b9",
+    "release_apk": "08_output/境界刀鸣私服/境界刀鸣私服_1.27.174003_jjdm-sf-releaseSigned.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "雷电模拟器-2 root 与私服原版身份只读识别",
+      "requires": [],
+      "command": "bash 04_scripts/境界刀鸣私服/device_ready_jjdm_sf.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/境界刀鸣私服/.device_serial"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-29 17:35:51",
+      "artifacts": {
+        "E:/nixiang/04_scripts/境界刀鸣私服/.device_serial": {
+          "md5": "b5b936348def5bbd7db9b40fedd676f2"
+        }
+      }
+    },
+    {
+      "id": "fetch_official",
+      "name": "只读拉取私服原版到 02_apks/境界刀鸣私服",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/境界刀鸣私服/fetch_official_jjdm_sf.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/境界刀鸣私服/境界刀鸣_1.27.174003_私服_official_from_device.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/境界刀鸣私服/official_apk.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-29 17:36:55",
+      "artifacts": {
+        "E:/nixiang/02_apks/境界刀鸣私服/境界刀鸣_1.27.174003_私服_official_from_device.apk": {
+          "md5": "fb4148e6928fa38ec136333f82a6edf2"
+        },
+        "E:/nixiang/04_scripts/境界刀鸣私服/official_apk.json": {
+          "md5": "18e6783189cbd04aa088dc0e099f8d04"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/境界刀鸣私服/.device_serial": "b5b936348def5bbd7db9b40fedd676f2"
+      }
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "classes17 引导/私有宿主桥（x86_64 GuardBoot）",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jjdm-sf/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/bootstrap/classes17.dex"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard v2 prepare（新 seed/12 层随机）+ 私有菜单 APK + x86_64 Guard so + clean hook",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jjdm-sf/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/payload/libstarryguard.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/payload/libjjdm_sf_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/guard/state.json"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX cargo + schema2 CoreManifest + 自动登记 active",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jjdm-sf/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/jjdm-sf/build/guard/registered.json"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装 + Manifest Provider + hhld NOP(x86_64) + 签名 + XGYX + Guard release verify",
+      "requires": [
+        "build_bootstrap",
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/jjdm-sf/scripts/assemble_jjdm_sf.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/境界刀鸣私服/境界刀鸣私服_1.27.174003_jjdm-sf-releaseSigned.apk"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "static_gates",
+      "name": "正式包 Guard/XGYX/代码清洁/模板隔离静态门禁",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/境界刀鸣私服/jjdm_sf_static_gates.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-29 18:12:44",
+      "artifacts": {}
+    },
+    {
+      "id": "install",
+      "name": "卸载原私服包并安装星光正式包（用户已授权，不备份数据）",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "JJDM_SF_ALLOW_UNINSTALL=1 bash 04_scripts/境界刀鸣私服/install_jjdm_sf.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/境界刀鸣私服/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-29 18:13:16",
+      "artifacts": {
+        "E:/nixiang/04_scripts/境界刀鸣私服/.install_ok": {
+          "md5": "3ca0b6684cd51e5b6ddd252db355fd93"
+        }
+      }
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "通用预检：干净启动 + 装机层证据 + 空转 1 分钟",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 境界刀鸣私服 --pkg com.blade.bd --serial emulator-5558 --idle-min 1",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-29 18:14:22",
+      "artifacts": {},
+      "inputs": {
+        "E:/nixiang/04_scripts/境界刀鸣私服/.install_ok": "3ca0b6684cd51e5b6ddd252db355fd93"
+      }
+    },
+    {
+      "id": "runtime_bootstrap",
+      "name": "运行锚点只读预检（Guard/菜单/hook/Lua）",
+      "requires": [
+        "post_install_precheck"
+      ],
+      "command": "bash 04_scripts/境界刀鸣私服/jjdm_sf_runtime_startup.sh --require-lua",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-29 18:21:52",
+      "artifacts": {}
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jjdm_app_name">境界刀鸣（定制）</string>
+    <string name="jjdm_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="jjdm_catalog_version">v1.27.174003</string>
+    <string name="jjdm_section_gameplay">全部功能</string>
+    <string name="jjdm_damage_label">伤害倍率</string>
+    <string name="jjdm_damage_desc">1 为原倍率，最高 100 倍</string>
+    <string name="jjdm_invincible_label">无敌</string>
+    <string name="jjdm_invincible_desc">开启后英雄受击不扣血</string>
+    <string name="jjdm_infinite_skill_label">无限技能</string>
+    <string name="jjdm_infinite_skill_desc">开启后英雄技能不进入冷却</string>
+</resources>
