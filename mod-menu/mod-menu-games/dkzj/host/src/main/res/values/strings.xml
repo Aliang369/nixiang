@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dkzj_app_name">蛋壳战机</string>
+    <string name="dkzj_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="dkzj_catalog_version">v1.7.0</string>
+    <string name="dkzj_section_gameplay">全部功能</string>
+    <string name="dkzj_attack_label">攻击倍率</string>
+    <string name="dkzj_attack_desc">己方伤害倍率（1-100倍，默认1倍不放大）</string>
+    <string name="dkzj_god_label">上帝模式</string>
+    <string name="dkzj_god_desc">开启后己方角色不损失生命</string>
+    <string name="dkzj_steal_label">偷盗技能</string>
+    <string name="dkzj_steal_desc">三选一后获得其余未选技能</string>
+    <string name="dkzj_noads_label">免广告</string>
+    <string name="dkzj_noads_desc">广告奖励直接回调成功，不播放广告</string>
+</resources>

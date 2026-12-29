@@ -3,17 +3,17 @@
   "actual_app_label": "蛋壳战机",
   "package": "com.survivor.acecn",
   "channel": "taptap",
-  "version_name": "1.6.0",
-  "version_code": 71,
+  "version_name": "1.7.0",
+  "version_code": 77,
   "engine": "Unity IL2CPP",
-  "date": "2026-12-14",
-  "device": "emulator-5554 (雷电 LDPlayer，x86_64 + libhoudini arm64 转译)",
-  "note": "国服 1.6.0/vc71 底包（自模拟器 /data/app 只读拉取）锚点全量重定位；旧版本 file offset 全部作废。1.6.0 的 EntityCharacter.ChangeHp 增加 HurtAttackerType 参数，EntityHero 不再 override ChangeHp。",
+  "date": "2026-12-29",
+  "device": "emulator-5556 (雷电-1 LDPlayer，x86_64 + libhoudini arm64 转译)",
+  "note": "国服 1.7.0/vc77 底包（自模拟器 /data/app 只读拉取）锚点全量重定位；旧版本 file offset 全部作废。1.7.0 的 EntityCharacter.ChangeHp 增加 out ValueTuple<long,long,int> lethalHit 参数。",
   "apk": {
-    "path": "02_apks/蛋壳战机/蛋壳战机_1.6.0_official_vc71_from_emulator.apk",
-    "size": 215671853,
-    "md5": "734243c94977de44d7893882d6a4dd31",
-    "sha256": "1116ec5de10791236f6f51af1b0fc0fe4be5cbc93b52f12e56483a1fbbd77378",
+    "path": "02_apks/蛋壳战机/蛋壳战机_1.7.0_official_vc77_from_emulator.apk",
+    "size": 220490253,
+    "md5": "c6963edfabcbc8ebb5575d5f40836c6d",
+    "sha256": "3e2b2a93c196647212667d92c9c35ef1389c220538dd0c657c4871b709ea0386",
     "signer": "O=gorilla",
     "signature_sha1_prefix": "89279fb3",
     "app_component_factory": "androidx.core.app.CoreComponentFactory",
@@ -27,160 +27,150 @@
   },
   "elf": {
     "file": "lib/arm64-v8a/libil2cpp.so",
-    "sha256": "f931455f822430e12b110f51f4ea87971c1e7e1d032739a92d951661a6f3569e",
+    "sha256": "5fe6c34372a5741a057a2c1bc0b462dbb30e4ec6993937915354c8fdc48e883f",
     "rva_to_file_offset_delta": "0x4000",
     "program_headers": [
       {
         "file_offset": "0x0",
         "va": "0x0",
-        "size": "0x39132b4",
+        "size": "0x3a82e74",
         "flags": "0x4"
       },
       {
-        "file_offset": "0x39132b4",
-        "va": "0x39172b4",
-        "size": "0x5ed266c",
+        "file_offset": "0x3a82e74",
+        "va": "0x3a86e74",
+        "size": "0x6148a4c",
         "flags": "0x5"
       },
       {
-        "file_offset": "0x97e5920",
-        "va": "0x97ed920",
-        "size": "0x6c9808",
+        "file_offset": "0x9bcb8c0",
+        "va": "0x9bd38c0",
+        "size": "0x6fa270",
         "flags": "0x6"
       },
       {
-        "file_offset": "0x9eaf128",
-        "va": "0x9ebb128",
-        "size": "0x5ec970",
+        "file_offset": "0xa2c5b30",
+        "va": "0xa2d1b30",
+        "size": "0x606980",
         "flags": "0x6"
       }
     ]
   },
   "metadata": {
-    "sha256": "addae974b1fe1afacd03da596b0b064336739194af5907a782daf43fd1c0941a",
+    "sha256": "303e5882f4c1de6e3b82415857b70ca4c2743a355a934881d9090119ae1d5b41",
     "version": 31
   },
   "core_entry_sha256": {
-    "lib/arm64-v8a/libil2cpp.so": "f931455f822430e12b110f51f4ea87971c1e7e1d032739a92d951661a6f3569e",
-    "lib/arm64-v8a/libunity.so": "b658bee8e3dd3940edba3ebac2c0c57a4b5950c284b0e4c2399cb67fd2d14564",
+    "lib/arm64-v8a/libil2cpp.so": "5fe6c34372a5741a057a2c1bc0b462dbb30e4ec6993937915354c8fdc48e883f",
+    "lib/arm64-v8a/libunity.so": "b90ea2b9e75869a0f01f1d2ad9f201d83fb0867fd905c4b91dba0dd9d6732c47",
     "lib/arm64-v8a/libmain.so": "9348cd29bcdec5b677c7124b111a2ebb285bfd6550282619c8fd178f2982eb5d",
-    "assets/bin/Data/Managed/Metadata/global-metadata.dat": "addae974b1fe1afacd03da596b0b064336739194af5907a782daf43fd1c0941a",
-    "classes.dex": "9f48ceed8ad7dc82a992000e80431fae1beac9b712432a32debf9fa82909411b",
-    "classes2.dex": "cb95904c3ea93dcf10810b85783d32ebf13b204a82b871949d1ea231fadc28b7",
-    "classes3.dex": "94b022ecd04ff7614682fc05a3020786d05aba11230521664b635f254d210ada",
-    "classes4.dex": "4d833629c1d253b1af98cd0bed264f16d1daced3ebe2364d40b6076d3ae4a6e6",
-    "resources.arsc": "3bcadf4ad263c2b328e960eddd6d3387b1ee7befbde451f4a6b85f4c93fcc49a"
+    "assets/bin/Data/Managed/Metadata/global-metadata.dat": "303e5882f4c1de6e3b82415857b70ca4c2743a355a934881d9090119ae1d5b41",
+    "classes.dex": "794141839f00e20cabdf8ae281e8bdee16d718b3142af3950b26c41e05624d7a",
+    "classes2.dex": "bbae3b880c70d8b461f5769bfb7cce5d83d96b69b157b2c9e276102b599765df",
+    "classes3.dex": "17323c6578c453f061eaeadab616ea64e5c81744e2b593fff308c2b233515db7",
+    "classes4.dex": "1e12f8a111a4f34603d1d88e8e45b446b12ae5fdcdcae257ba8e049249eaf070",
+    "resources.arsc": "3809ac1a150891e94607d22938e08348ec397989eb93af0fca4124a61eb2b12f"
   },
   "hooks": [
     {
       "key": "change_hp",
       "method": "HotFix.BattleLogic.EntityCharacter.ChangeHp",
-      "argc": 2,
-      "rva": "0x716a970",
-      "file_offset": "0x7166970",
-      "prologue_word": "0xF81B0FFE",
-      "purpose": "攻击倍率兜底 / 上帝模式扣血入口（1.6.0 增加 HurtAttackerType）",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
-    },
-    {
-      "key": "finalize_attack",
-      "method": "HotFix.BattleLogic.HurtBase.FinalizeAttackResult",
-      "argc": 1,
-      "rva": "0x7243e8c",
-      "file_offset": "0x723fe8c",
-      "prologue_word": "0xF81D0FFE",
-      "purpose": "攻击倍率主挂点：FP 16.16 攻击结算 ×N",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "argc": 3,
+      "rva": "0x74a3884",
+      "file_offset": "0x749f884",
+      "prologue_word": "0xD10203FF",
+      "purpose": "攻击倍率兜底 / 上帝模式扣血入口（1.7.0 增加 out lethalHit）",
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "hero_set_hp",
       "method": "HotFix.BattleLogic.EntityHero.set_CurrentHp",
       "argc": 1,
-      "rva": "0x722aa00",
-      "file_offset": "0x7226a00",
+      "rva": "0x756c138",
+      "file_offset": "0x7568138",
       "prologue_word": "0xF81D0FFE",
       "purpose": "上帝模式补刀：拒绝向下写 CurrentHp",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "ads_framework",
       "method": "Framework.GameAdsManager.CheckAndPlayVideo",
       "argc": 4,
-      "rva": "0x46a2a58",
-      "file_offset": "0x469ea58",
+      "rva": "0x4853534",
+      "file_offset": "0x484f534",
       "prologue_word": "0xD10183FF",
       "purpose": "免广告框架层：不播广告，反射调 onShow/onClose(true)",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "ads_legacy",
       "method": "HotFix.ADModuleMgr.CheckAndPlayVideo",
       "argc": 2,
-      "rva": "0x7ff3270",
-      "file_offset": "0x7fef270",
+      "rva": "0x8431b50",
+      "file_offset": "0x842db50",
       "prologue_word": "0xA9BC67FE",
       "purpose": "免广告旧层兜底：直接回调 onClose(true)",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "post_skill",
       "method": "HotFix.BattleLogic.BattleWorldContext.PostProcessLearnedSkill",
       "argc": 5,
-      "rva": "0x73faa70",
-      "file_offset": "0x73f6a70",
+      "rva": "0x774e730",
+      "file_offset": "0x774a730",
       "prologue_word": "0xD10303FF",
       "purpose": "偷盗技能：三选一后补授其余候选",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "show_random",
       "method": "HotFix.BattleLogic.RandomSkillResult.set_ShowSkills",
       "argc": 1,
-      "rva": "0x7207220",
-      "file_offset": "0x7203220",
+      "rva": "0x7547b54",
+      "file_offset": "0x7543b54",
       "prologue_word": "0xF81D0FFE",
       "purpose": "偷盗技能候选快照：普通三选一",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "show_angle",
       "method": "HotFix.AngleViewData.set_ShowSkills",
       "argc": 1,
-      "rva": "0x8141224",
-      "file_offset": "0x813d224",
+      "rva": "0x85bc278",
+      "file_offset": "0x85b8278",
       "prologue_word": "0xF81D0FFE",
       "purpose": "偷盗技能候选快照：角度选择",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "show_contract",
       "method": "HotFix.ContractDevilData.set_ShowSkills",
       "argc": 1,
-      "rva": "0x82689b0",
-      "file_offset": "0x82649b0",
+      "rva": "0x86c9e38",
+      "file_offset": "0x86c5e38",
       "prologue_word": "0xF81D0FFE",
       "purpose": "偷盗技能候选快照：契约恶魔",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "show_punch",
       "method": "HotFix.PunchboardViewData.set_ShowSkills",
       "argc": 1,
-      "rva": "0x87658d4",
-      "file_offset": "0x87618d4",
+      "rva": "0x79e13e0",
+      "file_offset": "0x79dd3e0",
       "prologue_word": "0xF81D0FFE",
       "purpose": "偷盗技能候选快照：弹珠板",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     },
     {
       "key": "block_report",
       "method": "HotFix.BattleRecordManager.IsNeedUploadSaveData",
       "argc": 0,
-      "rva": "0x7c998b4",
-      "file_offset": "0x7c958b4",
+      "rva": "0x80b5968",
+      "file_offset": "0x80b1968",
       "prologue_word": "0xA9BE57FE",
       "purpose": "拦截上报常开：返回 false",
-      "source": "1.6.0(vc71) dump.cs 现场解析"
+      "source": "1.7.0(vc77) dump.cs 现场解析"
     }
   ],
   "resolved_by_name": [
@@ -188,8 +178,8 @@
       "key": "add_skill",
       "method": "HotFix.BattleLogic.BattleWorldContext.AddSkillToCharacter",
       "argc": 3,
-      "rva": "0x73ea180",
-      "file_offset": "0x73e6180",
+      "rva": "0x773de24",
+      "file_offset": "0x7739e24",
       "prologue_word": "0xF81C0FFE",
       "purpose": "偷盗技能回灌入口"
     },
@@ -197,8 +187,8 @@
       "key": "get_skill_main",
       "method": "LocalModels.LocalModelManager.GetSkill_Main",
       "argc": 1,
-      "rva": "0x6d73e44",
-      "file_offset": "0x6d6fe44",
+      "rva": "0x7088054",
+      "file_offset": "0x7084054",
       "prologue_word": "0xF81D0FFE",
       "purpose": "读 Skill_Main 升级链"
     },
@@ -206,18 +196,18 @@
       "key": "game_table",
       "method": "HotFix.Game.get_Table",
       "argc": 0,
-      "rva": "0x7dbd7a4",
-      "file_offset": "0x7db97a4",
+      "rva": "0x81dcce8",
+      "file_offset": "0x81d8ce8",
       "prologue_word": "0xF81E0FFE",
       "purpose": "取 LocalModelManager 表入口"
     }
   ],
-  "field_offsets_verified_1_6_0_cn": {
+  "field_offsets_verified_1_7_0_cn": {
     "EntityCharacter": {
-      "_currentHp": "0x198"
+      "_currentHp": "0x1A8"
     },
     "HurtBase": {
-      "Entity": "0x78"
+      "Entity": "0x88"
     },
     "HeroComponentRandomSkill": {
       "_allSkills": "0x58",
@@ -275,15 +265,15 @@
     ]
   },
   "dump": {
-    "dir": "06_dumped/蛋壳战机/il2cpp_dump_1.6.0",
-    "dump_cs": "06_dumped/蛋壳战机/il2cpp_dump_1.6.0/dump.cs",
-    "dump_cs_bytes": 65454972,
+    "dir": "06_dumped/蛋壳战机/il2cpp_dump_1.7.0",
+    "dump_cs": "06_dumped/蛋壳战机/il2cpp_dump_1.7.0/dump.cs",
+    "dump_cs_bytes": 66878197,
     "metadata_version": 31
   },
   "build": {
-    "mk": "Android_dkzj160.mk",
-    "define": "-DDKZJ_TARGET_1_6_0",
+    "project": "mod-menu/mod-menu-games/dkzj",
+    "hook": "libdkzj_hook.so",
     "game_id": "dkzj"
   },
-  "status": "锚点由 dump.cs 现场解析并回读序言；构建/组装/签名/装机见 星空落地_1.6.0_CN_20261214.md"
+  "status": "锚点由 1.7.0 dump.cs 现场解析并回读序言；构建/组装/签名/装机见 星空落地_1.7.0_CN_20261229.md"
 }

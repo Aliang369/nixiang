@@ -1,11 +1,8 @@
 # 蛋壳战机 国服（com.survivor.acecn）预检标记 — post_install_precheck.sh 用
-# 格式：类别|ERE（'#' 注释）；menu_load/crash/crash_ignore 走脚本默认值
-# 历史：私服轮（com.wxdmxga.dkzj / game_id=dkzjsf）曾用本文件；2026-10-28 国服 1.2.1 轮切回国服；
-# 2026-12-14 国服 1.6.0 (vc71) 继续用本文件（模拟器上以 by-name 命中为准）。
+# 格式：类别|ERE；1.7.0 起走新 mod-menu 私有引导（GuardBoot → payload → DkzjOverlayHost）。
 pkg|com.survivor.acecn
-hook_hit|\[dkzj\].*hooked file=
-hook_hit|\[dkzj\].*hooked by-name
-hook_hit|\[dkzj\] 初始化成功
-hook_hit|RegisterNatives
-menu_shown|native menu shown
-auth_ok|auth game_id synced from native: dkzj
+menu_load|payload: verified core=|guard available=true|overlay host initialized
+menu_shown|DkzjOverlay.*attached to com\.unity3d\.player\.DxxUnityActivity
+hook_hit|\[dkzj\].*hooked file=|\[dkzj\].*hooked by-name|\[dkzj\] entry init ok
+auth_ok|guard available=true core=
+crash_ignore|tombstoned
