@@ -93,8 +93,6 @@
 5. Python zip 合并原包:
    - 原包受保护 dex / `resources.arsc` 字节级不动。
    - 只替换 Manifest,新增 dex、so、assets。
-   - **`META-INF/` 只删 v1 签名件**（`META-INF/MANIFEST.MF`、`*.SF`、`*.RSA`、`*.DSA`、`*.EC`）；`META-INF/services/*`（Java ServiceLoader 配置，删了启动即崩）、`*.version`、`com/android/build/gradle/app-metadata.properties` 等官方非签名条目**逐字节透传**，不得用 `startswith('META-INF/')` / `zip -d 'META-INF/*'` 整目录一刀切。
-   - apksigner 重签时开启 v1 会自动替换旧 `.SF/.RSA` 并重建 `MANIFEST.MF`；但 `--v1-signing-enabled false` 时旧 v1 件会残留，用 jarsigner 重签也会残留，所以脚本仍按上面精准名单处理。
 6. `zipalign` + `uber-apk-signer` 签名。
 7. 通过安装前可测试门禁且目标设备测试已授权后才设置 `STARRY_INSTALL=1`；覆盖安装，降级参数 `-d` 仅在目标版本确有需要且获授权时使用。
 
