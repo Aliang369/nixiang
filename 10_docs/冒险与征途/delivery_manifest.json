@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-29T09:19:51+00:00",
+  "game": "冒险与征途",
+  "version": "1.5.9 / vc159 / com.mxyzt.gzmy（TapTap 官方原版，雷电-2 2026-12-29 更新）",
+  "package": "com.mxyzt.gzmy",
+  "pipeline_state": "04_scripts/冒险与征途/pipeline.json",
+  "pipeline_status": {
+    "device_ready": "done",
+    "fetch_official": "done",
+    "profile": "done",
+    "build_bootstrap": "done",
+    "build_payload": "done",
+    "pack_payload": "done",
+    "assemble": "done",
+    "static_gates": "done",
+    "install": "done",
+    "post_install_precheck": "done",
+    "archive": "done"
+  },
+  "source_commit": "2e4256257876339f1196d072f52fe4c96697524d",
+  "source_tree": "b118df9844b321a912a1eca5598267ddcd3cced5",
+  "apk": null,
+  "artifacts": [],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
