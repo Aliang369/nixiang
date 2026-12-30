@@ -53,7 +53,7 @@
 | [保卫萝卜1](games/保卫萝卜1.md) | 2026-12-20 | ✅ 2.0.19 星空版 bwlb 已交付：官方原版底包、四项功能用户实测「功能都没问题了」；Guard core gcb_20261220093346_dc123732 active；正式包 md5 a67e57ae… / sha256 ffcdf914…（92064203 B） |
 | [保卫萝卜2](games/保卫萝卜2.md) | 2026-12-20 | ✅ 5.2.8 星光版 bwlb2 已交付：唯一正式包 131580587 B，md5 ce296aac…，sha256 52a23e33…；Guard gcb_20261220104737_3aa6babc active；用户人工实测四项通过 |
 | [保卫萝卜3](games/保卫萝卜3.md) | 2026-12-20 | ✅ 4399 渠道 6.4.1（com.feiyu.carrot3.m4399）：bwlb3 星光版已交付，唯一正式包 md5 95e1164d… / sha256 c5fafdbb…；Guard gcb_20261220134440_74451f10 active；用户人工实测四项通过 |
-| [植物大战僵尸2](games/植物大战僵尸2.md) | 2026-12-20 | ✅ 4.3.2 TapTap 官方原版新 mod-menu 星光版：私有工程 zwdzjs2 + XGYX 载荷，无限阳光/放置无CD，双版本 libSrc 挂点表（热更 77b58d1f 已重定位）；修复 Android 14 arm64 堆指针 tag 导致 OkRange 恒 false 的问题，小米真机 + 雷电模拟器双机实测通过 |
+| [植物大战僵尸2](games/植物大战僵尸2.md) | 2026-12-20 | ✅ 4.3.42（vc1935）TapTap 原版新 mod-menu 私有工程 zwdzjs2-dz（game_id=zwdzjs2dz）六项功能交付：无限阳光/放置无CD/自动拾取阳光金币/植物无敌/重叠种植/战斗加速；植物无敌改挂 Plant 扣血 vtable 35/36 两入口、重叠种植挂 0x24c7ca8 把占用拒绝码 0x4f 改允许；Guard v2 构建级随机，emulator-5556 实测通过 |
 | [迷雾大陆](games/迷雾大陆.md) | 2026-12-20 | ✅ 16.0.0 / 热更 80fa3+e70de：新菜单第三套私有工程 mwdl 已交付，七项功能用户 L3「功能都没问题了」，Guard core gcb_20261219125730_a4b50d3c active，正式包 md5 b643f2bf… / sha256 18c04eb2… |
 | [弓箭传说2](games/弓箭传说2.md) | 2026-12-17 | ✅ 1.2.0 星光版三功能已交付（game_id=gjcs2） |
 | [独奏骑士](games/独奏骑士.md) | 2026-12-17 | ✅ 1.1.782/vc241 星光版交付：新挂点 0x20BC4DC 重定位、L1 与预检 PASS_TO_HUMAN、三项功能用户实测通过；正式包 md5 d70da929… / sha256 bf6dc0ef… |

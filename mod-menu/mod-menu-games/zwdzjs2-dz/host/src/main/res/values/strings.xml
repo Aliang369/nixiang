@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zwdzjs2dz_app_name">植物大战僵尸2（定制）</string>
+    <string name="zwdzjs2dz_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
+    <string name="zwdzjs2dz_catalog_version">v2026.12.30</string>
+    <string name="zwdzjs2dz_section_gameplay">全部功能</string>
+    <string name="zwdzjs2dz_infinite_sun_label">无限阳光</string>
+    <string name="zwdzjs2dz_infinite_sun_desc">阳光保持 9000</string>
+    <string name="zwdzjs2dz_no_cd_label">放置无CD</string>
+    <string name="zwdzjs2dz_no_cd_desc">植物卡片冷却清零</string>
+    <string name="zwdzjs2dz_auto_collect_label">自动拾取阳光金币</string>
+    <string name="zwdzjs2dz_auto_collect_desc">对局内掉落的阳光与金币自动收取</string>
+    <string name="zwdzjs2dz_plant_invincible_label">植物无敌</string>
+    <string name="zwdzjs2dz_plant_invincible_desc">植物血量 999999，僵尸咬不死；大型僵尸一锤炸死仍正常死亡</string>
+    <string name="zwdzjs2dz_overlap_plant_label">重叠种植</string>
+    <string name="zwdzjs2dz_overlap_plant_desc">同一格可以重复种植多个植物</string>
+    <string name="zwdzjs2dz_battle_speed_label">战斗加速</string>
+    <string name="zwdzjs2dz_battle_speed_desc">对局战斗速度倍率 1-10 倍（1 为原始速度）</string>
+</resources>
