@@ -1,197 +1,220 @@
 {
- "game": "山海幻境",
- "version": "4.5 / vc70",
- "notes": "2026-12-02：真机现装官方 4.5/vc70 只读提取为底包，按既有锚点复刻三项功能（无敌/百倍伤害/五倍伤害（BOSS））。引擎 so 与 4.0–4.3 逐字节相同，主 JS 解密后五条 splice 全中、Δ=+1497，真机 splice #2 len 10317351→10318848 同值。形态改为新框架：StarryInitProvider 入口 + 改包法（TapSign/ClientLogin/RSSDK 回灌官方 MD5），dex 落位 classes4。唯一正式包 08_output/山海幻境/山海幻境_4.5_starry-releaseSigned.apk，md5 d98ef96e331761ecbde5845d0c8e835e，sha256 52b7e389…；用户 L3 实测三项有效（m00004）。详情见 10_docs/山海幻境/实现与挂点.md。",
- "params": {
-  "game_id": "shhj",
-  "package": "com.chx.shhj",
-  "serial": "f9a116a2",
-  "version": "4.5",
-  "version_code": 70
- },
- "env": {
-  "PKG": "com.chx.shhj",
-  "NIXIANG": "/Users/aliang/Documents/nixiang",
-  "GAME": "山海幻境",
-  "SERIAL": "f9a116a2",
-  "EXPECTED_SERIAL": "f9a116a2"
- },
- "workdir": "/Users/aliang/Documents/nixiang",
- "stages": [
-  {
-   "id": "v45_device_ready",
-   "name": "设备准备（锁定 f9a116a2 + root + 已装官方包）",
-   "requires": [],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
+  "game": "山海幻境",
+  "version": "4.6",
+  "notes": "2026-12-30：雷电模拟器-2（emulator-5558）现装 TapTap 官方 4.6/vc81 只读提取；新 mod-menu 私有工程 shhj，三项旧功能复刻，双架构 Guard v2（公共模板未改）。",
+  "params": {
+    "game_id": "shhj",
+    "package": "com.chx.shhj",
+    "serial": "emulator-5558",
+    "version": "4.6",
+    "version_code": 81,
+    "base_apk": "02_apks/山海幻境/山海幻境_4.6_official_from_device.apk",
+    "base_md5": "e32f1398cc4a29f7a7995ed415d9b9f1",
+    "base_sha256": "71a4e02f69ca22846f5fcdfc4d78563a5ec0eb50ddd717b0c669436e5105e1a9",
+    "payload_block_id": "XGYX",
+    "guard_core_build": "auto (guard_build.py prepare/finalize; dual ABI private pack)"
   },
-  {
-   "id": "v45_pull_official",
-   "name": "真机只读提取官方单一 base APK（4.5/vc70）",
-   "requires": [
-    "v45_device_ready"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {
-    "02_apks/山海幻境/山海幻境_4.5_official_from_device.apk": {
-     "md5": "7a0ca5acc48dc56f5aab25e517a80169"
+  "workdir": "/e/nixiang/04_scripts/山海幻境",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "锁定雷电模拟器-2（emulator-5558）并确认 root 与已装 TapTap 官方包",
+      "requires": [],
+      "command": "bash \"/e/nixiang/04_scripts/山海幻境/device_ready_shhj.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/山海幻境/.device_serial"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "pull_official",
+      "name": "只读拉取官方单一 base APK 到 02_apks/山海幻境",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash \"/e/nixiang/04_scripts/山海幻境/fetch_installed_shhj.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/山海幻境/山海幻境_4.6_official_from_device.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/山海幻境/official_apk.json"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 classes5.dex（ShhjInitProvider/Loader/Hooks/ResourceContext + 私有双架构 GuardBoot/GuardEd25519）",
+      "requires": [],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/shhj/scripts/build_bootstrap.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/bootstrap/classes5.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-30 23:29:43",
+      "cleaned": {
+        "2026-12-30": [
+          "mod-menu\\mod-menu-games\\shhj\\build\\bootstrap\\classes5.dex"
+        ]
+      },
+      "note": "2026-12-30 收尾清理: E:/nixiang/mod-menu/mod-menu-games/shhj/build/bootstrap/classes5.dex; 原 md5=4e794bb6f97359f096f750b368d58cf2"
+    },
+    {
+      "id": "build_payload",
+      "name": "私有菜单 APK + 双架构 Guard/hook（每次 prepare 生成新 seed/12 层）",
+      "requires": [],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/shhj/scripts/build_payload.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/payload/libstarryguard-arm64-v8a.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/payload/libstarryguard-x86_64.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/payload/libshhj_hook-arm64-v8a.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/payload/libshhj_hook-x86_64.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/guard/state.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/host/src/main/cpp/guard_params.h"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "pack_payload",
+      "name": "双架构 XGYX 载荷打包 + schema2 清单签名 + 自动登记 + pin",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/shhj/scripts/pack_payload.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/build/guard/registered.json"
+        }
+      ],
+      "status": "done"
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 classes.dex/classes4.dex/Manifest + 新增 classes5/双 Guard/pin，签名并写 XGYX",
+      "requires": [
+        "build_bootstrap",
+        "pack_payload"
+      ],
+      "command": "bash \"/e/nixiang/mod-menu/mod-menu-games/shhj/scripts/assemble_shhj.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-30 23:31:17",
+      "artifacts": {
+        "E:/nixiang/08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk": {
+          "md5": "40104a6e46efb2336d80fa550362a840"
+        }
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "静态门禁：私有 Guard release verify / XGYX / v1-v3 / 成品 dex 改包点 / 12 层随机 / 模板未改",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash \"/e/nixiang/04_scripts/山海幻境/shhj_static_gates.sh\"",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-30 23:31:54",
+      "inputs": {
+        "E:/nixiang/08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk": "40104a6e46efb2336d80fa550362a840"
+      }
+    },
+    {
+      "id": "install",
+      "name": "用户授权卸载官方包并安装星光版（不做数据备份）",
+      "requires": [
+        "assemble",
+        "device_ready",
+        "static_gates"
+      ],
+      "command": "SHHJ_ALLOW_UNINSTALL=1 bash \"/e/nixiang/04_scripts/山海幻境/shhj_install.sh\"",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/山海幻境/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-30 23:33:35",
+      "artifacts": {
+        "E:/nixiang/04_scripts/山海幻境/.install_ok": {
+          "md5": "3f4b97f4deda05df2cb613b7596dc8cb"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk": "40104a6e46efb2336d80fa550362a840"
+      }
+    },
+    {
+      "id": "precheck",
+      "name": "L2 机器预检：payload/Guard/hook 五处 splice/空转",
+      "requires": [
+        "install"
+      ],
+      "command": "bash \"/e/nixiang/04_scripts/_common/post_install_precheck.sh\" --game 山海幻境 --pkg com.chx.shhj --serial emulator-5558 --idle-min 3",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-30 23:36:55",
+      "inputs": {
+        "E:/nixiang/04_scripts/山海幻境/.install_ok": "3f4b97f4deda05df2cb613b7596dc8cb"
+      }
+    },
+    {
+      "id": "archive",
+      "name": "收尾：清理临时产物、更新现行文档、机器门禁与提交",
+      "requires": [
+        "precheck"
+      ],
+      "command": "true",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-30 23:44:57",
+      "artifacts": {}
     }
-   },
-   "inputs": {}
-  },
-  {
-   "id": "v45_check_official",
-   "name": "核对包名/版本/签名/引擎/结构（3 dex、9 jsc、16 so）",
-   "requires": [
-    "v45_pull_official"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
-  },
-  {
-   "id": "v45_decrypt_js",
-   "name": "解密主 JSC（XXTEA padding=False + gzip，key 376f2502-1ead-46）",
-   "requires": [
-    "v45_check_official"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
-  },
-  {
-   "id": "v45_js_anchor_check",
-   "name": "离线按 C++ 顺序与 guard 复刻拼接：五条全中、Δ=+1497、node --check PASS",
-   "requires": [
-    "v45_decrypt_js"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
-  },
-  {
-   "id": "v45_build_so",
-   "name": "隔离构建 legacy SHHJ so（SHHJ_BUILD_DIR=build_4.5，md5 7d719b67…）",
-   "requires": [
-    "v45_js_anchor_check"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {
-    "07_patched/山海幻境/build_4.5/libstarry_magic.so": {
-     "md5": "7d719b67e825b9d8fd6024c672af47ca"
-    }
-   },
-   "inputs": {}
-  },
-  {
-   "id": "v45_surgical",
-   "name": "Provider 入口 + 改包法 + classes4 外科组装并签名",
-   "requires": [
-    "v45_build_so"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {
-    "08_output/山海幻境/山海幻境_4.5_starry-releaseSigned.apk": {
-     "md5": "d98ef96e331761ecbde5845d0c8e835e"
-    }
-   },
-   "inputs": {}
-  },
-  {
-   "id": "v45_verify_package",
-   "name": "候选包核验：v1/v2/v3 + 官方条目逐字节 + dex/so 断言",
-   "requires": [
-    "v45_surgical"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
-  },
-  {
-   "id": "v45_install",
-   "name": "跨签替换：卸载官方 4.5（用户当轮确认，不做数据备份）后安装",
-   "requires": [
-    "v45_verify_package"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
-  },
-  {
-   "id": "v45_precheck",
-   "name": "装机预检 L2：so 加载/菜单/授权/五条 splice/空转 3 分钟（PASS_TO_HUMAN）",
-   "requires": [
-    "v45_install"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
-  },
-  {
-   "id": "v45_cleanup",
-   "name": "收尾：唯一正式包裁剪 + 06/09/13 清零 + 文档并版",
-   "requires": [
-    "v45_precheck"
-   ],
-   "command": "bash 04_scripts/山海幻境/surgical_shhj_4.5.sh",
-   "preflight": [],
-   "verify": [],
-   "status": "done",
-   "note": "",
-   "done_at": "2026-12-02 21:40:00",
-   "artifacts": {},
-   "inputs": {}
-  }
- ]
+  ]
 }

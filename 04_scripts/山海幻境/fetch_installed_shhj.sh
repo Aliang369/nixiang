@@ -31,6 +31,10 @@ PACKAGE_PATHS="$("$ADB_BIN" -s "$SERIAL" shell pm path "$PKG" | tr -d '\r' | sed
   echo "错误: versionName 含不安全字符: $VERSION_NAME" >&2
   exit 1
 }
+[[ "$INSTALLER" == "com.taptap" ]] || {
+  echo "错误: 安装来源不是 TapTap（installer=${INSTALLER:-<empty>}），拒绝拉取" >&2
+  exit 1
+}
 PATH_COUNT="$(printf '%s\n' "$PACKAGE_PATHS" | sed '/^$/d' | wc -l | tr -d ' ')"
 [[ "$PATH_COUNT" -eq 1 ]] || { echo "错误: 检测到 $PATH_COUNT 个 APK，拒绝拉取不完整 split" >&2; exit 1; }
 REMOTE_APK="$(printf '%s\n' "$PACKAGE_PATHS" | sed -n '1p')"

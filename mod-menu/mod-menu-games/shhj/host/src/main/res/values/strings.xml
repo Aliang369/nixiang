@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shhj_app_name">山海幻境</string>
+    <string name="shhj_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="shhj_catalog_version">v4.6</string>
+    <string name="shhj_section_gameplay">全部功能</string>
+    <string name="shhj_invincible_label">无敌</string>
+    <string name="shhj_invincible_desc">我方单位受击时伤害归零</string>
+    <string name="shhj_damage100_label">百倍伤害</string>
+    <string name="shhj_damage100_desc">我方对非BOSS目标造成100倍伤害</string>
+    <string name="shhj_damage5_label">五倍伤害（BOSS）</string>
+    <string name="shhj_damage5_desc">玩家阵营对BOSS造成5倍伤害</string>
+</resources>

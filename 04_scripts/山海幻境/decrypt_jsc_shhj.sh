@@ -26,5 +26,6 @@ print(d["apk_path"], d["version_name"])
 PY
 )
 OUT="${SHHJ_JS_OUT:-$NIXIANG_ROOT/06_dumped/山海幻境/official_${VERSION_NAME}/jsc_decrypted}"
+OUT="${OUT//$'\r'/}"
 
 exec bash "$COMMON" --apk "$APK" --key "$KEY" --out "$OUT"

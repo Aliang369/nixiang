@@ -1,28 +1,22 @@
 #!/usr/bin/env bash
-# 山海幻境：识别唯一在线真机，确认 root，并只读核对目标包已安装。
+# 山海幻境：锁定指定设备（默认雷电模拟器-2），确认 root，并只读核对目标包已安装。
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
 ADB_BIN="${ADB_BIN:-adb}"
 PKG="com.chx.shhj"
-EXPECTED_SERIAL="${EXPECTED_SERIAL:-f9a116a2}"
+EXPECTED_SERIAL="${EXPECTED_SERIAL:-emulator-5558}"
 
 command -v "$ADB_BIN" >/dev/null || { echo "错误: adb 不可用" >&2; exit 1; }
 
-DEVICES="$("$ADB_BIN" devices | tr -d '\r' | awk 'NR > 1 && $2 == "device" {print $1}')"
-COUNT="$(printf '%s\n' "$DEVICES" | sed '/^$/d' | wc -l | tr -d ' ')"
-[[ "$COUNT" -eq 1 ]] || {
-  echo "错误: 需要恰好一台在线设备，当前为 $COUNT" >&2
+[[ -n "$EXPECTED_SERIAL" ]] || { echo "错误: 未指定目标设备 serial" >&2; exit 1; }
+if ! "$ADB_BIN" devices | tr -d '\r' | awk -v s="$EXPECTED_SERIAL" 'NR > 1 && $2 == "device" && $1 == s {found=1} END{exit(found?0:1)}'; then
+  echo "错误: 指定设备 ${EXPECTED_SERIAL} 不在线；拒绝操作其他设备" >&2
   "$ADB_BIN" devices -l >&2
   exit 1
-}
-
-SERIAL="$(printf '%s\n' "$DEVICES" | sed -n '1p')"
-if [[ -n "$EXPECTED_SERIAL" && "$SERIAL" != "$EXPECTED_SERIAL" ]]; then
-  echo "错误: 在线设备为 ${SERIAL}，期望 ${EXPECTED_SERIAL}；拒绝误操作其他设备" >&2
-  exit 1
 fi
+SERIAL="$EXPECTED_SERIAL"
 
 MODEL="$("$ADB_BIN" -s "$SERIAL" shell getprop ro.product.model | tr -d '\r')"
 ANDROID="$("$ADB_BIN" -s "$SERIAL" shell getprop ro.build.version.release | tr -d '\r')"

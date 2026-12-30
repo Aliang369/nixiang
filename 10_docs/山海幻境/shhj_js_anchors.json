@@ -3,8 +3,8 @@
  "game": "山海幻境",
  "package": "com.chx.shhj",
  "entry": "assets/main/index.js",
- "source_of_truth": "mod菜单/starry-mod-menu/app/src/main/jni/Games/ShhjMod.cpp::SpliceCombatJs（kPreamble:179 / kGetHurtFromSp:195 / kCurHp:210 / kCreate:222 / kInvFrom:232 / kBossGuard:44）",
- "key_source": "libcocos2djs.so jsb_set_xxtea_key（4.0/4.2/4.3/4.5 同一支 so，md5 09e19fcd…）",
+ "source_of_truth": "mod-menu/mod-menu-games/shhj/native/ShhjMod.cpp::SpliceCombatJs（与 4.6 真机日志逐字一致）",
+ "key_source": "4.6 实测 XXTEA key 376f2502-1ead-46 有效（assets/assets/main/index.jsc 1,676,992 B → 10,336,257 B，padding=False，gzip）",
  "xxtea_key": "376f2502-1ead-46",
  "entry_jsc": "assets/assets/main/index.jsc",
  "stats_needles": [
