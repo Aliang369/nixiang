@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2026-12-30T15:46:01+00:00",
+  "game": "山海幻境",
+  "version": "4.6",
+  "package": "com.chx.shhj",
+  "pipeline_state": "04_scripts/山海幻境/pipeline.json",
+  "pipeline_status": {
+    "device_ready": "done",
+    "pull_official": "done",
+    "build_bootstrap": "done",
+    "build_payload": "done",
+    "pack_payload": "done",
+    "assemble": "done",
+    "static_gates": "done",
+    "install": "done",
+    "precheck": "done",
+    "archive": "done"
+  },
+  "source_commit": "4ab9a8c9a39bb6c82a698e548730cdbd1ee26f09",
+  "source_tree": "986b0e4855e554e7346ded8ab8e8c8df881b782e",
+  "apk": {
+    "path": "08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk",
+    "available": true,
+    "size": 1291199043,
+    "md5": "40104a6e46efb2336d80fa550362a840",
+    "sha256": "a1924ddd03d0352f2ff707bddf3e12d4fa121a733f6b53e8e7586d791cc7a206"
+  },
+  "artifacts": [
+    {
+      "stage": "assemble",
+      "path": "08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk",
+      "recorded_md5": "40104a6e46efb2336d80fa550362a840",
+      "available": true,
+      "current_md5": "40104a6e46efb2336d80fa550362a840",
+      "current_sha256": "a1924ddd03d0352f2ff707bddf3e12d4fa121a733f6b53e8e7586d791cc7a206",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "04_scripts/山海幻境/.install_ok",
+      "recorded_md5": "3f4b97f4deda05df2cb613b7596dc8cb",
+      "available": true,
+      "current_md5": "3f4b97f4deda05df2cb613b7596dc8cb",
+      "current_sha256": "b3880c45e9bf3515157bbb265cbff4f42f8c923bf07a6b2611cefc53b2495ce9",
+      "matches_recorded_md5": true
+    }
+  ],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": true,
+    "generated_at_archive_close": true
+  }
+}
