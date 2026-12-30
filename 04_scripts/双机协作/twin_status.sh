@@ -302,7 +302,7 @@ else
   fail "AGENTS.md 不存在"
 fi
 n_ptr=0
-for ef in "$ROOT/CLAUDE.md" "$ROOT/.trae/rules/project_rules.md" "$ROOT"/.cursor/rules/*.mdc; do
+for ef in "$ROOT/CLAUDE.md"; do
   [ -f "$ef" ] || continue
   if ! grep -q -E 'git pull --rebase|git status -sb' "$ef" 2>/dev/null; then
     n_ptr=$((n_ptr + 1))

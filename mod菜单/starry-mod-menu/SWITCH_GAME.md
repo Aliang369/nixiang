@@ -87,7 +87,7 @@ LOCAL_CFLAGS += -DSTARRY_GAME_SELF
 | `SHHJ` | `shhj` |
 | `HALY` | `haly` |
 | `WGGLS` | `wggls` |
-| `BJDW` | `bjdw`（存量；新游戏应全名首字母，见 `.cursor/rules/starry-mod-game-id.mdc`） |
+| `BJDW` | `bjdw`（存量；新游戏应全名首字母，见 `skill/starry-mod/SKILL.md`） |
 
 ### game_id 命名（2026-08-27 起 · 新游戏）
 

@@ -138,7 +138,6 @@ Codex 的 `.agents/skills/nixiang-*/SKILL.md` 是本索引及六个专题的短�
 | PLAYBOOK.md | 工作区根 | 完整流程手册（新游戏接手标准流程） |
 | WORKFLOW.md | 工作区根 | 日常执行路径与检查点 |
 | TOOLBOOK.md | 工作区根 | 工具状态与目录/清理规范 |
-| .cursor/rules/ | Cursor 前置指针 | 短指针与来源链接，匹配条件见各文件 |
 | 10_docs/_templates/ | 经验卡 | 踩坑经验文档（数量为历史记录，状态按 AGENTS.md） |
 | 10_docs/{游戏名}/ | 游戏文档 | 20 款游戏的分析笔记 |
 | 04_scripts/_common/ | 通用脚本 | env/decode/cleanup/seed 等 15 个 |

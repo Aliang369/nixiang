@@ -69,7 +69,7 @@
 
 **内置**：仅 `starry_self`（星光自测，非真实游戏）。
 
-规则全文：`.cursor/rules/starry-mod-game-id.mdc`
+规则全文：`skill/starry-mod/SKILL.md`
 
 ## API
 

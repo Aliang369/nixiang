@@ -25,7 +25,7 @@ DEFAULT_FILES = (
     'PLAYBOOK.md', 'WORKFLOW.md', 'TOOLBOOK.md',
     '10_docs/_state/current.md',
 )
-DEFAULT_DIRS = ('.cursor', '10_docs/_state/games', '10_docs/_templates')
+DEFAULT_DIRS = ('10_docs/_state/games', '10_docs/_templates')
 # Byte/character caps the cross-game index declares about itself (AGENTS.md
 # section "状态索引"): one row per game, <=400 Unicode characters per row.
 STATE_INDEX = '10_docs/_state/current.md'

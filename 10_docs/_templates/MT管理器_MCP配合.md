@@ -1,15 +1,14 @@
-# MT 管理器 × Cursor MCP 配合（备忘）
+# MT 管理器 × MCP 客户端配合（备忘）
 
 > 官网：https://mt2.cn/guide/reverse/apk-mcp.html  
 > 传输：**Streamable HTTP**  
-> Cursor 配置：工作区 / 全局 `mcp.json` → `MT_APK_MCP`  
-> **规则（全局 alwaysApply）**：`.cursor/rules/mt-apk-mcp.mdc`（仓内）+ `~/.cursor/rules/mt-apk-mcp.mdc`（用户全局）
+> MCP 配置：客户端 `mcp.json` → `MT_APK_MCP`
 
 ## 标准使用流程
 
 1. 手机 MT → 侧栏 → 工具 → **APK MCP** → 启动（可开悬浮球保活）  
 2. 电脑：`adb forward tcp:8787 tcp:8787`（**forward**；断线重跑）  
-3. Cursor → Settings → Tools & MCP → 刷新并**启用** `MT_APK_MCP`  
+3. 客户端 → Settings → Tools & MCP → 刷新并**启用** `MT_APK_MCP`
 4. 提供 APK：点开「当前 APK/已装应用」信息页不关，或放入 MCP 操作目录  
 5. 聊天示例：「请分析当前 APK：包名、入口、权限、关键字符串与 so 符号」  
 6. 结论写入 `10_docs/{游戏名}/`；试改包在 MCP 操作目录，正式星光包仍走本仓 inject 脚本  
@@ -18,7 +17,7 @@
 
 | 场景 | 地址 |
 |------|------|
-| 电脑 Cursor + USB（推荐） | `http://127.0.0.1:8787/mcp`（先 `adb forward`） |
+| 电脑 + USB（推荐） | `http://127.0.0.1:8787/mcp`（先 `adb forward`） |
 | 同局域网 Wi‑Fi | `http://192.168.10.34:8787/mcp`（IP 以手机页为准；若超时多半是只监听本机/防火墙） |
 | 手机本机其它 App | `http://127.0.0.1:8787/mcp` |
 
@@ -33,8 +32,8 @@ curl -m 3 -sS -X POST http://127.0.0.1:8787/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"1"}}}'
 ```
 
-Cursor：`Settings → Tools & MCP` 刷新 `MT_APK_MCP`；聊天里启用该 MCP。  
-若改用局域网，把 `.cursor/mcp.json` 的 `url` 改成手机页上的局域网地址。
+客户端：`Settings → Tools & MCP` 刷新 `MT_APK_MCP`；聊天里启用该 MCP。
+若改用局域网，把客户端 `mcp.json` 的 `url` 改成手机页上的局域网地址。
 
 ## 能力边界
 

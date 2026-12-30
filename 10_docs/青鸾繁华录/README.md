@@ -2,7 +2,7 @@
 
 > 游戏更正：正式名《青鸾繁华录》（用户曾写作"青鸢繁华录"）。Cocos Creator 2.x jsb，在线服务端权威（pomelo），战斗模拟器在客户端。
 >
-> game_id=`qlfh`（用户拍板保留，勿再改动；新游戏命名规则见 `.cursor/rules/starry-mod-game-id.mdc`）。
+> game_id=`qlfh`（用户拍板保留，勿再改动；新游戏命名规则见 `skill/starry-mod/SKILL.md`）。
 
 ## 文件地图
 
