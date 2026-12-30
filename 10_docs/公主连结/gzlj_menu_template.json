@@ -1,20 +1,18 @@
 {
-  "template_id": "gzlj",
-  "name": "公主连结",
-  "package": "com.bilibili.priconne",
-  "source": "Games/PcrMod.h PcrFeat / Main.cpp g_featureList(STARRY_GAME_PCR)",
   "features": [
     {
       "feat_num": 1,
-      "name": "开启属性修改"
+      "name": "修改属性",
+      "control": "INPUT 1-999999 + 应用"
     },
     {
       "feat_num": 2,
-      "name": "修改属性"
-    },
-    {
-      "feat_num": 4,
-      "name": "全局变速"
+      "name": "全局变速",
+      "control": "SLIDER 1-10"
     }
-  ]
+  ],
+  "name": "公主连结",
+  "package": "com.bilibili.priconne",
+  "template_id": "gzlj",
+  "source": "mod-menu/mod-menu-games/gzlj/host/src/main/java/com/starry/menu/host/StarlightCatalog.java（gameplay.attrValue / gameplay.attrValue.apply / gameplay.globalSpeed）"
 }

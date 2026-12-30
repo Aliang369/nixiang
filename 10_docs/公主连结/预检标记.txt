@@ -1,0 +1,7 @@
+# 公主连结 12.6.1（com.bilibili.priconne）新 mod-menu 装机预检标记
+# 格式：类别|ERE 正则（每行一条，# 开头为注释）
+pkg|com\.bilibili\.priconne
+menu_load|Gzlj: payload: verified core=
+menu_shown|GzljOverlay: guard available=true
+hook_hit|\[Gzlj\] (hooked Time\.get_deltaTime|attr Total\* hooks=18|ready attrVal=)
+crash|FATAL EXCEPTION|Fatal signal|DEBUGGERD|crash_dump|am_crash
