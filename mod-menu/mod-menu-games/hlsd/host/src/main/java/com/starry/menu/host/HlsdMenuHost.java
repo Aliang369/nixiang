@@ -1,5 +1,6 @@
 package com.starry.menu.host;
 
+import android.content.Context;
 import android.util.Log;
 
 import com.starry.menu.model.AccountGateway;
@@ -23,6 +24,7 @@ public final class HlsdMenuHost implements MenuHost {
     private static final String TAG = "HlsdMenuHost";
     private static final String HOOKS = "com.starry.magic.hlsd.HlsdHooks";
     private final LocalMenuHost inner;
+    private final MenuManifest uiManifest;
     private boolean closed;
 
     private final MenuHost.Listener syncListener = new MenuHost.Listener() {
@@ -37,8 +39,9 @@ public final class HlsdMenuHost implements MenuHost {
         }
     };
 
-    public HlsdMenuHost(LocalMenuHost inner) {
+    public HlsdMenuHost(LocalMenuHost inner, Context context) {
         this.inner = inner;
+        this.uiManifest = StarlightCatalog.buildUi(context);
         inner.addListener(syncListener);
         syncState(inner.initialState());
     }
@@ -100,7 +103,7 @@ public final class HlsdMenuHost implements MenuHost {
     }
 
     @Override public HostInfo hostInfo() { return inner.hostInfo(); }
-    @Override public MenuManifest manifest() { return inner.manifest(); }
+    @Override public MenuManifest manifest() { return uiManifest; }
     @Override public MenuState initialState() { return inner.initialState(); }
     @Override public AccountSnapshot account() { return inner.account(); }
     @Override public AccountGateway accountGateway() { return inner.accountGateway(); }

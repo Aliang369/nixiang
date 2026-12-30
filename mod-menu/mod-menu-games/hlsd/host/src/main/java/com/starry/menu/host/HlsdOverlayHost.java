@@ -75,7 +75,7 @@ public final class HlsdOverlayHost {
             Log.w(TAG, "guard init failed: " + t);
         }
         sLocalHost = new LocalMenuHost(menuContext);
-        sHost = new HlsdMenuHost(sLocalHost);
+        sHost = new HlsdMenuHost(sLocalHost, menuContext);
         sController = new MenuController(menuContext, sHost);
         sLocalHost.setStartupToastListener(new LocalMenuHost.StartupToastListener() {
             @Override

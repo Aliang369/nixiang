@@ -20,8 +20,17 @@ public final class StarlightCatalog {
     }
 
     public static MenuManifest build(Context context) {
+        return build(context, false);
+    }
+
+    /** 仅供菜单 UI 使用：下拉是草稿控件，需绑定应用动作才提交；本作改用分段控件即时提交。 */
+    public static MenuManifest buildUi(Context context) {
+        return build(context, true);
+    }
+
+    private static MenuManifest build(Context context, boolean uiChoice) {
         List<MenuTab> tabs = Arrays.asList(
-                gameplayTab(context),
+                gameplayTab(context, uiChoice),
                 workshopTab(context),
                 accountTab(context),
                 preferencesTab(context),
@@ -33,8 +42,9 @@ public final class StarlightCatalog {
                 tabs);
     }
 
-    private static MenuTab gameplayTab(Context c) {
-        MenuItem trackPart = MenuItem.builder("aim.trackPart", ItemType.DROPDOWN)
+    private static MenuTab gameplayTab(Context c, boolean uiChoice) {
+        MenuItem trackPart = MenuItem.builder("aim.trackPart",
+                        uiChoice ? ItemType.CHOICE : ItemType.DROPDOWN)
                 .actionId("aim.trackPart")
                 .label(c.getString(R.string.hlsd_track_label))
                 .description(c.getString(R.string.hlsd_track_desc))

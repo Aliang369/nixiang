@@ -301,7 +301,8 @@
    "orig12_hex": "ff0302d1fc6f02a9fa6703a9"
   }
  ],
- "unresolved": [
-  "0x171014c stub target 0x737cbf0 not mapped at capture; handler 0x40002af7cbf0 presumed (same low bits, wrapper to 0x40002af83560) but unproven"
+ "unresolved": [],
+ "resolved": [
+  "0x171014c stub target was unmapped at capture (historical); confirmed 2026-12-27 from existing libil2cpp.mem.so sha256 EFADBFF0EF30DFABBB5F36D66B5516A7C7A779B38ADBB8C2CA43DD7D2BF5C634: RVA 0x171014c bytes 71e30290 31c22f91 20021fd6 decode adrp x17,0x40002af7c000; add x17,x17,#0xbf0; br x17 -> absolute target 0x40002af7cbf0 = libil2cpp base 0x400023c00000 + RVA 0x737cbf0 (old relative value was correct); anonymous code base 0x40002af73000 + 0x9bf0. Handler 0x40002af7cbf0 confirmed: wrapper a4=1 to 0x40002af83560."
  ]
 }

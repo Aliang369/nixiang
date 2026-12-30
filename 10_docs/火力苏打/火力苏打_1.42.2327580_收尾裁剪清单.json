@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/火力苏打",
+  "keep": "火力苏打_1.42.2327580_xgyx-releaseSigned.apk",
+  "keep_size": 2008028807,
+  "keep_md5": "d2a3712aa942556c27503de57b667264",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "火力苏打_1.42.2327580_hlsd-signed.apk",
+      "size": 2007430700,
+      "md5": "7818191324c5f4e193128d7c4c8701a6"
+    },
+    {
+      "name": "火力苏打_1.42.2327580_hlsd-signed.apk.idsig",
+      "size": 15812123,
+      "md5": "9c723538790dac4ba3250b35942a39a0"
+    },
+    {
+      "name": "火力苏打_1.42.2327580_hlsd-unsigned.apk",
+      "size": 2006291906,
+      "md5": "a607e26126fe5c6b35b34868a39062a1"
+    }
+  ],
+  "removed_count": 3
+}

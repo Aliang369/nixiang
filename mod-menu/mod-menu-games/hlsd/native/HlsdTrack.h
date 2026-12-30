@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstring>
 #include <ctime>
+#include <dlfcn.h>
 #include <unistd.h>
 #include <sys/uio.h>
 #include <sys/syscall.h>
@@ -136,6 +137,13 @@ static inline bool IsEnabled(int slot) { return slot == 1 && g_part.load(std::me
 static void init_ctx_constants() {
     memset(g_ctx, 0, sizeof(g_ctx));
     ctv<int>(4) = 1; ctv<int>(8) = 0; ctv<int>(12) = 1; ctv<int>(16) = 0; ctv<int>(20) = 1;
+    // wb_ctx.bin 的字段偏移表（7680..7772）。缺这些值会让 81F70 走无 hitbox 的兜底分支，
+    // 也会让 CD40 的 yaw/pitch 写回块因偏移为 0 而整段跳过。
+    static const int off[24] = {136,208,416,400,518,416,24,28,24,36,24,88,92,124,128,128,16,24,24,32,16,72,80,40};
+    for (int i = 0; i < 24; ++i) ctv<int>(7680 + 4 * i) = off[i];
+    // 0x1f98 是 WB 运行时缓存的全局命名空间 HitablePoint 托管 System.Type；首次 Target81F70 需要时解析并缓存，
+    // 它同时是 R_4BB4208 的第二个参数，不能拿 1 当占位。
+    ctv<uint64_t>(0x1f98) = 0;
     static const int w[5] = {23, 23, 23, 22, 9};
     for (int i = 0; i < 5; ++i) ctv<int>(C_W + 4 * i) = w[i];
     ctv<float>(C_ADJ) = 0.11f;
@@ -143,6 +151,68 @@ static void init_ctx_constants() {
     for (int i = 0; i < 11; ++i) ctv<float>(C_FRAC + 4 * i) = f[i];
     g_depth = 0; g_depth2 = 0; g_miss = 0;
     g_normValid = false; g_normDir = {0.0f, 0.0f, 1.0f};
+}
+
+// 解析全局命名空间 HitablePoint 的托管 System.Type；WB 原 ctx+8088 就是这个对象。
+static uint64_t ResolveHitablePointType() {
+    void* h = dlopen("libil2cpp.so", RTLD_NOLOAD | RTLD_NOW);
+    auto sym = [h](const char* n) -> void* {
+        void* p = h ? dlsym(h, n) : nullptr;
+        if (!p) p = dlsym(RTLD_DEFAULT, n);
+        return p;
+    };
+    typedef void* (*DomainGetFn)();
+    typedef void** (*DomainGetAssembliesFn)(void*, size_t*);
+    typedef void* (*AssemblyGetImageFn)(void*);
+    typedef const char* (*ImageGetNameFn)(void*);
+    typedef void* (*ClassFromNameFn)(void*, const char*, const char*);
+    typedef void* (*ClassGetTypeFn)(void*);
+    typedef void* (*TypeGetObjectFn)(const void*);
+    auto domain_get = (DomainGetFn)sym("il2cpp_domain_get");
+    auto assemblies_get = (DomainGetAssembliesFn)sym("il2cpp_domain_get_assemblies");
+    auto assembly_get_image = (AssemblyGetImageFn)sym("il2cpp_assembly_get_image");
+    auto image_get_name = (ImageGetNameFn)sym("il2cpp_image_get_name");
+    auto class_from_name = (ClassFromNameFn)sym("il2cpp_class_from_name");
+    auto class_get_type = (ClassGetTypeFn)sym("il2cpp_class_get_type");
+    auto type_get_object = (TypeGetObjectFn)sym("il2cpp_type_get_object");
+    if (!domain_get || !assemblies_get || !assembly_get_image || !image_get_name || !class_from_name || !class_get_type || !type_get_object) {
+        return 0;
+    }
+    void* domain = domain_get();
+    if (!domain) return 0;
+    size_t n = 0;
+    void** asms = assemblies_get(domain, &n);
+    // WB bb20 语义：按枚举顺序取首个 imageName 精确等于 wanted，
+    // 或以 wanted+'.' 开头的 image；首匹配失败不扫描后续同名候选。
+    const char* wanted = "Assembly-CSharp";
+    const size_t wantedLen = strlen(wanted);
+    void* targetImage = nullptr;
+    for (size_t i = 0; i < n; ++i) {
+        void* image = assembly_get_image(asms[i]);
+        if (!image) continue;
+        const char* iname = image_get_name(image);
+        if (!iname) continue;
+        bool exact = strcmp(iname, wanted) == 0;
+        bool dottedPrefix = strncmp(iname, wanted, wantedLen) == 0 && iname[wantedLen] == '.';
+        if (exact || dottedPrefix) { targetImage = image; break; }
+    }
+    if (!targetImage) {
+        return 0;
+    }
+    const char* iname = image_get_name(targetImage);
+    void* klass = class_from_name(targetImage, "", "HitablePoint");
+    if (!klass) {
+        return 0;
+    }
+    void* type = class_get_type(klass);
+    if (!type) {
+        return 0;
+    }
+    void* object = type_get_object(type);
+    if (!object) {
+        return 0;
+    }
+    return (uint64_t)(uintptr_t)object;
 }
 
 // ---- sub_40002AF81600：随机部位（权重/PRNG 与抓取一致） ----
@@ -229,7 +299,12 @@ static int Target81F70(uint64_t ctx, int part, void* out, int maxOut,
     (void)ctx;
     if (!g_base || !out) return 0;
     if (!ctv<int>(20)) return 0;
-    if (Call0(R_155F634) != 0) Call0(R_155FA88);
+    if (ctv<uint64_t>(0x1f98) == 0) {
+        uint64_t t = ResolveHitablePointType();
+        if (t) ctv<uint64_t>(0x1f98) = t;
+    }
+    uint64_t domain = Call0(R_155F634);
+    if (domain != 0) (void)Call1(R_155FA88, domain);
     uint64_t v23 = Call1(R_241D93C, 0); if (!is_ptr(v23)) return 0;
     uint64_t v167 = 0; if (!rdv(v23 + OFF_A, v167) || !is_ptr(v167)) return 0;
     uint64_t v170 = 0; int32_t v169 = 0;
@@ -264,16 +339,16 @@ static int Target81F70(uint64_t ctx, int part, void* out, int maxOut,
         float specialBY = 0.0f, lo = 1.0e30f, hi = -1.0e30f;
         Vec3 centers[16], exts[16], specialA{};
         if (ctv<uint64_t>(0x1f98) != 0) {
-            uint64_t v158 = Call1(R_4BB4208, v163);
+            uint64_t v158 = ((uint64_t(*)(uint64_t,uint64_t,uint64_t))(g_base + R_4BB4208))(v163, ctv<uint64_t>(0x1f98), 0);
             if (is_ptr(v158)) {
                 int32_t nbox = 0;
                 if (rdv(v158 + OFF_18, nbox) && nbox > 0 && nbox <= 32) {
                     for (int j = 0; j < nbox; ++j) {
                         uint64_t v179 = 0; if (!rdv(v158 + 0x20 + 8ULL*j, v179) || !is_ptr(v179)) continue;
-                        if ((Call0(R_16D683C) & 1) == 0) continue;
+                        if ((Call2(R_16D683C, v179, 0) & 1) == 0) continue;
                         uint8_t flag = 0; rd(v179 + OFF_B, &flag, 1);
                         alignas(16) float A[4] = {0,0,0,0}, B[4] = {0,0,0,0};
-                        ((uint64_t(*)(uint64_t,void*,void*,uint64_t))(g_base + R_16D68C4))(v179, A, B, 0);
+                        ((void(*)(uint64_t,void*,void*,uint64_t))(g_base + R_16D68C4))(v179, A, B, 0);
                         if (!std::isfinite(A[0]) || !std::isfinite(A[1]) || !std::isfinite(A[2]) ||
                             !std::isfinite(B[0]) || !std::isfinite(B[1]) || !std::isfinite(B[2])) continue;
                         if (flag) {
@@ -370,18 +445,18 @@ static Vec4 Quat853E0(float a1, float a2, float a3) {
     float u16 = u18b - t16;
     if (trace > 0.0f) {
         float r = 2.0f * sqrtf(trace + 1.0f);
-        return {u16 / r, (x - C) / r, (B - u2) / r, r * 0.25f};
+        return {(u16 - y) / r, (x - C) / r, (B - u2) / r, r * 0.25f};
     }
     if (A > z && A > u1) {
         float r = 2.0f * sqrtf((A + 1.0f) - u1 - z);
-        return {r * 0.25f, (u2 + B) / r, (u16 - y) / r, (u1 + (x - C)) / r};
+        return {r * 0.25f, (B + u2) / r, (x + C) / r, (u16 - y) / r};
     }
     if (u1 > z) {
         float r = 2.0f * sqrtf((u1 + 1.0f) - A - z);
-        return {((B - u2) + x * 0.0f) / r, r * 0.25f, (y + u16) / r, (x - C) / r};
+        return {(B + u2) / r, r * 0.25f, (y + u16) / r, (x - C) / r};
     }
     float r = 2.0f * sqrtf((z + 1.0f) - A - u1);
-    return {(B - u2) / r, (x + C) / r, (y + u16) / r, r * 0.25f};
+    return {(x + C) / r, (y + u16) / r, r * 0.25f, (B - u2) / r};
 }
 
 // ---- sub_40002AF86A20：从游戏命中盒求四元数朝向 ----
@@ -555,9 +630,9 @@ static Vec4 Hook_81790b(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4) {
 }
 
 // ---- site 0x19e73dc ← sub_40002AF7C820：满足门控时直接返回传入向量 ----
-typedef long double (*OrigC820)(uint64_t,uint64_t,long double,long double,long double,long double);
+typedef Vec4 (*OrigC820)(uint64_t,uint64_t,Vec4);
 static OrigC820 g_orig_c820 = nullptr;
-static long double Hook_c820(uint64_t a1,uint64_t a2,long double a3,long double a4,long double a5,long double a6) {
+static Vec4 Hook_c820(uint64_t a1,uint64_t a2,Vec4 rot) {
     if (g_depth >= 1) {
         bool active = false;
         if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) active = true;
@@ -574,26 +649,26 @@ static long double Hook_c820(uint64_t a1,uint64_t a2,long double a3,long double 
                 }
             }
         }
-        if (active) return a3;
+        if (active) return rot;
     }
-    return g_orig_c820(a1,a2,a3,a4,a5,a6);
+    return g_orig_c820(a1,a2,rot);
 }
 
 // ---- site 0x17eaf10 ← sub_40002AF7E9A0：用 86A20 改写传入的四元数 ----
-typedef uint64_t (*OrigE9A0)(uint64_t,uint64_t,uint64_t,uint64_t,f4,f4,f4,float,float,float,float);
+typedef uint64_t (*OrigE9A0)(uint64_t,uint64_t,uint64_t,uint64_t,f4,f4,f4,float,float,float,float,Vec3);
 static OrigE9A0 g_orig_e9a0 = nullptr;
-static uint64_t Hook_e9a0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11) {
+static uint64_t Hook_e9a0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11,Vec3 localPos) {
     float q[4] = {a8, a9, a10, a11};
     Aim86A20(q, nullptr, a5[0], a6[0], a7[0]);
     f4 nq = {q[0], q[1], q[2], q[3]};
-    return g_orig_e9a0(a1,a2,a3,a4,a5,a6,a7,nq[0],nq[1],nq[2],nq[3]);
+    return g_orig_e9a0(a1,a2,a3,a4,a5,a6,a7,nq[0],nq[1],nq[2],nq[3],localPos);
 }
 
 // ---- site 0x17eb42c ← sub_40002AF7E6C0 / 0x17ebcec ← sub_40002AF7EE40 ----
-typedef uint64_t (*OrigE6C0)(uint64_t,uint64_t,uint64_t,uint64_t,f4,f4,f4,float,float,float,float);
+typedef uint64_t (*OrigE6C0)(uint64_t,uint64_t,uint64_t,uint64_t,f4,f4,f4,float,float,float,float,Vec3);
 static OrigE6C0 g_orig_e6c0 = nullptr;
 static OrigE6C0 g_orig_ee40 = nullptr;
-static uint64_t E6C0_body(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11, OrigE6C0 orig) {
+static uint64_t E6C0_body(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11,Vec3 localPos, OrigE6C0 orig) {
     float v28=a8, v29=a9, v30=a10, v31=a11;
     int v19;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v19 = 5;
@@ -622,21 +697,21 @@ static uint64_t E6C0_body(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,
             }
         }
     }
-    uint64_t r = orig(a1,a2,a3,a4,a5,a6,a7,v28,v29,v30,v31);
+    uint64_t r = orig(a1,a2,a3,a4,a5,a6,a7,v28,v29,v30,v31,localPos);
     if (v25) --g_depth2;
     return r;
 }
-static uint64_t Hook_e6c0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11) {
-    return E6C0_body(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,g_orig_e6c0);
+static uint64_t Hook_e6c0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11,Vec3 localPos) {
+    return E6C0_body(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,localPos,g_orig_e6c0);
 }
-static uint64_t Hook_ee40(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11) {
-    return E6C0_body(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,g_orig_ee40);
+static uint64_t Hook_ee40(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11,Vec3 localPos) {
+    return E6C0_body(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,localPos,g_orig_ee40);
 }
 
 // ---- site 0x17eb8a4 ← sub_40002AF7EAF0 ----
-typedef uint64_t (*OrigEAF0)(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,f4,f4,float,float,float,float,float);
+typedef uint64_t (*OrigEAF0)(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,f4,f4,float,float,float,float,float,Vec3,Vec3);
 static OrigEAF0 g_orig_eaf0 = nullptr;
-static uint64_t Hook_eaf0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,uint64_t a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11,float a12) {
+static uint64_t Hook_eaf0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,uint64_t a5,f4 a6,f4 a7,float a8,float a9,float a10,float a11,float a12,Vec3 localPos,Vec3 hitPos) {
     float v45 = a8, v39 = a9, v40 = a10, v41 = a11, v42 = a12;
     int v20;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v20 = 5;
@@ -670,7 +745,7 @@ static uint64_t Hook_eaf0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,uint64
             }
         }
     }
-    return g_orig_eaf0(a1,a2,a3,a4,a5,a6,a7,v45,v39,v40,v41,v42);
+    return g_orig_eaf0(a1,a2,a3,a4,a5,a6,a7,v45,v39,v40,v41,v42,localPos,hitPos);
 }
 
 
