@@ -541,7 +541,7 @@ if [ -n "$menu_dex" ]; then
 fi
 
 # ---------- 查11 加固凭证关：已删除（2026-10-27 下线 → 2026-11-27 连同参数与停用件一并移除） ----------
-# 原判据：装机前必须有 13_scratch/<游戏>/harden/<apk_md5>.stamp（harden_apk.py check PASS 后写入），缺失即 FAIL。
+# 原判据：装机前必须有 13_scratch/ppkdc2/harden/<apk_md5>.stamp（harden_apk.py check PASS 后写入），缺失即 FAIL。
 # 2026-11-27 用户：已换 mod 框架，后续全部无加固 ⇒ 段落、--allow-no-harden/--harden-reason 参数、harden_gate.sh
 # 与 harden_coverage.py 一并删除（定义留 10_docs/_state/规范变更日志.md 同日条目）。
 

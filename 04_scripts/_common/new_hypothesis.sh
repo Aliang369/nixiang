@@ -88,5 +88,5 @@ put() { [ -n "$2" ] && printf '%s' "$2" || printf 'TODO'; }
 
 echo "[hypo] 已创建 $FILE"
 echo "[hypo] 下一步: 先补齐 TODO 字段，再动代码；跑完回填「结论」并 grep 判定行:"
-echo "[hypo]   grep -E '<判定行>' 13_scratch/<游戏>/<日志>"
+echo "[hypo]   grep -E '<判定行>' 13_scratch/ppkdc2/<日志>"
 exit 0

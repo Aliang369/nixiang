@@ -152,7 +152,7 @@ bash 04_scripts/_common/pre_install_gate.sh --apk <成品APK> --menu-dex <成品
   覆盖安装只作附加证据（需要保留用户数据时才用）。
 - 未做干净安装时必须显式标注 `NOT PROVEN：仅覆盖安装验证`，**不得写成"已交付 / 用户实测通过"**。
 - 卸载属破坏性操作（连带清 `/sdcard/Android/data/<pkg>` 与 app 私有数据），**须先取得用户同意**。
-- 判定证据：同一包、同设备的预检记录（`13_scratch/<游戏>/precheck_*`），「干净安装」那条的 pid 与时间戳可核对。
+- 判定证据：同一包、同设备的预检记录（`13_scratch/<英文目录>/precheck_*`，如 `ppkdc2`），「干净安装」那条的 pid 与时间戳可核对。
 
 ## Windows 执行环境与中文路径（**规范正文＝`AGENTS.md` §3.2「Windows 构建四禁」**；本节只留实测理由、命令与坑，不复述规范）
 
@@ -302,7 +302,7 @@ tar -xf out.tar -C <dest>
 
 ## 收官口令（用户说「收尾+正式包+清理+git」时，AI 展开此清单）
 
-压缩顺序：**验证正式包 → 裁剪 `08_output` → 七处目录全清（`trash_paths.sh` dry-run→apply，权威正文见 `10_docs/tools/05`「收尾清理」）→ 私有工程四缓存清理（`clean_private_menu_builds.sh`）→ 修 pipeline 快照 → 文档状态（`10_docs` 旧版本口径删）→ `archive_scoped_git.sh` 提交推送**。每一步先打印实际路径/影响；缺底包、缺正式包或签名校验失败即停止。
+压缩顺序：**验证正式包 → 裁剪 `08_output` → `13_scratch/<英文目录>` 整目录清空（`trash_paths.sh` dry-run→apply，权威正文见 `10_docs/tools/05`「收尾清理」）→ 私有工程四缓存清理（`clean_private_menu_builds.sh`）→ 修 pipeline 快照 → 文档状态（`10_docs` 旧版本口径删）→ `archive_scoped_git.sh` 提交推送**。每一步先打印实际路径/影响；缺底包、缺正式包或签名校验失败即停止。
 
 ### 收官脚本参数契约表（2026-10-10 追迹迷城收官复盘 P0-4 落地）
 
@@ -337,21 +337,22 @@ tar -xf out.tar -C <dest>
    - 真机残留清理：**已获当轮授权收尾**时才跑 `bash 04_scripts/_common/cleanup_device_re_residue.sh --deep`（先 `--dry-run` 看范围；**禁手打 rm 名单**）。
      **未获授权时（复盘/分析/纯文档会话）不跑该脚本**，只做定向核验并报告待处理项。
 3. 官包归位：`02_apks`（用户手动管理，AI 不探测不整理）；本轮是否有原版以**用户声明**为准。
-4. **滚动物清理＝13_scratch/{游戏} 零保留（2026-12-31 口径）**：临时产物统一落 `13_scratch/{游戏}/`，
+4. **滚动物清理＝13_scratch/<英文目录> 零保留（2026-12-31 口径）**：临时产物统一落 `13_scratch/<英文目录>/`（游戏名拼音/包名英文，如 `ppkdc2`），
    收尾时该游戏子目录**整目录删除、零保留**，不设「怕断证据链」
    「下次还能用」「崩溃现场要留」的例外；`10_docs` 只留当前版本口径，旧版本迭代文档删（git 追溯）。
    旧临时目录 `03_decompiled`/`05_ida`/`06_dumped`/`07_patched`/`09_logs`/`09_test`/`11_proj_tools`/`12_images` 已取消，不得再建（`preflight.sh` 编号单义闸门会拦）。
+   **所有游戏一律按新方法做（含旧游戏更新时）**：旧游戏脚本不批量回溯改，但下次动到该游戏必须把该游戏的临时产物落点改到 `13_scratch/<英文目录>/`，不得沿用旧式 `13_scratch/<tag>_xxx` 或旧目录。
    权威正文＝`10_docs/tools/05`「收尾清理」（含理由与 tracked 文件处置），本节只给命令。
    **mod-menu 私有工程缓存**：每个 `mod-menu/mod-menu-games/{game}` 还要执行 `bash 04_scripts/_common/clean_private_menu_builds.sh --game {game} --apply`，清 `build/`、`.gradle/`、`host/build/`、`host/.cxx/`；清完再跑 `clean_private_menu_builds.sh --game {game}`，应报「无可清理缓存」。
    中文路径先 `git config core.quotepath false`；删除只用显式路径（禁通配）。模板：
    ```bash
    bash 04_scripts/_common/trash_paths.sh --tag {游戏}_{日期} \
-     --path 13_scratch/{游戏}
+     --path 13_scratch/<英文目录>
    ```
-   默认 dry-run，核对路径/大小/Trash 目标后再加 `--apply`（整个 `13_scratch/{游戏}` 移入 `99_archive/_trash` 隔离）。
-   清完跑 `bash 04_scripts/_common/check_cleanup_residue.sh` 复核：`13_scratch` 零残留才可提交，`delivered` 游戏仍有条目即 FAIL（`workspace_health.sh` 第 9 段同一判据）。
+   默认 dry-run，核对路径/大小/Trash 目标后再加 `--apply`（整个 `13_scratch/<英文目录>` 移入 `99_archive/_trash` 隔离）。
+   清完跑 `bash 04_scripts/_common/check_cleanup_residue.sh` 复核：`13_scratch` 零残留才可提交，有残留即 FAIL（`workspace_health.sh` 第 9 段同一判据）。
    - **唯一输入先移出**：设备只读拉取的官方底包（`13_scratch/**/base.apk`）、签名私钥等删了就再也拿不到的
-     对象，收尾前先移到 `02_apks` 或用户指定位置 ——**不留作七处的例外**。
+     对象，收尾前先移到 `02_apks` 或用户指定位置 ——**不留作 `13_scratch` 的例外**。
    - **含已入库(tracked)文件的路径脚本直接拒绝**（如 `13_scratch/**/_复现说明_*.md`、`dynsyms.txt`）：
      先把内容并入 `10_docs/{游戏}` 当前版本口径，再 `git rm` + 白名单提交；收尾口令即该类删除的授权来源，
      汇报里须列出删掉的 tracked 文件。
@@ -453,7 +454,7 @@ tar -xf out.tar -C <dest>
 | `run_audit_tests.sh` ＋ `test_*.py` | 治理回归测试（链接/约束/经验卡/交付 manifest/`archive git` 退出码契约） | 改治理脚本后 `--docs-strict` |
 | `test_archive_git_exit.py` / `test_delivery_manifest.py` | 单项回归：`archive_*` 两入口的退出码契约 / manifest 生成（一次性临时仓库） | 改动这两个环节后 |
 | `workspace_health.sh` | **工作区一屏体检**（10 项）：冲突标记 / 两个索引新鲜度 / 规则↔门禁映射 / 入口体量 / 文档覆盖率 / 摘要陈旧 / Git 状态 / 产物体积＋收尾残留 / 文档引用完整性（断链、经验卡 evidence 与 merged_commit）；**红线未过 rc=1** | 月度自查、收尾、或用户问「工作区现在什么状态」 |
-| `check_cleanup_residue.sh` | **七处零保留检查**：七处一级条目 × `10_docs/_state/games/{游戏}.md` 的 `status` —— `delivered` 有残留即 FAIL、`active/blocked` 为 WARN、根下散落 WARN；`--game` 可单查；**只报不改** | 收尾提交前；`workspace_health.sh` 第 9 段自动调用 |
+| `check_cleanup_residue.sh` | **`13_scratch` 零保留检查**：`13_scratch` 一级条目（英文游戏目录，如 `ppkdc2`）有残留即 FAIL、非英文目录名/根下散落 WARN；`--game` 可单查；**只报不改** | 收尾提交前；`workspace_health.sh` 第 9 段自动调用 |
 | `obfuscate_menu_dex.sh` | **注入 dex 的 R8 混淆入口**：`<jar\|class目录> <输出.dex>`。组件类 / native `FindClass` 目标 / 注入脚本写进游戏 Manifest 的类保留原名，其余改名到 `com.starry.magic.o/**`（仍在 `com/starry` 子树内，`cp -R com/starry` 拷得到）。规则＝`mod菜单/starry-mod-menu/app/inject-dex-rules.pro` | **所有** `*_build_dex.sh` 的 dex 产出步骤（已 11/11 接入）；手工出 dex 时 |
 
 > **脚本可发现性**：`04_scripts/_common/scripts_index.tsv` 由 `gen_scripts_index.py` 生成，

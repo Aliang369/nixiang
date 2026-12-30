@@ -8,7 +8,7 @@ NDK="${ANDROID_NDK_HOME:-$HOME/AppData/Local/Android/Sdk/ndk/27.0.12077973}"
 NDK_BUILD="$NDK/ndk-build.cmd"
 [ -f "$NDK_BUILD" ] || NDK_BUILD="$NDK/ndk-build"
 [ -f "$NDK_BUILD" ] || { echo "ERROR: ndk-build missing at $NDK" >&2; exit 1; }
-STAGE="$NIXIANG/13_scratch/ppkdc2_ndk_build"
+STAGE="$NIXIANG/13_scratch/ppkdc2/ndk_build"
 OLD="$NIXIANG/mod菜单/starry-mod-menu/app/src/main/jni"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/src/Dobby/arm64-v8a" "$STAGE/obj" "$STAGE/libs"

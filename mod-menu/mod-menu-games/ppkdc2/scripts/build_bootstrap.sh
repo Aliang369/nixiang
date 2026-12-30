@@ -14,7 +14,7 @@ JAVAC="$NIXIANG_JAVA17/bin/javac.exe"; [ -f "$JAVAC" ] || JAVAC="$NIXIANG_JAVA17
 JAVA_BIN="$NIXIANG_JAVA17/bin/java.exe"; [ -f "$JAVA_BIN" ] || JAVA_BIN="$NIXIANG_JAVA17/bin/java"
 D8_JAR="$NIXIANG_BUILD_TOOLS/lib/d8.jar"
 [ -f "$D8_JAR" ] || { echo "ERROR: d8.jar missing" >&2; exit 1; }
-STAGE="$NIXIANG/13_scratch/ppkdc2_bootstrap"
+STAGE="$NIXIANG/13_scratch/ppkdc2/bootstrap"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/classes" "$STAGE/out"
 w() { cygpath -m "$1"; }

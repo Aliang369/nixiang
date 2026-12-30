@@ -12,7 +12,7 @@ BASE="$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_vc1608_原版.apk"
 EXPECT_BASE_MD5="a8b2ee935ec4bae0509684be765573b4"
 OUT="$NIXIANG/08_output/$GAME"
 FINAL="$OUT/${GAME}_${VERSION}_ppkdc2-releaseSigned.apk"
-WORK="$NIXIANG/13_scratch/ppkdc2_stage"
+WORK="$NIXIANG/13_scratch/ppkdc2/stage"
 CARGO="$PPKDC2/build/payload/cargo.bin"
 BOOT_SMALI="$PPKDC2/build/bootstrap/smali"
 [ -f "$BASE" ] || { echo "ERROR: missing $BASE" >&2; exit 1; }

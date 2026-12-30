@@ -17,7 +17,7 @@ usage() {
   cat >&2 <<'EOF'
 用法:
   bash 04_scripts/_common/trash_paths.sh [--apply] [--tag 名称] [--manifest 文件] \
-    --path 13_scratch/{游戏} [--path ...]
+    --path 13_scratch/ppkdc2 [--path ...]
 
 说明:
   - 默认 dry-run，只列出路径、大小和目标隔离位置。
@@ -28,7 +28,7 @@ usage() {
   - 例外：01_tools 下工具自身的构建/运行输出按 TOOLS_REGEN_ALLOW 白名单放行（规则见 TOOLBOOK.md）。
   - --manifest 可指定 JSON 清单；apply 且未指定时写入隔离目录内的 manifest.json。
   - apply 前会打印同样的 dry-run 清单并要求路径显式传入。
-  - --suggest --game <游戏> [--id <游戏id>]：只打印该游戏可清理路径的草案（--path 行，可直接拼进命令行），
+  - --suggest --game <英文目录名>（如 ppkdc2）：只打印 13_scratch/<英文目录> 可清理路径草案（--path 行），
     自动排除仓库根/.git/01_tools/02_apks/08_output，并自动排除「含已入库(tracked)文件」的路径。
   - 硬门禁（P0-4，2026-10-10）：任何路径若含 tracked 文件，dry-run 即拒绝（历史事故：清理清单压到
     tracked 的 rva_targets.json，整目录被移走）；确需清理时用 --allow-tracked 显式放行并在汇报里写明。
@@ -103,18 +103,13 @@ tracked_under() {   # $1 = 仓库相对路径；stdout = 命中的 tracked 文�
 # P0-4：--suggest 草案生成（只打印，不动文件）
 suggest_paths() {
   local game="$1" rel child t ct any skipped id
-  [[ -n "$game" ]] || { echo "ERROR: --suggest 需要 --game <游戏>" >&2; exit 2; }
-  # 游戏 id（zjmc 之类）：优先 --id，其次取 04_scripts/<游戏>/pipeline.json 的 params.game_id
-  # 2026-10-14 补（蛋壳战机 1.1.8 实测）：pipeline.json **无 game_id** 时 grep 无命中 ⇒ 管道 rc=1，
-  # 在 set -euo pipefail 下会让整个 --suggest 静默退出（无输出、rc=1）。故整条管道兜底 `|| true`；
-  # 取不到 id 的后果由下方 [note] 打印，不在此处失败。
-  id="${GAME_ID:-}"
-  if [[ -z "$id" && -f "$ROOT/04_scripts/$game/pipeline.json" ]]; then
-    id="$(grep -o '"game_id"[[:space:]]*:[[:space:]]*"[^"]*"' "$ROOT/04_scripts/$game/pipeline.json" 2>/dev/null | head -1 | sed 's/.*"\([^"]*\)"$/\1/' || true)"
-  fi
-  echo "[trash_paths] --suggest game=${game} id=${id:-<未知>}（已排除含 tracked 文件的路径与禁清目录）"
+  [[ -n "$game" ]] || { echo "ERROR: --suggest 需要 --game <英文目录名>" >&2; exit 2; }
+  # 13_scratch 下是英文游戏目录（游戏名拼音/包名英文，如 ppkdc2）；--game 直接传这个英文目录名，
+  # 或用 --id 指定。不再需要从 pipeline.json 推 game_id。
+  id="${GAME_ID:-$game}"
+  echo "[trash_paths] --suggest game=${game}（已排除含 tracked 文件的路径与禁清目录）"
   for parent in 13_scratch; do
-    for rel in "$parent/$game" "$parent/${game}"_*; do
+    for rel in "$parent/$game"; do
       [[ -e "$ROOT/$rel" ]] || continue
       is_banned_rel "$rel" && ! is_tools_regen_allow "$rel" && continue
       t="$(tracked_under "$rel")"

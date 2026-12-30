@@ -18,7 +18,7 @@
 | `04_scripts/{游戏}/` | 自写 hook/trace/构建脚本 | 游戏专属脚本放这里 |
 | `08_output/{游戏}/` | 成品 APK | 用户手动管理，不默认整理或覆盖 |
 | `10_docs/{游戏}/` | 分析笔记与复现文档 | **必留** |
-| `13_scratch/{游戏}/` | 临时产物唯一落点（解包/dump/改包中间件/日志/测试） | **收尾整目录清空**；旧目录已取消，不得再建 |
+| `13_scratch/<英文目录>/` | 临时产物唯一落点（解包/dump/改包中间件/日志/测试），如 `ppkdc2` | **收尾整目录清空**；旧目录已取消，不得再建 |
 | `99_archive/` | 已完成/放弃项目归档 | 不默认大包归档 |
 
 ---
@@ -27,7 +27,7 @@
 
 1. 原包放入 `02_apks/{游戏}/`
 2. 只做静态分析时:
-   - `jadx -d 13_scratch/{游戏}/jadx_版本/ 02_apks/{游戏}/原包.apk`
+   - `jadx -d 13_scratch/<英文目录>/jadx_版本/ 02_apks/{游戏}/原包.apk`
    - 查看 Manifest、dex 结构、lib、assets,判断引擎与壳
 3. 需要 APK 结构/Smali 时,**优先 MT MCP**,而不是把整个游戏包 `apktool d/b`:
    - 手机 MT 打开 APK/已装应用 → `adb forward tcp:8787 tcp:8787` → 启用 `MT_APK_MCP`
@@ -147,7 +147,7 @@
 ### 5.3 抓包 / 解密
 
 - HTTP/HTTPS:`mitmproxy`;SSL Pinning 仍优先短时脚本,不做长挂。
-- dump/dex/so:产物统一 `13_scratch/{游戏}/`。
+- dump/dex/so:产物统一 `13_scratch/<英文目录>/`（如 `ppkdc2`）。
 
 ---
 

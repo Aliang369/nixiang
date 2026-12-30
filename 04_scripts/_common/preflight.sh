@@ -302,7 +302,7 @@ sweep_bash32() {
 
 # ---------------------------------------------------------------
 # 布局闸门 ①：编号单义（2026-11-21 新增；2026-12-31 起旧临时目录全部取消）
-#   依据：10_docs/tools/05 §13_scratch 专项说明「临时产物统一落 13_scratch/{游戏}/」。
+#   依据：10_docs/tools/05 §13_scratch 专项说明「临时产物统一落 13_scratch/ppkdc2/」。
 #   为什么需要机器检查：2026-10-31 已把 07_tmp 改名 13_scratch，当时只做过一次人工
 #   grep 验证（规范变更日志 line 431「零命中」）；11 月新写的脚本又把 $ROOT/07_tmp
 #   写了回去，mkdir -p 在 11-04 19:14 把目录重建出来 —— 无检查者 ⇒ 回归无人拦。
@@ -313,7 +313,7 @@ check_legacy_layout() {
   _root=$(cd "$SCRIPT_DIR/../.." && pwd)
   for _legacy in 07_tmp 07_tools 03_decompiled 05_ida 06_dumped 07_patched 09_logs 09_test 11_proj_tools 12_images; do
     if [ -d "$_root/$_legacy" ]; then
-      echo "✗ FAIL  [编号单义] 仓库根存在 ${_legacy}/ —— 2026-12-31 起旧临时目录已取消，临时产物一律落 13_scratch/{游戏}/（依据 10_docs/tools/05 §13_scratch 专项说明）"
+      echo "✗ FAIL  [编号单义] 仓库根存在 ${_legacy}/ —— 2026-12-31 起旧临时目录已取消，临时产物一律落 13_scratch/ppkdc2/（依据 10_docs/tools/05 §13_scratch 专项说明）"
       _bad=$((_bad+1))
     fi
   done

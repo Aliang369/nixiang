@@ -18,7 +18,7 @@
 #      --serial f9a116a2 --pkg cn.alltune.endless --helper-pkg com.starry.magic \
 #      --note "重启助手做通道实跑，结束后需恢复菜单球"
 #
-#  落点: 13_scratch/<游戏>/<YYYYMMDD>/env_before.txt / env_after.txt（13_scratch/ 已 gitignore）
+#  落点: 13_scratch/ppkdc2/<YYYYMMDD>/env_before.txt / env_after.txt（13_scratch/ 已 gitignore）
 #  退出码: 0=已拍快照；1=adb/设备不可用；2=用法错
 # ================================================================
 set -uo pipefail

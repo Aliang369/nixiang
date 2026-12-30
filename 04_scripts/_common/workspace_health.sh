@@ -17,7 +17,7 @@
 #  红线（任一即 rc=1）：
 #    ① 冲突标记残留  ② _index.md 过期  ③ 脚本索引过期
 #    ④ 规则门禁映射有错  ⑤ AGENTS.md 超硬闸
-#    ⑨ 段内：已交付游戏七处残留（check_cleanup_residue.sh，2026-11-27 加）
+#    ⑨ 段内：13_scratch 子目录残留（check_cleanup_residue.sh）
 #    ⑩ 文档引用完整性：断链 / 经验卡 evidence 与 merged_commit（2026-11-27 加）
 #  提示项（不挡关）：
 #    ⑥ 文档覆盖率  ⑦ 摘要陈旧  ⑧ 未跟踪/脏文件  ⑨ 产物体积明细
@@ -137,13 +137,13 @@ hdr "9. 产物体积 / 收尾残留"
 for d in 13_scratch 08_output; do
   [ -d "$d" ] && printf '  %-12s %s\n' "$d/" "$(du -sh "$d" 2>/dev/null | cut -f1)"
 done
-say "  说明：临时产物统一落 13_scratch/{游戏}/，收尾清空；保留规则见 10_docs/tools/05「收尾清理」"
+say "  说明：临时产物统一落 13_scratch/<英文目录>/（如 ppkdc2），收尾清空；保留规则见 10_docs/tools/05「收尾清理」"
 if [ -f 04_scripts/_common/check_cleanup_residue.sh ]; then
   if out=$(bash 04_scripts/_common/check_cleanup_residue.sh 2>&1); then
-    ok "13_scratch 无已交付游戏残留"
+    ok "13_scratch 无残留"
     [ "$FULL" = "1" ] && printf '%s\n' "$out" | sed 's/^/      /'
   else
-    bad "已交付游戏在 13_scratch 仍有未收尾残留"
+    bad "13_scratch 仍有未收尾残留"
     printf '%s\n' "$out" | grep 'FAIL' | sed 's/^/      /'
   fi
 fi
