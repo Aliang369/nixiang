@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# 植物大战僵尸2 4.3.2 TapTap — 星光版外科组装 + 签名 + XGYX 载荷
+# 植物大战僵尸2 4.3.42 TapTap — 星光版外科组装 + 签名 + XGYX 载荷
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ZWDZJS2="$(cd "$SCRIPT_DIR/.." && pwd)"
 NIXIANG="$(cd "$ZWDZJS2/../../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 GAME="植物大战僵尸2"
-VERSION="4.3.2"
+VERSION="4.3.42"
 PKG="com.popcap.pvz2cthdbk"
-BASE="$NIXIANG/02_apks/$GAME/${GAME}_4.3.2_taptap_official_from_device.apk"
-EXPECT_BASE_MD5="145115fe8acc7cdfb2120fd3dfca98fc"
+BASE="$NIXIANG/02_apks/$GAME/${GAME}_4.3.42_taptap_official_from_emulator.apk"
+EXPECT_BASE_MD5="ac9a89fe1db5860153783ea257a5e8b9"
 OUT="$NIXIANG/08_output/$GAME"
 UNSIGNED="$OUT/${GAME}_${VERSION}_zwdzjs2-unsigned.apk"
 SIGNED="$OUT/${GAME}_${VERSION}_zwdzjs2-signed.apk"
@@ -34,25 +34,25 @@ GOT="$(md5 -q "$BASE")"
 [ "$GOT" = "$EXPECT_BASE_MD5" ] || { echo "ERROR: base md5=$GOT != $EXPECT_BASE_MD5" >&2; exit 1; }
 mkdir -p "$OUT" "$WORK"
 rm -rf "$WORK/work" "$WORK/mini_dec"
-mkdir -p "$WORK/work/dex" "$WORK/work/smali_c0" "$WORK/work/smali_c7" "$WORK/work/smali_c8"
+mkdir -p "$WORK/work/dex" "$WORK/work/smali_c0" "$WORK/work/smali_c6" "$WORK/work/smali_c8"
 
 echo "[1/9] extract dex"
 "$PY" - "$BASE" "$WORK/work/dex" <<'PY'
 import sys, zipfile, os
 z = zipfile.ZipFile(sys.argv[1])
-for n in ("classes.dex", "classes7.dex", "classes8.dex"):
+for n in ("classes.dex", "classes6.dex", "classes8.dex"):
     open(os.path.join(sys.argv[2], n), "wb").write(z.read(n))
 PY
 
 echo "[2/9] baksmali + patch + assemble"
 "$JAVA_BIN" -jar "$BAKSMALI_JAR" d -o "$WORK/work/smali_c0" "$WORK/work/dex/classes.dex" >/dev/null
-"$JAVA_BIN" -jar "$BAKSMALI_JAR" d -o "$WORK/work/smali_c7" "$WORK/work/dex/classes7.dex" >/dev/null
+"$JAVA_BIN" -jar "$BAKSMALI_JAR" d -o "$WORK/work/smali_c6" "$WORK/work/dex/classes6.dex" >/dev/null
 "$JAVA_BIN" -jar "$BAKSMALI_JAR" d -o "$WORK/work/smali_c8" "$WORK/work/dex/classes8.dex" >/dev/null
-"$PY" "$ZWDZJS2/scripts/patch_smali_zwdzjs2.py" "$WORK/work/smali_c0" "$WORK/work/smali_c7" "$WORK/work/smali_c8"
+"$PY" "$ZWDZJS2/scripts/patch_smali_zwdzjs2.py" "$WORK/work/smali_c0" "$WORK/work/smali_c6" "$WORK/work/smali_c8"
 "$JAVA_BIN" -jar "$SMALI_JAR" a -a 34 -o "$WORK/work/classes.dex" "$WORK/work/smali_c0" >/dev/null
-"$JAVA_BIN" -jar "$SMALI_JAR" a -a 34 -o "$WORK/work/classes7.dex" "$WORK/work/smali_c7" >/dev/null
+"$JAVA_BIN" -jar "$SMALI_JAR" a -a 34 -o "$WORK/work/classes6.dex" "$WORK/work/smali_c6" >/dev/null
 "$JAVA_BIN" -jar "$SMALI_JAR" a -a 34 -o "$WORK/work/classes8.dex" "$WORK/work/smali_c8" >/dev/null
-for k in c0:classes.dex c7:classes7.dex c8:classes8.dex; do
+for k in c0:classes.dex c6:classes6.dex c8:classes8.dex; do
   d="${k%%:*}"; f="${k##*:}"
   "$JAVA_BIN" -jar "$BAKSMALI_JAR" list classes "$WORK/work/dex/$f" | sort > "$WORK/work/${d}_old.txt"
   "$JAVA_BIN" -jar "$BAKSMALI_JAR" list classes "$WORK/work/$f" | sort > "$WORK/work/${d}_new.txt"
@@ -104,7 +104,7 @@ PY
 
 echo "[4/9] merge APK"
 "$PY" "$ZWDZJS2/scripts/merge_apk_zwdzjs2.py" --base "$BASE" --manifest "$WORK/work/AndroidManifest.xml" \
-  --classes0 "$WORK/work/classes.dex" --classes7 "$WORK/work/classes7.dex" --classes8 "$WORK/work/classes8.dex" \
+  --classes0 "$WORK/work/classes.dex" --classes6 "$WORK/work/classes6.dex" --classes8 "$WORK/work/classes8.dex" \
   --classes10 "$D8_BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
 
 echo "[5/9] zipalign + sign"
@@ -128,22 +128,22 @@ echo "[8/9] static assertions"
 import sys, zipfile, hashlib
 base, final, pkg = sys.argv[1], sys.argv[2], sys.argv[3]
 zb, zf = zipfile.ZipFile(base), zipfile.ZipFile(final)
-for n in ("classes2.dex", "classes3.dex", "classes4.dex", "classes5.dex", "classes6.dex", "classes9.dex", "resources.arsc", "lib/arm64-v8a/libSrc.so"):
+for n in ("classes2.dex", "classes3.dex", "classes4.dex", "classes5.dex", "classes7.dex", "classes9.dex", "resources.arsc", "lib/arm64-v8a/libSrc.so"):
     if hashlib.sha256(zb.read(n)).digest() != hashlib.sha256(zf.read(n)).digest():
         raise SystemExit("untouched entry changed: " + n)
-c0 = zf.read("classes.dex"); c7 = zf.read("classes7.dex"); c8 = zf.read("classes8.dex"); c10 = zf.read("classes10.dex")
+c0 = zf.read("classes.dex"); c6 = zf.read("classes6.dex"); c8 = zf.read("classes8.dex"); c10 = zf.read("classes10.dex")
 need0 = [b"Device_ExitApp"]
-need7 = [b"TapSignKit", b"490eb8f6e7d146a1763b455ebbcc0fd9"]
+need6 = [b"TapSignKit", b"490eb8f6e7d146a1763b455ebbcc0fd9"]
 need8 = [b"LoginTypes", b"WEB"]
 need10 = [b"Zwdzjs2InitProvider", b"Zwdzjs2PayloadLoader", b"Zwdzjs2Hooks", b"XGYX"]
-for label, blob, need in (("classes.dex", c0, need0), ("classes7.dex", c7, need7), ("classes8.dex", c8, need8), ("classes10.dex", c10, need10)):
+for label, blob, need in (("classes.dex", c0, need0), ("classes6.dex", c6, need6), ("classes8.dex", c8, need8), ("classes10.dex", c10, need10)):
     for token in need:
         if token not in blob:
             raise SystemExit("%s missing %s" % (label, token.decode(errors='replace')))
 if b"SignSpoof" in c10 or b"StarryInitProvider" in c10 or b"libstarry_magic" in c10:
     raise SystemExit("classes10.dex contains legacy/spoof markers")
 lib = zf.read("lib/arm64-v8a/libSrc.so")
-if hashlib.sha256(lib).hexdigest() != "b4597f6888ad41fb71bc918ca738c36e9a2e82ce3c8314808355a0633c8ef34e":
+if hashlib.sha256(lib).hexdigest() != "35d5d71f01c6e47aa1fb6487eefc31901334d56023fe7e599376bb9fd7aa23c5":
     raise SystemExit("libSrc.so sha256 mismatch")
 print("verify: untouched ok, markers ok, classes10=%d libSrc_sha256=%s" % (len(c10), hashlib.sha256(lib).hexdigest()[:16]))
 PY

@@ -1,25 +1,30 @@
 {
   "game_dir": "E:/nixiang/08_output/植物大战僵尸2",
-  "keep": "植物大战僵尸2_4.3.42_zwdzjs2dz-releaseSigned.apk",
-  "keep_size": 2514201130,
-  "keep_md5": "49190982cd590cc928604d41746064de",
+  "keep": "植物大战僵尸2_4.3.42_zwdzjs2-releaseSigned.apk",
+  "keep_size": 2514196168,
+  "keep_md5": "57f4f652e44eb868e1e015fc3769b1be",
   "mode": "--apply",
   "removed": [
     {
-      "name": "植物大战僵尸2_4.3.42_zwdzjs2dz-signed.apk",
+      "name": "植物大战僵尸2_4.3.42_zwdzjs2-signed.apk",
       "size": 2513113338,
-      "md5": "99c5bac3ea7f1a74a4e433db4c7c6943"
+      "md5": "9f34f16d1f14dc1c2786ca81fb9d5d37"
     },
     {
-      "name": "植物大战僵尸2_4.3.42_zwdzjs2dz-signed.apk.idsig",
+      "name": "植物大战僵尸2_4.3.42_zwdzjs2-signed.apk.idsig",
       "size": 19797531,
-      "md5": "f2a46fd6ace6ba9a16451faeb9f0e668"
+      "md5": "5220b99a5c1a2ce48934bb46f8f5a59e"
     },
     {
-      "name": "植物大战僵尸2_4.3.42_zwdzjs2dz-unsigned.apk",
-      "size": 2512966919,
-      "md5": "ac7396e8d7f686ae0e58a4fefe510fb2"
+      "name": "植物大战僵尸2_4.3.42_zwdzjs2-unsigned.apk",
+      "size": 2512966888,
+      "md5": "700fa1e0d0f8d81be518603f7e05e0d8"
+    },
+    {
+      "name": "植物大战僵尸2_4.3.42_zwdzjs2dz-releaseSigned.apk",
+      "size": 2514201130,
+      "md5": "49190982cd590cc928604d41746064de"
     }
   ],
-  "removed_count": 3
+  "removed_count": 4
 }

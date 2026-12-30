@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""植物大战僵尸2 4.3.2 TapTap smali 补丁：TapTap 静态验签/Web 登录 + 启动退出守卫。"""
+"""植物大战僵尸2 4.3.42 TapTap smali 补丁：TapTap 静态验签/Web 登录 + 启动退出守卫。"""
 import os
 import sys
 
@@ -33,8 +33,8 @@ def replace_method(path, signature, body, must_contain=None):
 
 def main():
     if len(sys.argv) != 4:
-        fail("usage: patch_smali_zwdzjs2.py <classes_smali> <classes7_smali> <classes8_smali>")
-    c0, c7, c8 = sys.argv[1], sys.argv[2], sys.argv[3]
+        fail("usage: patch_smali_zwdzjs2.py <classes_smali> <classes6_smali> <classes8_smali>")
+    c0, c6, c8 = sys.argv[1], sys.argv[2], sys.argv[3]
 
     replace_method(
         os.path.join(c0, "com/popcap/pvz2cthddev/AndroidGameApp.smali"),
@@ -48,7 +48,7 @@ def main():
     )
 
     replace_method(
-        os.path.join(c7, "com/taptap/sdk/kit/internal/utils/TapSignKit.smali"),
+        os.path.join(c6, "com/taptap/sdk/kit/internal/utils/TapSignKit.smali"),
         ".method public final getSign(Landroid/content/Context;)Ljava/lang/String;",
         """.method public final getSign(Landroid/content/Context;)Ljava/lang/String;
     .registers 2

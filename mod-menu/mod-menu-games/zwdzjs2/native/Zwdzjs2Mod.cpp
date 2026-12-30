@@ -1,6 +1,7 @@
 // ============================================================================
-//  植物大战僵尸2 4.3.2 TapTap — 星光版私有 native hook（libzwdzjs2_hook.so）
-//  挂点由 4.3.2 libSrc.so（APK b4597f68... / 热更 77b58d1f...）静态分析确定，序言逐一校验。
+//  植物大战僵尸2 4.3.42 TapTap — 星光版私有 native hook（libzwdzjs2_hook.so）
+//  4.3.42 单版本 libSrc.so（SHA-256 35d5d71f...），无热更库；挂点序言逐一校验，fail closed。
+//  2 项功能：无限阳光 / 放置无CD
 // ============================================================================
 #include <android/log.h>
 #include <jni.h>
@@ -28,9 +29,9 @@ static std::atomic<bool> g_libReady{false};
 static std::atomic<bool> g_anyHooked{false};
 static std::atomic<bool> g_sun{false};
 static std::atomic<bool> g_noCd{false};
+static std::atomic<uintptr_t> g_boardAddr{0};
 static std::atomic<bool> g_antiHackHooked{false};
 static std::atomic<bool> g_reenter{false};
-static std::atomic<bool> g_variantFiles{false};
 
 typedef int (*LuaCFunction_t)(void* luaState);
 typedef void (*ObjectCall_t)(void* self);
@@ -43,18 +44,16 @@ static LuaCFunction_t g_origGetStartCd = nullptr;
 static LuaCFunction_t g_origSetStartCd = nullptr;
 static ObjectCall_t g_origCdStartReal = nullptr;
 static ObjectCall_t g_origCdReady = nullptr;
-static BoardDraw_t g_origBoardDraw = nullptr;
+static BoardDraw_t g_origSunSet = nullptr;
 static int (*g_origAntiHack)() = nullptr;
 static ToluaToUserType_t g_toluaToUserType = nullptr;
 
 enum : size_t {
-    kOffSunEncoded = 0x32c,
-    kOffSunSeed = 0x330,
-    kOffLuaCdA = 0x38,
-    kOffLuaCdB = 0x3c,
-    kOffCdEnd = 0x1b4,
+    kOffLuaCdA = 0x38,        // PlantPropertySheet PacketCooldown (float)
+    kOffLuaCdB = 0x3c,        // PlantPropertySheet StartingCooldown (float)
+    kOffCdEnd = 0x1b4,        // SeedPacket 冷却结束时间 (float)
     kOffCdAux = 0x1b8,
-    kOffCdFlag = 0x260,
+    kOffCdFlag = 0x260,       // SeedPacket 就绪标记 (u8)
 };
 
 // ---- 内存可读/可写区间缓存（/proc/self/maps）----
@@ -116,6 +115,11 @@ static void SafeWriteI32(void* obj, size_t off, int32_t v) {
 static void SafeWriteU8(void* obj, size_t off, uint8_t v) {
     if (!OkRange(obj, off, 1, true)) return;
     *reinterpret_cast<volatile uint8_t*>(UntagPtr(reinterpret_cast<uintptr_t>(obj)) + off) = v;
+}
+
+static void SafeWriteF32(void* obj, size_t off, float v) {
+    if (!OkRange(obj, off, 4, true)) return;
+    *reinterpret_cast<volatile float*>(UntagPtr(reinterpret_cast<uintptr_t>(obj)) + off) = v;
 }
 
 // ---- 致命信号兜底（Dobby 装钩/读序言保护区）----
@@ -220,18 +224,6 @@ static bool isLibraryLoaded(const char* lib) {
     return found;
 }
 
-static bool IsHotUpdatedLibMapped() {
-    FILE* fp = std::fopen("/proc/self/maps", "r");
-    if (!fp) return false;
-    char line[768];
-    bool files = false;
-    while (std::fgets(line, sizeof(line), fp)) {
-        if (std::strstr(line, "libSrc.so") && std::strstr(line, "/files/libSrc.so")) { files = true; break; }
-    }
-    std::fclose(fp);
-    return files;
-}
-
 static void* FileOffToVa(const char* lib, uintptr_t fileOff) {
     FILE* fp = std::fopen("/proc/self/maps", "r");
     if (!fp) return nullptr;
@@ -277,74 +269,88 @@ static bool HookAtRva(const char* tag, uintptr_t rva, uint32_t expectInsn, void*
     return true;
 }
 
-// ---- 开关语义 ----
-static uint32_t RotateLeft32(uint32_t v, uint32_t n) {
+// ---- 4.3.42 阳光编码：enc(v,seed) = ror32(v ^ seed, (-seed) & 31) ----
+static uint32_t Ror32(uint32_t v, uint32_t n) {
     n &= 31u;
     if (n == 0) return v;
-    return (v << n) | (v >> (32u - n));
+    return (v >> n) | (v << (32u - n));
 }
 
-static void Hooked_BoardDraw(void* self, void* arg) {
-    if (g_sun.load() && self && !g_reenter.load()) {
-        g_reenter.store(true);
-        int32_t seed = SafeReadI32(self, kOffSunSeed, 0);
-        uint32_t value = static_cast<uint32_t>(seed) ^ 0x2328u;
-        uint32_t rot = static_cast<uint32_t>(seed) & 31u;
-        if (rot != 0) value = RotateLeft32(value, rot);
-        SafeWriteI32(self, kOffSunEncoded, static_cast<int32_t>(value));
-        g_reenter.store(false);
-    }
-    if (g_origBoardDraw) g_origBoardDraw(self, arg);
+// 4.3.42 真实阳光字段是 Board +0x33c（密钥在 +0x340）：decode = ror32(v,key&31) ^ key。
+static void ForceSun9000(void* board) {
+    if (!board) return;
+    int32_t key = SafeReadI32(board, 0x340, 0);
+    uint32_t enc = Ror32(static_cast<uint32_t>(9000) ^ static_cast<uint32_t>(key),
+                         static_cast<uint32_t>(-key) & 31u);
+    SafeWriteI32(board, 0x33c, static_cast<int32_t>(enc));
 }
 
+// 4.3.42 阳光写入函数 0x24af720(x0=Board, w1=newValue) 只维护 +0x32c/+0x334 副本；
+// 在这里捕获 Board 指针，供 WatchThread 每 100ms 把真实阳光 +0x33c 压回 9000。
+static void Hooked_SunSet(void* board, void* arg) {
+    if (board) g_boardAddr.store(reinterpret_cast<uintptr_t>(board));
+    if (g_origSunSet) g_origSunSet(board, arg);
+    if (g_sun.load() && board) ForceSun9000(board);
+}
+
+// ---- 冷却：PlantPropertySheet PacketCooldown/StartingCooldown 是 float（+0x38/+0x3c）----
 static void ClearLuaCooldown(void* luaState) {
     if (!g_noCd.load() || !luaState || !g_toluaToUserType) return;
     void* self = g_toluaToUserType(luaState, 1, nullptr);
     if (!self) return;
-    SafeWriteI32(self, kOffLuaCdA, 0);
-    SafeWriteI32(self, kOffLuaCdB, 0);
+    SafeWriteF32(self, kOffLuaCdA, 0.0f);
+    SafeWriteF32(self, kOffLuaCdB, 0.0f);
 }
 
 static int Hooked_SetCooldown(void* luaState) {
+    int rc = g_origSetCooldown ? g_origSetCooldown(luaState) : 0;
     ClearLuaCooldown(luaState);
-    return g_origSetCooldown ? g_origSetCooldown(luaState) : 0;
+    return rc;
 }
 
 static int Hooked_GetPacketCd(void* luaState) {
+    int rc = g_origGetPacketCd ? g_origGetPacketCd(luaState) : 0;
     ClearLuaCooldown(luaState);
-    return g_origGetPacketCd ? g_origGetPacketCd(luaState) : 0;
+    return rc;
 }
 
 static int Hooked_GetStartCd(void* luaState) {
+    int rc = g_origGetStartCd ? g_origGetStartCd(luaState) : 0;
     ClearLuaCooldown(luaState);
-    return g_origGetStartCd ? g_origGetStartCd(luaState) : 0;
+    return rc;
 }
 
 static int Hooked_SetStartCd(void* luaState) {
+    int rc = g_origSetStartCd ? g_origSetStartCd(luaState) : 0;
     ClearLuaCooldown(luaState);
-    return g_origSetStartCd ? g_origSetStartCd(luaState) : 0;
+    return rc;
 }
 
-// 4.3.2 SeedPacket vtable slot 41：启动冷却后清 0x1b4 / 0x1b8。
+// SeedPacket 冷却：写 +0x1b4（float）与 +0x260（u8）。
 static void Hooked_CdStartReal(void* self) {
     if (g_origCdStartReal) g_origCdStartReal(self);
     if (!g_noCd.load() || !self) return;
-    SafeWriteI32(self, kOffCdEnd, 0);
+    SafeWriteF32(self, kOffCdEnd, 0.0f);
     SafeWriteU8(self, kOffCdAux, 0);
 }
 
-// 4.3.2 SeedPacket vtable slot 42：冷却检查（now >= 0x1b4 时进入 ready 状态）。
 static void Hooked_CdReady(void* self) {
     if (g_noCd.load() && self && !g_reenter.load()) {
         g_reenter.store(true);
-        SafeWriteI32(self, kOffCdEnd, 0);
+        SafeWriteF32(self, kOffCdEnd, 0.0f);
         SafeWriteU8(self, kOffCdFlag, 0);
         g_reenter.store(false);
     }
     if (g_origCdReady) g_origCdReady(self);
+    if (g_noCd.load() && self && !g_reenter.load()) {
+        g_reenter.store(true);
+        SafeWriteF32(self, kOffCdEnd, 0.0f);
+        SafeWriteU8(self, kOffCdFlag, 0);
+        g_reenter.store(false);
+    }
 }
 
-// 4.3.2 anti_hack（APK 0x5b18bb0 / 热更 0x5b1aad4）：读 PackageInfo.signatures 校验；恒返回 0。
+// ---- 4.3.42 CheckHacked 0x5b20c08：签名哈希白名单比对（1=篡改），恒返回 0 ----
 static int Hooked_AntiHack() {
     return 0;
 }
@@ -355,26 +361,17 @@ static const struct HookSlotDef {
     uint32_t expectInsn;
     void* hookFn;
     void** origPtr;
-} kSlotsApk[] = {
-    {"set_cooldown", 0x57cc09c, 0xd10143ff, (void*)Hooked_SetCooldown, (void**)&g_origSetCooldown},
-    {"get_packet_cd", 0x57cc044, 0xa9be7bfd, (void*)Hooked_GetPacketCd, (void**)&g_origGetPacketCd},
-    {"get_start_cd", 0x57cc158, 0xa9be7bfd, (void*)Hooked_GetStartCd, (void**)&g_origGetStartCd},
-    {"set_start_cd", 0x57cc1b0, 0xd10143ff, (void*)Hooked_SetStartCd, (void**)&g_origSetStartCd},
-    {"cd_start_real", 0x458c9e8, 0xd10143ff, (void*)Hooked_CdStartReal, (void**)&g_origCdStartReal},
-    {"cd_ready", 0x458cca8, 0xa9be7bfd, (void*)Hooked_CdReady, (void**)&g_origCdReady},
-    {"board_draw", 0x24d9d84, 0xa914fbfd, (void*)Hooked_BoardDraw, (void**)&g_origBoardDraw},
+} kSlots[] = {
+    {"sun_set",        0x24af720, 0xa9bd7bfd, (void*)Hooked_SunSet,            (void**)&g_origSunSet},
+    {"set_cooldown",   0x57d47dc, 0xd10143ff, (void*)Hooked_SetCooldown,        (void**)&g_origSetCooldown},
+    {"get_packet_cd",  0x57d4784, 0xa9be7bfd, (void*)Hooked_GetPacketCd,        (void**)&g_origGetPacketCd},
+    {"get_start_cd",   0x57d4898, 0xa9be7bfd, (void*)Hooked_GetStartCd,         (void**)&g_origGetStartCd},
+    {"set_start_cd",   0x57d48f0, 0xd10143ff, (void*)Hooked_SetStartCd,         (void**)&g_origSetStartCd},
+    {"cd_start_real",  0x459420c, 0xd10143ff, (void*)Hooked_CdStartReal,        (void**)&g_origCdStartReal},
+    {"cd_ready",       0x45944cc, 0xa9be7bfd, (void*)Hooked_CdReady,            (void**)&g_origCdReady},
+    {"anti_hack",      0x5b20c08, 0xa9be7bfd, (void*)Hooked_AntiHack,           (void**)&g_origAntiHack},
 };
-static const struct HookSlotDef kSlotsFiles[] = {
-    {"set_cooldown", 0x57cdf9c, 0xd10143ff, (void*)Hooked_SetCooldown, (void**)&g_origSetCooldown},
-    {"get_packet_cd", 0x57cdf44, 0xa9be7bfd, (void*)Hooked_GetPacketCd, (void**)&g_origGetPacketCd},
-    {"get_start_cd", 0x57ce058, 0xa9be7bfd, (void*)Hooked_GetStartCd, (void**)&g_origGetStartCd},
-    {"set_start_cd", 0x57ce0b0, 0xd10143ff, (void*)Hooked_SetStartCd, (void**)&g_origSetStartCd},
-    {"cd_start_real", 0x458e5a0, 0xd10143ff, (void*)Hooked_CdStartReal, (void**)&g_origCdStartReal},
-    {"cd_ready", 0x458e860, 0xa9be7bfd, (void*)Hooked_CdReady, (void**)&g_origCdReady},
-    {"board_draw", 0x24da17c, 0xa914fbfd, (void*)Hooked_BoardDraw, (void**)&g_origBoardDraw},
-};
-static const HookSlotDef* ActiveSlots() { return g_variantFiles.load() ? kSlotsFiles : kSlotsApk; }
-static const int kSlotsCount = 7;
+static const int kSlotsCount = sizeof(kSlots) / sizeof(kSlots[0]);
 static bool g_slotDead[32];
 static std::atomic<int> g_installedCount{0};
 
@@ -384,16 +381,15 @@ static bool HookSlotInstall(const HookSlotDef& s) {
 }
 
 static int InstallBattleHooks() {
-    const HookSlotDef* slots = ActiveSlots();
     int ok = 0, dead = 0;
     for (int i = 0; i < kSlotsCount && i < 32; ++i) {
         if (g_slotDead[i]) { ++dead; continue; }
         g_lastFatal = false;
-        if (HookSlotInstall(slots[i])) {
+        if (HookSlotInstall(kSlots[i])) {
             ++ok;
         } else if (g_lastFatal) {
             g_slotDead[i] = true;
-            LOGW(TPL_LOG " slot[%d] %s 已熔断", i, slots[i].tag);
+            LOGW(TPL_LOG " slot[%d] %s 已熔断", i, kSlots[i].tag);
         }
     }
     LOGI(TPL_LOG " install pass: ok=%d dead=%d/%d", ok, dead, kSlotsCount);
@@ -402,7 +398,9 @@ static int InstallBattleHooks() {
 }
 
 static void ResolveToluaAfterLib();
-static bool AnyFeatureOn() { return g_sun.load() || g_noCd.load(); }
+static bool AnyFeatureOn() {
+    return g_sun.load() || g_noCd.load();
+}
 
 static void SyncHooks() {
     if (!g_libReady.load()) return;
@@ -415,46 +413,41 @@ static void SyncHooks() {
     if (n > g_installedCount.load()) g_installedCount.store(n);
 }
 
-static bool InstallAntiHackOnce() {
-    if (g_antiHackHooked.load()) return true;
-    std::lock_guard<std::mutex> lk(g_installMutex);
-    if (g_antiHackHooked.load()) return true;
-    g_lastFatal = false;
-    uintptr_t rva = g_variantFiles.load() ? 0x5b1aad4 : 0x5b18bb0;
-    if (!HookAtRva("anti_hack", rva, 0xa9be7bfd, (void*)Hooked_AntiHack, (void**)&g_origAntiHack)) {
-        LOGW(TPL_LOG " anti_hack not installed (retry)");
-        return false;
-    }
-    g_antiHackHooked.store(true);
-    LOGI(TPL_LOG " anti_hack armed @rva 0x%lx", (unsigned long)rva);
-    return true;
-}
-
 static void ResolveToluaAfterLib() {
     if (g_toluaToUserType) return;
     void* h = dlopen(TPL_TARGET_LIB, RTLD_NOW | RTLD_NOLOAD);
     if (h) g_toluaToUserType = reinterpret_cast<ToluaToUserType_t>(dlsym(h, "tolua_tousertype"));
-    if (!g_toluaToUserType) g_toluaToUserType = reinterpret_cast<ToluaToUserType_t>(FileOffToVa(TPL_TARGET_LIB, g_variantFiles.load() ? 0x5732830 : 0x5730930));
     LOGI(TPL_LOG " tolua_tousertype %s", g_toluaToUserType ? "resolved" : "missing");
 }
 
 static void* WatchThread(void*) {
     while (!g_libReady.load()) {
         if (isLibraryLoaded(TPL_TARGET_LIB)) {
-            g_variantFiles.store(IsHotUpdatedLibMapped());
             InstallFaultGuard();
             g_libReady.store(true);
-            LOGI(TPL_LOG " libSrc mapped variant=%s", g_variantFiles.load() ? "hot-files" : "apk");
+            LOGI(TPL_LOG " libSrc mapped (4.3.42 single variant)");
             break;
         }
         usleep(1000);
     }
-    while (!g_antiHackHooked.load()) {
-        if (!InstallAntiHackOnce()) usleep(1000);
-    }
     ResolveToluaAfterLib();
+    // anti_hack 必须尽早装：CheckHacked 在首帧前就调用，返回 1 会触发崩溃。
+    for (int i = 0; i < 200 && !g_antiHackHooked.load(); ++i) {
+        std::lock_guard<std::mutex> lk(g_installMutex);
+        if (g_antiHackHooked.load()) break;
+        if (HookAtRva("anti_hack", 0x5b20c08, 0xa9be7bfd, (void*)Hooked_AntiHack, (void**)&g_origAntiHack)) {
+            g_antiHackHooked.store(true);
+            LOGI(TPL_LOG " anti_hack armed @rva 0x5b20c08");
+            break;
+        }
+        usleep(1000);
+    }
     for (;;) {
         if (AnyFeatureOn()) SyncHooks();
+        if (g_sun.load()) {
+            uintptr_t b = g_boardAddr.load();
+            if (b) ForceSun9000(reinterpret_cast<void*>(b));
+        }
         usleep(100000);
     }
     return nullptr;
@@ -476,8 +469,5 @@ Java_com_starry_magic_zwdzjs2_Zwdzjs2Hooks_nativeSync(JNIEnv* env, jclass cls, j
     g_sun.store(s);
     g_noCd.store(c);
     if (changed) LOGI(TPL_LOG " state sun=%d cd=%d", s ? 1 : 0, c ? 1 : 0);
-    if (g_libReady.load()) {
-        if (!g_antiHackHooked.load()) InstallAntiHackOnce();
-        if (AnyFeatureOn()) SyncHooks();
-    }
+    if (g_libReady.load() && AnyFeatureOn()) SyncHooks();
 }

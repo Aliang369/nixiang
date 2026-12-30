@@ -1,36 +1,33 @@
 {
   "game": "植物大战僵尸2",
-  "version": "4.3.2",
-  "notes": "2026-12-19 植物大战僵尸2 4.3.2 TapTap 原版（vc1925）+ 新 mod-menu 私有工程 zwdzjs2 + XGYX 载荷：无限阳光/放置无CD、TapTap 静态验签/Web 登录、libSrc AntiHack 0、Device_ExitApp 空操作。 2026-12-19 Guard v2：打包自动 prepare/finalize、pin 资产注入、自动登记与 release verify。",
+  "version": "4.3.42",
+  "notes": "2026-12-31 植物大战僵尸2 4.3.42 TapTap 官方原版（vc1935）+ 新 mod-menu 私有工程 zwdzjs2（game_id=zwdzjs2）+ XGYX 载荷：无限阳光/放置无CD、TapTap 静态验签/Web 登录、libSrc AntiHack 0、Device_ExitApp 空操作。Guard v2：打包自动 prepare/finalize、pin 资产注入、自动登记与 release verify。",
   "params": {
     "game_id": "zwdzjs2",
     "package": "com.popcap.pvz2cthdbk",
-    "serial": "emulator-5554",
-    "version_code": 1925,
-    "base_apk": "02_apks/植物大战僵尸2/植物大战僵尸2_4.3.2_taptap_official_from_device.apk",
-    "base_md5": "145115fe8acc7cdfb2120fd3dfca98fc",
-    "base_sha256": "f5fd006ec119a6c9f33ebcfe9a5dc40f7ddafecde4539d35337f65d9602b7942",
-    "lib_src_sha256": "b4597f6888ad41fb71bc918ca738c36e9a2e82ce3c8314808355a0633c8ef34e",
+    "serial": "emulator-5556",
+    "version_code": 1935,
+    "base_apk": "02_apks/植物大战僵尸2/植物大战僵尸2_4.3.42_taptap_official_from_emulator.apk",
+    "base_md5": "ac9a89fe1db5860153783ea257a5e8b9",
+    "base_sha256": "cfbf711cbc27bc74a7ac3bf1d953e299eafd1c1dd62c15a34e3b2845eb90bd4b",
+    "lib_src_sha256": "35d5d71f01c6e47aa1fb6487eefc31901334d56023fe7e599376bb9fd7aa23c5",
     "payload_block_id": "XGYX",
-    "guard_core_build": "auto (guard_build.py prepare/finalize)",
-    "hot_libsrc_md5": "3823528cefa3456dec5ab8b4fe0797fd",
-    "hot_libsrc_sha256": "77b58d1f5eebf455c9e8d2a0a04aa54f13af8351aa765fd576cfde0ea909be86",
-    "hot_libsrc_size": 104732448,
-    "final_apk_md5": "b7ec134efc324fe2470e213de74e2d77",
-    "final_apk_sha256": "e6e643db982985568a583e64876dd8976e6ad8aeac8950bdff324065e29356c7",
-    "final_apk_size": 2549986391,
-    "auth_mode": "off (不强制登录；仍可在我的账号自愿登录社区账号；2026-12-19 后端语义拆分)"
+    "guard_core_build": "gcb_20261230171645_3801b425",
+    "auth_mode": "off (不强制登录；仍可在我的账号自愿登录社区账号)",
+    "final_apk_md5": "57f4f652e44eb868e1e015fc3769b1be",
+    "final_apk_sha256": "8ead17d19cac830b2923b1c5ca9dd54f7d56d3820361bb8eebb94ea4299eb717",
+    "final_apk_size": 2514196168
   },
   "workdir": "/e/nixiang/04_scripts/植物大战僵尸2",
   "stages": [
     {
       "id": "check_apk",
-      "name": "底包核对（雷电官方 TapTap 原版 4.3.2）",
+      "name": "底包核对（雷电官方 TapTap 原版 4.3.42）",
       "requires": [],
-      "command": "md5 -q \"/e/nixiang/02_apks/植物大战僵尸2/植物大战僵尸2_4.3.2_taptap_official_from_device.apk\" | grep -qx 145115fe8acc7cdfb2120fd3dfca98fc",
+      "command": "md5 -q \"/e/nixiang/02_apks/植物大战僵尸2/植物大战僵尸2_4.3.42_taptap_official_from_emulator.apk\" | grep -qx ac9a89fe1db5860153783ea257a5e8b9",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-19 04:33:07"
+      "done_at": "2026-12-31 01:16:10"
     },
     {
       "id": "build_bootstrap",
@@ -44,16 +41,13 @@
         }
       ],
       "status": "done",
+      "done_at": "2026-12-31 01:16:26",
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-31": [
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\bootstrap\\classes10.dex"
-        ],
-        "2026-12-20": [
-          "mod-menu\\mod-menu-games\\zwdzjs2\\build\\*"
         ]
       },
-      "note": "2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/bootstrap/classes10.dex; 原 md5=199e656d416adfa44215380759f318f8\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/bootstrap/classes10.dex; 原 md5=199e656d416adfa44215380759f318f8",
-      "done_at": "2026-12-20 15:32:37"
+      "note": "2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/bootstrap/classes10.dex; 原 md5=ce8d6a4a76fd557503958791e3e8428f"
     },
     {
       "id": "build_payload",
@@ -83,24 +77,21 @@
         }
       ],
       "status": "done",
+      "done_at": "2026-12-31 01:17:10",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": {
+          "md5": "75f236e30772462fa1d71f64362db258"
+        }
+      },
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-31": [
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\guard\\state.json",
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\payload\\libstarryguard.so",
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\payload\\libzwdzjs2_hook.so",
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\payload\\menu.apk"
-        ],
-        "2026-12-20": [
-          "mod-menu\\mod-menu-games\\zwdzjs2\\build\\*"
         ]
       },
-      "note": "2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk; 原 md5=1f7eb9d1d6822554d64bb532b47c0484\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libstarryguard.so; 原 md5=88b3343eac4702c51d5b6e8971433828\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so; 原 md5=4b2cc41146779baeb1ff7ebacc38bd0c\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/state.json; 原 md5=d07dcfb60c3754821d483f90c0a5a950\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk; 原 md5=9688ad0830855dbede445d99c9f3dd74\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libstarryguard.so; 原 md5=c9e4709e0c8a0d44547cee90620b556a\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so; 原 md5=e29e12d5a67e788b5a70dc284eb86a80\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/state.json; 原 md5=2f0ac90b706e81c42acaa91f116df664",
-      "done_at": "2026-12-20 15:33:03",
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": {
-          "md5": "f006d554e5ee62c4c655f8593adb4f81"
-        }
-      }
+      "note": "2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/menu.apk; 原 md5=ec883205a00eebb7d7c5b17e158c7f81\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libstarryguard.so; 原 md5=51c76c43c849ee0e6b306d5767b51fd2\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/libzwdzjs2_hook.so; 原 md5=aab968a2912111d7f367c9306e9ead74\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/state.json; 原 md5=3f5ffed426e62697ec8fbb3721321e28"
     },
     {
       "id": "pack_payload",
@@ -128,22 +119,19 @@
         }
       ],
       "status": "done",
+      "done_at": "2026-12-31 01:17:29",
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": "75f236e30772462fa1d71f64362db258"
+      },
       "cleaned": {
-        "2026-12-19": [
+        "2026-12-31": [
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\guard\\register_guard_build.json",
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\guard\\registered.json",
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\payload\\cargo.bin",
           "mod-menu\\mod-menu-games\\zwdzjs2\\build\\payload\\starry_guard_pin.json"
-        ],
-        "2026-12-20": [
-          "mod-menu\\mod-menu-games\\zwdzjs2\\build\\*"
         ]
       },
-      "note": "2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin; 原 md5=6a768ebdf2348f653a4f4edf63842e43\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/starry_guard_pin.json; 原 md5=579f3445d4728819dbf67e20353518de\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json; 原 md5=5f6827a482b1d038c4cc8a4a5dd6ca79\n2026-12-19 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/registered.json; 原 md5=d6336325bbbf96557597097ec84013b5\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin; 原 md5=e7b9931d4848fa6a460469379c72228f\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/starry_guard_pin.json; 原 md5=7c1d8443f27c51dcb3e3cb88d0b4cf2f\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json; 原 md5=ec3fc6c518daa3713c7b3e82b7dbe491\n2026-12-20 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/registered.json; 原 md5=a1080c6f7559f607d4b63dd1f4498fff",
-      "done_at": "2026-12-20 15:33:10",
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/host/src/main/cpp/guard_params.h": "f006d554e5ee62c4c655f8593adb4f81"
-      }
+      "note": "2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/cargo.bin; 原 md5=0448b9cdff46a6f6e0b0a5965f224bf6\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/payload/starry_guard_pin.json; 原 md5=f4c9601bcee5cc951668d6f5a4952f93\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/register_guard_build.json; 原 md5=3ba8b71c7b39b3f54683f2325aa6d580\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/zwdzjs2/build/guard/registered.json; 原 md5=9150138fd5425c0cd65b1e20868e6a68"
     },
     {
       "id": "assemble",
@@ -156,14 +144,14 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.42_zwdzjs2-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 15:34:32",
+      "done_at": "2026-12-31 01:19:05",
       "artifacts": {
-        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk": {
-          "md5": "a608aaa707e088087973a58f592696a5"
+        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.42_zwdzjs2-releaseSigned.apk": {
+          "md5": "57f4f652e44eb868e1e015fc3769b1be"
         }
       }
     },
@@ -179,12 +167,12 @@
         }
       ],
       "status": "done",
+      "done_at": "2026-12-31 01:20:35",
       "artifacts": {
         "E:/nixiang/04_scripts/植物大战僵尸2/.device_serial": {
-          "md5": "3e4571c14722b029184fcec22c987b65"
+          "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
         }
-      },
-      "done_at": "2026-12-19 04:33:14"
+      }
     },
     {
       "id": "install",
@@ -201,15 +189,15 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-20 15:35:37",
+      "done_at": "2026-12-31 01:21:42",
       "artifacts": {
         "E:/nixiang/04_scripts/植物大战僵尸2/.install_ok": {
-          "md5": "5cfb840d2274a3cc24b8794f8da60508"
+          "md5": "1b493f8e9b93064a588cbde8fc8ba2c0"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.2_zwdzjs2-releaseSigned.apk": "a608aaa707e088087973a58f592696a5",
-        "E:/nixiang/04_scripts/植物大战僵尸2/.device_serial": "3e4571c14722b029184fcec22c987b65"
+        "E:/nixiang/08_output/植物大战僵尸2/植物大战僵尸2_4.3.42_zwdzjs2-releaseSigned.apk": "57f4f652e44eb868e1e015fc3769b1be",
+        "E:/nixiang/04_scripts/植物大战僵尸2/.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
       }
     },
     {
@@ -221,10 +209,9 @@
       "command": "true",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-20 15:53:51",
-      "artifacts": {},
+      "done_at": "2026-12-31 01:36:18",
       "inputs": {
-        "E:/nixiang/04_scripts/植物大战僵尸2/.install_ok": "5cfb840d2274a3cc24b8794f8da60508"
+        "E:/nixiang/04_scripts/植物大战僵尸2/.install_ok": "1b493f8e9b93064a588cbde8fc8ba2c0"
       }
     }
   ]

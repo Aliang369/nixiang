@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 STATE_FILE="$SCRIPT_DIR/.device_serial"
-SERIAL="${ZWDZJS2_SERIAL:-emulator-5554}"
+SERIAL="${ZWDZJS2_SERIAL:-emulator-5556}"
 PKG="com.popcap.pvz2cthdbk"
 ADB_BIN="${ADB_BIN:-adb}"
 command -v "$ADB_BIN" >/dev/null || { echo "ERROR: adb missing" >&2; exit 1; }

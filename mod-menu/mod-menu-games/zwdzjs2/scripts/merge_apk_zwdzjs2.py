@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按条目流式复制底包，替换 Manifest/classes.dex/classes7/classes8，新增 classes10 与 libstarryguard.so。"""
+"""按条目流式复制底包，替换 Manifest/classes.dex/classes6/classes8，新增 classes10 与 libstarryguard.so。"""
 import argparse, re, shutil, sys, zipfile
 # 底包 cdoff 超过 2 GiB 且未使用 ZIP64（32 位无符号偏移可表达）；保持与官方底包一致的普通 EOCD。
 zipfile.ZIP64_LIMIT = 0xFFFFFFFF
@@ -27,7 +27,7 @@ def main():
     ap.add_argument("--base", required=True)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--classes0", required=True)
-    ap.add_argument("--classes7", required=True)
+    ap.add_argument("--classes6", required=True)
     ap.add_argument("--classes8", required=True)
     ap.add_argument("--classes10", required=True)
     ap.add_argument("--guard-so", required=True)
@@ -37,7 +37,7 @@ def main():
     repl = {
         "AndroidManifest.xml": open(a.manifest, "rb").read(),
         "classes.dex": open(a.classes0, "rb").read(),
-        "classes7.dex": open(a.classes7, "rb").read(),
+        "classes6.dex": open(a.classes6, "rb").read(),
         "classes8.dex": open(a.classes8, "rb").read(),
     }
     new_entries = [
