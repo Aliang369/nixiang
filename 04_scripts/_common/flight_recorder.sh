@@ -10,7 +10,7 @@
 #  与 post_install_precheck.sh 组合：先 start 再装机/预检，全程有记录。
 #
 #  用法:
-#    # 开录（越早越好；默认目录 09_test/_recorder/<时间戳>）
+#    # 开录（越早越好；默认目录 13_scratch/_recorder/<时间戳>）
 #    bash 04_scripts/_common/flight_recorder.sh start \
 #        --pkg <包名> [--serial <S>] [--out <目录>] [--sample-sec 10]
 #    # 用户喊「标记」时 AI 立刻执行（note 用用户原话；--pkg 可选，带上则记 pid）
@@ -73,7 +73,7 @@ ev_log() { echo "$(date +%s)|$(wall)|$1" >> "$OUT/events.log"; }
 # ---------- start ----------
 do_start() {
   [ -n "$PKG" ] || { echo "✗ start 必填 --pkg <包名>"; exit 1; }
-  [ -n "$OUT" ] || OUT="$NIXIANG_ROOT/09_test/_recorder/$(date +%Y%m%d_%H%M%S)"
+  [ -n "$OUT" ] || OUT="$NIXIANG_ROOT/13_scratch/_recorder/$(date +%Y%m%d_%H%M%S)"
   if [ -f "$OUT/recorder.meta" ]; then
     SUP0="$(sed -n 's/^SUP=//p' "$OUT/recorder.meta" | head -1)"
     if [ -n "$SUP0" ] && kill -0 "$SUP0" 2>/dev/null; then
@@ -276,7 +276,7 @@ do_stop() {
 # ---------- status ----------
 do_status() {
   if [ -z "$OUT" ]; then
-    OUT="$(ls -1d "$NIXIANG_ROOT"/09_test/_recorder/*/ 2>/dev/null | tail -1)"
+    OUT="$(ls -1d "$NIXIANG_ROOT"/13_scratch/_recorder/*/ 2>/dev/null | tail -1)"
     [ -n "$OUT" ] || { echo "（尚无任何记录目录）"; exit 0; }
   fi
   [ -f "$OUT/recorder.meta" ] || { echo "✗ 无 recorder.meta: $OUT"; exit 1; }

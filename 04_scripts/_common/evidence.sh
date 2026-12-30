@@ -46,7 +46,7 @@ done
 [ -n "$GAME" ] || { echo "用法: bash 04_scripts/_common/evidence.sh --game <游戏> [--needle 正则]…" >&2; exit 2; }
 
 TS="$(date +%Y%m%d_%H%M%S)"
-[ -n "$DIR" ] || DIR="$ROOT/09_test/$GAME/evidence_$TS"
+[ -n "$DIR" ] || DIR="$ROOT/13_scratch/$GAME/evidence_$TS"
 mkdir -p "$DIR"
 RAW="$DIR/logcat.txt"
 

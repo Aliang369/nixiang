@@ -3,9 +3,9 @@
 # 优先 uber-apk-signer（内含 zipalign）；否则用 SDK build-tools 的 zipalign+apksigner
 #
 # 用法:
-#   ./rebuild_sign_install.sh <游戏名> <07_patched下的目录> [版本标签] [--install] [--reinstall]
+#   ./rebuild_sign_install.sh <游戏名> <13_scratch下的目录> [版本标签] [--install] [--reinstall]
 # 示例:
-#   ./rebuild_sign_install.sh 战魂铭人 "$NIXIANG_ROOT/07_patched/战魂铭人/apktool_3.4.0_modmenu" 3.4.0_modmenu --install
+#   ./rebuild_sign_install.sh 战魂铭人 "$NIXIANG_ROOT/13_scratch/战魂铭人/apktool_3.4.0_modmenu" 3.4.0_modmenu --install
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

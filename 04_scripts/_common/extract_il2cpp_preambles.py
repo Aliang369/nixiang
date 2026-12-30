@@ -7,8 +7,8 @@
 
 用法：
   python3 extract_il2cpp_preambles.py \\
-      --script 03_decompiled/{游戏}/il2cpp_1.1.46/script.json \\
-      --so      03_decompiled/{游戏}/apktool_1.1.46/lib/arm64-v8a/libil2cpp.so \\
+      --script 13_scratch/{游戏}/il2cpp_1.1.46/script.json \\
+      --so      13_scratch/{游戏}/apktool_1.1.46/lib/arm64-v8a/libil2cpp.so \\
       --method  'Gameplay.Item.ItemProtocol$$AddItem:0' \\
       --method  'Gameplay.Item.ItemProtocol$$ForceRemoveMoney' \\
       --format  c-enum
@@ -38,7 +38,7 @@ format:
 
 用法（生成索引）：
   python3 extract_il2cpp_preambles.py \\
-      --dump 06_dumped/{游戏}/il2cppdump/out/dump.cs \\
+      --dump 13_scratch/{游戏}/il2cppdump/out/dump.cs \\
       --index-out /tmp/{游戏}/              # 产出 methods.txt + classes.txt（带列序头）
   python3 extract_il2cpp_preambles.py --index-verify /tmp/{游戏}/methods.txt
 """

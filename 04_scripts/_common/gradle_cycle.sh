@@ -36,10 +36,10 @@
 #                       （TOOLBOOK 坑 56；例：--so-tag 邂逅在迷宫 --so-tag 伤害倍率）
 #    --dry-run          只打印将要执行的步骤（不构建、不装机）
 #    --game <游戏>      打开三件自动化（2026-10-10 第二轮复盘 P10/P15/P19）：
-#                       ① 全量日志 tee 到 09_test/<游戏>/logs/（防调用方 | tail 截断丢证据）
+#                       ① 全量日志 tee 到 13_scratch/<游戏>/logs/（防调用方 | tail 截断丢证据）
 #                       ② 装机前校验 preflight 凭证（缺失/超 12h/硬约束台账变过 ⇒ 拒绝装机，退出码 4）
 #                       ③ 成功后自动 gate_note.sh 记一行 G2（含 md5/size/日志路径）
-#    --log-dir <目录>   覆盖日志落点（默认 09_test/<游戏>/logs）
+#    --log-dir <目录>   覆盖日志落点（默认 13_scratch/<游戏>/logs）
 #    --no-log           关掉日志 tee（仍保留闸门与自动记账）
 #    --allow-stale-preflight "<理由>"  凭证缺失/过期仍要装机时用（必须写理由，会记入门禁台账 P10 放行）
 #
@@ -129,7 +129,7 @@ VN_OLD="$(grep -m1 -E '^[[:space:]]*versionName[[:space:]]' "$GRADLE_FILE" | sed
 # 为什么：本次会话 v3.6/3.7/3.8 三个包的 md5 **永久丢失** —— 调用方用 `cmd | tail -14`
 # 收尾，把 verify 那行 md5 截掉了，补台账时无据可查。证据不该依赖调用方的 tail 习惯。
 if [ -n "$GAME" ] && [ "$NO_LOG" != "1" ] && [ "$DRY" != "1" ]; then
-  [ -n "$LOG_DIR" ] || LOG_DIR="$NIXIANG_ROOT/09_test/$GAME/logs"
+  [ -n "$LOG_DIR" ] || LOG_DIR="$NIXIANG_ROOT/13_scratch/$GAME/logs"
   mkdir -p "$LOG_DIR" 2>/dev/null || true
   if [ -d "$LOG_DIR" ]; then
     LOG_FILE="$LOG_DIR/gradle_cycle_${TAG:-$VN_OLD}_$(date +%Y%m%d_%H%M%S).log"

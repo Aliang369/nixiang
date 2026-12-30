@@ -17,7 +17,7 @@ usage() {
   cat >&2 <<'EOF'
 用法:
   bash 04_scripts/_common/trash_paths.sh [--apply] [--tag 名称] [--manifest 文件] \
-    --path 03_decompiled/{游戏} [--path ...]
+    --path 13_scratch/{游戏} [--path ...]
 
 说明:
   - 默认 dry-run，只列出路径、大小和目标隔离位置。
@@ -113,7 +113,7 @@ suggest_paths() {
     id="$(grep -o '"game_id"[[:space:]]*:[[:space:]]*"[^"]*"' "$ROOT/04_scripts/$game/pipeline.json" 2>/dev/null | head -1 | sed 's/.*"\([^"]*\)"$/\1/' || true)"
   fi
   echo "[trash_paths] --suggest game=${game} id=${id:-<未知>}（已排除含 tracked 文件的路径与禁清目录）"
-  for parent in 03_decompiled 06_dumped 07_patched 09_test; do
+  for parent in 13_scratch; do
     for rel in "$parent/$game" "$parent/${game}"_*; do
       [[ -e "$ROOT/$rel" ]] || continue
       is_banned_rel "$rel" && ! is_tools_regen_allow "$rel" && continue
@@ -266,7 +266,7 @@ fi
 mkdir -p "$QUARANTINE"
 
 # ===== 2026-11-21 事故加固（P0）：隔离区必须"可写且可读回"才允许移动 =====
-# 事故经过：在 macOS 上把 03_decompiled/、07_patched/、09_test/、13_scratch/* 整目录
+# 事故经过：在 macOS 上把 13_scratch/* 整目录
 #   `mv` 到 ~/.Trash/nixiang_*，mv 返回 0、脚本打印 moved，但随后：
 #     · `stat`/`ls`/Finder/Spotlight 全都找不到该隔离目录；
 #     · 仓库体积从 37G 掉到 11G，说明数据确实离开了仓库却没有留在可访问位置；

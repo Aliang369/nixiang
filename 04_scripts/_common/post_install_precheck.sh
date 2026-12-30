@@ -178,7 +178,7 @@ fi
 
 # ---------- 产物目录 ----------
 TS="$(date +%Y%m%d_%H%M%S)"
-OUT="$NIXIANG_ROOT/09_test/$GAME/precheck_$TS"
+OUT="$NIXIANG_ROOT/13_scratch/$GAME/precheck_$TS"
 mkdir -p "$OUT" || { echo "✗ 建目录失败: $OUT"; exit 1; }
 LOG="$OUT/logcat.txt"
 echo "== 装机预检 game=$GAME pkg=$PKG out=$OUT =="

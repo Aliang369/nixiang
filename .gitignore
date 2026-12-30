@@ -2,7 +2,7 @@
 #  nixiang 工作区 .gitignore（2026-09-09 定稿）
 #
 #  原则（详见 TOOLBOOK 清理规范 / 04_scripts/_common/stages.md）：
-#    Git 资产 = 源码 + 文档 + 脚本 + 模板 + 配置 + 06_dumped 文本（复现依据）
+#    Git 资产 = 源码 + 文档 + 脚本 + 模板 + 配置
 #    本地滚动物 = 反编译产物 / 内存 dump 大二进制 / patched 包（可再生，不进 git）
 #    本地工具 = 01_tools / .kilo 等（重装麻烦，本地保留，不进 git）
 # ================================================================
@@ -26,17 +26,9 @@
 .local/
 .workbuddy/
 
-# ===== 可再生的滚动物（复测时管线 dump/surgical 阶段重建）=====
-
-03_decompiled/
-07_patched/
-09_test/
-11_proj_tools/
-05_ida/
-12_images/cache/
-# 13_scratch/：临时草稿区（2026-10-31 由 07_tmp 正名而来）——临时试包、一次性分析脚本的唯一合法落点，
-# 收尾必须清空，整目录不入库。同批撤销 07_tools/：其 frida_gadget/ 迁入 01_tools/frida_gadget/（已跟踪文件保持跟踪）。
-# 编号就此收敨为单义：07 只留 07_patched（改后待重打包）。
+# ===== 可再生的滚动物（临时产物统一落 13_scratch/{游戏}/）=====
+# 13_scratch/：临时试包、一次性分析脚本、中间产物、日志与测试的唯一合法落点；
+# 每个游戏一个子目录，收尾整目录清空，整目录不入库。
 13_scratch/
 
 # ===== 2026-10-31：绿梦构建输入（本地保留、永不入库 —— 注意「不入库」≠「可删」）=====
@@ -52,36 +44,7 @@
 99_archive/*
 !99_archive/workspace_rules_backup_20260905_161706/
 
-# ===== 06_dumped：只进文本（dump.cs 等锚点分析依据），大二进制本地滚动 =====
-06_dumped/**
-!06_dumped/**/
-# 2026-09-28：dump.cs 不再默认入库（单份 ~60MB）；改用锚点摘录 .md/.txt。要入库整份 dump 需当轮明确授权。
-# 已跟踪的历史 dump.cs 不受影响（gitignore 不作用于已跟踪文件），也不追溯删除。
-!06_dumped/**/*.txt
-!06_dumped/**/*.json
-!06_dumped/**/*.md
-!06_dumped/**/*.py
-!06_dumped/**/*.tsv
-!06_dumped/**/*.csv
-# 2026-09-30：大体积 dump 产物一律不入库（即使扩展名在上方白名单内）。
-# 单份 script.json ~69MB、stringliteral.json ~4MB；.git 因此膨胀到 279MB（2026-09-30 已重写历史瘦身）。
-06_dumped/**/dump.cs
-06_dumped/**/script.json
-06_dumped/**/stringliteral.json
-06_dumped/**/il2cpp.h
-06_dumped/**/DummyDll/
-06_dumped/**/*.decompiled.cs
-06_dumped/**/*.decrypted.js
-06_dumped/**/*.pretty.js
-# 2026-09-30：JS 解密产物同样按「大 dump」处理，不入库（勇士之心热更单轮 24 份 ≈10 MB，
-# 且每次重抓都产生整片新 JS）。复现只需 `decrypt_summary.json` 锚点（含 key/count/逐文件尺寸）
-# + 重抓与解密脚本即可完整重建；确需入库时用 `git add -f` 并当轮说明理由。
-06_dumped/**/*.js
-# 2026-10-03：冒险与征途 method 全表同属「大 dump」，不入库（hotupdate_methods 11.5MB + metadata_methods 6.2MB）。
-# 复现依据＝本地保留同一份文件 + `06_dumped/冒险与征途/aot/_tgt_q.py`（IL 查询）/`_meta_parse.py`（metadata 解析）
-# + 入库的锚点摘录（`aot/_tgt_il_*.txt`、`aot/hotupdate_*hits.txt`、`metadata_hits.txt`）。
-06_dumped/冒险与征途/aot/hotupdate_methods.txt
-06_dumped/冒险与征途/metadata_methods.txt
+# ===== 06_dumped 等旧临时目录已取消（2026-12-31）：临时产物统一落 13_scratch/{游戏}/，不入库 =====
 
 # ===== mod菜单：构建产物不入库（源码/模板/脚本全入）=====
 mod菜单/**/app/src/**/obj*/
@@ -114,8 +77,6 @@ __pycache__/
 # ===== 构建中间产物（.NET / NDK，可再生；由源码 + 工具重建）=====
 04_scripts/**/bin/
 04_scripts/**/obj/
-06_dumped/**/bin/
-06_dumped/**/obj/
 mod菜单/**/app/src/obj/
 mod菜单/**/app/src/libs/
 mod菜单/**/obj_*/

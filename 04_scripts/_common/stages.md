@@ -152,7 +152,7 @@ bash 04_scripts/_common/pre_install_gate.sh --apk <成品APK> --menu-dex <成品
   覆盖安装只作附加证据（需要保留用户数据时才用）。
 - 未做干净安装时必须显式标注 `NOT PROVEN：仅覆盖安装验证`，**不得写成"已交付 / 用户实测通过"**。
 - 卸载属破坏性操作（连带清 `/sdcard/Android/data/<pkg>` 与 app 私有数据），**须先取得用户同意**。
-- 判定证据：同一包、同设备的预检记录（`09_test/<游戏>/precheck_*`），「干净安装」那条的 pid 与时间戳可核对。
+- 判定证据：同一包、同设备的预检记录（`13_scratch/<游戏>/precheck_*`），「干净安装」那条的 pid 与时间戳可核对。
 
 ## Windows 执行环境与中文路径（**规范正文＝`AGENTS.md` §3.2「Windows 构建四禁」**；本节只留实测理由、命令与坑，不复述规范）
 
@@ -270,7 +270,7 @@ STARRY_INSTALL_ONLY=1 SERIAL=<serial> bash mod菜单/starry-mod-menu/scripts/sur
 
 ### 日志采集（保信号）
 
-- 首选摘要器：`bash 04_scripts/_common/logtriage.sh --serial $SERIAL --tag StarryMagic:V --tag Mod_Menu:V [--pattern '<ERE>'] [--out 09_test/.../run.log]`（只读 logcat，按 tag/关键字切片、截断超长行、单列崩溃哨兵）。
+- 首选摘要器：`bash 04_scripts/_common/logtriage.sh --serial $SERIAL --tag StarryMagic:V --tag Mod_Menu:V [--pattern '<ERE>'] [--out 13_scratch/.../run.log]`（只读 logcat，按 tag/关键字切片、截断超长行、单列崩溃哨兵）。
 - 判定 hook 只 grep 白名单关键字：`hooked se::evalString`、`logic splice`、`[MODMOD] names:`、`REPORT`、`feature #`；不读整段日志。
 - 收尾把决定性行写进 `10_docs/{游戏}/evidence_日期/README.md`，**完整 logcat 不入库**；崩溃哨兵（`data_app_crash`/`data_app_native_crash`/ANR）与功能验证分开，不因“日志里还没出现 X”就改代码。
 
@@ -326,7 +326,7 @@ tar -xf out.tar -C <dest>
    文档 hash 同步自检：`python3 04_scripts/_common/check_state_hash_sync.py --game {游戏} --manifest 10_docs/{游戏}/正式包裁剪清单_日期.json`。
 2. 正式包：**先确认当前 `08_output/{游戏}` 里有哪些包**（用户手动增删，可能已空）。
    核对指定正式包签名/哈希后，执行 `bash 04_scripts/_common/prune_output_final.sh 08_output/{游戏} {正式包} --apply --manifest 10_docs/{游戏}/正式包裁剪清单_日期.json`；最终目录只保留一个正式 APK，被删候选包/idsig 的 hash/大小入清单。
-   目录为空或正式包不存在 → 报告并停下，不要从 `09_test` 里翻中间包冒充正式包。
+   目录为空或正式包不存在 → 报告并停下，不要从 `13_scratch` 里翻中间包冒充正式包。
    icon / 菜单模板是**按需交付物**（2026-10-05 用户定）：仅「新游戏首次交付」（`08_output/{游戏}` 下无 `delivery_*`）或用户当轮点名「图标和菜单模板」时，才用 `bash 04_scripts/_common/finalize_game_delivery.sh --game {游戏} --apk {正式包} --icon-source {原图} --menu-template 10_docs/{游戏}/{id}_menu_template.json [--prune --sync-doc] --apply` 生成 delivery 目录（icon 512/144 + 模板副本 + 字段自检）；其余收尾**不传这两个参数**（脚本默认跳过、不建 delivery 目录），裁剪与文档片段分别走上面的 `prune_output_final.sh` 与 `--sync-doc`。
 
    **收尾固定命令**：
@@ -337,23 +337,22 @@ tar -xf out.tar -C <dest>
    - 真机残留清理：**已获当轮授权收尾**时才跑 `bash 04_scripts/_common/cleanup_device_re_residue.sh --deep`（先 `--dry-run` 看范围；**禁手打 rm 名单**）。
      **未获授权时（复盘/分析/纯文档会话）不跑该脚本**，只做定向核验并报告待处理项。
 3. 官包归位：`02_apks`（用户手动管理，AI 不探测不整理）；本轮是否有原版以**用户声明**为准。
-4. **滚动物清理＝七处零保留（2026-11-25 口径）**：本游戏在 `03_decompiled`/`05_ida`/`06_dumped`/
-   `07_patched`/`09_logs`/`09_test`/`13_scratch` 下的内容**全部删除、零保留**，不设「怕断证据链」
+4. **滚动物清理＝13_scratch/{游戏} 零保留（2026-12-31 口径）**：临时产物统一落 `13_scratch/{游戏}/`，
+   收尾时该游戏子目录**整目录删除、零保留**，不设「怕断证据链」
    「下次还能用」「崩溃现场要留」的例外；`10_docs` 只留当前版本口径，旧版本迭代文档删（git 追溯）。
+   旧临时目录 `03_decompiled`/`05_ida`/`06_dumped`/`07_patched`/`09_logs`/`09_test`/`11_proj_tools`/`12_images` 已取消，不得再建（`preflight.sh` 编号单义闸门会拦）。
    权威正文＝`10_docs/tools/05`「收尾清理」（含理由与 tracked 文件处置），本节只给命令。
    **mod-menu 私有工程缓存**：每个 `mod-menu/mod-menu-games/{game}` 还要执行 `bash 04_scripts/_common/clean_private_menu_builds.sh --game {game} --apply`，清 `build/`、`.gradle/`、`host/build/`、`host/.cxx/`；清完再跑 `clean_private_menu_builds.sh --game {game}`，应报「无可清理缓存」。
    中文路径先 `git config core.quotepath false`；删除只用显式路径（禁通配）。模板：
    ```bash
    bash 04_scripts/_common/trash_paths.sh --tag {游戏}_{日期} \
-     --path 03_decompiled/{游戏} --path 05_ida/{游戏} --path 06_dumped/{游戏} \
-     --path 07_patched/{游戏} --path 09_logs/{游戏} --path 09_test/{游戏} \
      --path 13_scratch/{游戏}
    ```
-   默认 dry-run，核对路径/大小/Trash 目标后再加 `--apply`。
-   清完跑 `bash 04_scripts/_common/check_cleanup_residue.sh` 复核：七处零残留才可提交，`delivered` 游戏仍有条目即 FAIL（`workspace_health.sh` 第 9 段同一判据）。
-   - **唯一输入先移出**：设备只读拉取的官方底包（`09_test/**/base.apk`）、签名私钥等删了就再也拿不到的
+   默认 dry-run，核对路径/大小/Trash 目标后再加 `--apply`（整个 `13_scratch/{游戏}` 移入 `99_archive/_trash` 隔离）。
+   清完跑 `bash 04_scripts/_common/check_cleanup_residue.sh` 复核：`13_scratch` 零残留才可提交，`delivered` 游戏仍有条目即 FAIL（`workspace_health.sh` 第 9 段同一判据）。
+   - **唯一输入先移出**：设备只读拉取的官方底包（`13_scratch/**/base.apk`）、签名私钥等删了就再也拿不到的
      对象，收尾前先移到 `02_apks` 或用户指定位置 ——**不留作七处的例外**。
-   - **含已入库(tracked)文件的路径脚本直接拒绝**（如 `06_dumped/**/_复现说明_*.md`、`dynsyms.txt`）：
+   - **含已入库(tracked)文件的路径脚本直接拒绝**（如 `13_scratch/**/_复现说明_*.md`、`dynsyms.txt`）：
      先把内容并入 `10_docs/{游戏}` 当前版本口径，再 `git rm` + 白名单提交；收尾口令即该类删除的授权来源，
      汇报里须列出删掉的 tracked 文件。
    - **旧版本 dump 不再留档**：下一版接手直接重跑 Il2CppDumper；旧版挂点对照写进
@@ -472,44 +471,3 @@ native 自读）、热重载做法、四条验收与可 grep 的日志锚点都�
 
 
 ## 装机预检与验收阶梯（2026-10-27 从 `AGENTS.md` §6 移入；2026-12-14 同步 L3 措辞）
-
-- **装机预检闸门＋验收阶梯 L1/L2/L3**（`04_scripts/_common/`）：装机后、用户上手前先 `bash 04_scripts/_common/post_install_precheck.sh --game <游戏>`（机器只管装机层证据：包在不在、启动崩不崩、菜单 so 加载与弹出、授权墙发卡、空转不崩），**预检全过才请用户上手；挂了直接出 A/B 判定，不消耗用户实测轮**。三层走**同一个包**（同 so、同签名）：**L1 静态**（AI 出包前不碰设备；`check_release_clean.sh --tag <tag>` + 本地产物与包内 so md5 一致 + 菜单串自检）／**L2 机器**（AI 全自动跑模拟器：装机→预检→`flight_recorder.sh` 冷启→`device_profile.sh` 三行自检，自判 PASS/FAIL，**不打扰用户、不消耗实测轮**，通过也**不构成**再测理由）／**L3 人工终审**（用户保留最终验收；授权范围内 AI 可先用 CUA/无障碍/管线基建做可逆 UI 观察/导航并收 logcat、截图、界面树证据再交用户终审；单游戏更严约束优先）。**禁止为模拟器单独出包**；设备差异一律落运行时判据（`hook-rules.md` §31）。涉及 `libil2cpp` 基址/hook 的游戏装机前先 `device_profile.sh`（报告落 `_state/设备画像/<serial>.md`，rc=2 判据异常**就不装机**）；游玩取证、标记与切片见 `TOOLBOOK.md` 与 `hook-rules.md`。
-
-## 会话交接与协作节奏（2026-12-14 起）
-
-- **开工检查**：按 `AGENTS.md` §2–§3 分流。`session_start.sh <游戏> [--quiet]` 默认只读，缺必需材料返回 1，不生成文件、不访问设备。`--quiet` 只控制输出。需要开工凭证时，认领后运行 `bash 04_scripts/_common/session_start.sh <游戏> --prepare`，缺档建骨架仍返回 1；核实并补齐后重跑。仅已授权设备检查才加 `--serial S [--pkg P]`，不修改日志设置。`gradle_cycle.sh --install` 仍核对凭证时效（12h）及硬约束指纹；凭证不授予设备权限。
-- **会话交接**：按 `AGENTS.md` §6 记录四项；复盘深度按 `10_docs/_templates/会话复盘模板.md` 选取。
-- **并行与批次**：独立的只读/无依赖调用并发，依赖链串行；不为凑指标拆并调用。
-- **子代理**：在平台允许且已获授权时，可分派独立只读盘点或模块审查。明确路径、范围、停止条件和禁止写入项；回报结论、关键证据和缺口，由主代理复核合并。
-
-## 入口 §5/§6 细则正文（2026-11-10 从 `AGENTS.md` 下移；2026-12-14 精简）
-
-> `AGENTS.md` §5/§6 只留强制句 + 指向本节的指针。**改这些细则改本节，不要回填入口**（§1「入口体量」）。
-> 下移理由：这些条目全部由脚本或固定动作执行，属于"怎么敲命令"而非"能做什么"；入口保留"必须/禁止"即可。
-
-### A. 读取纪律（原「读取体量纪律」；2026-12-14 阈值退役）
-
-- KB 级小文档可整读：`games/{游戏}.md`、`skill/**/*.md`、`04_scripts/{游戏}/*.sh`。
-- 大产物（`06_dumped/**/dump.cs`、`meta/dump_all.txt`、`pipeline.log`、原始 logcat）先检索定位、只取必要片段；metadata 按 TYPE/类名片段取值；长脚本/模板（`surgical_*.sh`）先取大纲再切片。
-- 按待证问题读够即止，输出多先落盘或结构化取摘要。`pipeline.json` 可结构化查询（只看目标 stage/字段）或按需整读。
-- `git status` / `git diff` 仍必须带游戏 pathspec（多会话隔离）；大文件不整文件重写，用读定位＋原子 patch。
-
-### B. 提交与推送细则（原 `AGENTS.md` §5）
-
-- **push 一律经 `push_main`**：`source 04_scripts/_common/git_push_main.sh && push_main main`（四通道自愈）。**禁裸 `git push` 盲等、禁 `--force`**；被拒 ⇒ `git pull --rebase --autostash` 再推。**判远端是否同步只看 `git status -sb` 的 ahead/behind，禁在会话中段裸跑 `git fetch`**（SSH 探测会挂 60 s+ 并占坑；确需联网确认套 `with_timeout.sh` 或走 `push_main` 通道）。
-- **收工走白名单 add**：`bash 04_scripts/_common/archive_scoped_git.sh`（**禁 `git add -A`**）——本仓长期多会话并行，全量 add 会把他人的半成品提交进去。add 前若 `status` 出现 `*.jks` / `*.keystore` / `.env` / 大文件（>50M），停下报告。
-- **pre-push 机器关**：`core.hooksPath=04_scripts/_common/git-hooks`，本次 push 涉及的 `.sh` 自动过 `preflight.sh`，FAIL 即阻断（git 只吐 `failed to push some refs`，**真 FAIL 清单在 `git push --dry-run` 的输出里**）。逃生门 `git push --no-verify` 仅应急，**用了必须在汇报里写明**。
-- 中文路径乱码/八进制转义时先 `git config core.quotepath false` 再做路径匹配。
-- **危险 Git 命令禁令（碰了就是事故级）**：`reset --hard`、`checkout -- .`、`clean -fd`；`push -f` / `--force`；`filter-repo` / `filter-branch`；删除或重建 `.git/`；改 `.gitignore` 的例外规则；删 git 已跟踪文件来「省空间」；不检查就 `add -A`。以上除用户当轮明确要求并授权外一律禁止。
-
-### C. 门禁与收尾细则（原 `AGENTS.md` §6）
-
-- **`preflight.sh` 按扩展名路由**：`.sh`→`bash -n`+bash 3.2 兼容门禁+坑位 lint、`.py`→内存 compile、`.js`→`node --check`、`.json`→`json.tool`、`.cpp/.cc/.c/.h/.hpp/.mk`→REMIND（须重跑管线构建）、`AGENTS.md`→入口体量（30 KB 预警 / 32 KB 硬闸）、`_state/current.md`→15 KB 预警 / 24 KB 硬闸、状态索引→`--check` 一致性、**全仓→Git 冲突标记**（`check_merge_markers.sh`，2026-11-10 新增）。
-- **危险 Git 禁令之外，删除也只写显式名单**：先打印解析出的绝对路径复核、删后复扫一次；禁止 `_*.py`、`rm -rf <dir>/*` 这类会命中库内文件的通配符（历史事故：误删 16 个已入库脚本，靠 `git checkout` 救回）。批量清理优先 `04_scripts/_common/trash_paths.sh`（默认 dry-run，`--apply` 才进隔离区）。
-- **`pipeline.sh` 指纹锁**：`pipeline.sh` 与 `_common/pipeline.lock` 禁随手改、禁只改一边；改法见本文末节「真要改 `pipeline.sh` 时的跨机姿势」（同一提交改脚本 + 刷新 lock 的 `shasum -a 256` + push）。
-- **审查边界**：改完代码或用户要求「按边界审 / 自查」⇒ 按 `skill/re-implement/code-review-checklist.md` 走一轮；纯文档修改只核对范围/链接/规则冲突/授权。一轮输出结论即停，不借审查扩大任务；仅修已确认问题，修复后复查该问题与直接影响面。
-- **"可测试"装机门禁**：静态·构建检查 + 包结构与签名 + 测试授权 + 证据采集 + 恢复方案，**已知阻断问题不得装机**。「运行验证」以目标版本实际日志、功能开关与回归结果判定；「可交付」须满足对应运行证据，**不以构建成功替代**；缺证据列 CLAIM / VERDICT / EVIDENCE。
-- **产物生命周期**：`02_apks/`、dump、`08_output/`、构建产物、热更样本、JS 解密产物的保留/清理/入库规则正文＝`10_docs/tools/05_…`「收尾清理」（2026-11-25 起七处全清；历史口径见《规范变更日志》§归档正文 D）；裁剪唯一正式包走 `prune_output_final.sh` / `finalize_game_delivery.sh`（**禁手工重造**）；菜单模板照抄 `_templates/menu_template.example.json`，收尾按 `_menu_template` §3 自检字段集严格相等。
-- **状态索引维护**：`current.md` 是生成物，由 `gen_state_index.py` 从 `games/*.md` 头部 frontmatter 生成，`preflight --check` 校验；活跃日取 git 提交时间（排除生成物与批量提交），frontmatter 的 `updated` 仅作无 git 历史时兜底。只放当前工作集，全量在 `archive_index.md`。收尾改状态＝改该游戏 frontmatter 再重跑生成器；单游戏摘要 >12 KB 时旧轮次下沉 `history/`。纯评估/文档维护不改游戏状态。
-- **经验生命周期细化**：登记＝`_state/pending_experience.md`，机检＝`audit_experience_registry.py`；「合并」只并入已有唯一权威章节，不新造同类文件；复盘结构见 `_templates/会话复盘模板.md`。
-- **加固体系已删除（2026-11-27）**：`harden_apk.py` / `harden_gate.sh` / `harden_coverage.py`、`pre_install_gate.sh` 查11 及相关参数/停用件均已按 2026-11-27 移除，**无脚本暂留、无逃生门**；不得再要求加固（见 `AGENTS.md` §6 与《规范变更日志》）。

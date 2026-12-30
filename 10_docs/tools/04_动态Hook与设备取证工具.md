@@ -65,7 +65,7 @@ adb push frida-server /data/local/tmp/
 adb logcat | grep -i "关键词"
 
 # 截图：授权范围内可用于只读观察；不要靠猜坐标或单凭截图判功能生效；按 AGENTS.md §4 授权并先看单游戏硬约束
-adb exec-out screencap -p > 09_test/screenshot.png
+adb exec-out screencap -p > 13_scratch/screenshot.png
 ```
 
 ### scrcpy — 投屏
@@ -78,7 +78,7 @@ scrcpy
 scrcpy --no-control
 
 # 录屏
-scrcpy --record 09_test/demo.mp4
+scrcpy --record 13_scratch/demo.mp4
 ```
 
 ### mitmproxy — 抓包
@@ -101,5 +101,5 @@ mitmweb -p 8080
 frida-dexdump -U -n "应用包名"
 
 # 指定输出目录
-frida-dexdump -U -n "应用包名" -o 06_dumped/应用名_版本/
+frida-dexdump -U -n "应用包名" -o 13_scratch/应用名_版本/
 ```

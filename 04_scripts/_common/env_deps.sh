@@ -321,10 +321,10 @@ fi
 
 # ---- IL2CPP 三件套（按需：改 il2cpp 游戏才用）
 _have_il2cpp=0
-for _d in "$NIXIANG_ROOT/01_tools/Il2CppDumper" "$NIXIANG_ROOT/11_proj_tools/Il2CppDumper_v39" "$NIXIANG_ROOT/11_proj_tools/Il2CppDumper_v39_vmpp" "${NIXIANG_IL2CPP_DIR:-}"; do
+for _d in "$NIXIANG_ROOT/01_tools/Il2CppDumper" "$NIXIANG_ROOT/13_scratch/Il2CppDumper_v39" "$NIXIANG_ROOT/13_scratch/Il2CppDumper_v39_vmpp" "${NIXIANG_IL2CPP_DIR:-}"; do
   if [ -n "$_d" ] && [ -d "$_d" ]; then _have_il2cpp=$((_have_il2cpp + 1)); fi
 done
-if [ "$_have_il2cpp" -gt 0 ]; then ok "Il2CppDumper" "$_have_il2cpp 套（01_tools / 11_proj_tools / env.local）"
+if [ "$_have_il2cpp" -gt 0 ]; then ok "Il2CppDumper" "$_have_il2cpp 套（01_tools / 13_scratch / env.local）"
 else                            warn "Il2CppDumper" "未找到（改 il2cpp 游戏才需要）"; fi
 
 if [ -d "$NIXIANG_ROOT/01_tools/Cpp2IL_bin" ] || [ -d "$NIXIANG_ROOT/01_tools/Cpp2IL" ]; then

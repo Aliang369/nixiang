@@ -5,7 +5,7 @@
 #  为什么要有（2026-10-14 潮汐守望者会话复盘 P0-3）:
 #    macOS 自带没有 `timeout`（GNU coreutils 才有），`lint_shell_traps.py` R5 一直在
 #    警告「别用 timeout」，但「那用什么」没有落点 —— 于是每轮都现编后台+轮询，
-#    09_test 门禁还因此踩过一次「命令不存在」。
+#    门禁还因此踩过一次「命令不存在」。
 #
 #  用法:
 #    bash 04_scripts/_common/with_timeout.sh <秒> <命令…>

@@ -15,7 +15,6 @@
 | 初判（引擎/保护/存档/账号） | `10_docs/青鸾繁华录/青鸾繁华录_改包初判_20260829.md` |
 | **抓点定稿 v2（锚点表+战斗结论+实测）** | `10_docs/青鸾繁华录/抓点定稿_20260829.md` |
 | **后台菜单模板 JSON** | `10_docs/青鸾繁华录/qlfh_menu_template.json`（template_id=`qlfh`） |
-| 宣传图 | `12_images/青鸾繁华录/青鸾繁华录_宣传图.png` |
 | 功能代码 | `mod菜单/starry-mod-menu/app/src/main/jni/Games/QlfhMod.{h,cpp}` + `java/com/starry/magic/cocos/QlfhHooks.java` |
 | 构建脚本 | `mod菜单/starry-mod-menu/scripts/surgical_qlfh_9.8.146.sh`（首包）/ `qlfh_so_only.sh`（只换 so） |
 

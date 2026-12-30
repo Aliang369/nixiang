@@ -492,17 +492,11 @@ if (Test-Path $RepoRoot) {
         "01_tools",            # host-local toolchains: install per machine, never shared
         "02_apks",             # user-managed, gitignored
         "08_output",           # user-managed, gitignored
-        "06_dumped",           # regenerated per machine
-        "07_patched",          # regenerated
-        "09_test",             # regenerated
-        "03_decompiled",       # regenerated
-        "05_ida",              # host-local IDA databases
-        "11_proj_tools",       # regenerated
-        "12_images\cache",     # regenerated
+        "13_scratch",          # temp products (per-game subdirs, cleaned at close)
         "99_archive"
     )
     foreach ($d in $localDirs) { New-Item -ItemType Directory -Force -Path (Join-Path $RepoRoot $d) | Out-Null }
-    Ok "local dirs ensured (11 paths)"
+    Ok "local dirs ensured (5 paths)"
 }
 
 # ------------------------------------------------------------------

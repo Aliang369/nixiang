@@ -11,7 +11,7 @@
 #    bash 04_scripts/_common/gate_note.sh <游戏> <门禁> <结论> [证据] [--by ai|human] [--show]
 #  示例:
 #    bash 04_scripts/_common/gate_note.sh 邂逅在迷宫 G2 通过 "gradle_cycle 出包+apksigner verify 通过"
-#    bash 04_scripts/_common/gate_note.sh 邂逅在迷宫 G3 通过 "PASS_TO_HUMAN 空转3分钟无崩溃 09_test/.../precheck_20261010_044339"
+#    bash 04_scripts/_common/gate_note.sh 邂逅在迷宫 G3 通过 "PASS_TO_HUMAN 空转3分钟无崩溃 13_scratch/.../precheck_20261010_044339"
 #    bash 04_scripts/_common/gate_note.sh 邂逅在迷宫 G1 未验证 "隔离空目录重建未做"
 #    bash 04_scripts/_common/gate_note.sh 邂逅在迷宫 --show
 #

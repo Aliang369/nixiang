@@ -14,7 +14,7 @@
 #  用法:
 #    bash 04_scripts/_common/crash_forensics.sh --pkg com.gf.cxswz [--serial 96f0d883]
 #         [--game 潮汐守望者] [--out DIR] [--main-tail-lines 20000]
-#    --game   落盘目录用 09_test/<game>/crash_<时间戳>/（缺省用包名）
+#    --game   落盘目录用 13_scratch/<game>/crash_<时间戳>/（缺省用包名）
 #    --out    显式指定输出目录
 #
 #  产出（$OUT/）: crash_logs/ 最近 5 份 App 崩溃报告 · logcat_crash.txt · logcat_signals.txt
@@ -49,7 +49,7 @@ fi
 TS="$(date +%Y%m%d_%H%M%S)"
 if [ -z "$OUT" ]; then
   NAME="${GAME:-$PKG}"
-  OUT="$ROOT/09_test/$NAME/crash_$TS"
+  OUT="$ROOT/13_scratch/$NAME/crash_$TS"
 fi
 mkdir -p "$OUT/crash_logs"
 

@@ -84,7 +84,7 @@ def bash_cmd_kinds(args: str) -> tuple[bool, int, int]:
     return nsearch == len(real), len(real), nsearch
 FILE_RE = re.compile(r"[\w./\-]{4,}\.(?:cs|json|txt|log|md|py|sh|cpp|h|xml|tsv|java|so|apk)\b")
 
-_WS_HINT = ("/Users/", "10_docs/", "06_dumped/", "04_scripts/", "09_test/", "mod菜单/",
+_WS_HINT = ("/Users/", "10_docs/", "04_scripts/", "13_scratch/", "mod菜单/",
             "AGENTS.md", "TOOLBOOK.md", "skill/", "_templates/", "_state/", "08_output/", "02_apks/")
 _KEEP_EXT = (".cs", ".json", ".txt", ".log", ".md", ".py", ".sh", ".cpp", ".h", ".xml",
              ".tsv", ".java", ".so", ".apk")

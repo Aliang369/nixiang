@@ -14,10 +14,10 @@
 #         [--round e8] [--hypothesis "HPChangeComponent 在非引擎程序集里能按短名解析到"] \
 #         [--verdict "class HPChangeComponent.*-> 0x"] \
 #         [--reject "抓不到 short index 行，或 ok=0 连续 2 轮同因"] \
-#         [--evidence "09_logs/…grep 命中"] [--out DIR]
-#    缺省字段留 TODO 占位（脚本不猜）；编号自动取 09_test/<game>/hypothesis_*.md 的下一个
+#         [--evidence "13_scratch/…grep 命中"] [--out DIR]
+#    缺省字段留 TODO 占位（脚本不猜）；编号自动取 13_scratch/<game>/hypothesis_*.md 的下一个
 #
-#  产出: 09_test/<game>/hypothesis_<n>.md （字段: 假设 / 判定行 / 否决条件 / 证据 / 结论=未验证）
+#  产出: 13_scratch/<game>/hypothesis_<n>.md （字段: 假设 / 判定行 / 否决条件 / 证据 / 结论=未验证）
 #  退出码: 0=已创建；2=用法错；3=同名文件已存在（并发）
 # ================================================================
 set -uo pipefail
@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ -n "$GAME" ] || { echo "[hypo] 必须给 --game" >&2; exit 2; }
-[ -n "$OUT" ] || OUT="$ROOT/09_test/$GAME"
+[ -n "$OUT" ] || OUT="$ROOT/13_scratch/$GAME"
 mkdir -p "$OUT"
 
 # 下一个可用编号（bash 3.2：无 mapfile/无关联数组）
@@ -88,5 +88,5 @@ put() { [ -n "$2" ] && printf '%s' "$2" || printf 'TODO'; }
 
 echo "[hypo] 已创建 $FILE"
 echo "[hypo] 下一步: 先补齐 TODO 字段，再动代码；跑完回填「结论」并 grep 判定行:"
-echo "[hypo]   grep -E '<判定行>' 09_logs/<游戏>/<日志>"
+echo "[hypo]   grep -E '<判定行>' 13_scratch/<游戏>/<日志>"
 exit 0

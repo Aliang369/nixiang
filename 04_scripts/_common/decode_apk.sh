@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 一键 jadx + apktool 拆包，按游戏名落到 03_decompiled/
+# 一键 jadx + apktool 拆包，按游戏名落到 13_scratch/
 # 用法:
 #   ./decode_apk.sh <游戏名> <apk路径> [版本号]
 # 示例:
@@ -44,7 +44,7 @@ APKTOOL_BIN="${NIXIANG_APKTOOL_BIN:-}"
 [ -n "$APKTOOL_BIN" ] || APKTOOL_BIN="$NIXIANG_ROOT/01_tools/apktool/apktool"
 [ -x "$APKTOOL_BIN" ] || { echo "缺少工具: apktool（PATH 与 01_tools/apktool 均不可用）"; exit 1; }
 
-OUT_ROOT="$NIXIANG_ROOT/03_decompiled/$GAME"
+OUT_ROOT="$NIXIANG_ROOT/13_scratch/$GAME"
 JADX_OUT="$OUT_ROOT/jadx_$VERSION"
 APKTOOL_OUT="$OUT_ROOT/apktool_$VERSION"
 SUMMARY="$OUT_ROOT/decode_summary_$VERSION.md"

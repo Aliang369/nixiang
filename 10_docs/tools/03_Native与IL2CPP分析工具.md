@@ -11,9 +11,9 @@
 **Step 1 — 打开目标 .so**
 ```bash
 # GUI 模式（推荐）
-open -a "IDA Professional 9.3" 06_dumped/libxxx.so
+open -a "IDA Professional 9.3" 13_scratch/libxxx.so
 # 或命令行
-/Applications/IDA\ Professional\ 9.3.app/Contents/MacOS/idat -A -B 06_dumped/libxxx.so
+/Applications/IDA\ Professional\ 9.3.app/Contents/MacOS/idat -A -B 13_scratch/libxxx.so
 ```
 
 **Step 2 — 【按需】FindCrypt：扫描加密算法特征**
@@ -34,7 +34,7 @@ open -a "IDA Professional 9.3" 06_dumped/libxxx.so
 # 2. 运行 Il2CppDumper
 export PATH="$HOME/.dotnet:$PATH"
 cd 01_tools/Il2CppDumper
-dotnet Il2CppDumper.dll 06_dumped/libil2cpp.so 06_dumped/global-metadata.dat 06_dumped/应用名_il2cpp/
+dotnet Il2CppDumper.dll 13_scratch/libil2cpp.so 13_scratch/global-metadata.dat 13_scratch/应用名_il2cpp/
 # 输出：dump.cs（C# 类/方法定义）、script.json（IDA 脚本数据）、stringliteral.json
 
 # 3. IDA 中导入符号
@@ -86,7 +86,7 @@ dotnet Il2CppDumper.dll 06_dumped/libil2cpp.so 06_dumped/global-metadata.dat 06_
 # libil2cpp.so → lib/arm64-v8a/libil2cpp.so
 # global-metadata.dat → assets/bin/Data/Managed/Metadata/global-metadata.dat
 
-Il2CppDumper libil2cpp.so global-metadata.dat 06_dumped/应用名_版本_il2cpp/
+Il2CppDumper libil2cpp.so global-metadata.dat 13_scratch/应用名_版本_il2cpp/
 # 输出：dump.cs（C# 类/方法定义）、script.py（IDA 脚本）、stringliteral.json
 ```
 
@@ -100,16 +100,16 @@ export DOTNET_ROOT="$HOME/.dotnet"
 export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
 
 # 反编译单个 DLL 到控制台
-ilspycmd 06_dumped/游戏名/Assembly-CSharp.dll
+ilspycmd 13_scratch/游戏名/Assembly-CSharp.dll
 
 # 反编译到指定目录（生成 .cs 文件）
-ilspycmd 06_dumped/游戏名/Assembly-CSharp.dll -o 03_decompiled/游戏名/ilspy/
+ilspycmd 13_scratch/游戏名/Assembly-CSharp.dll -o 13_scratch/游戏名/ilspy/
 
 # 反编译特定命名空间或类
-ilspycmd 06_dumped/游戏名/Assembly-CSharp.dll -t GameLogic.Player
+ilspycmd 13_scratch/游戏名/Assembly-CSharp.dll -t GameLogic.Player
 
 # 反编译 Il2CppDumper 导出的伪 DLL（如有）
-ilspycmd 06_dumped/游戏名_il2cpp/Assembly-CSharp.dll -o 03_decompiled/游戏名/ilspy_il2cpp/
+ilspycmd 13_scratch/游戏名_il2cpp/Assembly-CSharp.dll -o 13_scratch/游戏名/ilspy_il2cpp/
 ```
 
 **典型流程（Unity IL2CPP 游戏）：**
@@ -120,5 +120,5 @@ ilspycmd 06_dumped/游戏名_il2cpp/Assembly-CSharp.dll -o 03_decompiled/游戏�
 
 **典型流程（Unity Mono 游戏）：**
 1. 从 APK 中提取 `assets/bin/Data/Managed/Assembly-CSharp.dll`
-2. 直接 `ilspycmd Assembly-CSharp.dll -o 03_decompiled/游戏名/ilspy/`
+2. 直接 `ilspycmd Assembly-CSharp.dll -o 13_scratch/游戏名/ilspy/`
 3. 阅读反编译的 C# 源码，定位游戏逻辑

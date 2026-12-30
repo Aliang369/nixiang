@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-SG_CONFIG="$ROOT/11_proj_tools/ast-grep/sgconfig.yml"
+SG_CONFIG="${SG_CONFIG:-$ROOT/01_tools/ast-grep/sgconfig.yml}"
 TARGET="$ROOT/mod菜单/starry-mod-menu/app/src/main/jni/Games"
 
 fail=0

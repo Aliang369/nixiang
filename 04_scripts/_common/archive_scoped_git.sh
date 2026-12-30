@@ -68,7 +68,7 @@ usage() {
     **1 = 提交成功但未推送**（网络/通道问题，提交在本地、汇报须写明 ahead）；
     **3 = 远端与本地历史分叉**（需 fetch/rebase，绝不 force）。
     仅「提交本身失败」（白名单越界、空白门禁等）沿用各自原有的非 0 码。
-  - 空白检查自动排除 pipeline.log、06_dumped、evidence 原始日志和二进制。
+  - 空白检查自动排除 pipeline.log、evidence 原始日志和二进制。
 EOF
   exit 2
 }
@@ -301,7 +301,6 @@ check_staged_scope
 
 git diff --cached --check -- . \
   ':(exclude,glob)**/*.log' \
-  ':(exclude,glob)06_dumped/**' \
   ':(exclude,glob)**/evidence_*/**' \
   ':(exclude,glob)**/*.bin' \
   ':(exclude,glob)**/*.dat' \

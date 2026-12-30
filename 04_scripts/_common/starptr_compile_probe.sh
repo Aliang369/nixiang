@@ -20,7 +20,7 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 JNI="$ROOT/mod菜单/starry-mod-menu/app/src/main/jni"
-LOG="${STARPTR_PROBE_LOG:-$ROOT/09_test/_starptr_compile_log.txt}"
+LOG="${STARPTR_PROBE_LOG:-$ROOT/13_scratch/_starptr_compile_log.txt}"
 [ -d "$(dirname "$LOG")" ] || LOG="$ROOT/_starptr_compile_log.txt"
 : > "$LOG"
 
