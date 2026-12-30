@@ -20,7 +20,7 @@
 
 ## 其他
 
-- `gzlj_menu_template.json`（387B，2026-11-28 ⏳）
+- `gzlj_menu_template.json`（516B，2026-12-31）
 
 ---
 

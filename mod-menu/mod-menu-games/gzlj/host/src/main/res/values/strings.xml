@@ -5,7 +5,7 @@
     <string name="gzlj_catalog_version">v12.6.1</string>
     <string name="gzlj_section_gameplay">全部功能</string>
     <string name="gzlj_attr_label">修改属性</string>
-    <string name="gzlj_attr_desc">我方单位属性数值（1-999999），输入后点应用</string>
+    <string name="gzlj_attr_desc">我方单位属性数值（1-9999999999），输入后点应用</string>
     <string name="gzlj_speed_label">全局变速</string>
     <string name="gzlj_speed_desc">游戏全局时间倍率（1-10 倍）</string>
 </resources>

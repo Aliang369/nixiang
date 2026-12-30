@@ -29,6 +29,7 @@ public final class GzljMenuHost implements MenuHost {
     private static final String ID_SPEED = "gameplay.globalSpeed";
     private static final int ATTR_MIN = 1;
     private static final int ATTR_MAX = 999999;
+    private static final long ATTR_MAX_LONG = 9999999999L;
     private final LocalMenuHost inner;
     private boolean closed;
 
@@ -91,19 +92,19 @@ public final class GzljMenuHost implements MenuHost {
     private void syncState(MenuState state) {
         if (closed) return;
         if (state == null) state = inner.initialState();
-        int attrVal = 9999;
+        long attrVal = 9999L;
         if (isEffectivelyAvailable(ID_ATTR)) {
             String raw = stringValue(state, ID_ATTR, "9999").trim();
             try {
-                attrVal = Math.max(ATTR_MIN, Math.min(ATTR_MAX, Integer.parseInt(raw)));
+                attrVal = Math.max(ATTR_MIN, Math.min(ATTR_MAX_LONG, Long.parseLong(raw)));
             } catch (Throwable ignored) {
-                attrVal = 9999;
+                attrVal = 9999L;
             }
         }
         int speed = isEffectivelyAvailable(ID_SPEED) ? intValue(state, ID_SPEED, 1, 1, 10) : 1;
         try {
             Class<?> cls = Class.forName(HOOKS);
-            Method apply = cls.getMethod("applyState", int.class, int.class);
+            Method apply = cls.getMethod("applyState", long.class, int.class);
             apply.invoke(null, attrVal, speed);
         } catch (Throwable t) {
             Log.w(TAG, "sync native state failed: " + t);
@@ -142,22 +143,23 @@ public final class GzljMenuHost implements MenuHost {
             return;
         }
         String aid = action == null ? "" : action.actionId();
-        if ("gameplay.custom.apply.attr".equals(aid)) {
+        if ("gameplay.custom.apply".equals(aid)) {
             if (!isEffectivelyAvailable(ID_ATTR_APPLY)) {
                 if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.UNAVAILABLE, "该功能当前不可用"));
                 return;
             }
             String raw = action.value() == null ? "" : String.valueOf(action.value()).trim();
-            if (!raw.matches("\\d{1,6}")) {
-                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "属性数值需为 1-999999 的整数"));
+            if (!raw.matches("\\d{1,10}")) {
+                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "属性数值需为 1-9999999999 的整数"));
                 return;
             }
-            int v = Integer.parseInt(raw);
-            if (v < ATTR_MIN || v > ATTR_MAX) {
-                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "属性数值需为 1-999999 的整数"));
+            long lv;
+            try { lv = Long.parseLong(raw); } catch (Throwable ex) { lv = -1; }
+            if (lv < ATTR_MIN || lv > ATTR_MAX_LONG) {
+                if (callback != null) callback.onResult(ActionResult.failure(ErrorCode.INVALID_ARGUMENT, "属性数值需为 1-9999999999 的整数"));
                 return;
             }
-            final String normalized = String.valueOf(v);
+            final String normalized = String.valueOf(lv);
             inner.invoke(new MenuAction(action.actionId(), action.itemId(), normalized), new Callback() {
                 @Override public void onResult(ActionResult result) {
                     if (result != null && result.ok()) syncState(result.state());

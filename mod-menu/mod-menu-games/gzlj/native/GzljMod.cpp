@@ -1,7 +1,7 @@
 /* ================================================================
  *  公主连结 (com.bilibili.priconne) 12.6.1 — 新 mod-menu 私有 native hook（libgzlj_hook.so）
  *  复刻旧 PcrMod.cpp：Time.get_deltaTime 变速 / UnitData.get_Total* 属性 / UnitCtrl.get_IsPlayerUnit 敌我。
- *  两项功能：修改属性（1–999999）、全局变速（1–10）。
+ *  两项功能：修改属性（1–9999999999）、全局变速（1–10）。
  *  敌我过滤：IsPlayerUnit 写 side 表；Total* 只读表，未知不改（失败关闭）。
  *  能量/波次/恢复率：passthrough 只计数不改值。
  * ================================================================ */
@@ -24,9 +24,9 @@ using Il2Cpp::GetApi;
 #define TPL_LOG "[Gzlj]"
 #define GZLJ_TARGET_LIB "libil2cpp.so"
 
-static constexpr int kAttrValMax = 999999;
+static constexpr long long kAttrValMax = 9999999999LL;
 static std::atomic<bool> g_ready{false};
-static std::atomic<int> g_attrVal{9999};
+static std::atomic<long long> g_attrVal{9999};
 static std::atomic<int> g_speedMul{1};
 static std::atomic<bool> g_sideReenter{false};
 static std::atomic<uint32_t> g_hitsDelta{0};
@@ -289,7 +289,7 @@ struct AttrSpec {
         int32_t v = g_origI32_##N ? g_origI32_##N(self, method) : 0;                            \
         uint32_t n = g_i32Hits[N].fetch_add(1, std::memory_order_relaxed) + 1;                  \
         if (!g_i32Boost[N] || !ShouldBoostUnit(self)) return v;                                 \
-        int32_t out = g_attrVal.load();                                                         \
+        int32_t out = (int32_t)g_attrVal.load();                                                         \
         g_hitsAttr.fetch_add(1, std::memory_order_relaxed);                                     \
         if (n <= 6 || (n % 200) == 0)                                                           \
             LOGI("[Gzlj] attr %s hit#%u %d->%d sides=%d",                                       \
@@ -454,24 +454,25 @@ static bool InstallHooks() {
     }
     LOGI("[Gzlj] attr Total* hooks=%d (i64=%d i32=%d)", ok, s64, s32);
     g_ready.store(true);
-    LOGI("[Gzlj] ready attrVal=%d speed x%d", g_attrVal.load(), g_speedMul.load());
+    LOGI("[Gzlj] ready attrVal=%lld speed x%d", (long long)g_attrVal.load(), g_speedMul.load());
     return true;
 }
 
 bool Gzlj_IsReady() { return g_ready.load(); }
 bool Gzlj_TryInit() { return InstallHooks(); }
 
-void Gzlj_OnValueChanged(int featNum, int value) {
+void Gzlj_OnValueChanged(int featNum, long long value) {
     if (featNum == GZLJ_FEAT_ATTR_VAL) {
         if (value < 1) value = 1;
         if (value > kAttrValMax) value = kAttrValMax;
-        int prev = g_attrVal.exchange(value);
-        if (prev != value) LOGI("[Gzlj] attrVal=%d", value);
+        long long prev = g_attrVal.exchange(value);
+        if (prev != value) LOGI("[Gzlj] attrVal=%lld", value);
     } else if (featNum == GZLJ_FEAT_SPEED) {
-        if (value < 1) value = 1;
-        if (value > 10) value = 10;
-        int prev = g_speedMul.exchange(value);
-        if (prev != value) LOGI("[Gzlj] globalSpeed=x%d", value);
+        int value32 = (int)value;
+        if (value32 < 1) value32 = 1;
+        if (value32 > 10) value32 = 10;
+        int prev = g_speedMul.exchange(value32);
+        if (prev != value32) LOGI("[Gzlj] globalSpeed=x%d", value32);
     }
 }
 
@@ -485,7 +486,7 @@ void Gzlj_ForceClear() {
 #include <pthread.h>
 #include <unistd.h>
 
-static std::atomic<int> g_syncAttr{9999};
+static std::atomic<long long> g_syncAttr{9999};
 static std::atomic<int> g_syncSpeed{1};
 static std::atomic<bool> g_threadStarted{false};
 
@@ -510,14 +511,14 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_starry_magic_gzlj_GzljHooks_nativeSync(JNIEnv* env, jclass cls, jint attrVal, jint speed) {
+Java_com_starry_magic_gzlj_GzljHooks_nativeSync(JNIEnv* env, jclass cls, jlong attrVal, jint speed) {
     (void)env; (void)cls;
-    int a = attrVal; if (a < 1) a = 1; if (a > kAttrValMax) a = kAttrValMax;
+    long long a = attrVal; if (a < 1) a = 1; if (a > kAttrValMax) a = kAttrValMax;
     int s = speed; if (s < 1) s = 1; if (s > 10) s = 10;
     g_syncAttr.store(a, std::memory_order_relaxed);
     g_syncSpeed.store(s, std::memory_order_relaxed);
-    static int prevA = -1, prevS = -1;
+    static long long prevA = -1; static int prevS = -1;
     if (a != prevA) { prevA = a; Gzlj_OnValueChanged(GZLJ_FEAT_ATTR_VAL, a); }
     if (s != prevS) { prevS = s; Gzlj_OnValueChanged(GZLJ_FEAT_SPEED, s); }
-    LOGI("[Gzlj] sync attrVal=%d globalSpeed=x%d", a, s);
+    LOGI("[Gzlj] sync attrVal=%lld globalSpeed=x%d", a, s);
 }

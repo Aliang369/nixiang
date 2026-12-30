@@ -3,7 +3,7 @@
     {
       "feat_num": 1,
       "name": "修改属性",
-      "control": "INPUT 1-999999 + 应用"
+      "control": "INPUT 1-9999999999 + 应用"
     },
     {
       "feat_num": 2,
