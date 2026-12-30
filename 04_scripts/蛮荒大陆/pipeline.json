@@ -1,0 +1,176 @@
+{
+  "game": "蛮荒大陆",
+  "version": "1.0 / vc1 / com.hegu.dnf.test",
+  "notes": "Mono Unity 5.6.3f1；范围仅无限泰拉与无限神月盲盒；不自动卸载或清数据。",
+  "params": {
+    "game_id": "mhdldj",
+    "package": "com.hegu.dnf.test",
+    "serial": "emulator-5558",
+    "base_apk": "02_apks/蛮荒大陆/蛮荒大陆_1.0_official_from_emulator-5558.apk",
+    "release_apk": "08_output/蛮荒大陆/蛮荒大陆_1.0_mhdldj-releaseSigned.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "build_payload",
+      "name": "构建私有 Guard 菜单与 native 载荷",
+      "requires": [],
+      "command": "bash mod-menu/mod-menu-games/mhdl-dj/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/libmhdldj_hook.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-30 21:26:37",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/menu.apk": {
+          "md5": "6b8ac85ccb4c65fa27e0d76024a06560"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/libmhdldj_hook.so": {
+          "md5": "a9e8aafb955cf3f5876f908f2ea3680e"
+        }
+      }
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "编译私有 classes2 引导",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/mhdl-dj/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/bootstrap/classes2.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-30 21:26:42",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/bootstrap/classes2.dex": {
+          "md5": "cfa2c271c8b00e0c91cb6a1722e39d48"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/menu.apk": "6b8ac85ccb4c65fa27e0d76024a06560",
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/libmhdldj_hook.so": "a9e8aafb955cf3f5876f908f2ea3680e"
+      }
+    },
+    {
+      "id": "pack_payload",
+      "name": "登记并打包 Guard v2 载荷",
+      "requires": [
+        "build_payload",
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/mhdl-dj/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-30 21:26:44",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/cargo.bin": {
+          "md5": "538eff041d7b7e5812cdfe38e2968112"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/starry_guard_pin.json": {
+          "md5": "ce4a73262ff6f6216b1475be1eb05af8"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/menu.apk": "6b8ac85ccb4c65fa27e0d76024a06560",
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/libmhdldj_hook.so": "a9e8aafb955cf3f5876f908f2ea3680e",
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/bootstrap/classes2.dex": "cfa2c271c8b00e0c91cb6a1722e39d48"
+      }
+    },
+    {
+      "id": "assemble",
+      "name": "外科组装并签名正式 APK",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/mhdl-dj/scripts/assemble_mhdldj.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/蛮荒大陆/蛮荒大陆_1.0_mhdldj-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-30 21:28:26",
+      "artifacts": {
+        "E:/nixiang/08_output/蛮荒大陆/蛮荒大陆_1.0_mhdldj-releaseSigned.apk": {
+          "md5": "b30b344148802f85ea1d916c269942b8"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/cargo.bin": "538eff041d7b7e5812cdfe38e2968112",
+        "E:/nixiang/mod-menu/mod-menu-games/mhdl-dj/build/payload/starry_guard_pin.json": "ce4a73262ff6f6216b1475be1eb05af8"
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "检查官方条目保真与新菜单组件",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash mod-menu/mod-menu-games/mhdl-dj/scripts/static_gates_mhdldj.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-30 21:28:54",
+      "artifacts": {},
+      "inputs": {
+        "E:/nixiang/08_output/蛮荒大陆/蛮荒大陆_1.0_mhdldj-releaseSigned.apk": "b30b344148802f85ea1d916c269942b8"
+      }
+    },
+    {
+      "id": "device_ready",
+      "name": "设备只读就绪检查",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "bash 04_scripts/_common/device_ready_check.sh --serial emulator-5558 --pkg com.hegu.dnf.test",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-30 18:30:33",
+      "artifacts": {}
+    },
+    {
+      "id": "install",
+      "name": "安装正式 APK（不卸载不清数据）",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/蛮荒大陆/mhdl_dj_install.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-30 21:30:46",
+      "artifacts": {}
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "安装后机器预检",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 蛮荒大陆 --pkg com.hegu.dnf.test --serial emulator-5558 --idle-min 1",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-30 21:43:56",
+      "artifacts": {}
+    }
+  ]
+}

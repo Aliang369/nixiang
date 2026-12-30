@@ -1,0 +1,16 @@
+{
+  "template_id": "mhdldj",
+  "name": "蛮荒大陆（定制）",
+  "package": "com.hegu.dnf.test",
+  "source": "mod-menu/mod-menu-games/mhdl-dj/host/.../StarlightCatalog.java（两项；对应 native MhdlDjMod.h MhdlDjFeat: MHDLDJ_FEAT_TERA=1 / MHDLDJ_FEAT_BOX=2）",
+  "features": [
+    {
+      "feat_num": 1,
+      "name": "无限泰拉"
+    },
+    {
+      "feat_num": 2,
+      "name": "无限神月盲盒"
+    }
+  ]
+}

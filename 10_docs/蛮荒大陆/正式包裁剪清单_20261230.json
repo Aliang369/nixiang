@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/蛮荒大陆",
+  "keep": "蛮荒大陆_1.0_mhdldj-releaseSigned.apk",
+  "keep_size": 2146927155,
+  "keep_md5": "b30b344148802f85ea1d916c269942b8",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "蛮荒大陆_1.0_mhdldj-signed.apk",
+      "size": 2146011157,
+      "md5": "fea1d00d547f89beea2902c9b98def0e"
+    },
+    {
+      "name": "蛮荒大陆_1.0_mhdldj-signed.apk.idsig",
+      "size": 16905755,
+      "md5": "9f8631cba639fbadd30c9893940e5900"
+    },
+    {
+      "name": "蛮荒大陆_1.0_mhdldj-unsigned.apk",
+      "size": 2141855697,
+      "md5": "8d3d50d8855669e8bf6e9e89605f3d26"
+    }
+  ],
+  "removed_count": 3
+}

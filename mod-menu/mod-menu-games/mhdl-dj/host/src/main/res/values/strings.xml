@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhdldj_app_name">蛮荒大陆（定制）</string>
+    <string name="mhdldj_catalog_subtitle">本地存档与贵族特权</string>
+    <string name="mhdldj_catalog_version">v1.0</string>
+    <string name="mhdldj_section_gameplay">全部功能</string>
+    <string name="mhdldj_tera_label">无限泰拉</string>
+    <string name="mhdldj_tera_desc">将本地泰拉币存档设为 99999999 并持续保持</string>
+    <string name="mhdldj_box_label">无限神月盲盒</string>
+    <string name="mhdldj_box_desc">贵族特权礼包无需贵族等级即可购买，且可无限购买</string>
+</resources>

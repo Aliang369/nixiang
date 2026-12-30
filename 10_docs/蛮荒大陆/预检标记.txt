@@ -1,0 +1,4 @@
+pkg|com.hegu.dnf.test
+menu_load|payload: verified
+menu_shown|overlay host initialized
+hook_hit|unity main ready

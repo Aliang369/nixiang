@@ -85,6 +85,7 @@ Codex 的 `.agents/skills/nixiang-*/SKILL.md` 是本索引及六个专题的短�
 
 ### 第三步：把功能写出来
 1. `re-implement/SKILL.md` — 按 Hook 模式选择实现方式
+   - `re-implement/mono-unity-main-thread.md` — Unity Mono 游戏：只钩 libmono 原生 `mono_runtime_invoke`、只在 UnityMain 线程 tick；禁止在 Android UI 线程 JIT/钩 JIT 方法；用内存加载的受管 Helper 接管按钮/写回存档
 2. `re-implement/hook-rules.md` — Hook 通用铁律（必读）
 3. 按需读取：
    - `damage-pattern.md` — 伤害修改（秒杀/无敌/全屏/敌我判定）

@@ -5,7 +5,7 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 142 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 143 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
@@ -25,6 +25,7 @@
 | [无悔华夏4399](games/无悔华夏4399.md) | 2026-11-27 | 🟡 3.8.305 无壳星光包已出并清装，RVA 按 2a1d493e… 重标 40 常量，用户实测 11 项功能全部正常 |
 | [笑傲江湖：群侠传](games/笑傲江湖_群侠传.md) | 2026-11-26 | ⚠️ 判停：战斗为服务器权威重放制（客户端只上传指令时间线+randomSeed，服务器用属性快照重放裁决），无敌/秒杀客户端无效，加速无独立价值 ⇒ 不交付功能包，仅留技术结论 |
 | [阿比斯少年冒险团](games/阿比斯少年冒险团.md) | 2026-11-21 | 🟡 v2.1 三问题修复已交付并用户实测通过（倍率只对玩家来源生效 / 无敌改为伤害同帧拦截+属性兜底 / 无限技能两桩补开关透传）⇒ 唯一正式包 abssnmxt_2.36_v1.1.apk md5 33551ecb…(1,133,647,158 B) |
+| [蛮荒大陆](games/蛮荒大陆.md) | 2026-12-30 | ✅ 1.0/vc1 com.hegu.dnf.test（定制 mhdldj）：无限泰拉+无限神月盲盒已交付（新菜单5 tab/Guard v2 新构建/Helper 直购），用户验收通过 |
 | [冒险与征途](games/冒险与征途.md) | 2026-12-29 | ✅ TapTap 1.5.9/vc159 新菜单 mxyzt 星光版已交付：四项功能、女枪无人机 _count 指数放大/卡死修复、Guard v2 active；用户人工实测通过 |
 | [境界刀鸣私服](games/境界刀鸣私服.md) | 2026-12-29 | ✅ 1.27.174003 私服原版已用新 mod-menu 私有工程 jjdm-sf 构建、Guard v2 active（gcb_20261229101016_6c930b1c）、装 emulator-5558，预检通过，三项功能用户人工实测通过并完成收尾。 |
 | [元气骑士](games/元气骑士.md) | 2026-12-28 | ✅ 8.9.0 TapTap ACE 兼容星光版已交付：官方字节保真+PPKD 载荷；热更 V14 按 IL 结构扫描内存绕过 SignatureSelfCheck（不绑长度/偏移）；预检 PASS_TO_HUMAN，用户 L3 六功能实测通过 |
