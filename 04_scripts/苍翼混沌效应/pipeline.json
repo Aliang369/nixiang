@@ -48,7 +48,7 @@
     "precheck": "PASS_TO_HUMAN",
     "slider_defaults": "1/1/1",
     "taptap_web_login": true,
-    "infinite_data_point": "pending_user_retest",
+    "infinite_data_point": "user_retest_failed_deferred",
     "hook_count": 16,
     "fullscreen_attack_manual": "pass"
   },
