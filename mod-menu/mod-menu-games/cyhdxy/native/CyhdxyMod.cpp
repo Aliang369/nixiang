@@ -15,6 +15,7 @@
 #include <cstring>
 #include <limits>
 #include <mutex>
+#include <vector>
 
 #include "dobby.h"
 
@@ -81,6 +82,16 @@ static void* (*g_origGetExploreResources)(void*) = nullptr;
 static void* (*g_origParseExplore)(void*) = nullptr;
 static void* (*g_origSerializeExplore)(void*) = nullptr;
 static void* (*g_origGetCurrentExplore)(void*) = nullptr;
+static void* (*g_origGetAssetBundleFile)(void*, void*, void*) = nullptr;
+static void* (*g_origDevReadFile)(void*, void*, void*) = nullptr;
+static void* (*g_origDefaultReadFile)(void*, void*, void*) = nullptr;
+static bool (*g_origIsNull)(void*) = nullptr;
+using il2cpp_string_new_utf16_t = void* (*)(const uint16_t*, int32_t);
+static il2cpp_string_new_utf16_t g_stringNewUtf16 = nullptr;
+static std::atomic<bool> g_explorePatchApplied{false};
+static std::atomic<int> g_diagDpProbe{0};
+static std::atomic<void*> g_stringClass{nullptr};
+static std::atomic<int> g_stringClassFailed{0};
 
 // ---- IL2CPP API（用于解析 BattleBase.<Cur>k__BackingField） ----
 using il2cpp_domain_get_t = void* (*)();
@@ -439,6 +450,160 @@ static void* HookGetCurrentExplore(void* worldMgr) {
     return st;
 }
 
+// ---- 无限兑换点：注入 JS 补丁（ModelExploreDungeon 响应里的 DataPoint 置 99999999） ----
+static const char* kExplorePatchJs = R"CYHJS(
+;(function(){
+  try{
+    if(globalThis.__cyhdxy_dp_patched)return;
+    globalThis.__cyhdxy_dp_patched=true;
+    var cs=(typeof require==='function')?require('csharp'):null;
+    var JU=cs&&cs.Js?cs.Js.JsUtil:null;
+    var pb=(typeof require==='function')?require('Gen/pbdef'):null;
+    var DP=13, BIG=99999999;
+    function on(){try{return !!(JU&&JU.IsNull('__cyhdxy_dp_probe__'));}catch(e){return false;}}
+    function boost(st){
+      if(!st||!st.resources||!Array.isArray(st.resources))return;
+      var a=st.resources,i;
+      for(i=0;i<a.length;i++){if(a[i]&&a[i].type===DP){a[i].count=BIG;return;}}
+      try{a.push(pb.ExploreDungeonResource.create({type:DP,count:BIG}));}catch(e){}
+    }
+    var M=exports.ModelExploreDungeon;
+    if(!M||!M.prototype)return;
+    var P=M.prototype;
+    function wrap(n){
+      var o=P[n];
+      if(typeof o!=='function'||o.__cyhdxy_wrap)return;
+      var w=function(){
+        var r=o.apply(this,arguments);
+        try{
+          if(on()){
+            boost(this.data);
+            for(var i=0;i<arguments.length;i++){
+              var a=arguments[i];
+              if(!a||typeof a!=='object')continue;
+              if(a.exploreDungeonInfo)boost(a.exploreDungeonInfo);
+              if(a.resources)boost(a);
+            }
+          }
+        }catch(e){}
+        return r;
+      };
+      w.__cyhdxy_wrap=true;
+      P[n]=w;
+    }
+    var ns=['ExploreDungeonEnter','ExploreDungeonUpdate','ExploreDungeonSelectReward','ExploreDungeonGamble'];
+    for(var i=0;i<ns.length;i++)wrap(ns[i]);
+    console.log('[Cyhdxy] explore dp js patch installed');
+  }catch(e){}
+})();)CYHJS";
+
+static bool Il2CppStrEqualsAscii(void* s, const char* lit) {
+    if (!s) return false;
+    int n = 0;
+    std::memcpy(&n, UB(s) + 0x10, sizeof(n));
+    size_t l = std::strlen(lit);
+    if (n < 0 || static_cast<size_t>(n) != l) return false;
+    const uint16_t* ch = reinterpret_cast<const uint16_t*>(UB(s) + 0x14);
+    for (size_t i = 0; i < l; ++i) {
+        if (ch[i] != static_cast<uint16_t>(static_cast<unsigned char>(lit[i]))) return false;
+    }
+    return true;
+}
+
+static bool Il2CppStrContainsAscii(void* s, const char* lit) {
+    if (!s) return false;
+    int n = 0;
+    std::memcpy(&n, UB(s) + 0x10, sizeof(n));
+    size_t l = std::strlen(lit);
+    if (n <= 0 || static_cast<size_t>(n) < l || n > (1 << 24)) return false;
+    const uint16_t* ch = reinterpret_cast<const uint16_t*>(UB(s) + 0x14);
+    const size_t last = static_cast<size_t>(n) - l;
+    for (size_t i = 0; i <= last; ++i) {
+        size_t j = 0;
+        while (j < l && ch[i + j] == static_cast<uint16_t>(static_cast<unsigned char>(lit[j]))) ++j;
+        if (j == l) return true;
+    }
+    return false;
+}
+
+static void* ResolveStringClass() {
+    void* cached = g_stringClass.load(std::memory_order_acquire);
+    if (cached) return cached;
+    if (g_stringClassFailed.load(std::memory_order_acquire)) return nullptr;
+    if (!g_domainGet || !g_domainGetAssemblies || !g_assemblyGetImage || !g_classFromName) return nullptr;
+    void* domain = g_domainGet();
+    if (!domain) return nullptr;
+    size_t count = 0;
+    void** assemblies = reinterpret_cast<void**>(g_domainGetAssemblies(domain, &count));
+    if (!assemblies || count == 0) return nullptr;
+    for (size_t i = 0; i < count && i < 4096; ++i) {
+        void* assembly = U(assemblies[i]);
+        if (!assembly) continue;
+        void* image = U(g_assemblyGetImage(assembly));
+        if (!image) continue;
+        void* klass = g_classFromName(image, "System", "String");
+        if (klass) {
+            g_stringClass.store(klass, std::memory_order_release);
+            LOGI(TPL_LOG " resolved System.String class=%p assembly_index=%zu", klass, i);
+            return klass;
+        }
+    }
+    g_stringClassFailed.store(1, std::memory_order_release);
+    LOGW(TPL_LOG " System.String class not found across %zu assemblies", count);
+    return nullptr;
+}
+
+static void* PatchExploreScriptIfNeeded(void* ret) {
+    if (!ret) return ret;
+    if (!Il2CppStrContainsAscii(ret, "class ModelExploreDungeon extends")) return ret;
+    if (!g_stringNewUtf16) return ret;
+    int n = 0;
+    std::memcpy(&n, UB(ret) + 0x10, sizeof(n));
+    if (n <= 0 || n > (1 << 24)) return ret;
+    const uint16_t* ch = reinterpret_cast<const uint16_t*>(UB(ret) + 0x14);
+    const size_t plen = std::strlen(kExplorePatchJs);
+    std::vector<uint16_t> buf(static_cast<size_t>(n) + plen);
+    std::memcpy(buf.data(), ch, sizeof(uint16_t) * static_cast<size_t>(n));
+    for (size_t i = 0; i < plen; ++i) buf[static_cast<size_t>(n) + i] = static_cast<uint16_t>(static_cast<unsigned char>(kExplorePatchJs[i]));
+    void* ns = g_stringNewUtf16(buf.data(), static_cast<int32_t>(static_cast<size_t>(n) + plen));
+    if (!ns) return ret;
+    if (!g_explorePatchApplied.exchange(true, std::memory_order_relaxed)) {
+        LOGI(TPL_LOG " h13 explore script patched len=%d -> %zu", n, static_cast<size_t>(n) + plen);
+    }
+    return ns;
+}
+
+static void* HookGetAssetBundleFile(void* self, void* requirePath, void* debugPath) {
+    void* ret = g_origGetAssetBundleFile ? g_origGetAssetBundleFile(self, requirePath, debugPath) : nullptr;
+    return PatchExploreScriptIfNeeded(ret);
+}
+
+static void* HookDevReadFile(void* self, void* requirePath, void* debugPath) {
+    void* ret = g_origDevReadFile ? g_origDevReadFile(self, requirePath, debugPath) : nullptr;
+    return PatchExploreScriptIfNeeded(ret);
+}
+
+static void* HookDefaultReadFile(void* self, void* requirePath, void* debugPath) {
+    void* ret = g_origDefaultReadFile ? g_origDefaultReadFile(self, requirePath, debugPath) : nullptr;
+    return PatchExploreScriptIfNeeded(ret);
+}
+
+static bool HookIsNull(void* o) {
+    if (o) {
+        void* klass = nullptr;
+        std::memcpy(&klass, UB(o), sizeof(klass));
+        void* strClass = ResolveStringClass();
+        if (strClass && U(klass) == U(strClass) && Il2CppStrEqualsAscii(o, "__cyhdxy_dp_probe__")) {
+            bool on = g_infiniteDataPoint.load(std::memory_order_relaxed) > 0;
+            if (g_diagDpProbe.fetch_add(1, std::memory_order_relaxed) < 6) {
+                LOGI(TPL_LOG " h14 dp probe on=%d", on ? 1 : 0);
+            }
+            return on;
+        }
+    }
+    return g_origIsNull ? g_origIsNull(o) : (o == nullptr);
+}
+
 static uintptr_t FindLibBase() {
     FILE* fp = std::fopen("/proc/self/maps", "r");
     if (!fp) return 0;
@@ -495,10 +660,12 @@ static void ResolveIl2cppApi(void* handle) {
     g_classFromName = reinterpret_cast<il2cpp_class_from_name_t>(dlsym(handle, "il2cpp_class_from_name"));
     g_classGetFieldFromName = reinterpret_cast<il2cpp_class_get_field_from_name_t>(dlsym(handle, "il2cpp_class_get_field_from_name"));
     g_fieldStaticGetValue = reinterpret_cast<il2cpp_field_static_get_value_t>(dlsym(handle, "il2cpp_field_static_get_value"));
+    g_stringNewUtf16 = reinterpret_cast<il2cpp_string_new_utf16_t>(dlsym(handle, "il2cpp_string_new_utf16"));
     LOGI(TPL_LOG " il2cpp api domain=%p assemblies=%p image=%p class=%p field=%p get=%p",
          reinterpret_cast<void*>(g_domainGet), reinterpret_cast<void*>(g_domainGetAssemblies),
          reinterpret_cast<void*>(g_assemblyGetImage), reinterpret_cast<void*>(g_classFromName),
          reinterpret_cast<void*>(g_classGetFieldFromName), reinterpret_cast<void*>(g_fieldStaticGetValue));
+    LOGI(TPL_LOG " il2cpp api string_new_utf16=%p", reinterpret_cast<void*>(g_stringNewUtf16));
 }
 
 struct HookSlot {
@@ -552,6 +719,10 @@ static bool InstallAllHooks() {
         {"h10_ParseExplore", 0x4698108u, 0xa9be57feu, 0xa9014ff4u, 0x9001ac15u, reinterpret_cast<void*>(HookParseExplore), reinterpret_cast<void**>(&g_origParseExplore)},
         {"h11_SerializeExplore", 0x4698204u, 0xa9be57feu, 0xa9014ff4u, 0x9001ac15u, reinterpret_cast<void*>(HookSerializeExplore), reinterpret_cast<void**>(&g_origSerializeExplore)},
         {"h12_GetCurrentExplore", 0x4697af0u, 0xd10243ffu, 0xf90023feu, 0xa90567fau, reinterpret_cast<void*>(HookGetCurrentExplore), reinterpret_cast<void**>(&g_origGetCurrentExplore)},
+        {"h13_GetAssetBundleFile", 0x44FC730u, 0xa9bd5ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookGetAssetBundleFile), reinterpret_cast<void**>(&g_origGetAssetBundleFile)},
+        {"h14_IsNullProbe", 0x44FCEF0u, 0xf81e0ffeu, 0xa9014ff4u, 0xf001b8d4u, reinterpret_cast<void*>(HookIsNull), reinterpret_cast<void**>(&g_origIsNull)},
+        {"h15_DevReadFile", 0x44FCB50u, 0xf81d0ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookDevReadFile), reinterpret_cast<void**>(&g_origDevReadFile)},
+        {"h16_DefaultReadFile", 0x48E1A28u, 0xa9bd5ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookDefaultReadFile), reinterpret_cast<void**>(&g_origDefaultReadFile)},
     };
     const int count = static_cast<int>(sizeof(slots) / sizeof(slots[0]));
     int ok = 0;
