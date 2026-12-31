@@ -26,20 +26,20 @@ A 长期硬约束（全局在此，游戏级在硬约束 A 区）；B 本轮要�
 
 ## 2. 开工状态检查与双机协作
 
-每轮先按任务分流。Mac/Windows 共用 main，详见 `10_docs/双机协作/双机协作同步方案.md` §6.1。
+每轮按任务分流。Mac/Windows 共用 main；命令、同步与异常处理见 `10_docs/双机协作/双机协作同步方案.md` §6.1–6.3。
 
-- **纯咨询/评估**：`bash 04_scripts/双机协作/twin_status.sh --read-only`，只查本地快照与相关材料，不同步、不写心跳、不碰设备。转写入前补完整流程。
-- **文档修改、代码维护及执行**：先 `bash 04_scripts/双机协作/twin_status.sh`，FAIL 先修；再 `git status -sb -- <本轮路径>` 核对归属，最后 `git pull --rebase --autostash`，不得颠倒。仅获授权的设备任务加 `--require-device`，多设备先指定 `ANDROID_SERIAL`。
-- **游戏写入**：pull 后查 `本轮归属.tsv`，`claim_game.sh <游戏>` 认领，收工 `--done` 释放。对方未释放禁写；游戏摘要只由本轮动该游戏的机器写。
-- 共享文件用 `stage_shared_file.py` 内容级暂存（Win `PYTHONUTF8=1`），不直接 add，提交前核 `git diff --cached`。协作先定归属和禁改项，不覆盖他人改动。
+- **纯咨询/评估**：`bash 04_scripts/双机协作/twin_status.sh --read-only`，只看本地快照和相关材料；不写入、不联网、不碰设备。
+- **写入/执行**：在仓库根用唯一稳定 ID（`export NIXIANG_SESSION=<ID>`，跨终端沿用），执行 `bash 04_scripts/双机协作/twin_status.sh --daily --session "$NIXIANG_SESSION" --game <游戏>`；公共文件改用或追加 `--path <相对路径>`，按需重复。每日首次完整检查，同日复用；交接或环境异常加 `--handoff`，仅获授权设备加 `--require-device` 并指定 `ANDROID_SERIAL`。WARN 不重跑，FAIL 先处理。
+- **协作**：日常入口已核对目标改动并认领，不重复查表。冲突禁止写，不抢占；额外路径先 `claim_game.sh --session ID --path <路径>`，结束 `bash 04_scripts/双机协作/claim_game.sh --done --session ID`。会话输出用回执 OUTPUT 子目录，勿复用其他会话的临时文件。默认本机锁；跨机须共用支持锁的 `NIXIANG_CLAIMS_DIR` 或先明确分工，旧表占用仍有效。
+- **同步**：有授权才加 `--sync`，空闲时统一快进或补推上次网络失败的原提交；忙或有改动则暂缓，不自动 stash/rebase。明确交接必须先确认同步成功。共享文件用 `stage_shared_file.py` 内容级暂存（Win `PYTHONUTF8=1`），提交前核 `git diff --cached`；他人已有暂存保持原样。
 
 ## 3. 任务路由与最小读取顺序
 
-### 3.1 开工三读
+### 3.1 按范围读取
 
-纯评估、文档维护只查目标及直接引用，不进入游戏流程、不改游戏状态。一般代码维护查目标、调用方和相关验证。游戏任务并行读 `10_docs/_state/current.md` 目标行、`_state/games/{游戏}.md` 当前摘要、`10_docs/{游戏}/硬约束.md`（存在即必读）。默认读 A/B，C/D 按需，E/F 仅明确追溯时读。查其他文档先看该游戏 `_index.md`。
+纯评估、文档维护只查目标及直接引用，不进入游戏流程、不改游戏状态。一般代码维护查目标、调用方和相关验证。游戏任务并行读 `10_docs/_state/games/{游戏}.md` 当前摘要、`10_docs/{游戏}/硬约束.md`（存在即必读），`current.md` 仅按需导航，缺行不阻塞。默认读 A/B，C/D 按需，E/F 仅明确追溯时读。查其他文档先看该游戏 `_index.md`。
 
-判定约束、换范围/版本/渠道/设备/游戏、疑似冲突或拟偏离时回读原文核范围；不适用须报告依据。`bash 04_scripts/_common/session_start.sh <游戏> --quiet` 默认只读辅助汇总，不代替三读。需凭证时先认领再显式 `--prepare`，缺档补骨架仍失败；设备检查另须授权和 `--serial`。详见 `stages.md`「会话交接与协作节奏」。
+判定约束、换范围/版本/渠道/设备/游戏、疑似冲突或拟偏离时回读原文核范围；不适用须报告依据。`bash 04_scripts/_common/session_start.sh <游戏> --quiet` 默认只读辅助汇总，不代替读摘要和约束。需凭证时先认领再显式 `--prepare`，缺档补骨架仍失败；设备检查另须授权和 `--serial`。详见 `stages.md`「会话交接与协作节奏」。
 
 ### 3.2 机械操作唯一入口
 
@@ -86,13 +86,13 @@ Codex 用 `.agents/skills/` 短入口；其他客户端或未命中时看 `skill
 - **实验和汇报**：明确问题、证据、预期增益、代价与停止条件。归因实验一次一个变量；方向变化、增益下降或成本明显增加时主动汇报，重复无增益就换方法或收窄。路线不以固定调用次数、步骤或时长停工；实际轮次门禁仍执行。需用户参与一轮只发一张最小请求卡。
 - **读取与并行**：按问题定位，长脚本、大产物和原始日志只取必要片段。独立只读任务并行，依赖串行；允许委派时按模块隔离，主代理复核关键证据。`git status`/`diff` 带范围 pathspec（体检脚本除外）。
 - **同文件写入**：单写者、先读后改。多处改动读全相关段落后一次 `apply_patch` 或原子写入，避免整份重写大文件。用唯一锚点，发现变化或冲突先重读；复核实际 diff。
-- **提交与推送**：只经 `archive_scoped_git.sh` 白名单暂存，禁 `git add -A`；遇 `*.jks`、`*.keystore`、`.env` 或 >50M 文件先停报。推送仅经 `push_main`，禁裸推、强推、中途裸 fetch。远端同步看 `git status -sb` ahead/behind。pre-push 对 `.sh` 强制 preflight；应急用 `--no-verify` 必须报告。
+- **提交与推送**：仅按当轮授权，经 `archive_scoped_git.sh` 白名单提交（沿用会话 ID），禁全量 add；遇 `*.jks`、`*.keystore`、`.env` 或 >50M 文件先停报。推送只经 `push_main`，禁裸推、强推、中途裸 fetch。`.sh` 强制 preflight；正常按推送回执汇报，不额外联网对号。网络失败只短重试一次，仍失败报提交号及待推状态；分叉、权限或门禁问题停止。
 - 未获当轮明确授权，禁硬重置、全量还原/清理、重写历史、删改 `.git/`、改 `.gitignore` 例外或为省空间删跟踪文件。完整禁令及读取细则见 `04_scripts/_common/stages.md`「入口 §5/§6 细则正文」A/B。
 - 「收尾+正式包+清理+git」含白名单提交并推送 origin/main，汇报提交号、是否推送和远端同步状态。
 
 ## 6. 全局门禁、收尾与状态维护
 
-- **改完任何文件必跑机器关**：`bash 04_scripts/_common/preflight.sh <改动文件...>`，未跑或 FAIL 不算完成。Windows 适配同一命令加 `--strict-win` 并列出 `.sh`（兼容零命中）；普通模式仅提示兼容命中。`--sweep` 扫全仓 bash 3.2。`pipeline.sh` 与 `pipeline.lock` 禁随手改或单改，机械操作、门禁和失败恢复以 `stages.md` 及脚本测试为准。
+- **改完任何文件必跑机器关**：`bash 04_scripts/_common/preflight.sh <改动文件...>`，未跑或 FAIL 不算完成。按改动批量执行；单游戏只核对本轮文档索引和摘要，公共脚本清单只在改动对应脚本时检查。Windows 适配同一命令加 `--strict-win` 并列出 `.sh`（兼容零命中）；普通模式仅提示兼容命中。`--sweep` 扫全仓 bash 3.2。`pipeline.sh` 与 `pipeline.lock` 禁随手改或单改，机械操作、门禁和失败恢复以 `stages.md` 及脚本测试为准。
 - **审查**：改代码或用户要求自查按 `skill/re-implement/code-review-checklist.md` 走一轮，只修已确认问题并复查直接影响面。纯文档核范围、链接、冲突、授权。
 - **分阶段与验收结论**：装机前「可测试」门禁不齐**不得装机**；「可交付」须有运行证据，**不以构建成功替代**；缺证据列 CLAIM / VERDICT / EVIDENCE。**阶段闸门**：收到用户明确「开始做功能」口令前，**禁止启动** IL2CPP 符号恢复 / RVA 定位 / metadata 类型枚举 / ABI 分析 / 玩法 hook 派生分析。
 - **装机预检闸门**：装机后先 `post_install_precheck.sh --game <游戏>`，全过才请用户上手；**L1 静态 / L2 机器 / L3 人工终审**走同一个包；**禁止为模拟器单独出包**。
@@ -100,7 +100,7 @@ Codex 用 `.agents/skills/` 短入口；其他客户端或未命中时看 `skill
 - **收尾即零保留**：**临时产物统一落 `13_scratch/<英文目录>/`（游戏名拼音/包名英文，如 `ppkdc2`），收尾整目录清空（零保留）**；旧临时目录 `03_decompiled`/`05_ida`/`06_dumped`/`07_patched`/`09_logs`/`09_test`/`11_proj_tools`/`12_images` 已取消（2026-12-31 用户定），不得再建（`preflight.sh` 编号单义闸门会拦）；**所有游戏一律按新方法做（含旧游戏更新时），旧游戏脚本不批量回溯改，但下次动到该游戏必须改到新落点**；同时清理每个 `mod-menu/mod-menu-games/{game}/` 的四个私有工程构建缓存 `build/`、`.gradle/`、`host/build/`、`host/.cxx/`（入口 `bash 04_scripts/_common/clean_private_menu_builds.sh --game {game} --apply`）；`10_docs/{游戏}/` **只留一份现行技术文档**（＋契约/索引/台账类），旧版本落地文档全删（git 追溯），正文**不写**「历史/旧数据/已被替代」类元说明，只陈述当前实现（用户 2026-11-26 口径）。清单/再生/正式包裁剪＝`tools/05`「收尾清理」。
 - **IG5 产物不堆积**：使用 IG5 分析后，按需清理 `~/.dsh/ig5/`（Windows `%USERPROFILE%\.dsh\ig5\`）下的分析产物（`projects/reverse-databases`、`projects/lcm`、`artifacts/analysis-data`、`artifacts/decompile` 等；工作区 `dsh-infinite-gen-5/` 只是插件源码，不写分析产物）；每次收尾检查一次，避免长期堆积（用户 2026-12-31 定）。
 - **正式包**只留在用功能，出包前删净探针、计数、临时落盘和无引用类，过 `check_release_code_clean.sh` 并收尾复测。加固体系已删除，禁止恢复相关要求或逃生门。**删除禁通配符**：显式名单、先核绝对路径、删后复扫；批量走 `trash_paths.sh`（默认 dry-run），仍须 §4 确认。
-- **状态与交接**：`current.md` 是生成物，禁手改；改游戏 frontmatter 后重跑 `gen_state_index.py`，活跃日判据见 `stages.md` 细则 C。上下文/成本接近边界或交接更可靠时，按状态文件规范在游戏摘要记录「已确认事实 / 未决问题 / 下一步 / 证据落点」。`session_metrics.py` 仅作诊断。
+- **状态与交接**：只改本游戏摘要，校验目标投影；`current.md`、`archive_index.md` 是集中维护的只读快照，禁止手改，不随单游戏提交。交接记录已确认事实、未决问题、下一步和证据落点。`workspace_health.sh` 仅独立维护或明确要求时运行；`session_metrics.py` 仅作诊断。
 - **复盘与经验**：日常只记异常、证据与改进；明显返工、规则冲突、交付失败或用户要求时按 `_templates/会话复盘模板.md` 全量复盘。经验判据见 `_templates/经验候选卡.md`，登记 `_state/pending_experience.md`；`tech` 证据齐且落点明确可自动合并，`policy` 只提案，须用户当轮指令。
 
 ## 7. 指针、下移纪律与授权范围

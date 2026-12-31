@@ -105,8 +105,22 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument('--keep-refs', action='store_true',
+                    help='维护时只刷新结构，保留已有引用次数快照（引用状态改变时除外）')
     args = ap.parse_args()
 
+    if args.check:
+        return generate(args)
+    from workspace_coord import Busy, maintenance
+    try:
+        with maintenance(ROOT, scripts=True):
+            return generate(args)
+    except (Busy, OSError, ValueError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
+
+
+def generate(args):
     if not COMMON.is_dir():
         print(f"✗ 找不到 {COMMON}", file=sys.stderr)
         return 2
@@ -152,16 +166,23 @@ def main() -> int:
             print("✗ scripts_index.tsv 已过期（脚本有增删改，用途/孤儿状态变了）", file=sys.stderr)
             print("   修法：python3 04_scripts/_common/gen_scripts_index.py", file=sys.stderr)
             return 1
-        if old != content:
-            # 结构一致、仅 refs 漂移：刷新计数但不判失败
-            # 3.9 兼容：pathlib.write_text 无 newline 参数（2026-11-25 实测 TypeError）
-            with OUT.open("w", encoding="utf-8", newline="") as f:
-                f.write(content)
+        # 引用次数只是快照；校验不能改写并行会话正在使用的清单。
         print(f"✓ 脚本索引一致（{len(scripts)} 个，孤儿 {len(orphans)} 个）")
         return 0
 
-    with OUT.open("w", encoding="utf-8", newline="") as f:
-        f.write(content)
+    if args.keep_refs and OUT.is_file():
+        previous = {}
+        for line in OUT.read_text(encoding='utf-8').splitlines()[1:]:
+            fields = line.split('\t')
+            if len(fields) == 6 and fields[5].isdigit():
+                previous[(fields[0], fields[4])] = fields[5]
+        for i in range(1, len(rows)):
+            fields = rows[i].split('\t')
+            fields[5] = previous.get((fields[0], fields[4]), fields[5])
+            rows[i] = '\t'.join(fields)
+        content = '\n'.join(rows) + '\n'
+    from workspace_coord import replace_text
+    replace_text(OUT, content)
     if not args.quiet:
         print(f"✓ 已写 {OUT.relative_to(ROOT)}：{len(scripts)} 个脚本，其中孤儿 {len(orphans)} 个")
         if orphans:

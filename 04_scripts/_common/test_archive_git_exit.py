@@ -57,6 +57,7 @@ class GitFixture(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.common = self.root / '04_scripts' / '_common'
         self.common.mkdir(parents=True)
+        shutil.copy(HERE / 'workspace_coord.py', self.common)
         (self.common / 'git_push_main.sh').write_text(STUB_PUSH_MAIN, encoding='utf-8')
         self.marker = self.root / 'push_called.txt'
         self.git('init', '-q')
@@ -71,7 +72,7 @@ class GitFixture(unittest.TestCase):
             shutil.copy(HERE / name, self.common / name)
 
     def git(self, *args):
-        result = subprocess.run(['git', *args], cwd=self.root,
+        result = subprocess.run(['git', '--no-pager', *args], cwd=self.root,
                                 capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
@@ -83,7 +84,8 @@ class GitFixture(unittest.TestCase):
         return path
 
     def run_script(self, script, *args, push_rc=None, extra_env=None):
-        env = dict(os.environ)
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith(('NIXIANG_', 'NX_', 'STUB_', 'PUSH_'))}
         env['STUB_MARKER'] = str(self.marker)
         if push_rc is not None:
             env['STUB_PUSH_RC'] = str(push_rc)

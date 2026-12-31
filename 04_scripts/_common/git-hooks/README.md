@@ -13,4 +13,4 @@
 
 Win 上 `git push` 触发本目录 `pre-push` 曾整轮报 `env: failed to run command '04_scripts/_common/git-hooks/pre-push': Permission denied`（ssh22/ssh443/https 三通道都同一句）——钩子能否被 git 直启取决于本机 exec 位/NTFS ACL 与相对 `core.hooksPath` 的解析，不是脚本内容问题。因此 Windows 侧的实际门禁是 `04_scripts/_common/git_push_main.sh` 里的 `_pg_preflight_gate`。
 
-**两处判据必须一致**：同样取 `origin/<branch>..HEAD` 的 `*.sh`（排除本次删除）、同样交给 `preflight.sh`。改一处必须同步另一处。
+**两处判据必须一致**：`push_preflight.py` 统一比较提交范围，排除删除的 `.sh`；新分支无基线时检查全树。内联检查成功后，仅同一推送中范围和输入均相同才允许钩子复用回执。脚本有未提交修改时不拿工作区替代待推版本。

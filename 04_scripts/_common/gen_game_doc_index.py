@@ -66,6 +66,10 @@ _DATE_CACHE = {}
 _DATE_MAP = None          # 仓库内已跟踪文件 → 最后提交日期（一次 shell 调用建好）
 
 
+# 指定游戏时，Git 也只遍历目标目录的历史。
+_DATE_PATHS = []
+
+
 def _git_date_map():
     """一次性拿到全仓已跟踪文件的最后提交日期（path -> YYYY-MM-DD）。
 
@@ -80,8 +84,8 @@ def _git_date_map():
     _DATE_MAP = {}
     try:
         r = subprocess.run(
-            ["git", "-C", str(ROOT), "-c", "core.quotepath=false",
-             "log", "--format=%x00%cs", "--name-only", "--no-renames"],
+            ["git", "--no-pager", "--literal-pathspecs", "-C", str(ROOT), "-c", "core.quotepath=false",
+             "log", "--format=%x00%cs", "--name-only", "--no-renames", "--", *_DATE_PATHS],
             capture_output=True, encoding="utf-8", errors="replace", timeout=180)
         if r.returncode == 0:
             cur = None
@@ -261,7 +265,9 @@ def build(game_dir: Path, stale_days: int) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true", help="含文件数低于阈值的目录")
-    ap.add_argument("--game", help="只处理指定游戏")
+    ap.add_argument("--game", action="append", help="只处理指定游戏（可重复）")
+    ap.add_argument("--changed", nargs="+", type=Path, help="仅校验所列变更涉及的游戏，按正常建索引阈值判断")
+    ap.add_argument("--refresh-existing", action="store_true", help="集中刷新已有索引，不给未纳管目录建新索引")
     ap.add_argument("--check", action="store_true", help="只校验，不一致 rc=1")
     ap.add_argument("--stale-days", type=int, default=STALE_DAYS_DEFAULT)
     ap.add_argument("--min-files", type=int, default=MIN_FILES)
@@ -271,17 +277,63 @@ def main() -> int:
         print(f"✗ 找不到 {DOCS}", file=sys.stderr)
         return 2
 
-    if args.game:
-        targets = [DOCS / args.game]
-        if not targets[0].is_dir():
-            print(f"✗ 没有这个游戏目录: {args.game}", file=sys.stderr)
-            return 2
+    if args.changed and (not args.check or args.game or args.all or args.refresh_existing):
+        ap.error('--changed 只能与 --check 一起使用')
+    if args.refresh_existing and (args.game or args.all or args.check):
+        ap.error('--refresh-existing 是独立的维护操作')
+    if args.check:
+        return generate(args)
+    from workspace_coord import Busy, maintenance, git_section, check_paths
+    try:
+        if args.game:
+            import os
+            with git_section(ROOT):
+                check_paths(ROOT, ['10_docs/' + g + '/' + INDEX_NAME for g in args.game],
+                            os.environ.get('NIXIANG_SESSION'))
+                return generate(args)
+        with maintenance(ROOT):
+            return generate(args)
+    except (Busy, OSError, ValueError, subprocess.CalledProcessError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
+
+
+def generate(args):
+    global _DATE_MAP
+    _DATE_MAP = None
+    _DATE_PATHS.clear()
+    _DATE_CACHE.clear()
+    if args.changed or args.game:
+        names = set(args.game or [])
+        for path in args.changed or []:
+            try:
+                parts = path.resolve().relative_to(DOCS).parts
+            except ValueError:
+                continue
+            if len(parts) >= 2 and parts[0] not in EXCLUDE_DIRS:
+                names.add(parts[0])
+        targets = []
+        for name in sorted(names):
+            target = DOCS / name
+            if (not name or name in EXCLUDE_DIRS or target.name != name or
+                    target.resolve().parent != DOCS or not target.is_dir()):
+                print(f"✗ 无效游戏目录: {name}", file=sys.stderr)
+                return 2
+            targets.append(target)
+        _DATE_PATHS[:] = [p.relative_to(ROOT).as_posix() for p in targets]
     else:
         targets = sorted(p for p in DOCS.iterdir()
                          if p.is_dir() and p.name not in EXCLUDE_DIRS)
 
     made = updated = same = skipped = 0
     stale_list = []
+    deferred = []
+    if not args.check and not args.game:
+        # 批量维护只处理清洁目录；先做一次快照，再对需要改写的目录复核归属。
+        from workspace_coord import Busy, git, legacy_check
+        dirty = git(ROOT, '-c', 'core.quotepath=false', 'status', '--porcelain', '-z',
+                    '--no-renames', '--untracked-files=normal', '--', '10_docs')
+        dirty_dirs = {p[3:].split('/')[1] for p in dirty.split('\0') if p[3:].startswith('10_docs/')}
     for d in targets:
         if not d.is_dir():
             continue
@@ -289,9 +341,12 @@ def main() -> int:
         # 选择规则：显式 --all ⇒ 全部；--check ⇒ 已建索引的必查（否则小目录的索引会静默腐烂）；
         # 生成模式 ⇒ 低于阈值的跳过，避免给只有 2 个文件的目录制造噪音。
         has_index = (d / INDEX_NAME).exists()
+        if args.refresh_existing and not has_index:
+            skipped += 1
+            continue
         if args.game:
             pass
-        elif args.check:
+        elif args.check and not args.changed:
             if not (args.all or has_index):
                 skipped += 1
                 continue
@@ -300,29 +355,34 @@ def main() -> int:
             continue
         content = build(d, args.stale_days)
         target = d / INDEX_NAME
-        if target.exists():
-            old = target.read_text(encoding="utf-8", errors="replace")
-            # 忽略"生成于 <日期>"那一行，否则每天都会判不一致
-            norm = lambda s: re.sub(r"生成于 \d{4}-\d{2}-\d{2}", "生成于 X", s)
-            if norm(old) == norm(content):
+        if target.is_symlink() or d.resolve().parent != DOCS:
+            print(f'✗ 非实际游戏目录或索引是链接：{d.name}', file=sys.stderr)
+            return 1
+        exists = target.exists()
+        if exists:
+            old = target.read_text(encoding='utf-8', errors='replace')
+            # 单纯跨天不写盘；目录、排序或状态标记变化仍算过期。
+            def normalized(text):
+                return re.sub(r'生成于 \d{4}-\d{2}-\d{2}', '生成于 X', text)
+            if normalized(old) == normalized(content):
                 same += 1
                 continue
-            if args.check:
-                stale_list.append(d.name)
+        if args.check:
+            stale_list.append(d.name)
+            continue
+        if not args.game:
+            try:
+                legacy_check(ROOT, [target.relative_to(ROOT).as_posix()])
+                if d.name in dirty_dirs:
+                    raise Busy('目录存在未提交内容，需确认归属')
+            except Busy as exc:
+                deferred.append((d.name, str(exc)))
                 continue
-            # 3.9 兼容：write_text 的 newline 参数 3.10 才有；newline="" 与 "\n" 写入等价（都保持 LF，
-            # 也避免 Win 上按 os.linesep 写 CRLF 让生成物比 HEAD 多字节）
-            with target.open("w", encoding="utf-8", newline="") as fh:
-                fh.write(content)
+        from workspace_coord import replace_text
+        replace_text(target, content)
+        if exists:
             updated += 1
         else:
-            if args.check:
-                stale_list.append(d.name)
-                continue
-            # 3.9 兼容：write_text 的 newline 参数 3.10 才有；newline="" 与 "\n" 写入等价（都保持 LF，
-            # 也避免 Win 上按 os.linesep 写 CRLF 让生成物比 HEAD 多字节）
-            with target.open("w", encoding="utf-8", newline="") as fh:
-                fh.write(content)
             made += 1
 
     if args.check:
@@ -332,13 +392,18 @@ def main() -> int:
                 print(f"   {g}")
             if len(stale_list) > 20:
                 print(f"   …另有 {len(stale_list) - 20} 个")
-            print("   修法：python3 04_scripts/_common/gen_game_doc_index.py")
+            if args.game or args.changed:
+                print('   仅刷新受影响的目录：python3 04_scripts/_common/gen_game_doc_index.py --game <游戏>')
+            else:
+                print('   维护：python3 04_scripts/_common/gen_game_doc_index.py --refresh-existing')
             return 1
         print(f"✓ 游戏文档索引一致（{same} 个已是最新）")
         return 0
 
-    print(f"✓ 新建 {made} 个 / 更新 {updated} 个 / 已最新 {same} 个 / 跳过（文件数<{args.min_files}）{skipped} 个")
-    return 0
+    for name, reason in deferred:
+        print(f'DEFERRED {name}: {reason}', file=sys.stderr)
+    print(f"✓ 新建 {made} 个 / 更新 {updated} 个 / 已最新 {same} 个 / 跳过 {skipped} 个 / 暂缓 {len(deferred)} 个")
+    return 1 if deferred else 0
 
 
 if __name__ == "__main__":

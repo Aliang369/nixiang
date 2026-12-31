@@ -28,6 +28,20 @@ ID_RE = re.compile(r"^exp-[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 MANUAL_REVIEW = "policy 类升格需人工复核：确认 approval_ref 指向的消息确为用户当轮指令（脚本不能验证真伪）"
 
 
+def archived_file(root, value):
+    """历史证据固定到完整提交和文件；不允许分支、目录或相对跳转。"""
+    match = re.fullmatch(r"git:([0-9a-f]{40}):([^\r\n]+)", value)
+    if not match or any(p in ('', '.', '..') for p in match[2].split('/')):
+        return False
+    try:
+        result = subprocess.run(
+            ['git', '--no-pager', '-C', str(root), 'cat-file', '-t',
+             f'{match[1]}^{{commit}}:{match[2]}'], capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0 and result.stdout.strip() == b'blob'
+
+
 def resolve_ref(root, value):
     value = value.strip().strip("`")
     path_text = value.split("#", 1)[0]
@@ -113,6 +127,10 @@ def audit(path):
         issues.append(f"experience_id 格式无效: {data['experience_id']}")
     for key in ("source", "evidence", "targets"):
         if data.get(key):
+            if key in ('source', 'evidence') and data[key].startswith('git:'):
+                if not archived_file(root_for_card(path), data[key]):
+                    issues.append(f"{key} 历史证据无法解析: {data[key]}")
+                continue
             target = resolve_ref(root_for_card(path), data[key])
             if target is not None and not target.exists():
                 issues.append(f"{key} 不存在: {data[key]}")

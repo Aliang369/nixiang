@@ -191,7 +191,7 @@ bash 04_scripts/_common/preflight.sh --strict-win <本次改动的脚本.sh> <�
 | 7 | `sign` | 签名 | 6 | uber-apk-signer | 签名包存在 + hash 入 json |
 | 8 | `device_ready` | 设备准备 | — | adb devices / connect（MuMu `127.0.0.1:5555`，重启后端口可能变 16384）/ 端口转发（MT MCP `adb forward tcp:8787 tcp:8787`） | 目标设备在线 |
 | 9 | `install` | 装机验证 | 7,8 | **装机前必过 `_common/pre_install_gate.sh` 查1–查9**（JS 语法/JNI 配套/P/Invoke 符号/控件读取/门禁串/Manifest 形态/构建戳/**so-metadata 配套**，见上方专节；**优先由 `install_*.sh` 内建并自动阻止装机**）→ adb install（须真机授权；大包 push+pm install；覆盖安装失败不自动卸载；非 root 机用组件指纹校验，见 `VERIFY_MODE=sig`） | 安装成功日志 + **`_common/verify_installed_apk.sh` 设备包 md5 == 本地 APK**（root 真机加 `--su`；非 root 机改组件指纹；防"装机成功"假象装旧包） + **干净安装预检**（见上方「装机验收口径：干净安装」；只做覆盖安装须标 NOT PROVEN） |
-| 10 | `archive` | 收官归档 | 9 | 文档/游戏摘要 + current.md 单行索引 + `_common/archive_scoped_git.sh` 白名单**提交并推送 origin/main**（用户口令「git」= 提交+推送连体；仅明确不想推送时才 `--no-push`） | 索引行存在 + 唯一正式包/裁剪清单存在 + 远端已同步 |
+| 10 | `archive` | 收官归档 | 9 | 文档/游戏摘要 + 单游戏投影校验 + `_common/archive_scoped_git.sh` 白名单**提交并推送 origin/main**（用户口令「git」= 提交+推送连体；仅明确不想推送时才 `--no-push`） | 目标摘要有效 + 唯一正式包/裁剪清单存在 + 远端已同步 |
 | 11 | `archive_close` | 状态收口提交 | 10 | pipeline 写回 archive done 后，运行 `_common/archive_close_git.sh --game {游戏}`；校验游戏范围无漏提交/未跟踪文件，自动生成 `10_docs/{游戏}/delivery_manifest.json`，与 `pipeline.json` 状态一并提交并推送 | manifest 存在且 APK/artifact hash 可核对；本作路径无未提交状态 + 远端已同步 |
 
 规则：
@@ -313,14 +313,14 @@ tar -xf out.tar -C <dest>
 | `prune_output_final.sh` | `<游戏输出目录> <保留APK> --apply --manifest <文件>` | **写** prune 清单：`removed:[{name,size,md5}]` | 目录只剩唯一正式包 | 无参数 ⇒ 打 usage（`<游戏输出目录>` 与 `<保留APK>` 均必填） |
 | `trash_paths.sh` | `--tag <标签> --path <相对路径>…`（可多个）`[--apply]`；建议先 `--suggest --game <游戏>` | **吃**清理（trash）清单：**显式 `--path` 列表，禁通配符** | dry-run 先打印解析后的绝对路径 + Trash 目标；含 tracked 文件的路径**直接拒绝**（rc=1）；`--suggest` 只打印 `--path` 草案 | `ERROR: 路径含已入库(tracked)文件，禁止清理` ⇒ 从清单剔除该路径（确实要清才加 `--allow-tracked`）；`--suggest` 报 rc=2 ⇒ 忘了 `--game` |
 | `pipeline_record_cleanup.py` | `--game <游戏> --manifest <文件>`（或 `--removed name:size:md5`） | **只吃 prune 清单**（键 `removed:[{name,size,md5}]`） | 输出「已更新」或「无需修改: 指定路径未出现在 pipeline 快照中」 | `错误: 至少需要一个 --removed 或 --manifest 条目` ⇒ 传的是 **trash 清单**，改传 `正式包裁剪清单_*.json` |
-| `check_state_hash_sync.py` | `--game <游戏> --manifest <prune 清单>` | state 文件须含**完整** md5 + sha256；`current.md` 本游戏行须含二者 **8 位前缀**，且行 ≤400 **字符**（不是字节） | `OK … row_chars=N` | `FAIL … 缺 current sha256 prefix` ⇒ 补 state 的 sha256 全值 + 索引行 8 位前缀 |
-| `archive_scoped_git.sh` | `--message <说明> --path <白名单路径>…`；另 `--no-push` / `--staged-only` / `--dry-run` / `--require-clean-paths` | 白名单 `git add`（**禁 `-A`**）；push 走 `git_push_main.sh::push_main` | 提交 + 推送 origin/main（`git status -sb` 无 ahead） | push 失败 ⇒ 保留本地提交、**`exit` 非 0**，不 `--force`。**调用方必须查 rc**：`1`＝已提交但未推送（网络）、`3`＝远端分叉需 fetch/rebase（2026-10-16 前此处 rc 恒为 0，`finalize_round.sh` 的 `step_fail` 因此是死代码） |
+| `check_state_hash_sync.py` | `--game <游戏> --manifest <prune 清单>` | 本游戏摘要含完整 md5 和 sha256，实时投影行 ≤400 字符；显式指定快照时附查索引行 | `OK … row_chars=N` | 不一致核对本游戏真源，不手工补看板 |
+| `archive_scoped_git.sh` | `--session <ID> --message <说明> --path <白名单路径>…`；另 `--no-push` / `--staged-only` / `--dry-run` / `--require-clean-paths` | 只提交已认领范围，提交与推送分别报告 | 正常按 `push_main` 回执，不额外联网对号 | 非零须查回执；`PENDING` 才能下次获准同步补推，分叉或占用停止，不强推 |
 | `archive_close_git.sh` | `--game <游戏> [--no-push] [--message <说明>]` | 管线状态收口 + 生成 `delivery_manifest.json` | 同上 + manifest `--check` 通过 | 同 `archive_scoped_git.sh`（同一处 rc 修复）；manifest `--check` 仍在其后先跑 |
 | `check_release_clean.sh` | `--tag <文件名前缀> --so <so>` | `--tag` 是**文件前缀**（大小写敏感，如 `ZjmcMod`），**不是**游戏名或版本号 | 扫描命中 + 无禁用串 | `没找到扫描对象` ⇒ 传 `Games/<Tag>Mod.cpp` 的前缀 |
 | `axml_inspect.py` | `<AndroidManifest.xml> --assert-map` | 平台属性 res id 真值表（`KNOWN_ATTR_RES_ID`，值取自 android.jar） | `[assert-map]` 无 FAIL（rc=0） | `[FAIL] <android:xx> res id 期望 … 实际 …` ⇒ 补丁器写错了 res id（见 TOOLBOOK #48/#55） |
 
 1. 文档收尾：游戏文档更新（结论/证据/遗留）；详情写入
-   `10_docs/_state/games/{游戏}.md`，`current.md` 只同步一行摘要。反复反馈的
+   `10_docs/_state/games/{游戏}.md`，只更新对应 one_line，集中维护时刷新看板。反复反馈的
    功能补 `10_docs/_templates/功能验收卡.md`，多日志证据补
    `evidence_日期/README.md`。
    文档 hash 同步自检：`python3 04_scripts/_common/check_state_hash_sync.py --game {游戏} --manifest 10_docs/{游戏}/正式包裁剪清单_日期.json`。
@@ -350,7 +350,7 @@ tar -xf out.tar -C <dest>
      --path 13_scratch/<英文目录>
    ```
    默认 dry-run，核对路径/大小/Trash 目标后再加 `--apply`（整个 `13_scratch/<英文目录>` 移入 `99_archive/_trash` 隔离）。
-   清完跑 `bash 04_scripts/_common/check_cleanup_residue.sh` 复核：`13_scratch` 零残留才可提交，有残留即 FAIL（`workspace_health.sh` 第 9 段同一判据）。
+   清完跑 `bash 04_scripts/_common/check_cleanup_residue.sh --game <本轮目录名>` 复核：仅检查本游戏的 `13_scratch` 子目录，零残留才可提交，有残留即 FAIL（`workspace_health.sh` 第 9 段同一判据）。
    - **唯一输入先移出**：设备只读拉取的官方底包（`13_scratch/**/base.apk`）、签名私钥等删了就再也拿不到的
      对象，收尾前先移到 `02_apks` 或用户指定位置 ——**不留作 `13_scratch` 的例外**。
    - **含已入库(tracked)文件的路径脚本直接拒绝**（如 `13_scratch/**/_复现说明_*.md`、`dynsyms.txt`）：
@@ -399,7 +399,7 @@ tar -xf out.tar -C <dest>
 
    **三条共享文件硬规则**：
 
-   a. **共享文件禁止路径级 add**：`10_docs/_state/current.md`、`10_docs/_state/底包再获取台账.md` 是多会话同时改的文件。
+   a. **共享文件禁止路径级 add**：`10_docs/_state/current.md`、`10_docs/_state/archive_index.md`（仅独立维护时写）和 `10_docs/_state/底包再获取台账.md` 均须显式列入白名单。沿用 `NIXIANG_SESSION`，勿动他人暂存。
    只能先内容级暂存再提交：
    ```bash
    # 内容级暂存：只把本会话的块写进索引，他人改动原样留在工作区
@@ -428,7 +428,7 @@ tar -xf out.tar -C <dest>
    （存量游戏常见），第 7 步无对象——跳过 `archive_close_git.sh`，改为
    在 `pipeline.json` 的 `notes` 与本轮新阶段 `note` 里记录收官事实（提交号/产物指纹），
    并在汇报里注明"该游戏未接入 archive 阶段，无收口提交"。
-8. 验证收口：本任务相关路径无未提交改动；若工作区仍有无关改动，列表报告且不纳入提交。`current.md` 有本游戏单行索引 + 汇报 CLAIM/VERDICT/EVIDENCE。
+8. 验证收口：本任务相关路径无未提交改动；若工作区仍有无关改动，列表报告且不纳入提交。本游戏摘要投影通过，不要求重写看板；汇报 CLAIM/VERDICT/EVIDENCE。
 
 ## 现有脚本资产的角色
 
@@ -453,7 +453,7 @@ tar -xf out.tar -C <dest>
 | `merge_gradle_wrapper.py` | 把发行版分片 jar 合回 `gradle-wrapper.jar` | wrapper jar 缺失/损坏 |
 | `run_audit_tests.sh` ＋ `test_*.py` | 治理回归测试（链接/约束/经验卡/交付 manifest/`archive git` 退出码契约） | 改治理脚本后 `--docs-strict` |
 | `test_archive_git_exit.py` / `test_delivery_manifest.py` | 单项回归：`archive_*` 两入口的退出码契约 / manifest 生成（一次性临时仓库） | 改动这两个环节后 |
-| `workspace_health.sh` | **工作区一屏体检**（10 项）：冲突标记 / 两个索引新鲜度 / 规则↔门禁映射 / 入口体量 / 文档覆盖率 / 摘要陈旧 / Git 状态 / 产物体积＋收尾残留 / 文档引用完整性（断链、经验卡 evidence 与 merged_commit）；**红线未过 rc=1** | 月度自查、收尾、或用户问「工作区现在什么状态」 |
+| `workspace_health.sh` | **工作区一屏体检**（10 项）：冲突标记 / 两个索引新鲜度 / 规则↔门禁映射 / 入口体量 / 文档覆盖率 / 摘要陈旧 / Git 状态 / 产物体积＋收尾残留 / 文档引用完整性（断链、经验卡 evidence 与 merged_commit）；**红线未过 rc=1** | 独立维护或用户明确要求，非日常游戏收尾 |
 | `check_cleanup_residue.sh` | **`13_scratch` 零保留检查**：`13_scratch` 一级条目（英文游戏目录，如 `ppkdc2`）有残留即 FAIL、非英文目录名/根下散落 WARN；`--game` 可单查；**只报不改** | 收尾提交前；`workspace_health.sh` 第 9 段自动调用 |
 | `obfuscate_menu_dex.sh` | **注入 dex 的 R8 混淆入口**：`<jar\|class目录> <输出.dex>`。组件类 / native `FindClass` 目标 / 注入脚本写进游戏 Manifest 的类保留原名，其余改名到 `com.starry.magic.o/**`（仍在 `com/starry` 子树内，`cp -R com/starry` 拷得到）。规则＝`mod菜单/starry-mod-menu/app/inject-dex-rules.pro` | **所有** `*_build_dex.sh` 的 dex 产出步骤（已 11/11 接入）；手工出 dex 时 |
 

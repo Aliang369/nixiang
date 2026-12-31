@@ -8,7 +8,7 @@
   2. `## 本地产物与关键输入` —— 见下方专节。
   3. `## 历史记录` —— 旧轮次、迁移历史，只在摘要要求追溯时才读。
 - `../current.md` 只保留一行索引，不复制长结论。
-- 更新顺序：先改本目录目标游戏摘要＋头部 frontmatter（`status`/`updated`/`one_line`），再跑 `python3 04_scripts/_common/gen_state_index.py` 重生成 `../current.md`（**生成物，禁手改**；`preflight --check` 校验）；索引里的活跃日取 git 提交时间，`updated` 只在无 git 历史时兜底。
+- 日常只改目标游戏摘要头部 `game/status/updated/one_line` 及正文。`python3 04_scripts/_common/gen_state_index.py --check --game <游戏>` 校验投影；`current.md` 和 `archive_index.md` 为集中维护快照，禁止手改。活跃日仍优先使用 Git，`updated` 仅兜底。
 - 单一功能反复反馈时，在游戏摘要中链接 `功能验收卡.md`；长日志目录补
   `README.md`，只列决定性证据和最短复现命令。
 
@@ -33,7 +33,7 @@
 
 ## 读取规则
 
-- 会话开始只读 `../current.md`，确认目标游戏后只读对应的 `{游戏}.md` 的
+- 已知游戏时直接读对应 `{游戏}.md`；需要导航才看 `../current.md`，以本游戏摘要为准。只读摘要中的
   **「当前摘要」与「本地产物与关键输入」**两段；不要为“同步状态”通读历史段。
 - 不因“同步状态”通读本目录全部文件。
 - `current.md` 中的旧长记录已完整保存在

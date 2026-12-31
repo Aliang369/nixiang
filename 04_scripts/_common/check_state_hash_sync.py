@@ -4,7 +4,7 @@
 清单/输入契约（2026-10-10 追迹迷城复盘 P0-4 补注）:
   --manifest 吃 prune 清单（removed:[{name,size,md5}]），必须含 md5 与 size，
   且 state 文件（10_docs/_state/games/{游戏}.md）须写出**完整** md5 + sha256；
-  索引（`_state/current.md` 或 `_state/archive_index.md`）里须有本游戏行，且整行 ≤400 **字符**（不是字节）。
+  日常用本游戏摘要的实时投影校验行长；显式 --current 或 --archive 则同时校验指定快照。
   2026-11-09 起索引改为由 `gen_state_index.py` 从 frontmatter 生成的**投影**，不再承载 hash：
   原先的「current 行含 md5/sha256 8 位前缀」改为只查 state 文件（完整 hash 那里必须有）。
 """
@@ -38,20 +38,15 @@ def main() -> int:
     ap.add_argument("--manifest")
     ap.add_argument("--apk")
     ap.add_argument("--state")
-    ap.add_argument("--current", default="10_docs/_state/current.md")
-    ap.add_argument("--archive", default="10_docs/_state/archive_index.md")
+    ap.add_argument("--current")
+    ap.add_argument("--archive")
     args = ap.parse_args()
 
     root = Path(__file__).resolve().parents[2]
     state = Path(args.state) if args.state else root / "10_docs/_state/games" / f"{args.game}.md"
-    current = Path(args.current)
-    if not current.is_absolute():
-        current = root / current
+    snapshots = [root / name for name in (args.current, args.archive) if name]
     if not state.is_absolute():
         state = root / state
-    archive = Path(args.archive)
-    if not archive.is_absolute():
-        archive = root / archive
 
     apk = None
     keep_md5 = None
@@ -81,9 +76,6 @@ def main() -> int:
         return 1
     # 索引是生成物：游戏完全可能只在 archive_index.md 里（跌出活跃窗口），此时 current 不存在
     # 或没有该行都不算错——只要两份索引至少有一份存在、且能找到本游戏行即可。
-    if not current.exists() and not archive.exists():
-        print(f"ERROR: 索引都不存在: {current} / {archive}", file=sys.stderr)
-        return 1
 
     actual_md5 = md5_file(apk)
     actual_sha256 = sha256_file(apk)
@@ -96,9 +88,15 @@ def main() -> int:
         return 1
 
     state_text = state.read_text(encoding="utf-8")
-    row = None
+    from gen_state_index import checked_row
+    try:
+        projected = checked_row(state, state_text)
+    except ValueError as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
+    row = None if snapshots else projected
     marker = f"](games/{args.game}.md)"
-    for path in (current, archive):
+    for path in snapshots:
         if row is not None or not path.exists():
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -124,7 +122,7 @@ def main() -> int:
         print(f"  md5={actual_md5}", file=sys.stderr)
         print(f"  sha256={actual_sha256}", file=sys.stderr)
         print(f"  state={state}", file=sys.stderr)
-        print(f"  current={current}", file=sys.stderr)
+        print(f"  snapshots={snapshots}", file=sys.stderr)
         return 1
 
     print(f"OK {args.game} md5={actual_md5} sha256={actual_sha256} row_chars={len(row)}")

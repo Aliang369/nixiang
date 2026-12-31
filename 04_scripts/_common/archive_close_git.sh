@@ -8,6 +8,11 @@ source "$(dirname "$0")/git_push_main.sh"
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
+if [[ "${NX_GIT_HELD:-0}" != 1 ]]; then
+  export PYTHONUTF8=1
+  exec python3 -B 04_scripts/_common/workspace_coord.py git -- bash 04_scripts/_common/archive_close_git.sh "$@"
+fi
+git() { command git --no-pager -c core.quotepath=false "$@"; }
 
 GAME=""
 # 默认提交后推送；--no-push 才关。
@@ -15,12 +20,16 @@ PUSH=1
 MESSAGE=""
 
 usage() {
-  echo "用法: bash 04_scripts/_common/archive_close_git.sh --game <游戏> [--no-push] [--message <说明>]" >&2
+  echo "用法: bash 04_scripts/_common/archive_close_git.sh [--session ID] --game <游戏> [--no-push] [--message <说明>]" >&2
   exit 2
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --session)
+      [[ $# -ge 2 && -n "$2" ]] || usage
+      export NIXIANG_SESSION="$2"
+      shift 2 ;;
     --game)
       [[ $# -ge 2 ]] || usage
       GAME="$2"
@@ -52,6 +61,7 @@ done
 [[ -n "$GAME" ]] || usage
 STATE="04_scripts/$GAME/pipeline.json"
 MANIFEST="10_docs/$GAME/delivery_manifest.json"
+python3 -B 04_scripts/_common/workspace_coord.py guard -- "$STATE" "$MANIFEST"
 [[ -f "$STATE" ]] || { echo "错误: 缺少管线状态文件: $STATE" >&2; exit 1; }
 
 # 未暂存修改和暂存修改都拒绝（STATE/MANIFEST 仅允许本脚本稍后生成/暂存）。
@@ -74,8 +84,6 @@ while IFS= read -r path; do
   echo "       请先确认归属并通过 archive_scoped_git.sh 纳入源码/文档提交。" >&2
   exit 1
 done < <(git ls-files --others --exclude-standard -- "10_docs/$GAME" "04_scripts/$GAME")
-
-git config core.quotepath false
 
 while IFS= read -r path; do
   [[ -n "$path" ]] || continue
@@ -108,12 +116,13 @@ fi
 git diff --cached --check -- "$STATE" "$MANIFEST"
 [[ -n "$MESSAGE" ]] || MESSAGE="$GAME 管线状态收口"
 git commit -m "$MESSAGE"
+echo "==> 已本地提交: $(git rev-parse --short HEAD)"
 
 PUSH_RC=0
 if [[ "$PUSH" == "1" ]]; then
   push_main main || PUSH_RC=$?
   if [[ "$PUSH_RC" != "0" ]]; then
-    echo "[push] 未推送（push_main rc=${PUSH_RC}）：本地提交已保留（$(git rev-parse --short HEAD)），汇报里写明 ahead"
+    echo "[push] 未推送（push_main rc=${PUSH_RC}）：本地提交已保留（$(git rev-parse --short HEAD)），未收到远端成功回执，按 PUSH_RESULT 处理"
   fi
 fi
 

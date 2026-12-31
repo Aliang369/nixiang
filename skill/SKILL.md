@@ -39,8 +39,7 @@ IDE 无关——Cursor / Kilo Code / QClaw / 任何 AI 都可使用。
 Codex 的 `.agents/skills/nixiang-*/SKILL.md` 是本索引及六个专题的短入口。按任务加载一个相关专题；客户端未发现技能时直接用下表。正文只在 `skill/` 维护。
 
 ### 第一步：这游戏什么情况？
-0. `../10_docs/_state/current.md` — 先查目标游戏的一行索引；只按该行链接读取
-   `../10_docs/_state/games/{游戏}.md`，不通读全部状态。
+0. 直接读 `../10_docs/_state/games/{游戏}.md` 当前摘要。`../10_docs/_state/current.md` 仅作导航快照，不要求先有索引行。
 1. `re-analyze/SKILL.md` — 拆包→引擎判定→保护识别→登录方式→能不能改的总判断
    - `re-analyze/environment-min-path.md` — **「先过环境」最小路径**（用户说「先别做功能、菜单进游戏能正常玩才算完成」时先读：五步最小充分集 + 每步退出条件 + 「推迟到第二阶段」清单）
 2. `re-analyze/protection/` — 保护组件识别与既有案例：

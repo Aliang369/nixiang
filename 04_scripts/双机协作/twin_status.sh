@@ -2,8 +2,9 @@
 # ============================================================================
 # twin_status.sh - 双机协作一键体检 (mac / win 通用, bash 3.2 兼容)
 #
-# 用法:  bash 04_scripts/双机协作/twin_status.sh [--read-only | --require-device]
-# 退出码: 0 = 全绿 / 1 = 有 FAIL / 2 = 仅 WARN
+# 用法:  bash 04_scripts/双机协作/twin_status.sh [--read-only | --full] [--require-device]
+# 日常:  bash 04_scripts/双机协作/twin_status.sh --daily --session ID [--game 游戏] [--path 路径] [--sync] [--handoff]
+# 退出码: 0 = 无 FAIL（包括仅 WARN） / 1 = 有 FAIL / 日常 3 = 占用冲突
 #        --read-only：仅检查本地 Git/入口，不写心跳、不探测服务或设备
 #        --require-device（或 NIXIANG_REQUIRE_DEVICE=1）：仅已授权设备任务启用
 #
@@ -28,10 +29,17 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 
+if [ "${1:-}" = --daily ]; then
+  shift
+  export PYTHONUTF8=1
+  exec python3 -B "$(dirname "$0")/../_common/workspace_coord.py" start --root "${NIXIANG_ROOT:-$(cd "$(dirname "$0")/../.." && pwd -P)}" "$@"
+fi
+
 REQUIRE_DEVICE="${NIXIANG_REQUIRE_DEVICE:-0}"
 READ_ONLY=0
 for _a in "$@"; do
   case "$_a" in
+    --full) ;;
     --require-device) REQUIRE_DEVICE=1 ;;
     --read-only) READ_ONLY=1 ;;
     *) fail "未知参数: $_a"; exit 1 ;;
@@ -127,7 +135,7 @@ if [ -d "$ROOT/.git" ]; then
     ahead="$(git rev-list --left-right --count origin/main...HEAD 2>/dev/null | awk '{print $2}')"
     info "origin/main: $(git rev-parse --short origin/main 2>/dev/null)  behind=$behind ahead=$ahead"
     if [ "${behind:-0}" != "0" ]; then
-      warn "落后 origin/main $behind 个提交 - 开工前先 git pull --rebase --autostash"
+      warn "落后 origin/main $behind 个提交 - 空闲时由 --daily --sync 协调快进"
     else
       pass "不落后远端"
     fi
@@ -352,13 +360,13 @@ if [ -f "$SKILL_TODO" ]; then
 fi
 
 # --------------------------------------------------------------------------
-# 心跳: 重写本机心跳文件 (只写本机那台, 收工随 git 提交; 对方 pull 后可见本机最近体检)
-if [ "$HOST" = mac ] || [ "$HOST" = win ]; then
+# 日常体检结果只缓存到本机，不把被跟踪的心跳混进业务提交。
+if [ "${NIXIANG_DAILY:-0}" != 1 ] && { [ "$HOST" = mac ] || [ "$HOST" = win ]; }; then
   HB_DIR="$ROOT/10_docs/_state/机器心跳"
   if mkdir -p "$HB_DIR" 2>/dev/null; then
     hb_head="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
     cat > "$HB_DIR/$HOST.md" <<HBEOF
-# 机器心跳: ${HOST}（twin_status.sh 每次运行自动重写，勿手改）
+# 机器心跳: ${HOST}（手动完整体检时更新，勿手改）
 - 体检时间: $(date '+%Y-%m-%d %H:%M')
 - HEAD: $hb_head
 - 结果: PASS=$PASS_N WARN=$WARN_N FAIL=$FAIL_N
@@ -421,7 +429,7 @@ if [ "$FAIL_N" -gt 0 ]; then
 fi
 if [ "$WARN_N" -gt 0 ]; then
   printf '结论: 无 FAIL, 有 WARN\n'
-  exit 2
+  exit 0
 fi
 printf '结论: 全绿\n'
 exit 0

@@ -178,8 +178,30 @@ def main() -> int:
     ap.add_argument("--allow-new-file", action="store_true", help="HEAD 中不存在该文件时允许继续")
     ap.add_argument("--diff-limit", type=int, default=60, help="差异打印上限行数（默认 60）")
     ap.add_argument("--sample", type=int, default=10, help="丢弃行样例打印条数（默认 10）")
+    ap.add_argument('--session', help='本轮已认领资源的会话 ID，默认读取 NIXIANG_SESSION')
     args = ap.parse_args()
+    import os
+    from workspace_coord import Busy, check_paths, git_section, relative
+    try:
+        args.path = relative(ROOT, args.path)
+        if args.dry_run:
+            return stage(args)
+        # 从读取 HEAD 起持锁。决不能以新生成的内容覆盖别人已放入索引的部分改动。
+        with git_section(ROOT):
+            check_paths(ROOT, [args.path], args.session or os.environ.get('NIXIANG_SESSION'))
+            staged = run_git(['--literal-pathspecs', 'diff', '--cached', '--quiet', '--', args.path])
+            if staged.returncode != 0:
+                raise Busy(f'{args.path} 已有暂存内容或索引不可读，原样保留')
+            return stage(args)
+    except Busy as exc:
+        print(f'占用冲突: {exc}', file=sys.stderr)
+        return 3
+    except (OSError, ValueError) as exc:
+        print(f'无法暂存: {exc}', file=sys.stderr)
+        return 1
 
+
+def stage(args) -> int:
     path = args.path
     if path.startswith("/"):
         print(f"错误: --path 只接受仓库相对路径: {path}", file=sys.stderr)

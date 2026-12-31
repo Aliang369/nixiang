@@ -17,7 +17,7 @@
     python3 04_scripts/_common/gen_state_index.py --days 30 --limit 60 --stale-days 60
 
 设计要点（2026-11-09，用户采纳 B 方案）：
-  * current.md 是生成物，禁止手改；手改会被下次生成覆盖，preflight 用 --check 拦。
+  * 两份看板由空闲维护统一生成，禁止手改；平时 --check --game 只校验目标摘要。
   * current.md 只放当前工作集（status=active/blocked 或近 --days 天有更新，最多 --limit 行），
     因此体积与游戏总数解耦：100 个游戏和 500 个游戏都是同一量级。
   * 全量恒在 archive_index.md ＋ games/*.md，随时可查、可重建；归档不等于删数据。
@@ -83,7 +83,7 @@ HEAD = """<!-- GENERATED: 由 04_scripts/_common/gen_state_index.py 生成，禁
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 {days} 天有更新，最多 {limit} 行。
 > 全量索引见 [`archive_index.md`](archive_index.md)（共 {total} 个游戏），逐个详情见 `games/{{游戏}}.md`。
-> 改状态＝改对应 `games/{{游戏}}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
+> 日常只改对应 `games/{{游戏}}.md` 的 frontmatter；看板为维护快照，空闲时集中运行 `python3 04_scripts/_common/gen_state_index.py`。
 
 ## 当前工作集
 
@@ -98,7 +98,7 @@ ARCHIVE_HEAD = """<!-- GENERATED: 由 04_scripts/_common/gen_state_index.py 生�
 # 跨游戏全量索引
 
 > 本文件是**生成物**，由 `games/*.md` 的 frontmatter 汇总，条目只随游戏增减。
-> 日常开工看 [`current.md`](current.md)；这里是全量，用于「这个游戏以前做过没有」的检索。
+> [`current.md`](current.md) 是近期快照；这里是全量快照。最新状态以对应游戏摘要为准。
 > 重建：`python3 04_scripts/_common/gen_state_index.py`
 
 | 游戏 | 最近更新 | 状态与摘要 |
@@ -139,6 +139,22 @@ def parse_frontmatter(text):
     if not data.get("game"):
         return None
     return data
+
+
+def checked_row(path, text):
+    """直接校验目标状态的投影，不读取其他游戏或遍历 Git 历史。"""
+    item = parse_frontmatter(text)
+    if not item or not all(item.get(k) for k in ('game', 'status', 'updated', 'one_line')):
+        raise ValueError(f'{path.name} 缺有效的 game/status/updated/one_line')
+    if item['status'] not in ICON:
+        raise ValueError(f'{path.name} 状态无效: {item["status"]}')
+    item['_file'] = path.name
+    # 集中生成时 Git 日期可能替换 updated，按日期列最大长度检查。
+    item['_active'] = _parse_date(item['updated']) or datetime.date.today()
+    row = render_row(item)
+    if len(row) > 400:
+        raise ValueError(f'{path.name} 看板行 {len(row)} 字符，超过 400')
+    return row
 
 
 def load():
@@ -429,12 +445,41 @@ def main():
     ap.add_argument("--stale-days", type=int, default=45,
                     help="active/blocked 超过该天数无更新即视为挂起、移出工作集（默认 45；0=停用挂起闸）")
     ap.add_argument("--check", action="store_true", help="只校验不写盘；不一致返回 1")
+    ap.add_argument('--game', action='append', help='与 --check 同用，仅校验指定摘要，可重复')
     args = ap.parse_args()
+    if args.game and not args.check:
+        ap.error('--game 仅供 --check 使用；两份看板只允许集中生成')
+    if args.game:
+        try:
+            for game in sorted(set(args.game)):
+                path = GAMES / (game + '.md')
+                if not game or path.resolve().parent != GAMES or path.name != game + '.md':
+                    raise ValueError('游戏名必须是单个文件名')
+                checked_row(path, path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as exc:
+            print(f'ERROR: {exc}', file=sys.stderr)
+            return 1
+        print('目标摘要有效，无需同步改写看板')
+        return 0
+    if args.check:
+        return generate(args)
+    from workspace_coord import Busy, maintenance
+    try:
+        with maintenance(ROOT):
+            return generate(args)
+    except (Busy, OSError, ValueError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
 
+
+def generate(args):
     if not GAMES.is_dir():
         print("ERROR: 找不到 %s" % GAMES, file=sys.stderr)
         return 2
     items, bad = load()
+    if bad and not args.check:
+        print('拒绝生成不完整看板，缺摘要头：' + '、'.join(bad), file=sys.stderr)
+        return 1
     attach_activity(items)   # 先挂有效活跃日（git 优先），build/render 全都读它
 
     stale_days = args.stale_days if args.stale_days > 0 else 10 ** 6
@@ -469,12 +514,10 @@ def main():
         print("✓ 索引与真源一致（%d 个游戏，current %d 行）" % (len(items), len(shown)))
         return 0
 
-    # newline="" 保持字节级 LF：Path.write_text 在 Win 上按 os.linesep 写 CRLF，会让工作区文件
-    # 比 HEAD 多出 N 个字节（current 62 / archive 111），体积关虚高、两机工作区不一致。
-    # 不用 write_text(newline=...) 是因为它 3.10 才有，mac 侧可能是更老的 python3。
+    # 仅替换变化的快照，保持 LF；读者不会看到截断的文件。
+    from workspace_coord import replace_text
     for path, text in ((CURRENT, cur), (ARCHIVE, arc)):
-        with open(str(path), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
+        replace_text(path, text)
     print("✓ %s：%d 行 / %d B" % (CURRENT.name, len(shown), len(cur.encode("utf-8"))))
     print("✓ %s：%d 行 / %d B" % (ARCHIVE.name, len(items), len(arc.encode("utf-8"))))
     n_git = len([i for i in items if i.get("_active_src") == "git"])

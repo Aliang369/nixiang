@@ -30,7 +30,7 @@ command -v python3 >/dev/null 2>&1 || { echo "FAIL 找不到 python3"; exit 2; }
 rc=0
 
 echo "== 1/6 单元测试（硬约束 / 经验卡 / 双机脚本） =="
-python3 -B -m unittest test_audit_workspace_docs test_audit_experience_registry test_startup_modes || rc=1
+python3 -B -m unittest test_audit_workspace_docs test_audit_experience_registry test_startup_modes test_archive_git_exit test_workspace_flow || rc=1
 python3 -B -m unittest discover -s "$ROOT/04_scripts/双机协作" -p 'test_*.py' || rc=1
 
 echo
@@ -65,7 +65,7 @@ python3 -B audit_rule_gate_map.py --root "$ROOT" check || rc=1
 
 echo
 echo "== 6/6 补丁卫生：git diff --check + 脚本/配置 preflight =="
-git -C "$ROOT" diff --check || { echo "FAIL git diff --check"; rc=1; }
+git --no-pager -C "$ROOT" diff --check || { echo "FAIL git diff --check"; rc=1; }
 bash "$HERE/preflight.sh" \
   "$HERE/audit_workspace_docs.py" "$HERE/audit_experience_registry.py" \
   "$HERE/test_audit_workspace_docs.py" "$HERE/test_audit_experience_registry.py" \
