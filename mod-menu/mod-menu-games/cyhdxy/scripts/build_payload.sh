@@ -34,7 +34,14 @@ open(sys.argv[2], "wb").write(data)
 print("guard.so", len(data))
 PY
 bash "$CYHDXY/scripts/build_hook.sh"
-cp -f "$CYHDXY/build/native/arm64-v8a/libcyhdxy_hook.so" "$CYHDXY/build/payload/libcyhdxy_hook.so"
+if [ "${CYHDXY_DIAG:-0}" = "1" ]; then
+  HOOK="$CYHDXY/build/native-diag/arm64-v8a/libcyhdxy_hook.so"
+  printf 'diag\n' > "$CYHDXY/build/payload/variant.txt"
+else
+  HOOK="$CYHDXY/build/native/arm64-v8a/libcyhdxy_hook.so"
+  printf 'release\n' > "$CYHDXY/build/payload/variant.txt"
+fi
+cp -f "$HOOK" "$CYHDXY/build/payload/libcyhdxy_hook.so"
 for f in menu.apk libstarryguard.so libcyhdxy_hook.so; do
   [ -s "$CYHDXY/build/payload/$f" ] || { echo "ERROR: missing payload/$f" >&2; exit 1; }
   echo "[payload] $f $(wc -c < "$CYHDXY/build/payload/$f") B md5=$(md5sum "$CYHDXY/build/payload/$f" | awk '{print $1}')"

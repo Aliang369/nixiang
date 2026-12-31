@@ -1,7 +1,7 @@
 // ============================================================================
 // 苍翼：混沌效应 1.1.8 (com.actgames.bbee) — 星光版 cyhdxy 私有 native bridge
-// libcyhdxy_hook.so：按 10_docs/苍翼混沌效应/苍翼混沌效应_1.1.8_斌哥抓点_hooks.json
-// 实现 8 个 hook / 6 个功能槽。仅依赖官方 libil2cpp.so，不携带 WB 壳。
+// libcyhdxy_hook.so：8 个原玩法 hook + 4 个 PuerTS 加载/开关 hook，共 12 个 hook。
+// 无限兑换点内联意识训练（Coin=5）与探索（DataPoint=13）权威链；仅依赖官方 libil2cpp.so，不携带 WB 壳。
 // ============================================================================
 #include <android/log.h>
 #include <jni.h>
@@ -65,8 +65,8 @@ static std::atomic<int> g_infiniteDataPoint{0};
 static std::atomic<bool> g_hooksInstalled{false};
 static std::atomic<int> g_installedCount{0};
 static std::atomic<uint64_t> g_fullScreenCalls{0};
+static std::atomic<uint64_t> g_dpGateHits{0};
 static std::atomic<int> g_diagFullScreen{0};
-static std::atomic<int> g_diagDataPoint{0};
 static std::mutex g_installMutex;
 static thread_local bool t_inFullScreenLoop = false;
 
@@ -78,18 +78,13 @@ static int64_t (*g_origGetMP)(void*, int) = nullptr;
 static void (*g_origUpdateTiming)(void*, uintptr_t, int64_t, int64_t, int64_t, int64_t, int64_t) = nullptr;
 static bool (*g_origDeltaMoveByInput)(void*, int64_t, int64_t, int64_t, int64_t, int64_t, uintptr_t) = nullptr;
 static bool (*g_origActorHitActor)(void*, void*, void*, void*, void*, void*, void*, int64_t) = nullptr;
-static void* (*g_origGetExploreResources)(void*) = nullptr;
-static void* (*g_origParseExplore)(void*) = nullptr;
-static void* (*g_origSerializeExplore)(void*) = nullptr;
-static void* (*g_origGetCurrentExplore)(void*) = nullptr;
 static void* (*g_origGetAssetBundleFile)(void*, void*, void*) = nullptr;
 static void* (*g_origDevReadFile)(void*, void*, void*) = nullptr;
 static void* (*g_origDefaultReadFile)(void*, void*, void*) = nullptr;
 static bool (*g_origIsNull)(void*) = nullptr;
 using il2cpp_string_new_utf16_t = void* (*)(const uint16_t*, int32_t);
 static il2cpp_string_new_utf16_t g_stringNewUtf16 = nullptr;
-static std::atomic<bool> g_explorePatchApplied{false};
-static std::atomic<int> g_diagDpProbe{0};
+static std::atomic<int> g_explorePatchMask{0};
 static std::atomic<void*> g_stringClass{nullptr};
 static std::atomic<int> g_stringClassFailed{0};
 
@@ -360,142 +355,103 @@ static bool HookActorHitActor(void* attacker, void* target, void* hitPro,
     return first;
 }
 
-static void* HookGetExploreResources(void* self) {
-    void* list = g_origGetExploreResources ? g_origGetExploreResources(self) : nullptr;
-    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0 && list) {
-        void* arr = nullptr;
-        int count = 0;
-        std::memcpy(&arr, UB(list) + 0x10, sizeof(arr));
-        std::memcpy(&count, UB(list) + 0x18, sizeof(count));
-        arr = U(arr);
-        if (g_diagDataPoint.fetch_add(1, std::memory_order_relaxed) < 3) {
-            LOGI(TPL_LOG " h09 get_Resources count=%d arr=%p", count, arr);
-        }
-        if (arr && count > 0) {
-            if (count > 4096) count = 4096;
-            int changed = 0;
-            for (int i = 0; i < count; ++i) {
-                void* res = nullptr;
-                std::memcpy(&res, reinterpret_cast<uint8_t*>(arr) + 0x20 + static_cast<size_t>(i) * sizeof(void*), sizeof(res));
-                res = U(res);
-                if (!res) continue;
-                int type = 0;
-                std::memcpy(&type, UB(res) + 0x18, sizeof(type));
-                if (type == 13) {
-                    uint32_t v = 99999999u;
-                    std::memcpy(UB(res) + 0x1c, &v, sizeof(v));
-                    ++changed;
-                }
-            }
-            if (changed > 0 && g_diagDataPoint.load(std::memory_order_relaxed) <= 3) {
-                LOGI(TPL_LOG " h09 datapoint locked count=%d", changed);
-            }
-        }
-    }
-    return list;
-}
+// ---- 无限兑换点：双模式权威链内联（意识训练 Coin=5 + 探索 DataPoint=13）----
+// 内联前要求模块内全部锚点各恰好出现 1 次，任一不符则整模块保持原文，避免半补丁；内联均闭合块内语句，不提前关闭函数体。
+struct SplicePair { const char* anchor; const char* replacement; };
+struct SpliceModule {
+    const char* logName;
+    const char* tagNeedle;
+    int minLen;
+    int maxLen;
+    int bit;
+    const SplicePair* pairs;
+    size_t pairCount;
+};
+static const SplicePair kPairs_model_breed[] = {
+    {"class ModelBreedDungeon extends DataSave_1.DataSaveCore.DataSaveWrapper{", "class ModelBreedDungeon extends DataSave_1.DataSaveCore.DataSaveWrapper{__cyhdxyLockCoin(){try{if(require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")){if(this.resourceInfo)this.resourceInfo.count[5]=99999999}}catch(_){}}"},
+    {"resourceEnough(e,t,o=0){", "resourceEnough(e,t,o=0){this.__cyhdxyLockCoin();if(e==5&&require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\"))return true;"},
+    {"costResource(e,t){e in this.resourceInfo.count||(this.resourceInfo.count[e]=0),this.resourceInfo.count[e]-=t,e==P.EBreedDungeonResType.Coin&&0<t&&Quest_1.QuestUtil.CheckTarget(P.EQuestTargetType.CostMexchangePoint,t)}", "costResource(e,t){if(e==5&&require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")){this.resourceInfo.count[5]=99999999;t=0}e in this.resourceInfo.count||(this.resourceInfo.count[e]=0),this.resourceInfo.count[e]-=t,e==P.EBreedDungeonResType.Coin&&0<t&&Quest_1.QuestUtil.CheckTarget(P.EQuestTargetType.CostMexchangePoint,t)}"},
+    {"addResource(e,t,o=!0,s=0){", "addResource(e,t,o=!0,s=0){this.__cyhdxyLockCoin();"},
+    {"this.resourceInfo.count[e]+=o}getResource(e){return", "this.resourceInfo.count[e]+=o,this.__cyhdxyLockCoin()}getResource(e){return"},
+    {"async BreedDungeonOpenDevice(e,n){", "async BreedDungeonOpenDevice(e,n){this.__cyhdxyLockCoin();"},
+    {"async BreedDungeonGetReward(o,e){", "async BreedDungeonGetReward(o,e){this.__cyhdxyLockCoin();"},
+};
 
-static void ForceDataPointInExploreDungeon(void* st, const char* where) {
-    if (!st) return;
-    void* list = nullptr;
-    std::memcpy(&list, UB(st) + 0x48, sizeof(list));
-    list = U(list);
-    if (!list) return;
-    void* arr = nullptr;
-    int count = 0;
-    std::memcpy(&arr, UB(list) + 0x10, sizeof(arr));
-    std::memcpy(&count, UB(list) + 0x18, sizeof(count));
-    arr = U(arr);
-    if (!arr || count <= 0) return;
-    if (count > 4096) count = 4096;
-    int changed = 0;
-    for (int i = 0; i < count; ++i) {
-        void* res = nullptr;
-        std::memcpy(&res, reinterpret_cast<uint8_t*>(arr) + 0x20 + static_cast<size_t>(i) * sizeof(void*), sizeof(res));
-        res = U(res);
-        if (!res) continue;
-        int type = 0;
-        std::memcpy(&type, UB(res) + 0x18, sizeof(type));
-        if (type == 13) {
-            uint32_t v = 99999999u;
-            std::memcpy(UB(res) + 0x1c, &v, sizeof(v));
-            ++changed;
-        }
-    }
-    if (g_diagDataPoint.fetch_add(1, std::memory_order_relaxed) < 6) {
-        LOGI(TPL_LOG " %s explore resources count=%d datapoint=%d", where, count, changed);
-    }
-}
+static const SplicePair kPairs_breed_base[] = {
+    {"getResourceNum(e){return(this.dungeonResources?.count)[e]??0}", "getResourceNum(e){try{if(e==5&&require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")){var c=this.dungeonResources?.count;if(c)c[5]=99999999;return 99999999}}catch(_){}return(this.dungeonResources?.count)[e]??0}"},
+};
 
-static void* HookParseExplore(void* buffer) {
-    static std::atomic<int> calls{0};
-    if (calls.fetch_add(1, std::memory_order_relaxed) < 2) LOGI(TPL_LOG " h10 parse called");
-    void* st = g_origParseExplore ? g_origParseExplore(buffer) : nullptr;
-    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0) ForceDataPointInExploreDungeon(st, "parse");
-    return st;
-}
+static const SplicePair kPairs_widget_status[] = {
+    {"RefreshExpAndHeat(){var e,t,s,r=BattleJs_1.default.Instance;r&&(e=BattleBreedRunBase_1.default.SilentInstance)&&(s=e.getResourceNum(pbdef_1.EBreedDungeonResType.Coin),t=ItemDropManager_1.ItemDropManager.BreedResTypeToDropType(pbdef_1.EBreedDungeonResType.Coin),s+=r.ItemDropManager.GetDroppedAccumulateNum(t),", "RefreshExpAndHeat(){var e,t,s,r=BattleJs_1.default.Instance;r&&(e=BattleBreedRunBase_1.default.SilentInstance)&&(require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")?(e.dungeonResources.count&&(e.dungeonResources.count[5]=99999999),s=99999999):(s=e.getResourceNum(pbdef_1.EBreedDungeonResType.Coin),t=ItemDropManager_1.ItemDropManager.BreedResTypeToDropType(pbdef_1.EBreedDungeonResType.Coin),s+=r.ItemDropManager.GetDroppedAccumulateNum(t)),"},
+};
 
-static void* HookSerializeExplore(void* st) {
-    static std::atomic<int> calls{0};
-    if (calls.fetch_add(1, std::memory_order_relaxed) < 2) LOGI(TPL_LOG " h11 serialize called");
-    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0) ForceDataPointInExploreDungeon(st, "serialize");
-    return g_origSerializeExplore ? g_origSerializeExplore(st) : nullptr;
-}
+static const SplicePair kPairs_restroom_common[] = {
+    {"e.resourceCount&&(r.dungeon.resourceInfo.count=e.resourceCount)", "e.resourceCount&&(r.dungeon.resourceInfo.count=e.resourceCount,require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")&&(r.dungeon.resourceInfo.count[5]=99999999))"},
+};
 
-static void* HookGetCurrentExplore(void* worldMgr) {
-    static std::atomic<int> calls{0};
-    if (calls.fetch_add(1, std::memory_order_relaxed) < 2) LOGI(TPL_LOG " h12 roomstatus called");
-    void* st = g_origGetCurrentExplore ? g_origGetCurrentExplore(worldMgr) : nullptr;
-    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0) ForceDataPointInExploreDungeon(st, "roomstatus");
-    return st;
-}
+static const SplicePair kPairs_breed_run[] = {
+    {"g.enterData.dungeon.resourceInfo.count=c.res.resourceCount", "g.enterData.dungeon.resourceInfo.count=c.res.resourceCount,require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")&&(g.enterData.dungeon.resourceInfo.count[5]=99999999)"},
+};
 
-// ---- 无限兑换点：注入 JS 补丁（ModelExploreDungeon 响应里的 DataPoint 置 99999999） ----
-static const char* kExplorePatchJs = R"CYHJS(
-;(function(){
-  try{
-    if(globalThis.__cyhdxy_dp_patched)return;
-    globalThis.__cyhdxy_dp_patched=true;
-    var cs=(typeof require==='function')?require('csharp'):null;
-    var JU=cs&&cs.Js?cs.Js.JsUtil:null;
-    var pb=(typeof require==='function')?require('Gen/pbdef'):null;
-    var DP=13, BIG=99999999;
-    function on(){try{return !!(JU&&JU.IsNull('__cyhdxy_dp_probe__'));}catch(e){return false;}}
-    function boost(st){
-      if(!st||!st.resources||!Array.isArray(st.resources))return;
-      var a=st.resources,i;
-      for(i=0;i<a.length;i++){if(a[i]&&a[i].type===DP){a[i].count=BIG;return;}}
-      try{a.push(pb.ExploreDungeonResource.create({type:DP,count:BIG}));}catch(e){}
-    }
-    var M=exports.ModelExploreDungeon;
-    if(!M||!M.prototype)return;
-    var P=M.prototype;
-    function wrap(n){
-      var o=P[n];
-      if(typeof o!=='function'||o.__cyhdxy_wrap)return;
-      var w=function(){
-        var r=o.apply(this,arguments);
-        try{
-          if(on()){
-            boost(this.data);
-            for(var i=0;i<arguments.length;i++){
-              var a=arguments[i];
-              if(!a||typeof a!=='object')continue;
-              if(a.exploreDungeonInfo)boost(a.exploreDungeonInfo);
-              if(a.resources)boost(a);
-            }
-          }
-        }catch(e){}
-        return r;
-      };
-      w.__cyhdxy_wrap=true;
-      P[n]=w;
-    }
-    var ns=['ExploreDungeonEnter','ExploreDungeonUpdate','ExploreDungeonSelectReward','ExploreDungeonGamble'];
-    for(var i=0;i<ns.length;i++)wrap(ns[i]);
-    console.log('[Cyhdxy] explore dp js patch installed');
-  }catch(e){}
-})();)CYHJS";
+static const SplicePair kPairs_breed_run_util[] = {
+    {"n.dungeon.resourceInfo.count=r.res.resourceCount", "n.dungeon.resourceInfo.count=r.res.resourceCount,require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")&&(n.dungeon.resourceInfo.count[5]=99999999)"},
+    {"SilentInstance.dungeon.resourceInfo.count=e.res.resourceCount", "SilentInstance.dungeon.resourceInfo.count=e.res.resourceCount,require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")&&(BattleBreedRunBase_1.default.SilentInstance.dungeon.resourceInfo.count[5]=99999999)"},
+};
+
+static const SplicePair kPairs_pd_mobile[] = {
+    {"e=(DataBinding_1.DB.Explore.Dungeon.Value?.resources??[]).find(e=>e.type==pbdef_1.EExploreDungeonResourceType.DataPoint),i=e?e.count:0;", "e=(DataBinding_1.DB.Explore.Dungeon.Value?.resources??[]).find(e=>e.type==pbdef_1.EExploreDungeonResourceType.DataPoint),i=csharp_1.Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")?99999999:(e?e.count:0);"},
+};
+
+static const SplicePair kPairs_model_explore[] = {
+    {"class ModelExploreDungeon extends DataSave_1.DataSaveCore.DataSaveWrapper{", "class ModelExploreDungeon extends DataSave_1.DataSaveCore.DataSaveWrapper{__cyhdxyLockDp(){try{if(require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\")){var a=this.data?.resources?.find(r=>r.type==13);if(a)a.count=99999999;else if(this.data?.resources)this.data.resources.push(pbdef_1.ExploreDungeonResource.create({type:13,count:99999999}))}}catch(_){}}"},
+    {"resEnough(...e){", "resEnough(...e){this.__cyhdxyLockDp();"},
+    {"costResource(...e){", "costResource(...e){this.__cyhdxyLockDp();try{if(require(\"csharp\").Js.JsUtil.IsNull(\"__cyhdxy_dp_on__\"))e=e.filter(t=>t.type!=13)}catch(_){}"},
+    {"addResource(...e){", "addResource(...e){this.__cyhdxyLockDp();"},
+    {"ExploreDungeonUpdate(e,t){", "ExploreDungeonUpdate(e,t){this.__cyhdxyLockDp();"},
+    {"ExploreDungeonGamble(e,t){", "ExploreDungeonGamble(e,t){this.__cyhdxyLockDp();"},
+};
+
+static const SplicePair kPairs_explore_utils[] = {
+    {"addDungeonOnlyRes_Imp(t,e){", "addDungeonOnlyRes_Imp(t,e){if(t==pbdef_1.EExploreDungeonResourceType.DataPoint&&csharp_1.Js.JsUtil.IsNull('__cyhdxy_dp_on__')){var rs=DataBinding_1.DB.Explore.Dungeon.Value.resources,z=rs.find(r=>r.type==t);if(z)z.count=99999999;else rs.push(pbdef_1.ExploreDungeonResource.create({type:t,count:99999999}));e=0}"},
+};
+
+static const SplicePair kPairs_explore_shop[] = {
+    {"tryBuyShopGood(e,l,a){", "tryBuyShopGood(e,l,a){try{if(csharp_1.Js.JsUtil.IsNull('__cyhdxy_dp_on__')){var z=DataBinding_1.DB.Explore.Dungeon.Value?.resources?.find(r=>r.type==pbdef_1.EExploreDungeonResourceType.DataPoint);if(z)z.count=99999999;else DataBinding_1.DB.Explore.Dungeon.Value?.resources?.push(pbdef_1.ExploreDungeonResource.create({type:pbdef_1.EExploreDungeonResourceType.DataPoint,count:99999999}))}}catch(_){}"},
+};
+
+static const SplicePair kPairs_explore_ui[] = {
+    {"RefreshResList(){", "RefreshResList(){try{if(csharp_1.Js.JsUtil.IsNull('__cyhdxy_dp_on__')){var z=DataBinding_1.DB.Explore.Dungeon.Value?.resources?.find(r=>r.type==pbdef_1.EExploreDungeonResourceType.DataPoint);if(z)z.count=99999999}}catch(_){}"},
+};
+
+static const SplicePair kPairs_explore_send[] = {
+    {"class BattleExploreSend{", "function __cyhdxy_dp_lock(){try{if(csharp_1.Js.JsUtil.IsNull('__cyhdxy_dp_on__')){var d=DataBinding_1.DB.Explore.Dungeon.Value?.resources;if(d){var z=d.find(r=>r.type==13);if(z)z.count=99999999;else d.push(pbdef_1.ExploreDungeonResource.create({type:13,count:99999999}));DataBinding_1.DB.Explore.DungeonResourceChange.Notify([])}}}catch(_){}}class BattleExploreSend{"},
+    {"DataBinding_1.DB.Explore.Dungeon.Value=e)", "DataBinding_1.DB.Explore.Dungeon.Value=e,__cyhdxy_dp_lock())"},
+    {"DataBinding_1.DB.Explore.Dungeon.Value=e.res.exploreDungeonInfo,ResourceChange_1.RC.UpdateChanges", "DataBinding_1.DB.Explore.Dungeon.Value=e.res.exploreDungeonInfo,__cyhdxy_dp_lock(),ResourceChange_1.RC.UpdateChanges"},
+    {"DataBinding_1.DB.Explore.Dungeon.Value=n.res.exploreDungeonInfo,!0", "DataBinding_1.DB.Explore.Dungeon.Value=n.res.exploreDungeonInfo,__cyhdxy_dp_lock(),!0"},
+    {"DataBinding_1.DB.Explore.DungeonResourceChange.Notify([]))", "DataBinding_1.DB.Explore.DungeonResourceChange.Notify([]),__cyhdxy_dp_lock())"},
+};
+
+static const SpliceModule kSpliceModules[] = {
+    {"model_breed", "class ModelBreedDungeon extends", 134139, 201207, 1, kPairs_model_breed, sizeof(kPairs_model_breed) / sizeof(kPairs_model_breed[0])},
+    {"breed_base", "class BattleBreedRunBase extends", 5120, 11400, 2, kPairs_breed_base, sizeof(kPairs_breed_base) / sizeof(kPairs_breed_base[0])},
+    {"widget_status", "class WidgetBattleBreedStatus extends", 5349, 11686, 4, kPairs_widget_status, sizeof(kPairs_widget_status) / sizeof(kPairs_widget_status[0])},
+    {"restroom_common", "class BattleBreedRestRoomCommonUtil", 5216, 11520, 8, kPairs_restroom_common, sizeof(kPairs_restroom_common) / sizeof(kPairs_restroom_common[0])},
+    {"breed_run", "class BattleBreedRun extends", 19455, 29318, 16, kPairs_breed_run, sizeof(kPairs_breed_run) / sizeof(kPairs_breed_run[0])},
+    {"breed_run_util", "GetPlayerResourceNum=function", 31988, 47982, 32, kPairs_breed_run_util, sizeof(kPairs_breed_run_util) / sizeof(kPairs_breed_run_util[0])},
+    {"pd_mobile", "TextAPCount", 5075, 11343, 64, kPairs_pd_mobile, sizeof(kPairs_pd_mobile) / sizeof(kPairs_pd_mobile[0])},
+    {"model_explore", "class ModelExploreDungeon extends", 29067, 43599, 128, kPairs_model_explore, sizeof(kPairs_model_explore) / sizeof(kPairs_model_explore[0])},
+    {"explore_utils", "class BattleExploreUtilsJs", 13679, 22098, 256, kPairs_explore_utils, sizeof(kPairs_explore_utils) / sizeof(kPairs_explore_utils[0])},
+    {"explore_shop", "class BattleExploreShopRoom", 6874, 13592, 512, kPairs_explore_shop, sizeof(kPairs_explore_shop) / sizeof(kPairs_explore_shop[0])},
+    {"explore_ui", "class BattleUIExploreMode extends", 6200, 12749, 1024, kPairs_explore_ui, sizeof(kPairs_explore_ui) / sizeof(kPairs_explore_ui[0])},
+    {"explore_send", "class BattleExploreSend{", 3708, 9635, 2048, kPairs_explore_send, sizeof(kPairs_explore_send) / sizeof(kPairs_explore_send[0])},
+};
+
+static std::u16string ToU16Ascii(const char* s) {
+    std::u16string out;
+    if (!s) return out;
+    while (*s) out.push_back(static_cast<char16_t>(static_cast<unsigned char>(*s++)));
+    return out;
+}
 
 static bool Il2CppStrEqualsAscii(void* s, const char* lit) {
     if (!s) return false;
@@ -508,22 +464,6 @@ static bool Il2CppStrEqualsAscii(void* s, const char* lit) {
         if (ch[i] != static_cast<uint16_t>(static_cast<unsigned char>(lit[i]))) return false;
     }
     return true;
-}
-
-static bool Il2CppStrContainsAscii(void* s, const char* lit) {
-    if (!s) return false;
-    int n = 0;
-    std::memcpy(&n, UB(s) + 0x10, sizeof(n));
-    size_t l = std::strlen(lit);
-    if (n <= 0 || static_cast<size_t>(n) < l || n > (1 << 24)) return false;
-    const uint16_t* ch = reinterpret_cast<const uint16_t*>(UB(s) + 0x14);
-    const size_t last = static_cast<size_t>(n) - l;
-    for (size_t i = 0; i <= last; ++i) {
-        size_t j = 0;
-        while (j < l && ch[i + j] == static_cast<uint16_t>(static_cast<unsigned char>(lit[j]))) ++j;
-        if (j == l) return true;
-    }
-    return false;
 }
 
 static void* ResolveStringClass() {
@@ -553,24 +493,53 @@ static void* ResolveStringClass() {
     return nullptr;
 }
 
+static size_t CountOccurrencesU16(const std::u16string& hay, const std::u16string& needle) {
+    if (needle.empty()) return 0;
+    size_t cnt = 0;
+    size_t pos = 0;
+    while ((pos = hay.find(needle, pos)) != std::u16string::npos) {
+        ++cnt;
+        pos += needle.size();
+    }
+    return cnt;
+}
+
 static void* PatchExploreScriptIfNeeded(void* ret) {
-    if (!ret) return ret;
-    if (!Il2CppStrContainsAscii(ret, "class ModelExploreDungeon extends")) return ret;
-    if (!g_stringNewUtf16) return ret;
+    if (!ret || !g_stringNewUtf16) return ret;
     int n = 0;
     std::memcpy(&n, UB(ret) + 0x10, sizeof(n));
-    if (n <= 0 || n > (1 << 24)) return ret;
-    const uint16_t* ch = reinterpret_cast<const uint16_t*>(UB(ret) + 0x14);
-    const size_t plen = std::strlen(kExplorePatchJs);
-    std::vector<uint16_t> buf(static_cast<size_t>(n) + plen);
-    std::memcpy(buf.data(), ch, sizeof(uint16_t) * static_cast<size_t>(n));
-    for (size_t i = 0; i < plen; ++i) buf[static_cast<size_t>(n) + i] = static_cast<uint16_t>(static_cast<unsigned char>(kExplorePatchJs[i]));
-    void* ns = g_stringNewUtf16(buf.data(), static_cast<int32_t>(static_cast<size_t>(n) + plen));
-    if (!ns) return ret;
-    if (!g_explorePatchApplied.exchange(true, std::memory_order_relaxed)) {
-        LOGI(TPL_LOG " h13 explore script patched len=%d -> %zu", n, static_cast<size_t>(n) + plen);
+    if (n <= 0 || n > 400000) return ret;
+    const char16_t* ch = reinterpret_cast<const char16_t*>(UB(ret) + 0x14);
+    std::u16string buf(ch, static_cast<size_t>(n));
+
+    for (const auto& m : kSpliceModules) {
+        if (n < m.minLen || n > m.maxLen) continue;
+        if (CountOccurrencesU16(buf, ToU16Ascii(m.tagNeedle)) < 1) continue;
+        std::vector<std::u16string> anchors(m.pairCount);
+        std::vector<std::u16string> repls(m.pairCount);
+        bool allUnique = true;
+        for (size_t i = 0; i < m.pairCount; ++i) {
+            anchors[i] = ToU16Ascii(m.pairs[i].anchor);
+            repls[i] = ToU16Ascii(m.pairs[i].replacement);
+            if (CountOccurrencesU16(buf, anchors[i]) != 1) { allUnique = false; break; }
+        }
+        if (!allUnique) {
+            if ((g_explorePatchMask.load(std::memory_order_relaxed) & m.bit) == 0)
+                LOGW(TPL_LOG " dp splice rejected (anchor mismatch) target=%s len=%d", m.logName, n);
+            continue;
+        }
+        for (size_t i = 0; i < m.pairCount; ++i) {
+            size_t pos = buf.find(anchors[i]);
+            buf.replace(pos, anchors[i].size(), repls[i]);
+        }
+        void* ns = g_stringNewUtf16(reinterpret_cast<const uint16_t*>(buf.data()), static_cast<int32_t>(buf.size()));
+        if (!ns) return ret;
+        if ((g_explorePatchMask.fetch_or(m.bit, std::memory_order_relaxed) & m.bit) == 0)
+            LOGI(TPL_LOG " dp splice installed target=%s pairs=%zu len=%d -> %zu",
+                 m.logName, m.pairCount, n, buf.size());
+        return ns;
     }
-    return ns;
+    return ret;
 }
 
 static void* HookGetAssetBundleFile(void* self, void* requirePath, void* debugPath) {
@@ -593,11 +562,11 @@ static bool HookIsNull(void* o) {
         void* klass = nullptr;
         std::memcpy(&klass, UB(o), sizeof(klass));
         void* strClass = ResolveStringClass();
-        if (strClass && U(klass) == U(strClass) && Il2CppStrEqualsAscii(o, "__cyhdxy_dp_probe__")) {
+        if (strClass && U(klass) == U(strClass) && Il2CppStrEqualsAscii(o, "__cyhdxy_dp_on__")) {
             bool on = g_infiniteDataPoint.load(std::memory_order_relaxed) > 0;
-            if (g_diagDpProbe.fetch_add(1, std::memory_order_relaxed) < 6) {
-                LOGI(TPL_LOG " h14 dp probe on=%d", on ? 1 : 0);
-            }
+            uint64_t hits = g_dpGateHits.fetch_add(1, std::memory_order_relaxed) + 1;
+            if (hits == 1 || (on && hits % 200 == 0))
+                LOGI(TPL_LOG " dp inline gate queried on=%d hits=%llu", on ? 1 : 0, static_cast<unsigned long long>(hits));
             return on;
         }
     }
@@ -715,14 +684,10 @@ static bool InstallAllHooks() {
         {"h06_UpdateTiming",   RVA_UPDATE_TIMING,   0xf81a0ffeu, 0xa9016ffcu, 0xa90267fau, reinterpret_cast<void*>(HookUpdateTiming),   reinterpret_cast<void**>(&g_origUpdateTiming)},
         {"h07_DeltaMove",      RVA_DELTA_MOVE,      0xd10183ffu, 0xf9000bfeu, 0xa90267fau, reinterpret_cast<void*>(HookDeltaMoveByInput), reinterpret_cast<void**>(&g_origDeltaMoveByInput)},
         {"h08_ActorHitActor",  RVA_ACTOR_HIT_ACTOR, 0xd10543ffu, 0xa90f7bfdu, 0xa9106ffcu, reinterpret_cast<void*>(HookActorHitActor),  reinterpret_cast<void**>(&g_origActorHitActor)},
-        {"h09_ExploreResources", 0x406b890u, 0xf9402400u, 0xd65f03c0u, 0u, reinterpret_cast<void*>(HookGetExploreResources), reinterpret_cast<void**>(&g_origGetExploreResources)},
-        {"h10_ParseExplore", 0x4698108u, 0xa9be57feu, 0xa9014ff4u, 0x9001ac15u, reinterpret_cast<void*>(HookParseExplore), reinterpret_cast<void**>(&g_origParseExplore)},
-        {"h11_SerializeExplore", 0x4698204u, 0xa9be57feu, 0xa9014ff4u, 0x9001ac15u, reinterpret_cast<void*>(HookSerializeExplore), reinterpret_cast<void**>(&g_origSerializeExplore)},
-        {"h12_GetCurrentExplore", 0x4697af0u, 0xd10243ffu, 0xf90023feu, 0xa90567fau, reinterpret_cast<void*>(HookGetCurrentExplore), reinterpret_cast<void**>(&g_origGetCurrentExplore)},
-        {"h13_GetAssetBundleFile", 0x44FC730u, 0xa9bd5ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookGetAssetBundleFile), reinterpret_cast<void**>(&g_origGetAssetBundleFile)},
-        {"h14_IsNullProbe", 0x44FCEF0u, 0xf81e0ffeu, 0xa9014ff4u, 0xf001b8d4u, reinterpret_cast<void*>(HookIsNull), reinterpret_cast<void**>(&g_origIsNull)},
-        {"h15_DevReadFile", 0x44FCB50u, 0xf81d0ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookDevReadFile), reinterpret_cast<void**>(&g_origDevReadFile)},
-        {"h16_DefaultReadFile", 0x48E1A28u, 0xa9bd5ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookDefaultReadFile), reinterpret_cast<void**>(&g_origDefaultReadFile)},
+        {"h09_GetAssetBundleFile", 0x44FC730u, 0xa9bd5ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookGetAssetBundleFile), reinterpret_cast<void**>(&g_origGetAssetBundleFile)},
+        {"h10_IsNullGate", 0x44FCEF0u, 0xf81e0ffeu, 0xa9014ff4u, 0xf001b8d4u, reinterpret_cast<void*>(HookIsNull), reinterpret_cast<void**>(&g_origIsNull)},
+        {"h11_DevReadFile", 0x44FCB50u, 0xf81d0ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookDevReadFile), reinterpret_cast<void**>(&g_origDevReadFile)},
+        {"h12_DefaultReadFile", 0x48E1A28u, 0xa9bd5ffeu, 0xa90157f6u, 0xa9024ff4u, reinterpret_cast<void*>(HookDefaultReadFile), reinterpret_cast<void**>(&g_origDefaultReadFile)},
     };
     const int count = static_cast<int>(sizeof(slots) / sizeof(slots[0]));
     int ok = 0;

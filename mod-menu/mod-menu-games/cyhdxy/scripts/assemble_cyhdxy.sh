@@ -11,10 +11,17 @@ PKG="com.actgames.bbee"
 BASE="$NIXIANG/02_apks/$GAME/base.apk"
 EXPECT_BASE_MD5="4798f84b9d22c1c9379495ca7b198999"
 OUT="$NIXIANG/08_output/$GAME"
-UNSIGNED="$OUT/${GAME}_${VERSION}_cyhdxy-unsigned.apk"
-SIGNED="$OUT/${GAME}_${VERSION}_cyhdxy-signed.apk"
-FINAL="$OUT/${GAME}_${VERSION}_cyhdxy-releaseSigned.apk"
-WORK="$NIXIANG/13_scratch/cyhdxy_stage"
+VARIANT="$(cat "$CYHDXY/build/payload/variant.txt" 2>/dev/null || echo release)"
+if [ "$VARIANT" = "diag" ]; then
+  UNSIGNED="$OUT/${GAME}_${VERSION}_cyhdxy-diag-unsigned.apk"
+  SIGNED="$OUT/${GAME}_${VERSION}_cyhdxy-diag-signed.apk"
+  FINAL="$OUT/${GAME}_${VERSION}_cyhdxy-diag.apk"
+else
+  UNSIGNED="$OUT/${GAME}_${VERSION}_cyhdxy-unsigned.apk"
+  SIGNED="$OUT/${GAME}_${VERSION}_cyhdxy-signed.apk"
+  FINAL="$OUT/${GAME}_${VERSION}_cyhdxy-releaseSigned.apk"
+fi
+WORK="$NIXIANG/13_scratch/cyhdxy/stage"
 APKTOOL_JAR="$NIXIANG/01_tools/apktool/apktool.jar"
 BAKSMALI_JAR="$NIXIANG/01_tools/smali/baksmali-fat.jar"
 SMALI_JAR="$NIXIANG/01_tools/smali/smali-fat.jar"
@@ -107,7 +114,11 @@ echo "[5/8] insert XGYX"
 echo "[6/8] verify signature/container"
 "$NIXIANG_APKSIGNER" verify --verbose --print-certs --min-sdk-version 26 "$FINAL" | sed -n "1,12p"
 "$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" verify "$FINAL" --id XGYX
-"$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$CYHDXY" --game-id cyhdxy --package "$PKG" --release --apksigner "$NIXIANG_APKSIGNER"
+if [ "$VARIANT" = "diag" ]; then
+  "$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$CYHDXY" --game-id cyhdxy --package "$PKG" --apksigner "$NIXIANG_APKSIGNER"
+else
+  "$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$CYHDXY" --game-id cyhdxy --package "$PKG" --release --apksigner "$NIXIANG_APKSIGNER"
+fi
 
 echo "[7/8] static assertions"
 "$PY" - "$BASE" "$FINAL" "$PKG" <<'PY'
@@ -166,3 +177,4 @@ echo "md5=$(md5sum "$FINAL" | awk '{print $1}')"
 echo "sha256=$(shasum -a 256 "$FINAL" | awk '{print $1}')"
 echo "hook_so_md5=$(md5sum "$CYHDXY/build/payload/libcyhdxy_hook.so" | awk '{print $1}')"
 echo "menu_apk_md5=$(md5sum "$PAYLOAD" | awk '{print $1}')"
+echo "variant=$VARIANT"

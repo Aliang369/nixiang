@@ -1,7 +1,7 @@
 {
   "game": "苍翼混沌效应",
   "version": "1.1.8 / vc146975 / com.actgames.bbee",
-  "notes": "2026-12-31 苍翼：混沌效应 1.1.8 官方原版 + 新 mod-menu 私有工程 cyhdxy（game_id=cyhdxy）+ XGYX 载荷：百倍伤害/玩家无敌/无限技能/攻速倍率/移速倍率/全屏攻击。Guard v2 prepare/finalize、pin 注入、自动登记与 release verify。",
+  "notes": "2027-01-01 苍翼：混沌效应 1.1.8 官方原版 + 新 mod-menu 私有工程 cyhdxy（game_id=cyhdxy）+ XGYX 载荷 + Guard v2：百倍伤害/玩家无敌/无限技能/攻速倍率/移速倍率/全屏攻击 + 无限兑换点（双模式源码内联 Coin=5 / DataPoint=13）。七项功能 L3 人工验收全部通过并收官。",
   "params": {
     "game_id": "cyhdxy",
     "package": "com.actgames.bbee",
@@ -14,42 +14,42 @@
     "libil2cpp_sha256": "ba52d12c76e6087fa70f1d8da29de6e7f45ff1b1025b9e4377e592ba5d8544c3",
     "metadata_sha256": "7897023693669a63b5fe06eae96404ae46fa89f5543a18a42d6e4370963703c3",
     "payload_block_id": "XGYX",
-    "user_manual_acceptance": "pending",
-    "core_build_id": "gcb_20261231141113_feb1d975",
-    "watermark": "wm_20261231141113_33037c",
-    "params_variant": 4273068405,
+    "user_manual_acceptance": "pass",
+    "core_build_id": "gcb_20261231193523_69a5841a",
+    "watermark": "wm_20261231193523_a32f45",
+    "params_variant": 1772454938,
     "layer_order": [
-      10,
-      1,
+      6,
       8,
-      5,
       3,
       0,
-      7,
-      9,
+      4,
+      10,
+      1,
       2,
+      5,
       11,
-      6,
-      4
+      9,
+      7
     ],
     "final_apk": "08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk",
-    "final_apk_size": 4020433952,
-    "final_apk_md5": "9076872f19400112d13944114cd7aad6",
-    "final_apk_sha256": "9bec852bfa02c649e791232dcd3501c37946fd3b09e2eae9441769e6ea8068ba",
-    "menu_apk_md5": "69d3ffb483204db98a0d8a577d71fcd6",
-    "menu_apk_sha256": "f590ad09f60a27195222edd507c7ec4f0f3bf633799b1a403bf73bff0fa2d00a",
-    "hook_so_md5": "c12f19a452578e46962b6bf87903b9aa",
-    "hook_so_sha256": "3350e6c94444073292fc7906feff42dcc97a8bd74f396bea67a9c83798c6df36",
-    "guard_so_md5": "25a81ed5ed81cc632e32d51ebe88220f",
-    "guard_so_sha256": "9530c002df4282c029e29cc7a1a52dad3d70339b81cf84a75fec4f7aad697e40",
+    "final_apk_size": 4020444216,
+    "final_apk_md5": "df273c79b04c81fa3d525ddc40577738",
+    "final_apk_sha256": "ca20632b4703dce836eaf4f73716549b3279a50946faa1dc27948ff7a3996605",
+    "menu_apk_md5": "3ca9f187d0cc35a6339b9dc1a75178f4",
+    "menu_apk_sha256": "c91e3847d3aa36a465e151e276b121f2468a1b83c617943aeda604b475fabe2b",
+    "hook_so_md5": "d5fa4a6cbc1189baa7810db27cac10c5",
+    "hook_so_sha256": "c78c1e0f6df90542041069f785ce019427b2365331f67a3715f25b8fbf387d61",
+    "guard_so_md5": "cc85d70f4f5555c668fc151cbecfcc15",
+    "guard_so_sha256": "22dc9093a5494c2113e7fd2960351ac0d2330a4ed68d2200c070f8713246ce01",
     "guard_registered": true,
     "installed_serial": "emulator-5556",
-    "installed_device_md5": "9076872f19400112d13944114cd7aad6",
+    "installed_device_md5": "df273c79b04c81fa3d525ddc40577738",
     "precheck": "PASS_TO_HUMAN",
     "slider_defaults": "1/1/1",
     "taptap_web_login": true,
-    "infinite_data_point": "user_retest_failed_deferred",
-    "hook_count": 16,
+    "infinite_data_point": "pass",
+    "hook_count": 12,
     "fullscreen_attack_manual": "pass"
   },
   "workdir": "E:/nixiang",
@@ -61,8 +61,7 @@
       "command": "bash 04_scripts/苍翼混沌效应/check_apk_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 18:21:48",
-      "artifacts": {}
+      "done_at": "2026-12-31 18:21:48"
     },
     {
       "id": "build_bootstrap",
@@ -78,12 +77,13 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-31 22:12:05",
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/bootstrap/classes4.dex": {
-          "md5": "9bba18678ee01cffd5f1422a8910d200"
-        }
-      }
+      "done_at": "2027-01-01 00:02:24",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\bootstrap\\classes4.dex"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/bootstrap/classes4.dex; 原 md5=9bba18678ee01cffd5f1422a8910d200"
     },
     {
       "id": "build_payload",
@@ -107,18 +107,15 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-31 22:11:51",
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk": {
-          "md5": "69d3ffb483204db98a0d8a577d71fcd6"
-        },
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so": {
-          "md5": "c12f19a452578e46962b6bf87903b9aa"
-        },
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so": {
-          "md5": "25a81ed5ed81cc632e32d51ebe88220f"
-        }
-      }
+      "done_at": "2027-01-01 03:35:46",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libcyhdxy_hook.so",
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libstarryguard.so",
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\menu.apk"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk; 原 md5=3ca9f187d0cc35a6339b9dc1a75178f4\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so; 原 md5=d5fa4a6cbc1189baa7810db27cac10c5\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so; 原 md5=cc85d70f4f5555c668fc151cbecfcc15"
     },
     {
       "id": "pack_payload",
@@ -138,20 +135,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-31 22:11:52",
-      "artifacts": {
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/cargo.bin": {
-          "md5": "53ae399d684f2721c3f004f4231baaa5"
-        },
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/starry_guard_pin.json": {
-          "md5": "32dbc368e44f176a97563c83adcf3df0"
-        }
+      "done_at": "2027-01-01 03:36:10",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\cargo.bin",
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\starry_guard_pin.json"
+        ]
       },
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk": "69d3ffb483204db98a0d8a577d71fcd6",
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so": "c12f19a452578e46962b6bf87903b9aa",
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so": "25a81ed5ed81cc632e32d51ebe88220f"
-      }
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/cargo.bin; 原 md5=32fe7d65fe69cfeddefc1c0d9c22689b\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/starry_guard_pin.json; 原 md5=37487822bc7fc4a5c04561ef939ad4d9"
     },
     {
       "id": "assemble",
@@ -168,16 +159,11 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-31 22:14:35",
+      "done_at": "2027-01-01 03:38:45",
       "artifacts": {
         "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": {
-          "md5": "9076872f19400112d13944114cd7aad6"
+          "md5": "df273c79b04c81fa3d525ddc40577738"
         }
-      },
-      "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/cargo.bin": "53ae399d684f2721c3f004f4231baaa5",
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/starry_guard_pin.json": "32dbc368e44f176a97563c83adcf3df0",
-        "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/bootstrap/classes4.dex": "9bba18678ee01cffd5f1422a8910d200"
       }
     },
     {
@@ -189,10 +175,9 @@
       "command": "bash 04_scripts/苍翼混沌效应/static_gates_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 22:15:05",
-      "artifacts": {},
+      "done_at": "2027-01-01 03:39:29",
       "inputs": {
-        "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "9076872f19400112d13944114cd7aad6"
+        "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "df273c79b04c81fa3d525ddc40577738"
       }
     },
     {
@@ -204,8 +189,7 @@
       "command": "bash 04_scripts/苍翼混沌效应/device_ready_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 18:31:20",
-      "artifacts": {}
+      "done_at": "2026-12-31 18:31:20"
     },
     {
       "id": "install",
@@ -223,14 +207,14 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-31 22:16:23",
+      "done_at": "2027-01-01 03:40:49",
       "artifacts": {
         "E:/nixiang/04_scripts/苍翼混沌效应/.install_ok": {
-          "md5": "8f52b38ced953fa050285bfb9dc708c4"
+          "md5": "91bd4a579b7b082c2477550d8b0c714a"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "9076872f19400112d13944114cd7aad6"
+        "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "df273c79b04c81fa3d525ddc40577738"
       }
     },
     {
@@ -242,10 +226,9 @@
       "command": "bash 04_scripts/_common/post_install_precheck.sh --game 苍翼混沌效应 --serial emulator-5556",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 22:19:59",
-      "artifacts": {},
+      "done_at": "2027-01-01 03:49:16",
       "inputs": {
-        "E:/nixiang/04_scripts/苍翼混沌效应/.install_ok": "8f52b38ced953fa050285bfb9dc708c4"
+        "E:/nixiang/04_scripts/苍翼混沌效应/.install_ok": "91bd4a579b7b082c2477550d8b0c714a"
       }
     }
   ]

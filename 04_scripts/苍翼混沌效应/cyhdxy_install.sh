@@ -8,8 +8,15 @@ GAME="苍翼：混沌效应"
 VERSION="1.1.8"
 PKG="com.actgames.bbee"
 SERIAL_FILE="$SCRIPT_DIR/.device_serial"
-APK="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_cyhdxy-releaseSigned.apk"
-INSTALL_OK="$SCRIPT_DIR/.install_ok"
+if [ "${CYHDXY_DIAG:-0}" = "1" ]; then
+  APK="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_cyhdxy-diag.apk"
+  INSTALL_OK="$SCRIPT_DIR/.install_diag_ok"
+  VARIANT="diag"
+else
+  APK="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_cyhdxy-releaseSigned.apk"
+  INSTALL_OK="$SCRIPT_DIR/.install_ok"
+  VARIANT="release"
+fi
 md5f() { md5sum "$1" | awk '{print $1}'; }
 [ -f "$SERIAL_FILE" ] || { echo "ERROR: missing ${SERIAL_FILE}（先跑 device_ready_cyhdxy.sh）" >&2; exit 1; }
 SERIAL="$(tr -d '[:space:]' < "$SERIAL_FILE")"
@@ -18,7 +25,7 @@ SERIAL="$(tr -d '[:space:]' < "$SERIAL_FILE")"
 rm -f "$INSTALL_OK"
 APK_MD5="$(md5f "$APK")"
 APK_SIZE="$(wc -c < "$APK" | tr -d ' ')"
-echo "[install] apk md5=$APK_MD5 size=$APK_SIZE serial=$SERIAL"
+echo "[install] variant=$VARIANT apk md5=$APK_MD5 size=$APK_SIZE serial=$SERIAL"
 adb -s "$SERIAL" get-state >/dev/null
 adb -s "$SERIAL" shell am force-stop "$PKG" || true
 APK_PUSH="$(cygpath -m "$APK")"

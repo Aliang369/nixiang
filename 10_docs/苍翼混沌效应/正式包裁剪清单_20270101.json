@@ -1,0 +1,45 @@
+{
+  "game_dir": "E:/nixiang/08_output/苍翼：混沌效应",
+  "keep": "苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk",
+  "keep_size": 4020444216,
+  "keep_md5": "df273c79b04c81fa3d525ddc40577738",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "苍翼：混沌效应_1.1.8_cyhdxy-diag-signed.apk",
+      "size": 4019344501,
+      "md5": "788c0cbd16a272ac05ae1fc0ee08b855"
+    },
+    {
+      "name": "苍翼：混沌效应_1.1.8_cyhdxy-diag-signed.apk.idsig",
+      "size": 31655451,
+      "md5": "aa81ce7d935f2fc0160ead6b4db92e25"
+    },
+    {
+      "name": "苍翼：混沌效应_1.1.8_cyhdxy-diag-unsigned.apk",
+      "size": 4014203055,
+      "md5": "a3570b300e05b29c75c317c78b3f905b"
+    },
+    {
+      "name": "苍翼：混沌效应_1.1.8_cyhdxy-diag.apk",
+      "size": 4020435708,
+      "md5": "b4cb2c31d29d6ee21cbb8794b313c542"
+    },
+    {
+      "name": "苍翼：混沌效应_1.1.8_cyhdxy-signed.apk",
+      "size": 4019344501,
+      "md5": "fca028cef8632ad91e7ec4e13548deae"
+    },
+    {
+      "name": "苍翼：混沌效应_1.1.8_cyhdxy-signed.apk.idsig",
+      "size": 31655451,
+      "md5": "0edec9d84686623373ebbb1c420f6a90"
+    },
+    {
+      "name": "苍翼：混沌效应_1.1.8_cyhdxy-unsigned.apk",
+      "size": 4014203102,
+      "md5": "5dcd469b4c4c533a356fcc65ea8712d9"
+    }
+  ],
+  "removed_count": 7
+}
