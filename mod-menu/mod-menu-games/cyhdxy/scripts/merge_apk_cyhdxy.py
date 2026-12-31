@@ -24,12 +24,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--manifest", required=True)
+    ap.add_argument("--classes3", required=False, default=None)
     ap.add_argument("--classes4", required=True)
     ap.add_argument("--guard-so", required=True)
     ap.add_argument("--pin", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     repl = {"AndroidManifest.xml": open(a.manifest, "rb").read()}
+    if a.classes3:
+        repl["classes3.dex"] = open(a.classes3, "rb").read()
     new_entries = [
         ("classes4.dex", open(a.classes4, "rb").read()),
         ("lib/arm64-v8a/libstarryguard.so", open(a.guard_so, "rb").read()),

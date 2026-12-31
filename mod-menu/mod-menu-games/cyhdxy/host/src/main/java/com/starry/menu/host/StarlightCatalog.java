@@ -43,7 +43,7 @@ public final class StarlightCatalog {
                                 .range(1d, 100d, 1d)
                                 .unit("x")
                                 .decimals(0)
-                                .defaultValue(100d)
+                                .defaultValue(1d)
                                 .risk(Risk.MEDIUM)
                                 .build(),
                         MenuItem.builder("combat.invincible", ItemType.TOGGLE)
@@ -67,7 +67,7 @@ public final class StarlightCatalog {
                                 .range(1d, 10d, 1d)
                                 .unit("x")
                                 .decimals(0)
-                                .defaultValue(5d)
+                                .defaultValue(1d)
                                 .risk(Risk.MEDIUM)
                                 .build(),
                         MenuItem.builder("movement.speedMultiplier", ItemType.SLIDER)
@@ -77,7 +77,7 @@ public final class StarlightCatalog {
                                 .range(1d, 5d, 1d)
                                 .unit("x")
                                 .decimals(0)
-                                .defaultValue(3d)
+                                .defaultValue(1d)
                                 .risk(Risk.MEDIUM)
                                 .build(),
                         MenuItem.builder("combat.fullScreenAttack", ItemType.TOGGLE)

@@ -88,15 +88,15 @@ public final class CyhdxyMenuHost implements MenuHost {
         if (closed) return;
         if (state == null) state = inner.initialState();
         boolean dmgAvail = isEffectivelyAvailable("combat.damageMultiplier");
-        int dmg = dmgAvail ? intValue(state, "combat.damageMultiplier", 100, 1, 100) : 1;
+        int dmg = dmgAvail ? intValue(state, "combat.damageMultiplier", 1, 1, 100) : 1;
         boolean inv = isEffectivelyAvailable("combat.invincible")
                 && boolValue(state, "combat.invincible", false);
         boolean inf = isEffectivelyAvailable("skill.infinite")
                 && boolValue(state, "skill.infinite", false);
         boolean atkAvail = isEffectivelyAvailable("combat.attackSpeed");
-        int atk = atkAvail ? intValue(state, "combat.attackSpeed", 5, 1, 10) : 1;
+        int atk = atkAvail ? intValue(state, "combat.attackSpeed", 1, 1, 10) : 1;
         boolean moveAvail = isEffectivelyAvailable("movement.speedMultiplier");
-        int move = moveAvail ? intValue(state, "movement.speedMultiplier", 3, 1, 5) : 1;
+        int move = moveAvail ? intValue(state, "movement.speedMultiplier", 1, 1, 5) : 1;
         boolean full = isEffectivelyAvailable("combat.fullScreenAttack")
                 && boolValue(state, "combat.fullScreenAttack", false);
         try {

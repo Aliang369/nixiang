@@ -16,6 +16,8 @@ SIGNED="$OUT/${GAME}_${VERSION}_cyhdxy-signed.apk"
 FINAL="$OUT/${GAME}_${VERSION}_cyhdxy-releaseSigned.apk"
 WORK="$NIXIANG/13_scratch/cyhdxy_stage"
 APKTOOL_JAR="$NIXIANG/01_tools/apktool/apktool.jar"
+BAKSMALI_JAR="$NIXIANG/01_tools/smali/baksmali-fat.jar"
+SMALI_JAR="$NIXIANG/01_tools/smali/smali-fat.jar"
 AAPT2="$NIXIANG_BUILD_TOOLS/aapt2.exe"; [ -f "$AAPT2" ] || AAPT2="$NIXIANG_BUILD_TOOLS/aapt2"
 JAVA_BIN="$NIXIANG_JAVA17/bin/java.exe"; [ -f "$JAVA_BIN" ] || JAVA_BIN="$NIXIANG_JAVA17/bin/java"
 PY="${NIXIANG_PYTHON:-python}"
@@ -24,7 +26,7 @@ PAYLOAD="$CYHDXY/build/payload/menu.apk"
 GUARD_SO="$CYHDXY/build/payload/libstarryguard.so"
 CARGO="$CYHDXY/build/payload/cargo.bin"
 PIN="$CYHDXY/build/payload/starry_guard_pin.json"
-for f in "$BASE" "$D8_BOOT" "$PAYLOAD" "$GUARD_SO" "$CARGO" "$PIN" "$APKTOOL_JAR" "$AAPT2"; do
+for f in "$BASE" "$D8_BOOT" "$PAYLOAD" "$GUARD_SO" "$CARGO" "$PIN" "$APKTOOL_JAR" "$BAKSMALI_JAR" "$SMALI_JAR" "$AAPT2"; do
   [ -f "$f" ] || { echo "ERROR: missing $f" >&2; exit 1; }
 done
 GOT="$(md5sum "$BASE" | awk '{print $1}')"
@@ -78,11 +80,20 @@ import sys, zipfile
 open(sys.argv[2], "wb").write(zipfile.ZipFile(sys.argv[1]).read("AndroidManifest.xml"))
 PY
 
-echo "[2/7] merge APK"
-"$PY" "$CYHDXY/scripts/merge_apk_cyhdxy.py" --base "$BASE" --manifest "$WORK/work/AndroidManifest.xml" \
-  --classes4 "$D8_BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
+echo "[2/8] patch TapTap classes3.dex"
+"$PY" - "$BASE" "$WORK/work/classes3_official.dex" <<'PY'
+import sys, zipfile
+open(sys.argv[2], "wb").write(zipfile.ZipFile(sys.argv[1]).read("classes3.dex"))
+PY
+"$PY" "$CYHDXY/scripts/patch_tap_cyhdxy.py" --in-dex "$WORK/work/classes3_official.dex" \
+  --out-dex "$WORK/work/classes3.dex" --work "$WORK/work/smali_tap" \
+  --java "$JAVA_BIN" --baksmali "$BAKSMALI_JAR" --smali "$SMALI_JAR"
 
-echo "[3/7] zipalign + sign"
+echo "[3/8] merge APK"
+"$PY" "$CYHDXY/scripts/merge_apk_cyhdxy.py" --base "$BASE" --manifest "$WORK/work/AndroidManifest.xml" \
+  --classes3 "$WORK/work/classes3.dex" --classes4 "$D8_BOOT" --guard-so "$GUARD_SO" --pin "$PIN" --out "$UNSIGNED"
+
+echo "[4/8] zipalign + sign"
 "$NIXIANG_ZIPALIGN" -f -p 4 "$UNSIGNED" "$WORK/work/aligned.apk"
 rm -f "$SIGNED" "$FINAL" "$FINAL.idsig"
 "$NIXIANG_APKSIGNER" sign --ks "$NIXIANG/01_tools/starry_release.jks" --ks-key-alias starry \
@@ -90,15 +101,15 @@ rm -f "$SIGNED" "$FINAL" "$FINAL.idsig"
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
   --out "$SIGNED" "$WORK/work/aligned.apk"
 
-echo "[4/7] insert XGYX"
+echo "[5/8] insert XGYX"
 "$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" insert --in "$SIGNED" --out "$FINAL" --id XGYX --value "$CARGO"
 
-echo "[5/7] verify signature/container"
+echo "[6/8] verify signature/container"
 "$NIXIANG_APKSIGNER" verify --verbose --print-certs --min-sdk-version 26 "$FINAL" | sed -n "1,12p"
 "$PY" "$NIXIANG/mod-menu/tools/xgyx_tool.py" verify "$FINAL" --id XGYX
 "$PY" "$NIXIANG/mod-menu/tools/guard_build.py" verify --apk "$FINAL" --game-dir "$CYHDXY" --game-id cyhdxy --package "$PKG" --release --apksigner "$NIXIANG_APKSIGNER"
 
-echo "[6/7] static assertions"
+echo "[7/8] static assertions"
 "$PY" - "$BASE" "$FINAL" "$PKG" <<'PY'
 import sys, zipfile, hashlib
 base, final, pkg = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -106,7 +117,7 @@ zb, zf = zipfile.ZipFile(base), zipfile.ZipFile(final)
 zf_names = set(zf.namelist())
 for info in zb.infolist():
     n = info.filename
-    if n == "AndroidManifest.xml" or n.startswith("META-INF/"):
+    if n == "AndroidManifest.xml" or n == "classes3.dex" or n.startswith("META-INF/"):
         continue
     if n not in zf_names:
         raise SystemExit("missing entry in final: " + n)
@@ -116,6 +127,13 @@ for n in ("classes4.dex", "lib/arm64-v8a/libstarryguard.so", "assets/starry_guar
     if n not in zf_names:
         raise SystemExit("missing new entry: " + n)
 c4 = zf.read("classes4.dex")
+c3 = zf.read("classes3.dex")
+if c3 == zb.read("classes3.dex"):
+    raise SystemExit("classes3.dex was not patched")
+if b"40dfccc896a02ab8c5a8446a0ad82843" not in c3:
+    raise SystemExit("classes3.dex missing official TapTap MD5")
+if b"TapSignKit" not in c3 or b"LoginActivityImpl" not in c3:
+    raise SystemExit("classes3.dex missing TapTap patch anchors")
 for token in (b"CyhdxyInitProvider", b"CyhdxyPayloadLoader", b"CyhdxyHooks", b"cyhdxy_app_name"):
     if token not in c4:
         raise SystemExit("classes4.dex missing " + token.decode())
@@ -131,7 +149,7 @@ for n, want in expect.items():
     got = hashlib.sha256(zf.read(n)).hexdigest()
     if got != want:
         raise SystemExit("official core hash mismatch %s: %s" % (n, got))
-print("verify: untouched entries identical, markers ok, classes4=%d" % len(c4))
+print("verify: untouched entries identical (except classes3 TapTap patch), markers ok, classes3=%d classes4=%d" % (len(c3), len(c4)))
 PY
 "$AAPT2" dump xmltree --file AndroidManifest.xml "$FINAL" > "$WORK/work/final_manifest.txt"
 grep -q 'com.actgames.bbee.starryinit' "$WORK/work/final_manifest.txt" || { echo "ERROR: provider authority missing" >&2; exit 1; }
@@ -141,7 +159,7 @@ grep -q 'androidx.core.app.CoreComponentFactory' "$WORK/work/final_manifest.txt"
 if grep -q 'OriginalSignatureApp' "$WORK/work/final_manifest.txt"; then echo "ERROR: Bing application leaked into final" >&2; exit 1; fi
 echo "manifest ok: provider + official MainActivity/CoreComponentFactory kept, no Bing shell"
 
-echo "[7/7] summary"
+echo "[8/8] summary"
 echo "out=$FINAL"
 echo "size=$(wc -c < "$FINAL" | tr -d ' ')"
 echo "md5=$(md5sum "$FINAL" | awk '{print $1}')"
