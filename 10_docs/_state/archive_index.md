@@ -29,7 +29,7 @@
 | [正中靶心2](games/正中靶心2.md) | 2026-12-31 | ✅ 1.10 复刻收官：与 1.9 差异只有 4 项版本升版＋1 项 R8 keep 修复（Zzbx2Hooks 被改名致菜单静默读 false）；双轨制/玩法侧/patch_main.js/killer dex 全零改动复用；官方异签名包按授权卸载重装，L3「功能没问题」… |
 | [火力苏打](games/火力苏打.md) | 2026-12-31 | ✅ 1.42.2327580 追踪部位：HitablePoint 解析修复后用户实测正常；已删诊断日志重编干净版并覆盖安装，人工复测全部通过，已收尾交付 |
 | [蜀汉传卧龙篇](games/蜀汉传卧龙篇.md) | 2026-12-31 | ✅ 纯分析 |
-| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-31 | ✅ ppkdc2 修复道具概率钩子安装重试并重建（Guard v2 core gcb_20261231100457_cc7b7c73 active、新 seed/layer_order、预检 PASS_TO_HUMAN、已装 emulator-5558），待用户人工实测 |
+| [跑跑卡丁车](games/跑跑卡丁车.md) | 2026-12-31 | ✅ ppkdc2 修复道具概率钩子安装重试并重建（Guard v2 core gcb_20261231100457_cc7b7c73 active、新 seed/layer_order、预检 PASS_TO_HUMAN）；用户 L3 实测「功能都没问题」通过，已收尾 |
 | [镇邪人](games/镇邪人.md) | 2026-12-31 | ✅ 48572 星光包已装机并 L3 终审『功能都没问题』（javac+R8 菜单、d5507+48572 双 pin） |
 | [山海幻境](games/山海幻境.md) | 2026-12-30 | ✅ 4.6/vc81 TapTap 新菜单 shhj 已交付：Guard v2 双架构 active（gcb_20261230150208_ef85fbe4），三项功能用户人工实测通过。 |
 | [蛮荒大陆](games/蛮荒大陆.md) | 2026-12-30 | ✅ 1.0/vc1 com.hegu.dnf.test（定制 mhdldj）：无限泰拉+无限神月盲盒已交付（新菜单5 tab/Guard v2 新构建/Helper 直购），用户验收通过 |
