@@ -64,7 +64,10 @@ static std::atomic<int> g_infiniteDataPoint{0};
 static std::atomic<bool> g_hooksInstalled{false};
 static std::atomic<int> g_installedCount{0};
 static std::atomic<uint64_t> g_fullScreenCalls{0};
+static std::atomic<int> g_diagFullScreen{0};
+static std::atomic<int> g_diagDataPoint{0};
 static std::mutex g_installMutex;
+static thread_local bool t_inFullScreenLoop = false;
 
 static int64_t (*g_origDealDamage)(void*, const void*) = nullptr;
 static void (*g_origChangeHPBy)(void*, int64_t) = nullptr;
@@ -75,6 +78,9 @@ static void (*g_origUpdateTiming)(void*, uintptr_t, int64_t, int64_t, int64_t, i
 static bool (*g_origDeltaMoveByInput)(void*, int64_t, int64_t, int64_t, int64_t, int64_t, uintptr_t) = nullptr;
 static bool (*g_origActorHitActor)(void*, void*, void*, void*, void*, void*, void*, int64_t) = nullptr;
 static void* (*g_origGetExploreResources)(void*) = nullptr;
+static void* (*g_origParseExplore)(void*) = nullptr;
+static void* (*g_origSerializeExplore)(void*) = nullptr;
+static void* (*g_origGetCurrentExplore)(void*) = nullptr;
 
 // ---- IL2CPP API（用于解析 BattleBase.<Cur>k__BackingField） ----
 using il2cpp_domain_get_t = void* (*)();
@@ -296,7 +302,7 @@ static bool HookActorHitActor(void* attacker, void* target, void* hitPro,
     bool first = g_origActorHitActor ?
                  g_origActorHitActor(attacker, target, hitPro, hitBox, behitBox,
                                      skillActivate, skillDamage, damageScale) : false;
-    if (!full || !g_origActorHitActor) return first;
+    if (!full || !g_origActorHitActor || t_inFullScreenLoop) return first;
     void* battle = GetBattleBaseCur();
     if (!battle) return first;
     void* mgr = nullptr;
@@ -314,9 +320,13 @@ static bool HookActorHitActor(void* attacker, void* target, void* hitPro,
     items = U(items);
     if (!items || size <= 0) return first;
     if (size > 4096) size = 4096;
+    if (g_diagFullScreen.fetch_add(1, std::memory_order_relaxed) < 2) {
+        LOGI(TPL_LOG " h08 fullscreen loop candidates=%d", size);
+    }
+    t_inFullScreenLoop = true;
     for (int i = 0; i < size; ++i) {
         void* candidate = nullptr;
-        std::memcpy(&candidate, reinterpret_cast<uint8_t*>(items) + static_cast<size_t>(i) * sizeof(void*), sizeof(candidate));
+        std::memcpy(&candidate, reinterpret_cast<uint8_t*>(items) + 0x20 + static_cast<size_t>(i) * sizeof(void*), sizeof(candidate));
         candidate = U(candidate);
         if (!candidate) continue;
         int faction = 0;
@@ -335,6 +345,7 @@ static bool HookActorHitActor(void* attacker, void* target, void* hitPro,
         g_origActorHitActor(attacker, candidate, hitPro, hitBox, behitBox,
                             skillActivate, skillDamage, damageScale);
     }
+    t_inFullScreenLoop = false;
     return first;
 }
 
@@ -346,11 +357,15 @@ static void* HookGetExploreResources(void* self) {
         std::memcpy(&arr, UB(list) + 0x10, sizeof(arr));
         std::memcpy(&count, UB(list) + 0x18, sizeof(count));
         arr = U(arr);
+        if (g_diagDataPoint.fetch_add(1, std::memory_order_relaxed) < 3) {
+            LOGI(TPL_LOG " h09 get_Resources count=%d arr=%p", count, arr);
+        }
         if (arr && count > 0) {
             if (count > 4096) count = 4096;
+            int changed = 0;
             for (int i = 0; i < count; ++i) {
                 void* res = nullptr;
-                std::memcpy(&res, reinterpret_cast<uint8_t*>(arr) + static_cast<size_t>(i) * sizeof(void*), sizeof(res));
+                std::memcpy(&res, reinterpret_cast<uint8_t*>(arr) + 0x20 + static_cast<size_t>(i) * sizeof(void*), sizeof(res));
                 res = U(res);
                 if (!res) continue;
                 int type = 0;
@@ -358,11 +373,70 @@ static void* HookGetExploreResources(void* self) {
                 if (type == 13) {
                     uint32_t v = 99999999u;
                     std::memcpy(UB(res) + 0x1c, &v, sizeof(v));
+                    ++changed;
                 }
+            }
+            if (changed > 0 && g_diagDataPoint.load(std::memory_order_relaxed) <= 3) {
+                LOGI(TPL_LOG " h09 datapoint locked count=%d", changed);
             }
         }
     }
     return list;
+}
+
+static void ForceDataPointInExploreDungeon(void* st, const char* where) {
+    if (!st) return;
+    void* list = nullptr;
+    std::memcpy(&list, UB(st) + 0x48, sizeof(list));
+    list = U(list);
+    if (!list) return;
+    void* arr = nullptr;
+    int count = 0;
+    std::memcpy(&arr, UB(list) + 0x10, sizeof(arr));
+    std::memcpy(&count, UB(list) + 0x18, sizeof(count));
+    arr = U(arr);
+    if (!arr || count <= 0) return;
+    if (count > 4096) count = 4096;
+    int changed = 0;
+    for (int i = 0; i < count; ++i) {
+        void* res = nullptr;
+        std::memcpy(&res, reinterpret_cast<uint8_t*>(arr) + 0x20 + static_cast<size_t>(i) * sizeof(void*), sizeof(res));
+        res = U(res);
+        if (!res) continue;
+        int type = 0;
+        std::memcpy(&type, UB(res) + 0x18, sizeof(type));
+        if (type == 13) {
+            uint32_t v = 99999999u;
+            std::memcpy(UB(res) + 0x1c, &v, sizeof(v));
+            ++changed;
+        }
+    }
+    if (g_diagDataPoint.fetch_add(1, std::memory_order_relaxed) < 6) {
+        LOGI(TPL_LOG " %s explore resources count=%d datapoint=%d", where, count, changed);
+    }
+}
+
+static void* HookParseExplore(void* buffer) {
+    static std::atomic<int> calls{0};
+    if (calls.fetch_add(1, std::memory_order_relaxed) < 2) LOGI(TPL_LOG " h10 parse called");
+    void* st = g_origParseExplore ? g_origParseExplore(buffer) : nullptr;
+    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0) ForceDataPointInExploreDungeon(st, "parse");
+    return st;
+}
+
+static void* HookSerializeExplore(void* st) {
+    static std::atomic<int> calls{0};
+    if (calls.fetch_add(1, std::memory_order_relaxed) < 2) LOGI(TPL_LOG " h11 serialize called");
+    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0) ForceDataPointInExploreDungeon(st, "serialize");
+    return g_origSerializeExplore ? g_origSerializeExplore(st) : nullptr;
+}
+
+static void* HookGetCurrentExplore(void* worldMgr) {
+    static std::atomic<int> calls{0};
+    if (calls.fetch_add(1, std::memory_order_relaxed) < 2) LOGI(TPL_LOG " h12 roomstatus called");
+    void* st = g_origGetCurrentExplore ? g_origGetCurrentExplore(worldMgr) : nullptr;
+    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0) ForceDataPointInExploreDungeon(st, "roomstatus");
+    return st;
 }
 
 static uintptr_t FindLibBase() {
@@ -475,6 +549,9 @@ static bool InstallAllHooks() {
         {"h07_DeltaMove",      RVA_DELTA_MOVE,      0xd10183ffu, 0xf9000bfeu, 0xa90267fau, reinterpret_cast<void*>(HookDeltaMoveByInput), reinterpret_cast<void**>(&g_origDeltaMoveByInput)},
         {"h08_ActorHitActor",  RVA_ACTOR_HIT_ACTOR, 0xd10543ffu, 0xa90f7bfdu, 0xa9106ffcu, reinterpret_cast<void*>(HookActorHitActor),  reinterpret_cast<void**>(&g_origActorHitActor)},
         {"h09_ExploreResources", 0x406b890u, 0xf9402400u, 0xd65f03c0u, 0u, reinterpret_cast<void*>(HookGetExploreResources), reinterpret_cast<void**>(&g_origGetExploreResources)},
+        {"h10_ParseExplore", 0x4698108u, 0xa9be57feu, 0xa9014ff4u, 0x9001ac15u, reinterpret_cast<void*>(HookParseExplore), reinterpret_cast<void**>(&g_origParseExplore)},
+        {"h11_SerializeExplore", 0x4698204u, 0xa9be57feu, 0xa9014ff4u, 0x9001ac15u, reinterpret_cast<void*>(HookSerializeExplore), reinterpret_cast<void**>(&g_origSerializeExplore)},
+        {"h12_GetCurrentExplore", 0x4697af0u, 0xd10243ffu, 0xf90023feu, 0xa90567fau, reinterpret_cast<void*>(HookGetCurrentExplore), reinterpret_cast<void**>(&g_origGetCurrentExplore)},
     };
     const int count = static_cast<int>(sizeof(slots) / sizeof(slots[0]));
     int ok = 0;
