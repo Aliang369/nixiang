@@ -86,6 +86,13 @@ public final class StarlightCatalog {
                                 .description(c.getString(R.string.cyhdxy_fullscreen_desc))
                                 .defaultValue(Boolean.FALSE)
                                 .risk(Risk.MEDIUM)
+                                .build(),
+                        MenuItem.builder("economy.infiniteDataPoint", ItemType.TOGGLE)
+                                .actionId("economy.infiniteDataPoint")
+                                .label(c.getString(R.string.cyhdxy_datapoint_label))
+                                .description(c.getString(R.string.cyhdxy_datapoint_desc))
+                                .defaultValue(Boolean.FALSE)
+                                .risk(Risk.MEDIUM)
                                 .build())));
         return new MenuTab(MenuTabIds.GAMEPLAY,
                 c.getString(R.string.tab_gameplay),

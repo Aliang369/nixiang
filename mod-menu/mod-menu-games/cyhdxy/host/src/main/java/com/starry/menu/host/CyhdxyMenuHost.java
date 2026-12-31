@@ -99,11 +99,13 @@ public final class CyhdxyMenuHost implements MenuHost {
         int move = moveAvail ? intValue(state, "movement.speedMultiplier", 1, 1, 5) : 1;
         boolean full = isEffectivelyAvailable("combat.fullScreenAttack")
                 && boolValue(state, "combat.fullScreenAttack", false);
+        boolean dp = isEffectivelyAvailable("economy.infiniteDataPoint")
+                && boolValue(state, "economy.infiniteDataPoint", false);
         try {
             Class<?> cls = Class.forName(HOOKS);
             Method apply = cls.getMethod("applyState", int.class, int.class, int.class,
-                    int.class, int.class, int.class);
-            apply.invoke(null, dmg, inv ? 1 : 0, inf ? 1 : 0, atk, move, full ? 1 : 0);
+                    int.class, int.class, int.class, int.class);
+            apply.invoke(null, dmg, inv ? 1 : 0, inf ? 1 : 0, atk, move, full ? 1 : 0, dp ? 1 : 0);
         } catch (Throwable t) {
             Log.w(TAG, "sync native state failed: " + t);
         }

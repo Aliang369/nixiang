@@ -59,6 +59,7 @@ static std::atomic<int> g_inf{0};
 static std::atomic<int> g_atkSpeed{1};
 static std::atomic<int> g_moveSpeed{1};
 static std::atomic<int> g_fullScreen{0};
+static std::atomic<int> g_infiniteDataPoint{0};
 
 static std::atomic<bool> g_hooksInstalled{false};
 static std::atomic<int> g_installedCount{0};
@@ -73,6 +74,7 @@ static int64_t (*g_origGetMP)(void*, int) = nullptr;
 static void (*g_origUpdateTiming)(void*, uintptr_t, int64_t, int64_t, int64_t, int64_t, int64_t) = nullptr;
 static bool (*g_origDeltaMoveByInput)(void*, int64_t, int64_t, int64_t, int64_t, int64_t, uintptr_t) = nullptr;
 static bool (*g_origActorHitActor)(void*, void*, void*, void*, void*, void*, void*, int64_t) = nullptr;
+static void* (*g_origGetExploreResources)(void*) = nullptr;
 
 // ---- IL2CPP API（用于解析 BattleBase.<Cur>k__BackingField） ----
 using il2cpp_domain_get_t = void* (*)();
@@ -330,10 +332,37 @@ static bool HookActorHitActor(void* attacker, void* target, void* hitPro,
         int64_t hp = 0;
         std::memcpy(&hp, UB(attr) + OFF_ATTR_HP, sizeof(hp));
         if (hp < 1) continue;
-        g_origActorHitActor(attacker, candidate, hitPro, nullptr, nullptr,
+        g_origActorHitActor(attacker, candidate, hitPro, hitBox, behitBox,
                             skillActivate, skillDamage, damageScale);
     }
     return first;
+}
+
+static void* HookGetExploreResources(void* self) {
+    void* list = g_origGetExploreResources ? g_origGetExploreResources(self) : nullptr;
+    if (g_infiniteDataPoint.load(std::memory_order_relaxed) > 0 && list) {
+        void* arr = nullptr;
+        int count = 0;
+        std::memcpy(&arr, UB(list) + 0x10, sizeof(arr));
+        std::memcpy(&count, UB(list) + 0x18, sizeof(count));
+        arr = U(arr);
+        if (arr && count > 0) {
+            if (count > 4096) count = 4096;
+            for (int i = 0; i < count; ++i) {
+                void* res = nullptr;
+                std::memcpy(&res, reinterpret_cast<uint8_t*>(arr) + static_cast<size_t>(i) * sizeof(void*), sizeof(res));
+                res = U(res);
+                if (!res) continue;
+                int type = 0;
+                std::memcpy(&type, UB(res) + 0x18, sizeof(type));
+                if (type == 13) {
+                    uint32_t v = 99999999u;
+                    std::memcpy(UB(res) + 0x1c, &v, sizeof(v));
+                }
+            }
+        }
+    }
+    return list;
 }
 
 static uintptr_t FindLibBase() {
@@ -376,7 +405,7 @@ static bool IsRangeReadable(uintptr_t addr, size_t len) {
 static bool CheckWords(void* va, uint32_t a, uint32_t b, uint32_t c, const char* tag) {
     if (!va) return false;
     const uint32_t* p = reinterpret_cast<const uint32_t*>(va);
-    if (p[0] != a || p[1] != b || p[2] != c) {
+    if (p[0] != a || p[1] != b || (c != 0 && p[2] != c)) {
         LOGW(TPL_LOG " %s prologue drift got=%08X/%08X/%08X want=%08X/%08X/%08X",
              tag, p[0], p[1], p[2], a, b, c);
         return false;
@@ -445,6 +474,7 @@ static bool InstallAllHooks() {
         {"h06_UpdateTiming",   RVA_UPDATE_TIMING,   0xf81a0ffeu, 0xa9016ffcu, 0xa90267fau, reinterpret_cast<void*>(HookUpdateTiming),   reinterpret_cast<void**>(&g_origUpdateTiming)},
         {"h07_DeltaMove",      RVA_DELTA_MOVE,      0xd10183ffu, 0xf9000bfeu, 0xa90267fau, reinterpret_cast<void*>(HookDeltaMoveByInput), reinterpret_cast<void**>(&g_origDeltaMoveByInput)},
         {"h08_ActorHitActor",  RVA_ACTOR_HIT_ACTOR, 0xd10543ffu, 0xa90f7bfdu, 0xa9106ffcu, reinterpret_cast<void*>(HookActorHitActor),  reinterpret_cast<void**>(&g_origActorHitActor)},
+        {"h09_ExploreResources", 0x406b890u, 0xf9402400u, 0xd65f03c0u, 0u, reinterpret_cast<void*>(HookGetExploreResources), reinterpret_cast<void**>(&g_origGetExploreResources)},
     };
     const int count = static_cast<int>(sizeof(slots) / sizeof(slots[0]));
     int ok = 0;
@@ -482,7 +512,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_starry_magic_cyhdxy_CyhdxyHooks_nativeSync(JNIEnv* env, jclass cls, jint dmg, jint inv, jint inf, jint atkSpeed, jint moveSpeed, jint fullScreen) {
+Java_com_starry_magic_cyhdxy_CyhdxyHooks_nativeSync(JNIEnv* env, jclass cls, jint dmg, jint inv, jint inf, jint atkSpeed, jint moveSpeed, jint fullScreen, jint infiniteDataPoint) {
     (void)env;
     (void)cls;
     int d = static_cast<int>(dmg);
@@ -497,17 +527,19 @@ Java_com_starry_magic_cyhdxy_CyhdxyHooks_nativeSync(JNIEnv* env, jclass cls, jin
     bool invOn = inv != 0;
     bool infOn = inf != 0;
     bool fullOn = fullScreen != 0;
+    bool dpOn = infiniteDataPoint != 0;
     bool changed = (g_dmg.load() != d) || (g_inv.load() != (invOn ? 1 : 0)) ||
                    (g_inf.load() != (infOn ? 1 : 0)) || (g_atkSpeed.load() != a) ||
-                   (g_moveSpeed.load() != m) || (g_fullScreen.load() != (fullOn ? 1 : 0));
+                   (g_moveSpeed.load() != m) || (g_fullScreen.load() != (fullOn ? 1 : 0)) || (g_infiniteDataPoint.load() != (dpOn ? 1 : 0));
     g_dmg.store(d, std::memory_order_relaxed);
     g_inv.store(invOn ? 1 : 0, std::memory_order_relaxed);
     g_inf.store(infOn ? 1 : 0, std::memory_order_relaxed);
     g_atkSpeed.store(a, std::memory_order_relaxed);
     g_moveSpeed.store(m, std::memory_order_relaxed);
     g_fullScreen.store(fullOn ? 1 : 0, std::memory_order_relaxed);
+    g_infiniteDataPoint.store(dpOn ? 1 : 0, std::memory_order_relaxed);
     if (changed) {
-        LOGI(TPL_LOG " state dmg=%d inv=%d inf=%d atk=%d move=%d full=%d",
-             d, invOn ? 1 : 0, infOn ? 1 : 0, a, m, fullOn ? 1 : 0);
+        LOGI(TPL_LOG " state dmg=%d inv=%d inf=%d atk=%d move=%d full=%d dp=%d",
+             d, invOn ? 1 : 0, infOn ? 1 : 0, a, m, fullOn ? 1 : 0, dpOn ? 1 : 0);
     }
 }

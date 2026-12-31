@@ -16,4 +16,6 @@
     <string name="cyhdxy_move_speed_desc">主角左右移动速度倍率（1-5倍），重力保持原版安全</string>
     <string name="cyhdxy_fullscreen_label">全屏攻击</string>
     <string name="cyhdxy_fullscreen_desc">主角攻击碰撞盒范围扩大至全屏覆盖，命中判定走原生伤害链</string>
+    <string name="cyhdxy_datapoint_label">无限兑换点</string>
+    <string name="cyhdxy_datapoint_desc">兑换点锁定为 99999999</string>
 </resources>
