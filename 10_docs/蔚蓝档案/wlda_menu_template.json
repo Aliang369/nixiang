@@ -1,0 +1,53 @@
+{
+  "name": "蔚蓝档案",
+  "package": "com.RoamingStar.BlueArchive",
+  "template_id": "wlda",
+  "features": [
+    {
+      "feat_num": 1,
+      "id": "gameplay.dmgMul",
+      "name": "百倍伤害",
+      "type": "slider",
+      "control": "SLIDER 1-100",
+      "slot": 2,
+      "default": 1
+    },
+    {
+      "feat_num": 2,
+      "id": "gameplay.aspdMul",
+      "name": "百倍攻速",
+      "type": "slider",
+      "control": "SLIDER 1-100",
+      "slot": 4,
+      "default": 1
+    },
+    {
+      "feat_num": 3,
+      "id": "gameplay.godMode",
+      "name": "玩家无敌",
+      "type": "toggle",
+      "control": "TOGGLE 开关",
+      "slot": 1,
+      "default": false
+    },
+    {
+      "feat_num": 4,
+      "id": "gameplay.moveMul",
+      "name": "移动倍率",
+      "type": "slider",
+      "control": "SLIDER 1-5",
+      "slot": 5,
+      "default": 1
+    },
+    {
+      "feat_num": 5,
+      "id": "gameplay.skillInf",
+      "name": "无限技能",
+      "type": "toggle",
+      "control": "TOGGLE 开关",
+      "slot": 3,
+      "default": false
+    }
+  ],
+  "source": "mod-menu/mod-menu-games/wlda/host/src/main/java/com/starry/menu/host/StarlightCatalog.java（gameplay.dmgMul / gameplay.aspdMul / gameplay.godMode / gameplay.moveMul / gameplay.skillInf）"
+}

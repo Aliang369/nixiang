@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wlda_app_name">蔚蓝档案</string>
+    <string name="wlda_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="wlda_catalog_version">v3.0.2</string>
+    <string name="wlda_section_gameplay">全部功能</string>
+    <string name="wlda_dmg_label">百倍伤害</string>
+    <string name="wlda_dmg_desc">我方对敌方伤害倍率（1-100 倍，1 为原伤害）</string>
+    <string name="wlda_aspd_label">百倍攻速</string>
+    <string name="wlda_aspd_desc">我方学生普通攻击速度倍率（1-100 倍，1 为原攻速）</string>
+    <string name="wlda_god_label">玩家无敌</string>
+    <string name="wlda_god_desc">拦截我方受击伤害与负向 HP 扣减</string>
+    <string name="wlda_move_label">移动倍率</string>
+    <string name="wlda_move_desc">移速倍率（1-5 倍，1 为原移速）</string>
+    <string name="wlda_skill_label">无限技能</string>
+    <string name="wlda_skill_desc">技能费用检查恒够并回满主玩家技能卡当前费用</string>
+</resources>

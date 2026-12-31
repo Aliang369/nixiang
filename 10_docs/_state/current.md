@@ -5,13 +5,14 @@
 > **本文件是生成物**：手工修改会在下次生成时被覆盖（`preflight` 用 `--check` 校验）。
 > 真源＝`10_docs/_state/games/*.md` 头部的 frontmatter（`game`/`status`/`updated`/`one_line`）。
 > 只放**当前工作集**：`status: active|blocked`（且未超 --stale-days 挂起闸），或近 14 天有更新，最多 50 行。
-> 全量索引见 [`archive_index.md`](archive_index.md)（共 144 个游戏），逐个详情见 `games/{游戏}.md`。
+> 全量索引见 [`archive_index.md`](archive_index.md)（共 145 个游戏），逐个详情见 `games/{游戏}.md`。
 > 改状态＝改对应 `games/{游戏}.md` 的 frontmatter，然后跑：`python3 04_scripts/_common/gen_state_index.py`
 
 ## 当前工作集
 
 | 游戏 | 最近更新 | 状态与摘要 |
 |---|---|---|
+| [蔚蓝档案](games/蔚蓝档案.md) | 2027-01-01 | ✅ 3.0.2 官服 Yostar 原版新 mod-menu 私有工程 wlda：五项功能 1:1 移植并经用户人工实测全部通过；Guard v2 构建级随机 12 层；ACE 官方字节保真 + XGYX 载荷 |
 | [苍翼混沌效应](games/苍翼混沌效应.md) | 2026-12-31 | 🟡 1.1.8 星光版已更新：全屏攻击空指针修复、无限兑换点 99999999、TapTap 网页登录、滑条默认 1/1/1；Guard v2 gcb_20261231124102_3b26f8aa，预检 PASS_TO_HUMAN |
 | [无限升级](games/无限升级.md) | 2026-12-25 | 🟡 2026-12-25 星光版增量改包：经验倍率滑块 1–1000（只改 native 上限），以模拟器现装星光版为底只换 libstarry_magic.so；同签名覆盖安装 + 预检 PASS_TO_HUMAN；现网热更 2,861,056 未适配走 PINNED，待用户 L3 |
 | [武侠挂机录](games/武侠挂机录.md) | 2026-12-25 | ⚠️ 原版实为远程 H5 链接启动器，战斗由服务器结算；纯客户端无法真实实现无敌/秒杀，用户 2026-12-25 要求停止并收尾。 |

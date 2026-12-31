@@ -1,0 +1,87 @@
+{
+  "must_differ": {
+    "core_build_id": {
+      "b1": "gcb_20261231184005_326fb9c5",
+      "b2": "gcb_20261231184402_604f24f0",
+      "differ": true
+    },
+    "watermark": {
+      "b1": "wm_20261231184005_1f50e1",
+      "b2": "wm_20261231184402_620e15",
+      "differ": true
+    },
+    "seed": {
+      "b1": "326fb9c51f50e134b117ca8bc48b12c88b323a68ef971bc9950dfce64a1e26cf",
+      "b2": "604f24f0620e156fe92e39cff8e6722af6e1d97537474b81c439d15676262cb2",
+      "differ": true
+    },
+    "params_variant": {
+      "b1": 846182853,
+      "b2": 1615799536,
+      "differ": true
+    },
+    "layer_order": {
+      "b1": [
+        9,
+        7,
+        5,
+        2,
+        4,
+        6,
+        3,
+        11,
+        10,
+        1,
+        0,
+        8
+      ],
+      "b2": [
+        8,
+        0,
+        1,
+        10,
+        6,
+        5,
+        11,
+        4,
+        2,
+        7,
+        9,
+        3
+      ],
+      "differ": true
+    },
+    "menu_sha256": {
+      "b1": "d9580987ad118d9a087925b31e0971a15935816e6c269edef095f576dc203fa1",
+      "b2": "61e2f20d3968353e39af65e512204170a3ed7a41aea8820dadfa6c71adc54d69",
+      "differ": true
+    },
+    "guard_sha256": {
+      "b1": "ae527ea68d0a60ef737eb6f5778384ec1acefc47810cbf041b2b4bd6e1fa4b19",
+      "b2": "fe86d9e8e6ec21257b734d3acf280cbab1d1e32c97603a1bdeb9f90d1cb83f53",
+      "differ": true
+    },
+    "cargo_sha256": {
+      "b1": "2eb9cb3cdff20e43923b390c07de380aa89eb3183684b3337af1994da7ebd379",
+      "b2": "fc971847bb43ee022d5957c7bb5476a01e14593105574e50b7b398eae262865f",
+      "differ": true
+    },
+    "final_sha256": {
+      "b1": "f05045f0c827bb45fdf7aaa9e44373407cda28df1f62470b9fc13c2381cb4d4f",
+      "b2": "ea5b576264e776d91d229a8a127659369d047f66fdb2ae5845d02009b875b426",
+      "differ": true
+    }
+  },
+  "expected_stable": {
+    "hook_sha256": {
+      "b1": "147918e7efba7dcb9619b8ac6d324ce5799105d4416a4252ac6057636c0c0d28",
+      "b2": "147918e7efba7dcb9619b8ac6d324ce5799105d4416a4252ac6057636c0c0d28",
+      "same": true
+    },
+    "framework_sha256": {
+      "b1": "330697a53319ef40db23425e8e73e91145486daa6132e3f216f84809a8dbd2e9",
+      "b2": "330697a53319ef40db23425e8e73e91145486daa6132e3f216f84809a8dbd2e9",
+      "same": true
+    }
+  }
+}

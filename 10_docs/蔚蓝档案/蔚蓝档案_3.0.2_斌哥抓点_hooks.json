@@ -1,0 +1,4680 @@
+{
+  "schema_version": "1.0",
+  "game": {
+    "name": "蔚蓝档案",
+    "package": "com.RoamingStar.BlueArchive",
+    "versionName": "3.0.2",
+    "versionCode": 73,
+    "minSdk": 24,
+    "targetSdk": 33,
+    "primaryCpuAbi": "arm64-v8a",
+    "game_private_id": "wlda",
+    "mod_menu_target_abi": "arm64-v8a（mod-menu 私有工程默认 APP_ABI := arm64-v8a）",
+    "binge_cert_dn": "CN=binge2.keystore, OU=binge2, O=binge2, L=binge2, ST=binge2, C=binge2",
+    "binge_cert_sha256": "11491cb602665c768f565bc2ae530bddbdf8365af5628d9fdb5ced80238b5eba",
+    "binge_cert_sha1": "dde5c4a389c45d64c3802df7fc911171f3537019",
+    "binge_cert_md5": "e571e96ec9428b88c9d3e358cbd3d655",
+    "base_apk_sha256": "44aace9e08110471d05d171f7e42e10a469c477e9cfdb005a36bbe5c88e4f9d2",
+    "base_apk_size": 2127468950,
+    "pm_path_splits": [
+      "package:/data/app/~~7oKEaS2-QGLz9ab657_SUg==/com.RoamingStar.BlueArchive-asK27CCA7ToOjg8gRJ8wMQ==/base.apk（仅此 1 个，无 split APK）"
+    ]
+  },
+  "capture": {
+    "date": "2027-01-01",
+    "serial": "emulator-5558",
+    "emulator_label": "雷电模拟器-2",
+    "ldconsole_index": 2,
+    "dnplayer_pid": 27916,
+    "vbox_pid": 21652,
+    "ro_serialno": "009fd961",
+    "android": "14",
+    "host_cpu_abi": "x86_64",
+    "abilist": "x86_64,arm64-v8a,x86,armeabi-v7a,armeabi（Houdini ARM 翻译）",
+    "selinux": "Permissive",
+    "root": true,
+    "pid": 4324,
+    "foreground_activity": "com.RoamingStar.BlueArchive/com.tech.sdk.bridge.TechSDKUnityPlayerActivity",
+    "game_scene_at_capture": "游戏前台处于「正在初始化游戏数据......」加载阶段，WB 悬浮菜单打开且显示「5 项生效」，账号「阿亮」已登录，5 项全为开启态",
+    "extraction_method": "全程非 ptrace pread(/proc/<pid>/mem)（freestanding 静态 x86_64 工具 wlda_memtool 与 wlda_scanmeta，按 VMA 读取、4KB 页回退、错误页填 0 计数）+ exec-out 二进制管道读取；不使用 Frida attach/Interceptor。Frida 17.16.4 server 仅在早期做过一次 attach 尝试（失败后已 kill 对应 server 并移除 adb forward tcp:27058）",
+    "frida_attach_incident_evidence": "00:19:02 启动 frida-server，00:19:07 attach PID 2018 报 unable to write to process memory: No such process，同秒主进程 PID 2018 消失、:pushcore 重启（PID 4008），无新 tombstone（非 native 崩溃，属主动结束/反调试杀掉）；之后改用非 ptrace pread 数小时抓取多次，PID 4324 全程存活",
+    "cross_checks_all_passed": true
+  },
+  "modules": {
+    "libil2cpp.so": {
+      "load_bias": "0x400024000000",
+      "va_to_rva_formula": "RVA = runtime_VA - 0x400024000000（canonical ARM64 PT_LOAD 映射；主 PT_LOAD 0..3 均 p_vaddr == p_offset）",
+      "file_size_bytes": 270927056,
+      "disk_sha256": "5ac1cbe0fb8f730ffd22b93624a70ae9c90b0a1f3f3fbeb18c5d6af3c73882c3",
+      "runtime_reconstructed_sha256": "7a586ef667a8a0396aa0cb6e0c09489707d8d95ca113b2711367aed19d95ac90",
+      "canonical_vmas_dumped_and_scanned": [
+        {
+          "start": "0x400024000000",
+          "end": "0x4000299b5000",
+          "file_off": "0x0",
+          "size": 94064640
+        },
+        {
+          "start": "0x4000299b8000",
+          "end": "0x4000332c3000",
+          "file_off": "0x59b8000",
+          "size": 160477184
+        },
+        {
+          "start": "0x4000332c4000",
+          "end": "0x400033bb1000",
+          "file_off": "0xf2c4000",
+          "size": 9359360
+        },
+        {
+          "start": "0x400033bb4000",
+          "end": "0x40003424c000",
+          "file_off": "0xfbb4000",
+          "size": 6914048
+        },
+        {
+          "start": "0x400034494000",
+          "end": "0x400034498000",
+          "file_off": "0x1024c000",
+          "size": 16384
+        },
+        {
+          "start": "0x400034498000",
+          "end": "0x40003449c000",
+          "file_off": "0x1024c000",
+          "size": 16384
+        },
+        {
+          "start": "0x40003449c000",
+          "end": "0x4000344a1000",
+          "file_off": "0x1024c000",
+          "size": 20480
+        },
+        {
+          "start": "0x4000344a4000",
+          "end": "0x4000344b4000",
+          "file_off": "0x10250000",
+          "size": 65536
+        }
+      ],
+      "elf_pt_loads": [
+        {
+          "type": 1,
+          "flags": 4,
+          "off": 0,
+          "va": 0,
+          "filesz": 94064212,
+          "memsz": 94064212,
+          "align": 16384
+        },
+        {
+          "type": 1,
+          "flags": 5,
+          "off": 94076928,
+          "va": 94076928,
+          "filesz": 160474128,
+          "memsz": 160474128,
+          "align": 16384
+        },
+        {
+          "type": 1,
+          "flags": 6,
+          "off": 254558208,
+          "va": 254558208,
+          "filesz": 9357416,
+          "memsz": 9357416,
+          "align": 16384
+        },
+        {
+          "type": 1,
+          "flags": 6,
+          "off": 263929856,
+          "va": 263929856,
+          "filesz": 6911224,
+          "memsz": 9297240,
+          "align": 16384
+        },
+        {
+          "type": 1,
+          "flags": 5,
+          "off": 270843904,
+          "va": 273235968,
+          "filesz": 13168,
+          "memsz": 13168,
+          "align": 16384
+        },
+        {
+          "type": 1,
+          "flags": 6,
+          "off": 270843904,
+          "va": 273252352,
+          "filesz": 13920,
+          "memsz": 16384,
+          "align": 16384
+        },
+        {
+          "type": 1,
+          "flags": 6,
+          "off": 270843904,
+          "va": 273268736,
+          "filesz": 17520,
+          "memsz": 17533,
+          "align": 16384
+        },
+        {
+          "type": 1,
+          "flags": 6,
+          "off": 270860288,
+          "va": 273301504,
+          "filesz": 65168,
+          "memsz": 65168,
+          "align": 16384
+        }
+      ],
+      "excluded_houdini_secondary_mapping": [
+        "74d07e9a4000-74d08ec05000 r--p 00000000 08:12 393248                     /data/app/~~7oKEaS2-QGLz9ab657_SUg==/com.RoamingStar.BlueArchive-asK27CCA7ToOjg8gRJ8wMQ==/lib/arm64/libil2cpp.so"
+      ],
+      "houdini_secondary_vma_stub_scan_count": 0,
+      "total_12b_dobby_stubs_found": 7,
+      "disk_static_text_note": "磁盘 so 整体大部分代码在，但 h01(0x72150a8) 与 h06(0xe3b57b0) 前 12B 在磁盘为加密态、运行时解密；全局 metadata 在磁盘亦非标准 magic"
+    },
+    "libunity.so": {
+      "canonical_maps_scanned_for_stubs": true,
+      "stubs_targeting_wb_handler_vma_or_12b_pattern": 0
+    },
+    "wb_anon_code": {
+      "vma": "0x40002196a000-0x4000219f6000",
+      "perms": "r--p",
+      "size": 573440,
+      "size_sha256": "413a93b8f7f1aa1a0635e9705a93105065d0d22804e55ade4936a09da6a2cdd2"
+    },
+    "wb_anon_rw": {
+      "vma": "0x400021a05000-0x400021a67000",
+      "size": 401408,
+      "global_ctx_slot_va": "0x400021a27618",
+      "wbtcfg01_va": "0x400021a071c0",
+      "wbtcfg01_header": {
+        "source_dump": "wb_raw/wb_nearby_anon_13_400021a05000.bin",
+        "dump_offset": "0x21c0",
+        "runtime_va": "0x400021a071c0",
+        "u32_header_0x00_to_0x30": [
+          "0x43544257",
+          "0x31304746",
+          "0x2",
+          "0x20000",
+          "0x3",
+          "0x1",
+          "0x7762696c",
+          "0x646f6d62",
+          "0x6f732e",
+          "0x0",
+          "0x0",
+          "0x0"
+        ],
+        "ver_u32_at_8": 2,
+        "flags_hex_at_0xc": "0x20000",
+        "u32_at_0x10": 3,
+        "u32_at_0x14": 1,
+        "module_ascii_at_0x18": "libwbmod.so"
+      }
+    },
+    "runtime_metadata": {
+      "vma_base": "0x74d2333d8000",
+      "vma_end": "0x74d23587e000",
+      "vma_size": 38428672,
+      "header_max_section_end": 38426024,
+      "apk_metadata_file_size": 38426024,
+      "sizes_exact_match": true,
+      "in_memory_magic_hex": "00000000",
+      "version_u32": 24,
+      "string_pool_off": "0xec9c8",
+      "string_pool_size": "0x6c7c88",
+      "calibrated_tables": {
+        "MethodDef": {
+          "header_pair_offset": "0x30",
+          "table_off": "0x8b2c14",
+          "stride": 36,
+          "count": 263095,
+          "nameIndex_off": 0,
+          "declaringType_off": 4,
+          "parameterStart_off": 16,
+          "token_off": 24,
+          "token_formula": "0x06000001 + record_index（前 10000 条 10000/10000 验证）",
+          "paramCount_off_high16_of_32": "u32@+32 >> 16",
+          "slot_off_low16_of_32": "u32@+32 & 0xffff"
+        },
+        "TypeDef": {
+          "header_pair_offset": "0xa0",
+          "table_off": "0x1f02148",
+          "stride": 88,
+          "count": 35105,
+          "nameIndex_off": 0,
+          "namespaceIndex_off": 4,
+          "typeIndex_off": 8,
+          "byval_or_second_typeIndex_off": 20,
+          "verification": "7 个 MethodDef declaringType(+4) 索引回查类名与运行期 Il2CppClass 类名 7/7 完全一致"
+        },
+        "fields": {
+          "header_pair_offset": "0x60",
+          "table_off": "0x1b17590",
+          "stride": 12,
+          "count": 191990,
+          "nameIndex_off": 0,
+          "typeIndex_off": 4,
+          "token_off": 8
+        },
+        "parameters": {
+          "header_pair_offset": "0x58",
+          "stride": 12,
+          "nameIndex_off": 0,
+          "note": "用 parameterStart=MethodDef.u32@+16 索引取参数名，7 个方法参数名列表语义与签名完全一致（如 attacker/damageResult/skillSpecification、cost/isCostOverloaded/aiGroupId/type、statType、strKey、value）"
+        }
+      },
+      "il2cpp_dumper_status": "Il2CppDumper 17/现有版本在 metadata v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException(kIl2CppMetadataUsageInvalid)，未产出 dump.cs；未使用 dump.cs 作证据"
+    },
+    "runtime_MethodInfo_layout_observed": {
+      "record_size_bytes": "0x58 (88)",
+      "methodPointer_off": "0x00",
+      "second_methodPointer_copy_off": "0x08",
+      "invoker_or_third_code_ptr_off": "0x10",
+      "name_cstr_ptr_off": "0x18",
+      "klass_ptr_off": "0x20",
+      "token_and_flags_area": "u32 @ +0x48 为 MethodDef token (0x06xxxxxx)",
+      "slot_paramCount_off": "u32 @ +0x50（低 16 位 slot，高 16 位 parameterCount，与 MethodDef u32@+32 一致）",
+      "Il2CppClass_name_off": "0x10",
+      "Il2CppClass_namespaze_off": "0x18",
+      "Il2CppClass_fields_ptr_off": "0x80",
+      "FieldInfo_stride": 32,
+      "FieldInfo_name_ptr_off": 0,
+      "FieldInfo_offset_u32_off": 24,
+      "FieldInfo_parse_pitfall": "字段数组内 offset 字段并非单调递增（含静态/继承/乱序列），遍历时只按 name 是否合法字符串池标识符停止，不要按 offset 单调性提前截断（否则会漏掉后半段字段）"
+    }
+  },
+  "evidence": [
+    {
+      "file": "02_apks/蔚蓝档案/binge_3.0.2/base.apk（相对工作区；斌哥改包原包，非官方原版）",
+      "purpose": "从雷电-2 拉取的斌哥 base.apk 原包",
+      "runtime_base": null,
+      "size": 2127468950,
+      "sha256": "44aace9e08110471d05d171f7e42e10a469c477e9cfdb005a36bbe5c88e4f9d2"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/handler_vma_00_40002196a000.bin",
+      "purpose": "WB 匿名解密代码段（含全部 7 个 handler）",
+      "runtime_base": "0x40002196a000",
+      "size": 573440,
+      "sha256": "413a93b8f7f1aa1a0635e9705a93105065d0d22804e55ade4936a09da6a2cdd2"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）wb_raw/wb_nearby_anon_13_400021a05000.bin",
+      "purpose": "WB 匿名 rw 段（含 WBTCFG01、全局 ctx 指针槽 0x400021a27618）",
+      "runtime_base": "0x400021a05000",
+      "size": 401408,
+      "sha256": "717e068fb34a0c9487780bd7813c1f3533fb24cb4561a4ecf4d409b49ed60ed7"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_00.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0x0",
+      "runtime_base": "0x400024000000",
+      "size": 94064640,
+      "sha256": "5a120f262cdc6fd43453e48d6eea7d184561246e25f6d748cec4b21aa93c8132"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_01.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0x59b8000",
+      "runtime_base": "0x4000299b8000",
+      "size": 160477184,
+      "sha256": "bf835f9fba45fbe66118f8cc85a499a2ca40fbb491dc8adf713d4b1bb75c409e"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_02.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0xf2c4000",
+      "runtime_base": "0x4000332c4000",
+      "size": 9359360,
+      "sha256": "6cefe13dace2a865f3761e715856ca8359c2db0c0e773980ce5b33d1a5cbc8b2"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_03.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0xfbb4000",
+      "runtime_base": "0x400033bb4000",
+      "size": 6914048,
+      "sha256": "c6fd83289ec904c79f99c019178cafe410536b2a78e6651322fba8082eec1742"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_04.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0x1024c000",
+      "runtime_base": "0x400034494000",
+      "size": 16384,
+      "sha256": "cd802bb0a9bdddc3aadc285d2f8aab7a79a0a8a2a6d316a805d8d5cc0631263f"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_05.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0x1024c000",
+      "runtime_base": "0x400034498000",
+      "size": 16384,
+      "sha256": "dcecf2120927880ebaeba2670fb4bb9b34532e10d6424988040080d6fddaace0"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_06.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0x1024c000",
+      "runtime_base": "0x40003449c000",
+      "size": 20480,
+      "sha256": "af65af005859875d9b301e0c303f63b5cea2ddfa6d3b89f4184ed9054e5aeee5"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）raw/il2cpp_map_07.bin",
+      "purpose": "libil2cpp runtime VMA map_off=0x10250000",
+      "runtime_base": "0x4000344a4000",
+      "size": 65536,
+      "sha256": "72d8e0d221eae27a5ee219c3cd10ece3cf35f9867590bcf65070635e44a48f00"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）ctx_heap.bin",
+      "purpose": "WB 共享堆上下文 ctx（0x1118 B）",
+      "runtime_base": "0x74d266c72000",
+      "size": 4376,
+      "sha256": "c64bc194f6420742c5406589801e1d8380514315442169d8d840ba6118869f56"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）ctx_slot.bin",
+      "purpose": "全局 ctx 指针槽原始 8 字节（位于 WB rw 段 0x400021a27618）",
+      "runtime_base": "0x400021a27618",
+      "size": 8,
+      "sha256": "064e2dae12e3df8967ee1b0d93cf2299fe7e80f657d50ef267db89ebabfe6bc0"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）trampoline_slot_10e0.bin",
+      "purpose": "ctx+0x10e0 对应原函数蹦床前 64B",
+      "runtime_base": "0x74d372801050",
+      "size": 64,
+      "sha256": "113b80834f2fd9874c55c212886247d8ab2847b145bd90ac807598008fd7d49b"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）trampoline_slot_10e8.bin",
+      "purpose": "ctx+0x10e8 对应原函数蹦床前 64B",
+      "runtime_base": "0x74d37280106c",
+      "size": 64,
+      "sha256": "b91be04c98493e7c1dce32916adb28c091de9ec5654833432dd9e6b3fe340325"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）trampoline_slot_10f0.bin",
+      "purpose": "ctx+0x10f0 对应原函数蹦床前 64B",
+      "runtime_base": "0x74d372801088",
+      "size": 64,
+      "sha256": "83dbf583d34f63ea6c372ad979e93ab2e29f4ef7ca738163633c4667f4f705b3"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）trampoline_slot_10f8.bin",
+      "purpose": "ctx+0x10f8 对应原函数蹦床前 64B",
+      "runtime_base": "0x74d3728010a4",
+      "size": 64,
+      "sha256": "b75114e82fea778a4e83df3ba416c9b4ada7ae9d1c14e196e64701e74a098dd2"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）trampoline_slot_1100.bin",
+      "purpose": "ctx+0x1100 对应原函数蹦床前 64B",
+      "runtime_base": "0x74d3728010c0",
+      "size": 64,
+      "sha256": "063e104b8ed8c40289f116ce01f547be6430ec7154658329240bd3cdb15af43b"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）trampoline_slot_1108.bin",
+      "purpose": "ctx+0x1108 对应原函数蹦床前 64B",
+      "runtime_base": "0x74d3728010dc",
+      "size": 64,
+      "sha256": "5f136ba01690d8733f072d06ea7bc2262b0036df6891d17855cf05f877c9fe5f"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）trampoline_slot_1110.bin",
+      "purpose": "ctx+0x1110 对应原函数蹦床前 64B",
+      "runtime_base": "0x74d3728010f8",
+      "size": 64,
+      "sha256": "efb7818796bf97c8bab370ec99abecfa44513119d8f3e92670c949046ba0eb5d"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）slot_state_table.bin",
+      "purpose": "WB 编码槽状态表 B（槽 1..5 有效，步长 0x28）",
+      "runtime_base": "0x74d266bc4000",
+      "size": 1536,
+      "sha256": "b3cc3e6eca81208eea0b46dc149532456637cd535e1626d5d4f96c9fa79ba4a9"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）global-metadata.raw_vma.bin",
+      "purpose": "运行时 metadata 完整 VMA 原始转储（首 4B magic 为 00000000 未改）",
+      "runtime_base": "0x74d2333d8000",
+      "size": 38428672,
+      "sha256": "ae30d6e4c8e48d1aea8c705e875355d855c11f35b2ad5899f3d9c9e954ad8a7e"
+    },
+    {
+      "file": "13_scratch/wlda/cap1/（临时取证目录，收尾清理不保留；SHA-256 与生成命令登记用于复算）global-metadata.for_dumper.dat",
+      "purpose": "主机副本（仅将首 4B 00000000 补回 af1bb1fa，其余字节同 raw VMA；用于诊断 dumper，未改 metadata 其他字节）",
+      "runtime_base": "0x74d2333d8000",
+      "size": 38426024,
+      "sha256": "f52e2ef4a5b59f60afa229423d92e72e6e4a49b20657589b27422a8c2b4c7087"
+    },
+    {
+      "file": "13_scratch/wlda/scene_now/screen.png",
+      "purpose": "抓点时游戏前台截图（WB 菜单打开、5 项生效、滑条/开关值可见）",
+      "runtime_base": null,
+      "size": 1561495,
+      "sha256": "0f9b066788aa88cdc0e369bb82af631bc53ae82b1872024d9516551183ec38a7"
+    },
+    {
+      "file": "13_scratch/wlda/cargo/1ZWB/libwbmod.so（BWP2 1ZWB cargo 解出，静态文件态）",
+      "purpose": "BWP2 1ZWB 内 libwbmod.so（磁盘 .text 加密，代码分析以运行期匿名段为准）",
+      "runtime_base": null,
+      "size": 3242488,
+      "sha256": "59e859ef85a8574061c158eaa29c73685231e9db84dbf9b4ae5655794db1987a"
+    }
+  ],
+  "helpers": {
+    "memory_access_convention": {
+      "description": "handler 内大多数读内存走 WB 安全读：调用 helper（0x4000219f5930 取 pid）-> syscall 包装器（现场 0x4000219f5940，w0=0x10e=ARM64 __NR_process_vm_readv=270，参数对应 pid/local_iov/1/remote_iov/1/0，local_iov 指向栈上接收缓冲、remote_iov 为 {目标地址, 长度}），校验返回值==读取字节数（8/4/1），指针经 & 0x00ffffffffffffff 去高字节标记；若返回负数(tbnz x0,#63) 且 errno（0x4000219f5950 取 *__errno_location）为 0x26(ENOSYS) 或 1(EPERM)，则回退调用现场 0x40002196d000 辅助函数（要求返回 bit0 为 1 且回传结构字节 == 0x72）再按长度直读。写操作如 h07 的置零/乘算、恢复以及 h02 的 CurCost 回写使用普通 str/str xzr 直写（前置非空与范围检查）。",
+      "pseudocode_primitive_legend": "semantics.pseudocode 中的 read_*_checked / safe_read_8 即代表上述 WB 安全读语义（读失败返回失败标志，不写目标；成功返回读取值），不是另加的 hook 逻辑。"
+    },
+    "get_slot_value": {
+      "capture_va": "0x4000219768e0",
+      "signature": "int32_t get_slot_value(int32_t slot)",
+      "range_check": "slot - 1 无符号 <= 30（slot 1..31），且全局 flag u32 @0x400021a492c0 必须为 0",
+      "table_base": "B = ldar(*(void**)0x400021a492b8)，记录地址 rec = B + slot * 0x28（步长 40 字节）",
+      "fields": {
+        "seq_u32": "+0x20（seqlock：bit0 须 0，且前后读一致，最多重试 3 次）",
+        "a_u64": "+0x28",
+        "b_u64": "+0x30",
+        "c_u64": "+0x38",
+        "d_u64": "+0x40",
+        "header_H0": "u64 @ B+0",
+        "header_B8": "u64 @ B+8"
+      },
+      "return_rule": "a != 0 且 d != 0，SplitMix64 校验通过且 x13=(c^a)==0 时，返回 w8 = (a ^ B[0] ^ b) & 0xffffffff（即 t）；否则 0（c^a==0 时 x13-1 无符号下溢为 UINT64_MAX 不小于 B+8，csel 保留 w8=t，已从指令与实测值交叉验证）",
+      "live_decoded_values": {
+        "1": 1,
+        "2": 100,
+        "3": 1,
+        "4": 100,
+        "5": 5
+      },
+      "slots_6_and_above": "slot 6..12 实测 a=0,d=0（未启用/空槽），seq=2",
+      "crosscheck": "解码槽值 {1:1, 2:100, 3:1, 4:100, 5:5} 与界面 5 项数值（无敌=1/开关、伤害=100、无限技能=1/开关、攻速=100、移速=5）多重集完全一致，并结合各 handler 内 min 上限常量与功能语义唯一配对"
+    },
+    "friendly_match_helpers": {
+      "obj_match_capture_va": "0x400021971210（(ctx, obj) -> w0 bool）",
+      "group_match_capture_va": "0x400021971550（(ctx, group_or_obj) -> w0 bool）",
+      "ctx_field_constants_used": {
+        "0xc": 544,
+        "0x10": 664,
+        "0x14": 24,
+        "0x18": 32,
+        "0x1c": 160,
+        "0x20": 40,
+        "0x24": 64,
+        "0x28": 72,
+        "0x2c": 144,
+        "0x30": 456,
+        "0x34": 8,
+        "0x38": 13,
+        "0x3c": 56,
+        "0x40": 100,
+        "0x44": 100,
+        "0x48": 5
+      },
+      "ctx_ptr_size": {
+        "ctx_global_slot_va": "0x400021a27618",
+        "ctx_size": "0x1118"
+      },
+      "observed_logic_summary": [
+        "obj_match(ctx, obj)（0x400021971210）：ctx==0 或 obj==0 返回 0；当 *(void**)(ctx+0x70) 非 0 时在缓存数组 A（ctx+0x80，计数 u32 @ ctx+0x280 经 min(count,64) 处理）中查找 obj，命中直接返回 1；随后若 ctx+0x58 非 0 走链表遍历分支，并在通用回退路径（0x4000219713f8）读取 *(obj + ctx[0x10])（ctx+0x10=0x298，对应 Character 的 <CharacterGroup>k__BackingField 偏移）得到 group 指针后转调 group_match(0x400021971550)(ctx, group)。",
+        "group_match（0x400021971550）：若 *(ctx+0x70) 为 0 直接返回 0（这也是加载界面未进战斗时当前返回 0 的原因）；若 group == *(ctx+0x70) 返回 1；否则按内部指针链（ctx+0x60 等字段与偏移）遍历（最多 0xe=14 层循环上界保护），最后比较 *(int32*)(group + ctx[0x18])（ctx+0x18=0x20 -> CharacterGroup.<TeamId>）与 *(uint32*)(ctx+0x78)（缓存参考 TeamId，要求均 >= 1）相等则返回 1，否则 0。",
+        "注意：helper 内部含编译器插入的地址区间保护算术（如 sub x8,x,#0x10,lsl#12 后 cmp 常量上界）与 WB 安全读分支，正式逐字翻译时以 hooks.json 各 hook 的 key_instructions 及 handlers 完整 CFG 切片哈希绑定的指令语义为准，不要省略边界判断。"
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "id": "h01",
+      "role": "common_object_cache（公共对象/队伍缓存收集钩，handler 本身不调用槽判定 helper）",
+      "module": "libil2cpp.so",
+      "abi": "arm64-v8a",
+      "rva": "0x72150a8",
+      "method": {
+        "namespace": "MX.Logic.Battles",
+        "class": "Battle",
+        "full_class_name": "MX.Logic.Battles.Battle",
+        "method": "ProcessCharacter",
+        "return_type": "System.Void",
+        "signature_csharp": "System.Void MX.Logic.Battles.Battle::ProcessCharacter()",
+        "argc": 0,
+        "parameters": [],
+        "methoddef_token": "0x60163a2",
+        "methoddef_index": 91041,
+        "methoddef_flags": "0x81",
+        "rva_declaration_exact": false,
+        "rva_declaration_note": "未使用 dump.cs 声明行（Il2CppDumper 在 v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException 未产出 dump.cs）；方法名/类名/参数名直接来自运行期 MethodInfo 记录（methodPointer 字段精确等于桩地址）与 Il2CppClass.name/namespaze，并经 MethodDef token（0x06000001+ri，7/7 验证）及参数表字段交叉确认",
+        "name_source": "runtime_MethodInfo_and_Il2CppClass_with_MethodDef_token_crosscheck"
+      },
+      "stub": {
+        "address": "0x40002b2150a8",
+        "rva": "0x72150a8",
+        "bytes_hex": "d13afbd03182169120021fd6",
+        "decoded_handler_va": "0x40002196f5a0",
+        "disk_first12_hex": "36cacb1831eac9303e92cc60",
+        "disk_prologue_encrypted_or_differs_from_trampoline": true,
+        "original_prologue_from_trampoline_insns": [
+          "sub sp, sp, #0x80",
+          "str x24, [sp, #0x40]",
+          "stp x23, x22, [sp, #0x50]"
+        ],
+        "original_prologue_first12_hex": "ff0302d1f82300f9f75b05a9",
+        "runtime_bytes_12_to_48_hex": "f55306a9f37b07a9d48104d088be6f39f30300aae8010037404104b0003c45f976c8c697",
+        "aob": {
+          "pattern_hex": "ff 03 02 d1 f8 23 00 f9 f7 5b 05 a9 f5 53 06 a9 f3 7b 07 a9 ?? ?? ?? ?? 88 be 6f 39 f3 03 00 aa ?? ?? ?? 37 ?? ?? ?? ?? 00 3c 45 f9 ?? ?? ?? ??",
+          "byte_length": 48,
+          "match_count_in_restored_runtime_text": 1,
+          "match_rvas": [
+            "0x72150a8"
+          ],
+          "self_rva_hit": true,
+          "verification_scope": "已在把 7 个 Dobby 桩前 12B 恢复为蹦床原序言后的运行期 libil2cpp 文本镜像中验证唯一命中自身 RVA；须在官方原版 libil2cpp.so 上再次复核"
+        }
+      },
+      "handler": {
+        "entry": "0x40002196f5a0",
+        "end_exclusive": "0x40002196ffa4",
+        "size": 2564,
+        "insn_count": 641,
+        "ret_count": 1,
+        "ret_vas": [
+          "0x40002196ff44"
+        ],
+        "gap_bytes": 0,
+        "boundary_status": "closed_contiguous_cfg",
+        "slice_sha256": "09ba2b19cab815f58d6c3e0e1881efc064136f746bfdc0fb048a33fa4e499768",
+        "contained_in_vma": "0x40002196a000-0x4000219f6000",
+        "original_trampoline": {
+          "ctx_slot_offset": "0x10e0",
+          "trampoline_va": "0x74d372801050",
+          "return_literal_va": "0x40002b2150b4",
+          "return_literal_minus_12_matches_stub": true,
+          "instructions": [
+            "sub sp, sp, #0x80",
+            "str x24, [sp, #0x40]",
+            "stp x23, x22, [sp, #0x50]"
+          ]
+        },
+        "blr_sites_and_calls_note": "blr 视为普通调用顺序继续；handler 内 blr 原函数点见 semantics/key_instructions"
+      },
+      "slot_calls": [],
+      "ctx_trampoline_load_offset": "0x10e0",
+      "semantics": {
+        "role": "common_object_cache（公共对象/队伍缓存收集钩，handler 本身不调用槽判定 helper）",
+        "native_args": "x0=this(Battle*), x1=隐藏参数原样透传",
+        "orig_call": "末尾 blr [ctx+0x10e0]（原函数蹦床，回跳 stub+12 已验证），传 (x0=x20 原 this, x1=x19 原 arg1)；ctx 或 trampoline 为空时跳过调用并返回",
+        "steps": [
+          "懒加载共享 ctx（全局指针槽 0x400021a27618，ldar 读取；若为空则加锁分配 0x1118=4376 B 并初始化默认常量 ctx+0x40=100、ctx+0x44=100、ctx+0x48=5），随后调用 ctx 辅助函数（现场 0x40002196d230 等）补齐字段偏移与 Character/CharacterGroup 字符串锚点（字符串 LCG 解密实测解出 'Character'、'CharacterGroup'）。",
+          "读偏移常量 ctx+0x0c=0x220（对应 Battle.playerGroup 字段偏移），从 this（Battle*）取 playerGroup 指针；非空时写入缓存 ctx+0x70。",
+          "从 playerGroup + ctx[0x18]（ctx+0x18=0x20，对应 CharacterGroup.<TeamId>k__BackingField 偏移）读 4 字节 TeamId，按 (TeamId - 1) <= 0x05f5e0fe（即 1 <= TeamId <= 100000000 区间上界常量 0x05f5e0ff）做无符号范围校验，通过则写入 ctx+0x78。",
+          "沿 playerGroup 内部容器/链表遍历（偏移常量来自 ctx+0x14=0x18、ctx+0x1c=0xa0、ctx+0x20=0x28 及对象内偏移，含 WB 安全读与地址范围检查），去重后缓存两组各最多 64 个指针到 ctx+0x80 数组（计数写 ctx+0x280，stlr 写屏障）和 ctx+0x288 数组（计数写 ctx+0x488）；缓存已满 64 时停止追加。",
+          "调用原函数蹦床并返回（void）。"
+        ],
+        "pseudocode": "void h01(Battle* self, void* m) {\n  ensure_ctx_init();\n  if (self && ctx) {\n    void* playerGroup = read_ptr(self + ctx_off_0x0c /*0x220 Battle.playerGroup*/);\n    if (playerGroup) {\n      cache_player_group(ctx+0x70, playerGroup);\n      int32_t teamId = read_i32(playerGroup + ctx_off_0x18 /*0x20 <TeamId>*/);\n      if ((uint32_t)(teamId - 1) <= 0x05f5e0feu) *(uint32_t*)(ctx + 0x78) = (uint32_t)teamId;\n      collect_up_to_64_dedup_into_arrays(playerGroup, ctx + 0x80 /*A*/, ctx + 0x280,\n                                       ctx + 0x288 /*B*/, ctx + 0x488);\n    }\n  }\n  if (ctx && *(void**)(ctx + 0x10e0)) ((void(*)(void*,void*))*(void**)(ctx + 0x10e0))(self, m);\n}",
+        "field_evidence": {
+          "Battle+0x220": "playerGroup",
+          "CharacterGroup+0x20": "<TeamId>k__BackingField"
+        },
+        "notes": "抓点时游戏处于初始化加载界面、未进战斗，ctx 快照中 ctx+0x58/+0x60/+0x70/+0x78 与数组计数 ctx+0x280/ctx+0x488 实测均为 0；数组 A/B 的具体运行期对象样本值留待阶段 2 战斗中复核（见 pending）。"
+      },
+      "key_instructions": [
+        {
+          "va": "0x40002196f624",
+          "hex": "744700b4",
+          "text": "cbz      x20, #0x40002196ff10"
+        },
+        {
+          "va": "0x40002196f628",
+          "hex": "554700b4",
+          "text": "cbz      x21, #0x40002196ff10"
+        },
+        {
+          "va": "0x40002196f62c",
+          "hex": "e00315aa",
+          "text": "mov      x0, x21"
+        },
+        {
+          "va": "0x40002196f630",
+          "hex": "00f7ff97",
+          "text": "bl       #0x40002196d230"
+        },
+        {
+          "va": "0x40002196f634",
+          "hex": "a80e40b9",
+          "text": "ldr      w8, [x21, #0xc]"
+        },
+        {
+          "va": "0x40002196f638",
+          "hex": "c8460034",
+          "text": "cbz      w8, #0x40002196ff10"
+        },
+        {
+          "va": "0x40002196f63c",
+          "hex": "3800a092",
+          "text": "mov      x24, #-0x10001"
+        },
+        {
+          "va": "0x40002196f640",
+          "hex": "1601148b",
+          "text": "add      x22, x8, x20"
+        },
+        {
+          "va": "0x40002196f644",
+          "hex": "1800e0f2",
+          "text": "movk     x24, #0, lsl #48"
+        },
+        {
+          "va": "0x40002196f648",
+          "hex": "c84240d1",
+          "text": "sub      x8, x22, #0x10, lsl #12"
+        },
+        {
+          "va": "0x40002196f64c",
+          "hex": "1f0118eb",
+          "text": "cmp      x8, x24"
+        },
+        {
+          "va": "0x40002196f650",
+          "hex": "bf831cf8",
+          "text": "stur     xzr, [x29, #-0x38]"
+        },
+        {
+          "va": "0x40002196f654",
+          "hex": "e8450054",
+          "text": "b.hi     #0x40002196ff10"
+        },
+        {
+          "va": "0x40002196f658",
+          "hex": "a8e300d1",
+          "text": "sub      x8, x29, #0x38"
+        },
+        {
+          "va": "0x40002196f65c",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x40002196f660",
+          "hex": "e80f01f9",
+          "text": "str      x8, [sp, #0x218]"
+        },
+        {
+          "va": "0x40002196f664",
+          "hex": "e91301f9",
+          "text": "str      x9, [sp, #0x220]"
+        },
+        {
+          "va": "0x40002196f668",
+          "hex": "f6a701a9",
+          "text": "stp      x22, x9, [sp, #0x18]"
+        },
+        {
+          "va": "0x40002196f66c",
+          "hex": "b1180294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x40002196f670",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x40002196f674",
+          "hex": "e2630891",
+          "text": "add      x2, sp, #0x218"
+        },
+        {
+          "va": "0x40002196f678",
+          "hex": "e4630091",
+          "text": "add      x4, sp, #0x18"
+        },
+        {
+          "va": "0x40002196f67c",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x40002196f680",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x40002196f684",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x40002196f688",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x40002196f68c",
+          "hex": "ad180294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x40002196f690",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x40002196f694",
+          "hex": "a10b0054",
+          "text": "b.ne     #0x40002196f808"
+        },
+        {
+          "va": "0x40002196f698",
+          "hex": "a8835cf8",
+          "text": "ldur     x8, [x29, #-0x38]"
+        },
+        {
+          "va": "0x40002196f69c",
+          "hex": "08dd40f2",
+          "text": "ands     x8, x8, #0xffffffffffffff"
+        },
+        {
+          "va": "0x40002196f6a0",
+          "hex": "e80b00f9",
+          "text": "str      x8, [sp, #0x10]"
+        },
+        {
+          "va": "0x40002196f6a4",
+          "hex": "60430054",
+          "text": "b.eq     #0x40002196ff10"
+        },
+        {
+          "va": "0x40002196f6a8",
+          "hex": "a83240f9",
+          "text": "ldr      x8, [x21, #0x60]"
+        },
+        {
+          "va": "0x40002196f6ac",
+          "hex": "e80d00b4",
+          "text": "cbz      x8, #0x40002196f868"
+        },
+        {
+          "va": "0x40002196f6b0",
+          "hex": "f60b40f9",
+          "text": "ldr      x22, [sp, #0x10]"
+        },
+        {
+          "va": "0x40002196f868",
+          "hex": "a81a40b9",
+          "text": "ldr      w8, [x21, #0x18]"
+        },
+        {
+          "va": "0x40002196f86c",
+          "hex": "f60b40f9",
+          "text": "ldr      x22, [sp, #0x10]"
+        },
+        {
+          "va": "0x40002196f870",
+          "hex": "d702088b",
+          "text": "add      x23, x22, x8"
+        },
+        {
+          "va": "0x40002196f874",
+          "hex": "e84240d1",
+          "text": "sub      x8, x23, #0x10, lsl #12"
+        },
+        {
+          "va": "0x40002196f878",
+          "hex": "1f0118eb",
+          "text": "cmp      x8, x24"
+        },
+        {
+          "va": "0x40002196f87c",
+          "hex": "b63a00f9",
+          "text": "str      x22, [x21, #0x70]"
+        },
+        {
+          "va": "0x40002196f880",
+          "hex": "bf831cb8",
+          "text": "stur     wzr, [x29, #-0x38]"
+        },
+        {
+          "va": "0x40002196f884",
+          "hex": "88060054",
+          "text": "b.hi     #0x40002196f954"
+        },
+        {
+          "va": "0x40002196f888",
+          "hex": "a8e300d1",
+          "text": "sub      x8, x29, #0x38"
+        },
+        {
+          "va": "0x40002196f88c",
+          "hex": "89008052",
+          "text": "mov      w9, #4"
+        },
+        {
+          "va": "0x40002196f890",
+          "hex": "e80f01f9",
+          "text": "str      x8, [sp, #0x218]"
+        },
+        {
+          "va": "0x40002196f894",
+          "hex": "e91301f9",
+          "text": "str      x9, [sp, #0x220]"
+        },
+        {
+          "va": "0x40002196f898",
+          "hex": "f7a701a9",
+          "text": "stp      x23, x9, [sp, #0x18]"
+        },
+        {
+          "va": "0x40002196f89c",
+          "hex": "25180294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x40002196f8a0",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x40002196f8a4",
+          "hex": "e2630891",
+          "text": "add      x2, sp, #0x218"
+        },
+        {
+          "va": "0x40002196f8a8",
+          "hex": "e4630091",
+          "text": "add      x4, sp, #0x18"
+        },
+        {
+          "va": "0x40002196f8ac",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x40002196f8b0",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x40002196f8b4",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x40002196f8b8",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x40002196f8bc",
+          "hex": "21180294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x40002196f8c0",
+          "hex": "1f1000f1",
+          "text": "cmp      x0, #4"
+        },
+        {
+          "va": "0x40002196f8c4",
+          "hex": "61040054",
+          "text": "b.ne     #0x40002196f950"
+        },
+        {
+          "va": "0x40002196f8c8",
+          "hex": "a8835cb8",
+          "text": "ldur     w8, [x29, #-0x38]"
+        },
+        {
+          "va": "0x40002196f8cc",
+          "hex": "ca1f9c52",
+          "text": "mov      w10, #0xe0fe"
+        },
+        {
+          "va": "0x40002196f8d0",
+          "hex": "09050051",
+          "text": "sub      w9, w8, #1"
+        },
+        {
+          "va": "0x40002196f8d4",
+          "hex": "aabea072",
+          "text": "movk     w10, #0x5f5, lsl #16"
+        },
+        {
+          "va": "0x40002196f8d8",
+          "hex": "3f010a6b",
+          "text": "cmp      w9, w10"
+        },
+        {
+          "va": "0x40002196f8dc",
+          "hex": "c8030054",
+          "text": "b.hi     #0x40002196f954"
+        },
+        {
+          "va": "0x40002196f8e0",
+          "hex": "a87a00b9",
+          "text": "str      w8, [x21, #0x78]"
+        },
+        {
+          "va": "0x40002196f8e4",
+          "hex": "1c000014",
+          "text": "b        #0x40002196f954"
+        },
+        {
+          "va": "0x40002196f8e8",
+          "hex": "4031f8b6",
+          "text": "tbz      x0, #0x3f, #0x40002196ff10"
+        },
+        {
+          "va": "0x40002196f8ec",
+          "hex": "19180294",
+          "text": "bl       #0x4000219f5950"
+        },
+        {
+          "va": "0x40002196f8f0",
+          "hex": "080040b9",
+          "text": "ldr      w8, [x0]"
+        },
+        {
+          "va": "0x40002196f954",
+          "hex": "e9031f2a",
+          "text": "mov      w9, wzr"
+        },
+        {
+          "va": "0x40002196f958",
+          "hex": "28008052",
+          "text": "mov      w8, #1"
+        },
+        {
+          "va": "0x40002196f95c",
+          "hex": "1c018052",
+          "text": "mov      w28, #8"
+        },
+        {
+          "va": "0x40002196f960",
+          "hex": "ff0700f9",
+          "text": "str      xzr, [sp, #8]"
+        },
+        {
+          "va": "0x40002196f964",
+          "hex": "06000014",
+          "text": "b        #0x40002196f97c"
+        },
+        {
+          "va": "0x40002196f968",
+          "hex": "c006f8b7",
+          "text": "tbnz     x0, #0x3f, #0x40002196fa40"
+        },
+        {
+          "va": "0x40002196f96c",
+          "hex": "f60b40f9",
+          "text": "ldr      x22, [sp, #0x10]"
+        },
+        {
+          "va": "0x40002196f970",
+          "hex": "e8031f2a",
+          "text": "mov      w8, wzr"
+        },
+        {
+          "va": "0x40002196f974",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x40002196f978",
+          "hex": "192b0036",
+          "text": "tbz      w25, #0, #0x40002196fed8"
+        },
+        {
+          "va": "0x40002196f97c",
+          "hex": "aa3e40b9",
+          "text": "ldr      w10, [x21, #0x3c]"
+        },
+        {
+          "va": "0x40002196f980",
+          "hex": "f903082a",
+          "text": "mov      w25, w8"
+        },
+        {
+          "va": "0x40002196f984",
+          "hex": "bf831bf8",
+          "text": "stur     xzr, [x29, #-0x48]"
+        },
+        {
+          "va": "0x40002196f988",
+          "hex": "4801090b",
+          "text": "add      w8, w10, w9"
+        },
+        {
+          "va": "0x40002196f98c",
+          "hex": "d702088b",
+          "text": "add      x23, x22, x8"
+        },
+        {
+          "va": "0x40002196f990",
+          "hex": "e84240d1",
+          "text": "sub      x8, x23, #0x10, lsl #12"
+        },
+        {
+          "va": "0x40002196f994",
+          "hex": "1f0118eb",
+          "text": "cmp      x8, x24"
+        },
+        {
+          "va": "0x40002196f998",
+          "hex": "a8feff54",
+          "text": "b.hi     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196f99c",
+          "hex": "a82301d1",
+          "text": "sub      x8, x29, #0x48"
+        },
+        {
+          "va": "0x40002196f9a0",
+          "hex": "a8f33ea9",
+          "text": "stp      x8, x28, [x29, #-0x18]"
+        },
+        {
+          "va": "0x40002196f9a4",
+          "hex": "b7f33da9",
+          "text": "stp      x23, x28, [x29, #-0x28]"
+        },
+        {
+          "va": "0x40002196f9a8",
+          "hex": "e2170294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x40002196f9ac",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x40002196f9b0",
+          "hex": "a26300d1",
+          "text": "sub      x2, x29, #0x18"
+        },
+        {
+          "va": "0x40002196f9b4",
+          "hex": "a4a300d1",
+          "text": "sub      x4, x29, #0x28"
+        },
+        {
+          "va": "0x40002196f9b8",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x40002196f9bc",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x40002196f9c0",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x40002196f9c4",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x40002196f9c8",
+          "hex": "de170294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x40002196f9cc",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x40002196f9d0",
+          "hex": "c1fcff54",
+          "text": "b.ne     #0x40002196f968"
+        },
+        {
+          "va": "0x40002196f9d4",
+          "hex": "a8835bf8",
+          "text": "ldur     x8, [x29, #-0x48]"
+        },
+        {
+          "va": "0x40002196f9d8",
+          "hex": "16dd40f2",
+          "text": "ands     x22, x8, #0xffffffffffffff"
+        },
+        {
+          "va": "0x40002196f9dc",
+          "hex": "80fcff54",
+          "text": "b.eq     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196f9e0",
+          "hex": "e8fd9f92",
+          "text": "mov      x8, #-0xfff0"
+        },
+        {
+          "va": "0x40002196f9e4",
+          "hex": "c802088b",
+          "text": "add      x8, x22, x8"
+        },
+        {
+          "va": "0x40002196f9e8",
+          "hex": "fb031faa",
+          "text": "mov      x27, xzr"
+        },
+        {
+          "va": "0x40002196f9ec",
+          "hex": "1f0118eb",
+          "text": "cmp      x8, x24"
+        },
+        {
+          "va": "0x40002196f9f0",
+          "hex": "bf831bf8",
+          "text": "stur     xzr, [x29, #-0x48]"
+        },
+        {
+          "va": "0x40002196f9f4",
+          "hex": "c8050054",
+          "text": "b.hi     #0x40002196faac"
+        },
+        {
+          "va": "0x40002196f9f8",
+          "hex": "d7420091",
+          "text": "add      x23, x22, #0x10"
+        },
+        {
+          "va": "0x40002196f9fc",
+          "hex": "a82301d1",
+          "text": "sub      x8, x29, #0x48"
+        },
+        {
+          "va": "0x40002196fa00",
+          "hex": "a8f33ea9",
+          "text": "stp      x8, x28, [x29, #-0x18]"
+        },
+        {
+          "va": "0x40002196fa04",
+          "hex": "b7f33da9",
+          "text": "stp      x23, x28, [x29, #-0x28]"
+        },
+        {
+          "va": "0x40002196fa08",
+          "hex": "ca170294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x40002196fa0c",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x40002196fa10",
+          "hex": "a26300d1",
+          "text": "sub      x2, x29, #0x18"
+        },
+        {
+          "va": "0x40002196fa14",
+          "hex": "a4a300d1",
+          "text": "sub      x4, x29, #0x28"
+        },
+        {
+          "va": "0x40002196fa18",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x40002196fa1c",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x40002196fa20",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x40002196fa24",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x40002196fa28",
+          "hex": "c6170294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x40002196fa2c",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x40002196fa30",
+          "hex": "a1030054",
+          "text": "b.ne     #0x40002196faa4"
+        },
+        {
+          "va": "0x40002196fa34",
+          "hex": "a8835bf8",
+          "text": "ldur     x8, [x29, #-0x48]"
+        },
+        {
+          "va": "0x40002196fa38",
+          "hex": "1bdd4092",
+          "text": "and      x27, x8, #0xffffffffffffff"
+        },
+        {
+          "va": "0x40002196fa3c",
+          "hex": "1c000014",
+          "text": "b        #0x40002196faac"
+        },
+        {
+          "va": "0x40002196fa40",
+          "hex": "c4170294",
+          "text": "bl       #0x4000219f5950"
+        },
+        {
+          "va": "0x40002196fa44",
+          "hex": "080040b9",
+          "text": "ldr      w8, [x0]"
+        },
+        {
+          "va": "0x40002196fa48",
+          "hex": "1f990071",
+          "text": "cmp      w8, #0x26"
+        },
+        {
+          "va": "0x40002196fa4c",
+          "hex": "60000054",
+          "text": "b.eq     #0x40002196fa58"
+        },
+        {
+          "va": "0x40002196fa50",
+          "hex": "1f050071",
+          "text": "cmp      w8, #1"
+        },
+        {
+          "va": "0x40002196fa54",
+          "hex": "c1f8ff54",
+          "text": "b.ne     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fa58",
+          "hex": "a1c300d1",
+          "text": "sub      x1, x29, #0x30"
+        },
+        {
+          "va": "0x40002196fa5c",
+          "hex": "a2e300d1",
+          "text": "sub      x2, x29, #0x38"
+        },
+        {
+          "va": "0x40002196fa60",
+          "hex": "a30301d1",
+          "text": "sub      x3, x29, #0x40"
+        },
+        {
+          "va": "0x40002196fa64",
+          "hex": "e00317aa",
+          "text": "mov      x0, x23"
+        },
+        {
+          "va": "0x40002196fa68",
+          "hex": "bfff3ca9",
+          "text": "stp      xzr, xzr, [x29, #-0x38]"
+        },
+        {
+          "va": "0x40002196fa6c",
+          "hex": "bf031cf8",
+          "text": "stur     xzr, [x29, #-0x40]"
+        },
+        {
+          "va": "0x40002196fa70",
+          "hex": "64f5ff97",
+          "text": "bl       #0x40002196d000"
+        },
+        {
+          "va": "0x40002196fa74",
+          "hex": "c0f70736",
+          "text": "tbz      w0, #0, #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fa78",
+          "hex": "a8035c38",
+          "text": "ldurb    w8, [x29, #-0x40]"
+        },
+        {
+          "va": "0x40002196fa7c",
+          "hex": "1fc90171",
+          "text": "cmp      w8, #0x72"
+        },
+        {
+          "va": "0x40002196fa80",
+          "hex": "61f7ff54",
+          "text": "b.ne     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fa84",
+          "hex": "a8835cf8",
+          "text": "ldur     x8, [x29, #-0x38]"
+        },
+        {
+          "va": "0x40002196fa88",
+          "hex": "e9220091",
+          "text": "add      x9, x23, #8"
+        },
+        {
+          "va": "0x40002196fa8c",
+          "hex": "3f0108eb",
+          "text": "cmp      x9, x8"
+        },
+        {
+          "va": "0x40002196fa90",
+          "hex": "e8f6ff54",
+          "text": "b.hi     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fa94",
+          "hex": "e80240f9",
+          "text": "ldr      x8, [x23]"
+        },
+        {
+          "va": "0x40002196fa98",
+          "hex": "16dd40f2",
+          "text": "ands     x22, x8, #0xffffffffffffff"
+        },
+        {
+          "va": "0x40002196fa9c",
+          "hex": "21faff54",
+          "text": "b.ne     #0x40002196f9e0"
+        },
+        {
+          "va": "0x40002196faa0",
+          "hex": "b3ffff17",
+          "text": "b        #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196faa4",
+          "hex": "c01ef8b7",
+          "text": "tbnz     x0, #0x3f, #0x40002196fe7c"
+        },
+        {
+          "va": "0x40002196faa8",
+          "hex": "fb031faa",
+          "text": "mov      x27, xzr"
+        },
+        {
+          "va": "0x40002196faac",
+          "hex": "e8fc9f92",
+          "text": "mov      x8, #-0xffe8"
+        },
+        {
+          "va": "0x40002196fab0",
+          "hex": "c802088b",
+          "text": "add      x8, x22, x8"
+        },
+        {
+          "va": "0x40002196fab4",
+          "hex": "1f0118eb",
+          "text": "cmp      x8, x24"
+        },
+        {
+          "va": "0x40002196fab8",
+          "hex": "bf831bb8",
+          "text": "stur     wzr, [x29, #-0x48]"
+        },
+        {
+          "va": "0x40002196fabc",
+          "hex": "88f5ff54",
+          "text": "b.hi     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fac0",
+          "hex": "a82301d1",
+          "text": "sub      x8, x29, #0x48"
+        },
+        {
+          "va": "0x40002196fac4",
+          "hex": "d7620091",
+          "text": "add      x23, x22, #0x18"
+        },
+        {
+          "va": "0x40002196fac8",
+          "hex": "a8831ef8",
+          "text": "stur     x8, [x29, #-0x18]"
+        },
+        {
+          "va": "0x40002196facc",
+          "hex": "88008052",
+          "text": "mov      w8, #4"
+        },
+        {
+          "va": "0x40002196fad0",
+          "hex": "a8031ff8",
+          "text": "stur     x8, [x29, #-0x10]"
+        },
+        {
+          "va": "0x40002196fad4",
+          "hex": "b7a33da9",
+          "text": "stp      x23, x8, [x29, #-0x28]"
+        },
+        {
+          "va": "0x40002196fad8",
+          "hex": "96170294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x40002196fadc",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x40002196fae0",
+          "hex": "a26300d1",
+          "text": "sub      x2, x29, #0x18"
+        },
+        {
+          "va": "0x40002196fae4",
+          "hex": "a4a300d1",
+          "text": "sub      x4, x29, #0x28"
+        },
+        {
+          "va": "0x40002196fae8",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x40002196faec",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x40002196faf0",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x40002196faf4",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x40002196faf8",
+          "hex": "92170294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x40002196fafc",
+          "hex": "1f1000f1",
+          "text": "cmp      x0, #4"
+        },
+        {
+          "va": "0x40002196fb00",
+          "hex": "a1180054",
+          "text": "b.ne     #0x40002196fe14"
+        },
+        {
+          "va": "0x40002196fb04",
+          "hex": "a8835bb8",
+          "text": "ldur     w8, [x29, #-0x48]"
+        },
+        {
+          "va": "0x40002196fb08",
+          "hex": "09050071",
+          "text": "subs     w9, w8, #1"
+        },
+        {
+          "va": "0x40002196fb0c",
+          "hex": "0bf3ff54",
+          "text": "b.lt     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fb10",
+          "hex": "fbf2ffb4",
+          "text": "cbz      x27, #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fb14",
+          "hex": "3ffd0171",
+          "text": "cmp      w9, #0x7f"
+        },
+        {
+          "va": "0x40002196fb18",
+          "hex": "a8f2ff54",
+          "text": "b.hi     #0x40002196f96c"
+        },
+        {
+          "va": "0x40002196fb1c",
+          "hex": "3ffd0071",
+          "text": "cmp      w9, #0x3f"
+        },
+        {
+          "va": "0x40002196fb20",
+          "hex": "09088052",
+          "text": "mov      w9, #0x40"
+        },
+        {
+          "va": "0x40002196fb24",
+          "hex": "fa031faa",
+          "text": "mov      x26, xzr"
+        },
+        {
+          "va": "0x40002196fb28",
+          "hex": "7b830091",
+          "text": "add      x27, x27, #0x20"
+        },
+        {
+          "va": "0x40002196fb2c",
+          "hex": "1631891a",
+          "text": "csel     w22, w8, w9, lo"
+        },
+        {
+          "va": "0x40002196fb30",
+          "hex": "05000014",
+          "text": "b        #0x40002196fb44"
+        },
+        {
+          "va": "0x40002196fb34",
+          "hex": "e00df8b7",
+          "text": "tbnz     x0, #0x3f, #0x40002196fcf0"
+        },
+        {
+          "va": "0x40002196fb38",
+          "hex": "5a070091",
+          "text": "add      x26, x26, #1"
+        },
+        {
+          "va": "0x40002196fed8",
+          "hex": "a0020291",
+          "text": "add      x0, x21, #0x80"
+        },
+        {
+          "va": "0x40002196fedc",
+          "hex": "e1630891",
+          "text": "add      x1, sp, #0x218"
+        },
+        {
+          "va": "0x40002196fee0",
+          "hex": "02408052",
+          "text": "mov      w2, #0x200"
+        },
+        {
+          "va": "0x40002196fee4",
+          "hex": "9f160294",
+          "text": "bl       #0x4000219f5960"
+        },
+        {
+          "va": "0x40002196fee8",
+          "hex": "a0220a91",
+          "text": "add      x0, x21, #0x288"
+        },
+        {
+          "va": "0x40002196feec",
+          "hex": "e1630091",
+          "text": "add      x1, sp, #0x18"
+        },
+        {
+          "va": "0x40002196fef0",
+          "hex": "02408052",
+          "text": "mov      w2, #0x200"
+        },
+        {
+          "va": "0x40002196fef4",
+          "hex": "9b160294",
+          "text": "bl       #0x4000219f5960"
+        },
+        {
+          "va": "0x40002196fef8",
+          "hex": "ea0f40b9",
+          "text": "ldr      w10, [sp, #0xc]"
+        },
+        {
+          "va": "0x40002196fefc",
+          "hex": "a8020a91",
+          "text": "add      x8, x21, #0x280"
+        },
+        {
+          "va": "0x40002196ff00",
+          "hex": "a9221291",
+          "text": "add      x9, x21, #0x488"
+        },
+        {
+          "va": "0x40002196ff04",
+          "hex": "0afd9f88",
+          "text": "stlr     w10, [x8]"
+        },
+        {
+          "va": "0x40002196ff08",
+          "hex": "e80b40b9",
+          "text": "ldr      w8, [sp, #8]"
+        },
+        {
+          "va": "0x40002196ff0c",
+          "hex": "28fd9f88",
+          "text": "stlr     w8, [x9]"
+        },
+        {
+          "va": "0x40002196ff10",
+          "hex": "d50000b4",
+          "text": "cbz      x21, #0x40002196ff28"
+        },
+        {
+          "va": "0x40002196ff14",
+          "hex": "a87248f9",
+          "text": "ldr      x8, [x21, #0x10e0]"
+        },
+        {
+          "va": "0x40002196ff18",
+          "hex": "880000b4",
+          "text": "cbz      x8, #0x40002196ff28"
+        },
+        {
+          "va": "0x40002196ff1c",
+          "hex": "e00314aa",
+          "text": "mov      x0, x20"
+        },
+        {
+          "va": "0x40002196ff20",
+          "hex": "e10313aa",
+          "text": "mov      x1, x19"
+        },
+        {
+          "va": "0x40002196ff24",
+          "hex": "00013fd6",
+          "text": "blr      x8"
+        },
+        {
+          "va": "0x40002196ff28",
+          "hex": "ff831191",
+          "text": "add      sp, sp, #0x460"
+        },
+        {
+          "va": "0x40002196ff2c",
+          "hex": "f44f45a9",
+          "text": "ldp      x20, x19, [sp, #0x50]"
+        },
+        {
+          "va": "0x40002196ff30",
+          "hex": "f65744a9",
+          "text": "ldp      x22, x21, [sp, #0x40]"
+        },
+        {
+          "va": "0x40002196ff34",
+          "hex": "f85f43a9",
+          "text": "ldp      x24, x23, [sp, #0x30]"
+        },
+        {
+          "va": "0x40002196ff38",
+          "hex": "fa6742a9",
+          "text": "ldp      x26, x25, [sp, #0x20]"
+        },
+        {
+          "va": "0x40002196ff3c",
+          "hex": "fc6f41a9",
+          "text": "ldp      x28, x27, [sp, #0x10]"
+        },
+        {
+          "va": "0x40002196ff40",
+          "hex": "fd7bc6a8",
+          "text": "ldp      x29, x30, [sp], #0x60"
+        },
+        {
+          "va": "0x40002196ff44",
+          "hex": "c0035fd6",
+          "text": "ret"
+        },
+        {
+          "va": "0x40002196ff48",
+          "hex": "82160294",
+          "text": "bl       #0x4000219f5950"
+        }
+      ],
+      "status": "confirmed",
+      "status_scope": "hook 点位置、槽位、handler 分支条件/字段偏移/写回与原函数调用策略已由反汇编、运行期方法/类/字段表与槽表实测交叉闭合；对官方原版的 RVA/AOB 适用性复核与战斗内缓存实时值另列 pending"
+    },
+    {
+      "id": "h02",
+      "role": "gameplay_feature（服务无限技能槽 3）",
+      "module": "libil2cpp.so",
+      "abi": "arm64-v8a",
+      "rva": "0x722c750",
+      "method": {
+        "namespace": "MX.Logic.Battles",
+        "class": "CostSkillCardManager",
+        "full_class_name": "MX.Logic.Battles.CostSkillCardManager",
+        "method": "ProcessSkillCard",
+        "return_type": "System.Void",
+        "signature_csharp": "System.Void MX.Logic.Battles.CostSkillCardManager::ProcessSkillCard()",
+        "argc": 0,
+        "parameters": [],
+        "methoddef_token": "0x6016d71",
+        "methoddef_index": 93552,
+        "methoddef_flags": "0xc6",
+        "rva_declaration_exact": false,
+        "rva_declaration_note": "未使用 dump.cs 声明行（Il2CppDumper 在 v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException 未产出 dump.cs）；方法名/类名/参数名直接来自运行期 MethodInfo 记录（methodPointer 字段精确等于桩地址）与 Il2CppClass.name/namespaze，并经 MethodDef token（0x06000001+ri，7/7 验证）及参数表字段交叉确认",
+        "name_source": "runtime_MethodInfo_and_Il2CppClass_with_MethodDef_token_crosscheck"
+      },
+      "stub": {
+        "address": "0x40002b22c750",
+        "rva": "0x722c750",
+        "bytes_hex": "313afb903142129120021fd6",
+        "decoded_handler_va": "0x400021970490",
+        "disk_first12_hex": "f37bbfa9f30300aa80d18152",
+        "disk_prologue_encrypted_or_differs_from_trampoline": false,
+        "original_prologue_from_trampoline_insns": [
+          "stp x19, x30, [sp, #-0x10]!",
+          "mov x19, x0",
+          "mov w0, #0xe8c"
+        ],
+        "original_prologue_first12_hex": "f37bbfa9f30300aa80d18152",
+        "runtime_bytes_12_to_48_hex": "2000a072e1031faa6fbe73944001003680d181522000a072e1031faa4bbe7394e00200b4",
+        "aob": {
+          "pattern_hex": "f3 7b bf a9 f3 03 00 aa 80 d1 81 52 20 00 a0 72 e1 03 1f aa ?? ?? ?? ?? ?? ?? ?? 36 80 d1 81 52 20 00 a0 72 e1 03 1f aa ?? ?? ?? ?? ?? ?? ?? b4",
+          "byte_length": 48,
+          "match_count_in_restored_runtime_text": 1,
+          "match_rvas": [
+            "0x722c750"
+          ],
+          "self_rva_hit": true,
+          "verification_scope": "已在把 7 个 Dobby 桩前 12B 恢复为蹦床原序言后的运行期 libil2cpp 文本镜像中验证唯一命中自身 RVA；须在官方原版 libil2cpp.so 上再次复核"
+        }
+      },
+      "handler": {
+        "entry": "0x400021970490",
+        "end_exclusive": "0x4000219707d4",
+        "size": 836,
+        "insn_count": 209,
+        "ret_count": 1,
+        "ret_vas": [
+          "0x40002197076c"
+        ],
+        "gap_bytes": 0,
+        "boundary_status": "closed_contiguous_cfg",
+        "slice_sha256": "7cfc80aebebc9d759bab6d04368e695a27f7bb2a4c95e2de44456da21ab605d5",
+        "contained_in_vma": "0x40002196a000-0x4000219f6000",
+        "original_trampoline": {
+          "ctx_slot_offset": "0x10f8",
+          "trampoline_va": "0x74d3728010a4",
+          "return_literal_va": "0x40002b22c75c",
+          "return_literal_minus_12_matches_stub": true,
+          "instructions": [
+            "stp x19, x30, [sp, #-0x10]!",
+            "mov x19, x0",
+            "mov w0, #0xe8c"
+          ]
+        },
+        "blr_sites_and_calls_note": "blr 视为普通调用顺序继续；handler 内 blr 原函数点见 semantics/key_instructions"
+      },
+      "slot_calls": [
+        {
+          "call_va": "0x40002197052c",
+          "slot_w0": 3,
+          "next_insns": [
+            "cmp w0, #1",
+            "b.lt #0x400021970758",
+            "strb wzr, [sp, #4]",
+            "ldr w8, [x20, #0x2c]"
+          ]
+        }
+      ],
+      "ctx_trampoline_load_offset": "0x10f8",
+      "semantics": {
+        "role": "gameplay_feature（服务无限技能槽 3）",
+        "native_args": "x0=this(CostSkillCardManager*), x1=隐藏参数（原样传给原函数）",
+        "orig_call": "开头先 blr [ctx+0x10f8] 调原函数（传 (x0=x19 原 this, x1=x21 原 arg1)），返回后执行下述门控与写回；原函数返回值 void 不使用",
+        "steps": [
+          "先调用原函数蹦床 [ctx+0x10f8]（传原 x0、x1），随后槽值 get_value(3) >= 1 才继续。",
+          "读 this + ctx[0x2c]（ctx+0x2c=0x90 -> CostSkillCardManager.<IsMainPlayerSkillCard> 字段偏移 0x90）处的 1 字节值，必须等于 1。",
+          "经 WB 安全读从 this + ctx[0x24]（ctx+0x24=0x40 -> <MaxCost> 字段偏移 0x40）读 8 字节值 x21，要求 (x21 - 1) <= 0x174876e7ff（即 1 <= x21 <= 100000000000）。",
+          "经 WB 安全读从 this + ctx[0x28]（ctx+0x28=0x48 -> <CurCost> 字段偏移 0x48）读 8 字节 curCost；若 curCost != x21（cmp x8,x21 后 b.ne 到写分支 0x400021970754）则执行 *(uint64_t*)(this + 0x48) = x21（即 <CurCost> = <MaxCost>），相等则直接返回。"
+        ],
+        "pseudocode": "void h02(CostSkillCardManager* self, void* m) {\n  void (*orig)(void*,void*) = *(void(**)(void*,void*))((char*)ctx + 0x10f8);\n  if (orig) orig(self, m);\n  if (!ctx || get_slot_value(3) < 1 || !self) return;\n  if (read_u8_checked(self + 0x90 /*IsMainPlayerSkillCard*/) != 1) return;\n  uint64_t maxCost = read_u64_checked(self + 0x40 /*MaxCost*/);\n  if ((maxCost - 1) > 0x174876e7ffULL) return; // 1..100000000000\n  uint64_t curCost = read_u64_checked(self + 0x48 /*CurCost*/);\n  if (curCost != maxCost) *(uint64_t*)((char*)self + 0x48) = maxCost;\n}",
+        "field_evidence": {
+          "CostSkillCardManager+0x90": "<IsMainPlayerSkillCard>k__BackingField",
+          "CostSkillCardManager+0x40": "<MaxCost>k__BackingField",
+          "CostSkillCardManager+0x48": "<CurCost>k__BackingField"
+        },
+        "notes": "handler 用的是普通指针直写 str x21,[x19]（读路径用 WB 安全读封装，写路径直写并带非空/范围前置校验）；1:1 复刻须保留先调原函数、判槽 3、IsMainPlayerSkillCard==1、MaxCost 范围门与 CurCost!=MaxCost 写回顺序。"
+      },
+      "key_instructions": [
+        {
+          "va": "0x40002197050c",
+          "hex": "741200b4",
+          "text": "cbz      x20, #0x400021970758"
+        },
+        {
+          "va": "0x400021970510",
+          "hex": "887e48f9",
+          "text": "ldr      x8, [x20, #0x10f8]"
+        },
+        {
+          "va": "0x400021970514",
+          "hex": "880000b4",
+          "text": "cbz      x8, #0x400021970524"
+        },
+        {
+          "va": "0x400021970518",
+          "hex": "e00313aa",
+          "text": "mov      x0, x19"
+        },
+        {
+          "va": "0x40002197051c",
+          "hex": "e10315aa",
+          "text": "mov      x1, x21"
+        },
+        {
+          "va": "0x400021970520",
+          "hex": "00013fd6",
+          "text": "blr      x8"
+        },
+        {
+          "va": "0x400021970524",
+          "hex": "b31100b4",
+          "text": "cbz      x19, #0x400021970758"
+        },
+        {
+          "va": "0x400021970528",
+          "hex": "60008052",
+          "text": "mov      w0, #3"
+        },
+        {
+          "va": "0x40002197052c",
+          "hex": "ed180094",
+          "text": "bl       #0x4000219768e0"
+        },
+        {
+          "va": "0x400021970530",
+          "hex": "1f040071",
+          "text": "cmp      w0, #1"
+        },
+        {
+          "va": "0x400021970534",
+          "hex": "2b110054",
+          "text": "b.lt     #0x400021970758"
+        },
+        {
+          "va": "0x400021970538",
+          "hex": "ff130039",
+          "text": "strb     wzr, [sp, #4]"
+        },
+        {
+          "va": "0x40002197053c",
+          "hex": "882e40b9",
+          "text": "ldr      w8, [x20, #0x2c]"
+        },
+        {
+          "va": "0x400021970540",
+          "hex": "160113ab",
+          "text": "adds     x22, x8, x19"
+        },
+        {
+          "va": "0x400021970544",
+          "hex": "a0100054",
+          "text": "b.eq     #0x400021970758"
+        },
+        {
+          "va": "0x400021970548",
+          "hex": "d5de4092",
+          "text": "and      x21, x22, #0xffffffffffffff"
+        },
+        {
+          "va": "0x40002197054c",
+          "hex": "e8130091",
+          "text": "add      x8, sp, #4"
+        },
+        {
+          "va": "0x400021970594",
+          "hex": "e8134039",
+          "text": "ldrb     w8, [sp, #4]"
+        },
+        {
+          "va": "0x400021970598",
+          "hex": "1f050071",
+          "text": "cmp      w8, #1"
+        },
+        {
+          "va": "0x40002197059c",
+          "hex": "e10d0054",
+          "text": "b.ne     #0x400021970758"
+        },
+        {
+          "va": "0x4000219705a0",
+          "hex": "882640b9",
+          "text": "ldr      w8, [x20, #0x24]"
+        },
+        {
+          "va": "0x4000219705a4",
+          "hex": "3600a092",
+          "text": "mov      x22, #-0x10001"
+        },
+        {
+          "va": "0x4000219705a8",
+          "hex": "1600e0f2",
+          "text": "movk     x22, #0, lsl #48"
+        },
+        {
+          "va": "0x4000219705ac",
+          "hex": "ff0700f9",
+          "text": "str      xzr, [sp, #8]"
+        },
+        {
+          "va": "0x4000219705b0",
+          "hex": "1501138b",
+          "text": "add      x21, x8, x19"
+        },
+        {
+          "va": "0x4000219705b4",
+          "hex": "a84240d1",
+          "text": "sub      x8, x21, #0x10, lsl #12"
+        },
+        {
+          "va": "0x4000219705b8",
+          "hex": "1f0116eb",
+          "text": "cmp      x8, x22"
+        },
+        {
+          "va": "0x4000219705bc",
+          "hex": "e80c0054",
+          "text": "b.hi     #0x400021970758"
+        },
+        {
+          "va": "0x4000219705c0",
+          "hex": "e8230091",
+          "text": "add      x8, sp, #8"
+        },
+        {
+          "va": "0x4000219705c4",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x4000219705c8",
+          "hex": "a8273fa9",
+          "text": "stp      x8, x9, [x29, #-0x10]"
+        },
+        {
+          "va": "0x4000219705cc",
+          "hex": "f52702a9",
+          "text": "stp      x21, x9, [sp, #0x20]"
+        },
+        {
+          "va": "0x4000219705d0",
+          "hex": "d8140294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x4000219705d4",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x4000219705d8",
+          "hex": "a24300d1",
+          "text": "sub      x2, x29, #0x10"
+        },
+        {
+          "va": "0x4000219705dc",
+          "hex": "e4830091",
+          "text": "add      x4, sp, #0x20"
+        },
+        {
+          "va": "0x4000219705e0",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x4000219705e4",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x4000219705e8",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x4000219705ec",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x4000219705f0",
+          "hex": "d4140294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x4000219705f4",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x4000219705f8",
+          "hex": "61070054",
+          "text": "b.ne     #0x4000219706e4"
+        },
+        {
+          "va": "0x4000219705fc",
+          "hex": "f50740f9",
+          "text": "ldr      x21, [sp, #8]"
+        },
+        {
+          "va": "0x400021970600",
+          "hex": "e9ff9cd2",
+          "text": "mov      x9, #0xe7ff"
+        },
+        {
+          "va": "0x400021970604",
+          "hex": "c90ea9f2",
+          "text": "movk     x9, #0x4876, lsl #16"
+        },
+        {
+          "va": "0x400021970608",
+          "hex": "a80600d1",
+          "text": "sub      x8, x21, #1"
+        },
+        {
+          "va": "0x40002197060c",
+          "hex": "e902c0f2",
+          "text": "movk     x9, #0x17, lsl #32"
+        },
+        {
+          "va": "0x400021970610",
+          "hex": "1f0109eb",
+          "text": "cmp      x8, x9"
+        },
+        {
+          "va": "0x400021970614",
+          "hex": "280a0054",
+          "text": "b.hi     #0x400021970758"
+        },
+        {
+          "va": "0x400021970618",
+          "hex": "892a40b9",
+          "text": "ldr      w9, [x20, #0x28]"
+        },
+        {
+          "va": "0x40002197061c",
+          "hex": "e8031faa",
+          "text": "mov      x8, xzr"
+        },
+        {
+          "va": "0x400021970620",
+          "hex": "ff0700f9",
+          "text": "str      xzr, [sp, #8]"
+        },
+        {
+          "va": "0x400021970624",
+          "hex": "3301138b",
+          "text": "add      x19, x9, x19"
+        },
+        {
+          "va": "0x400021970628",
+          "hex": "694240d1",
+          "text": "sub      x9, x19, #0x10, lsl #12"
+        },
+        {
+          "va": "0x40002197062c",
+          "hex": "3f0116eb",
+          "text": "cmp      x9, x22"
+        },
+        {
+          "va": "0x400021970630",
+          "hex": "e8080054",
+          "text": "b.hi     #0x40002197074c"
+        },
+        {
+          "va": "0x400021970634",
+          "hex": "e8230091",
+          "text": "add      x8, sp, #8"
+        },
+        {
+          "va": "0x400021970638",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x40002197063c",
+          "hex": "a8273fa9",
+          "text": "stp      x8, x9, [x29, #-0x10]"
+        },
+        {
+          "va": "0x400021970640",
+          "hex": "f32702a9",
+          "text": "stp      x19, x9, [sp, #0x20]"
+        },
+        {
+          "va": "0x400021970644",
+          "hex": "bb140294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x400021970648",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x40002197064c",
+          "hex": "a24300d1",
+          "text": "sub      x2, x29, #0x10"
+        },
+        {
+          "va": "0x400021970650",
+          "hex": "e4830091",
+          "text": "add      x4, sp, #0x20"
+        },
+        {
+          "va": "0x400021970654",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x400021970658",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x40002197065c",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x400021970660",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x400021970664",
+          "hex": "b7140294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x400021970668",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x40002197066c",
+          "hex": "c1060054",
+          "text": "b.ne     #0x400021970744"
+        },
+        {
+          "va": "0x400021970670",
+          "hex": "e80740f9",
+          "text": "ldr      x8, [sp, #8]"
+        },
+        {
+          "va": "0x400021970674",
+          "hex": "1f0115eb",
+          "text": "cmp      x8, x21"
+        },
+        {
+          "va": "0x400021970678",
+          "hex": "e1060054",
+          "text": "b.ne     #0x400021970754"
+        },
+        {
+          "va": "0x40002197067c",
+          "hex": "37000014",
+          "text": "b        #0x400021970758"
+        },
+        {
+          "va": "0x400021970680",
+          "hex": "b4140294",
+          "text": "bl       #0x4000219f5950"
+        },
+        {
+          "va": "0x400021970684",
+          "hex": "080040b9",
+          "text": "ldr      w8, [x0]"
+        },
+        {
+          "va": "0x400021970754",
+          "hex": "750200f9",
+          "text": "str      x21, [x19]"
+        },
+        {
+          "va": "0x400021970758",
+          "hex": "f44f47a9",
+          "text": "ldp      x20, x19, [sp, #0x70]"
+        }
+      ],
+      "status": "confirmed",
+      "status_scope": "hook 点位置、槽位、handler 分支条件/字段偏移/写回与原函数调用策略已由反汇编、运行期方法/类/字段表与槽表实测交叉闭合；对官方原版的 RVA/AOB 适用性复核与战斗内缓存实时值另列 pending"
+    },
+    {
+      "id": "h03",
+      "role": "gameplay_feature（服务无限技能槽 3）",
+      "module": "libil2cpp.so",
+      "abi": "arm64-v8a",
+      "rva": "0x7fcce98",
+      "method": {
+        "namespace": "MX.Logic.Battles",
+        "class": "CharacterGroup",
+        "full_class_name": "MX.Logic.Battles.CharacterGroup",
+        "method": "HaveEnoughSkillCost",
+        "return_type": "System.Boolean",
+        "signature_csharp": "System.Boolean MX.Logic.Battles.CharacterGroup::HaveEnoughSkillCost(MX.Core.Math.FP cost, System.Boolean isCostOverloaded, typeIndex_0xc559 aiGroupId, typeIndex_0xf1f8 type)",
+        "argc": 4,
+        "parameters": [
+          {
+            "name": "cost",
+            "type_name": "MX.Core.Math.FP",
+            "typeIndex": "0xb387"
+          },
+          {
+            "name": "isCostOverloaded",
+            "type_name": "System.Boolean",
+            "typeIndex": "0x935c"
+          },
+          {
+            "name": "aiGroupId",
+            "type_name": null,
+            "typeIndex": "0xc559"
+          },
+          {
+            "name": "type",
+            "type_name": null,
+            "typeIndex": "0xf1f8"
+          }
+        ],
+        "methoddef_token": "0x6016f28",
+        "methoddef_index": 93991,
+        "methoddef_flags": "0x86",
+        "rva_declaration_exact": false,
+        "rva_declaration_note": "未使用 dump.cs 声明行（Il2CppDumper 在 v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException 未产出 dump.cs）；方法名/类名/参数名直接来自运行期 MethodInfo 记录（methodPointer 字段精确等于桩地址）与 Il2CppClass.name/namespaze，并经 MethodDef token（0x06000001+ri，7/7 验证）及参数表字段交叉确认",
+        "name_source": "runtime_MethodInfo_and_Il2CppClass_with_MethodDef_token_crosscheck"
+      },
+      "stub": {
+        "address": "0x40002bfcce98",
+        "rva": "0x7fcce98",
+        "bytes_hex": "31cdfa9031821f9120021fd6",
+        "decoded_handler_va": "0x4000219707e0",
+        "disk_first12_hex": "f80f1cf8f75b01a9f55302a9",
+        "disk_prologue_encrypted_or_differs_from_trampoline": false,
+        "original_prologue_from_trampoline_insns": [
+          "str x24, [sp, #-0x40]!",
+          "stp x23, x22, [sp, #0x10]",
+          "stp x21, x20, [sp, #0x20]"
+        ],
+        "original_prologue_first12_hex": "f80f1cf8f75b01a9f55302a9",
+        "runtime_bytes_12_to_48_hex": "f37b03a9381404f008cf6839f603042af703032af503022af30301aaf40300aac8000037",
+        "aob": {
+          "pattern_hex": "f8 0f 1c f8 f7 5b 01 a9 f5 53 02 a9 f3 7b 03 a9 ?? ?? ?? ?? 08 cf 68 39 f6 03 04 2a f7 03 03 2a f5 03 02 2a f3 03 01 aa f4 03 00 aa ?? ?? ?? 37",
+          "byte_length": 48,
+          "match_count_in_restored_runtime_text": 1,
+          "match_rvas": [
+            "0x7fcce98"
+          ],
+          "self_rva_hit": true,
+          "verification_scope": "已在把 7 个 Dobby 桩前 12B 恢复为蹦床原序言后的运行期 libil2cpp 文本镜像中验证唯一命中自身 RVA；须在官方原版 libil2cpp.so 上再次复核"
+        }
+      },
+      "handler": {
+        "entry": "0x4000219707e0",
+        "end_exclusive": "0x4000219708f8",
+        "size": 280,
+        "insn_count": 70,
+        "ret_count": 1,
+        "ret_vas": [
+          "0x4000219708f4"
+        ],
+        "gap_bytes": 0,
+        "boundary_status": "closed_contiguous_cfg",
+        "slice_sha256": "5c72da1e46ba59966c339b96e6be06d164fcc632f8b61ecdb485028d1524f0d2",
+        "contained_in_vma": "0x40002196a000-0x4000219f6000",
+        "original_trampoline": {
+          "ctx_slot_offset": "0x1100",
+          "trampoline_va": "0x74d3728010c0",
+          "return_literal_va": "0x40002bfccea4",
+          "return_literal_minus_12_matches_stub": true,
+          "instructions": [
+            "str x24, [sp, #-0x40]!",
+            "stp x23, x22, [sp, #0x10]",
+            "stp x21, x20, [sp, #0x20]"
+          ]
+        },
+        "blr_sites_and_calls_note": "blr 视为普通调用顺序继续；handler 内 blr 原函数点见 semantics/key_instructions"
+      },
+      "slot_calls": [
+        {
+          "call_va": "0x40002197087c",
+          "slot_w0": 3,
+          "next_insns": [
+            "cbz x24, #0x4000219708a4",
+            "cmp w0, #1",
+            "b.lt #0x4000219708a4",
+            "mov x0, x25"
+          ]
+        }
+      ],
+      "ctx_trampoline_load_offset": "0x1100",
+      "semantics": {
+        "role": "gameplay_feature（服务无限技能槽 3）",
+        "native_args": "C# HaveEnoughSkillCost 有 4 个显式参数（pcount=4，返回 Boolean）；handler 保存并原样透传 x0..x5 共 6 个 64 位寄存器",
+        "orig_call": "非命中分支尾调原函数 br x6（x6=[ctx+0x1100]），传原 (x0,x1,w2,w3,w4,x5)；命中分支直接返回 w0=1；若 ctx 或 trampoline 为空走返回 w0=0 路径（0x4000219708dc mov w0,wzr）",
+        "steps": [
+          "保存入口寄存器：x24=x0(this CharacterGroup*)，x23=x1，w22=w2，w21=w3，w20=w4，x19=x5。",
+          "若 ctx 非空：取槽值 get_value(3)，要求 x24 != 0 且槽值 >= 1。",
+          "调用阵营/组匹配辅助函数 helper_1550(ctx, x24)（0x400021971550），返回值非 0 时直接 mov w0,#1 走公共尾声返回 1，不调用原函数。",
+          "其余情况若 trampoline [ctx+0x1100] 非空，恢复全部参数寄存器后 br x6 尾调原函数；trampoline 为空返回 w0=0。"
+        ],
+        "pseudocode": "bool h03(CharacterGroup* self, ... /*x1..x5 原样透传*/) {\n  if (!ctx) return false; // 0x4000219708dc: w0=0\n  if (self && get_slot_value(3) >= 1 && group_match_1550(ctx, self)) {\n    return true;          // 0x40002197089c: mov w0,#1，不调原函数\n  }\n  if (*(void**)((char*)ctx + 0x1100)) {\n    return ((bool(*)(...))*(void**)((char*)ctx + 0x1100))(self /*x0..x5 原寄存器透传*/);\n  }\n  return false;\n}",
+        "field_evidence": {
+          "说明": "helper_1550 对 CharacterGroup 比较 +0x20 <TeamId> 与缓存参考（详见 helpers）"
+        },
+        "notes": "无限技能在斌哥包的真实实现 = 费用检查 HaveEnoughSkillCost 恒 true + h02 把主玩家卡 CurCost 补成 MaxCost；未 hook 任何冷却计时字段，尽管 UI 简介文案含「无视冷却」字样（已在 features 与 pending 高亮）。"
+      },
+      "key_instructions": [
+        {
+          "va": "0x400021970878",
+          "hex": "60008052",
+          "text": "mov      w0, #3"
+        },
+        {
+          "va": "0x40002197087c",
+          "hex": "19180094",
+          "text": "bl       #0x4000219768e0"
+        },
+        {
+          "va": "0x400021970880",
+          "hex": "380100b4",
+          "text": "cbz      x24, #0x4000219708a4"
+        },
+        {
+          "va": "0x400021970884",
+          "hex": "1f040071",
+          "text": "cmp      w0, #1"
+        },
+        {
+          "va": "0x400021970888",
+          "hex": "eb000054",
+          "text": "b.lt     #0x4000219708a4"
+        },
+        {
+          "va": "0x40002197088c",
+          "hex": "e00319aa",
+          "text": "mov      x0, x25"
+        },
+        {
+          "va": "0x400021970890",
+          "hex": "e10318aa",
+          "text": "mov      x1, x24"
+        },
+        {
+          "va": "0x400021970894",
+          "hex": "2f030094",
+          "text": "bl       #0x400021971550"
+        },
+        {
+          "va": "0x400021970898",
+          "hex": "60000034",
+          "text": "cbz      w0, #0x4000219708a4"
+        },
+        {
+          "va": "0x40002197089c",
+          "hex": "20008052",
+          "text": "mov      w0, #1"
+        },
+        {
+          "va": "0x4000219708a0",
+          "hex": "10000014",
+          "text": "b        #0x4000219708e0"
+        },
+        {
+          "va": "0x4000219708a4",
+          "hex": "268348f9",
+          "text": "ldr      x6, [x25, #0x1100]"
+        },
+        {
+          "va": "0x4000219708a8",
+          "hex": "a60100b4",
+          "text": "cbz      x6, #0x4000219708dc"
+        },
+        {
+          "va": "0x4000219708ac",
+          "hex": "e00318aa",
+          "text": "mov      x0, x24"
+        },
+        {
+          "va": "0x4000219708b0",
+          "hex": "e10317aa",
+          "text": "mov      x1, x23"
+        },
+        {
+          "va": "0x4000219708b4",
+          "hex": "e203162a",
+          "text": "mov      w2, w22"
+        },
+        {
+          "va": "0x4000219708b8",
+          "hex": "e303152a",
+          "text": "mov      w3, w21"
+        },
+        {
+          "va": "0x4000219708bc",
+          "hex": "e403142a",
+          "text": "mov      w4, w20"
+        },
+        {
+          "va": "0x4000219708c0",
+          "hex": "e50313aa",
+          "text": "mov      x5, x19"
+        },
+        {
+          "va": "0x4000219708c4",
+          "hex": "f44f44a9",
+          "text": "ldp      x20, x19, [sp, #0x40]"
+        },
+        {
+          "va": "0x4000219708c8",
+          "hex": "f65743a9",
+          "text": "ldp      x22, x21, [sp, #0x30]"
+        },
+        {
+          "va": "0x4000219708cc",
+          "hex": "f85f42a9",
+          "text": "ldp      x24, x23, [sp, #0x20]"
+        },
+        {
+          "va": "0x4000219708d0",
+          "hex": "fa6741a9",
+          "text": "ldp      x26, x25, [sp, #0x10]"
+        },
+        {
+          "va": "0x4000219708d4",
+          "hex": "fd7bc5a8",
+          "text": "ldp      x29, x30, [sp], #0x50"
+        },
+        {
+          "va": "0x4000219708d8",
+          "hex": "c0001fd6",
+          "text": "br       x6"
+        },
+        {
+          "va": "0x4000219708dc",
+          "hex": "e0031f2a",
+          "text": "mov      w0, wzr"
+        }
+      ],
+      "status": "confirmed",
+      "status_scope": "hook 点位置、槽位、handler 分支条件/字段偏移/写回与原函数调用策略已由反汇编、运行期方法/类/字段表与槽表实测交叉闭合；对官方原版的 RVA/AOB 适用性复核与战斗内缓存实时值另列 pending"
+    },
+    {
+      "id": "h04",
+      "role": "gameplay_feature（服务移动倍率/移速倍率槽 5）",
+      "module": "libil2cpp.so",
+      "abi": "arm64-v8a",
+      "rva": "0xe3acaa8",
+      "method": {
+        "namespace": "MX.Logic.BattleEntities",
+        "class": "BattleEntityStat",
+        "full_class_name": "MX.Logic.BattleEntities.BattleEntityStat",
+        "method": "get_Item",
+        "return_type": "System.Int64",
+        "signature_csharp": "System.Int64 MX.Logic.BattleEntities.BattleEntityStat::get_Item(FlatData.StatType statType)",
+        "argc": 1,
+        "parameters": [
+          {
+            "name": "statType",
+            "type_name": "FlatData.StatType",
+            "typeIndex": "0xee04"
+          }
+        ],
+        "methoddef_token": "0x6014b48",
+        "methoddef_index": 84807,
+        "methoddef_flags": "0x886",
+        "rva_declaration_exact": false,
+        "rva_declaration_note": "未使用 dump.cs 声明行（Il2CppDumper 在 v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException 未产出 dump.cs）；方法名/类名/参数名直接来自运行期 MethodInfo 记录（methodPointer 字段精确等于桩地址）与 Il2CppClass.name/namespaze，并经 MethodDef token（0x06000001+ri，7/7 验证）及参数表字段交叉确认",
+        "name_source": "runtime_MethodInfo_and_Il2CppClass_with_MethodDef_token_crosscheck"
+      },
+      "stub": {
+        "address": "0x4000323acaa8",
+        "rva": "0xe3acaa8",
+        "bytes_hex": "31aef79031c22b9120021fd6",
+        "decoded_handler_va": "0x400021970af0",
+        "disk_first12_hex": "f40f1ef8f37b01a9f303012a",
+        "disk_prologue_encrypted_or_differs_from_trampoline": false,
+        "original_prologue_from_trampoline_insns": [
+          "str x20, [sp, #-0x20]!",
+          "stp x19, x30, [sp, #0x10]",
+          "mov w19, w1"
+        ],
+        "original_prologue_first12_hex": "f40f1ef8f37b01a9f303012a",
+        "runtime_bytes_12_to_48_hex": "f40300aae0a98252e1031faaff0700f997bdad9640010036e0a98252e1031faa74bdad96",
+        "aob": {
+          "pattern_hex": "f4 0f 1e f8 f3 7b 01 a9 f3 03 01 2a f4 03 00 aa e0 a9 82 52 e1 03 1f aa ff 07 00 f9 ?? ?? ?? ?? ?? ?? ?? 36 e0 a9 82 52 e1 03 1f aa ?? ?? ?? ??",
+          "byte_length": 48,
+          "match_count_in_restored_runtime_text": 1,
+          "match_rvas": [
+            "0xe3acaa8"
+          ],
+          "self_rva_hit": true,
+          "verification_scope": "已在把 7 个 Dobby 桩前 12B 恢复为蹦床原序言后的运行期 libil2cpp 文本镜像中验证唯一命中自身 RVA；须在官方原版 libil2cpp.so 上再次复核"
+        }
+      },
+      "handler": {
+        "entry": "0x400021970af0",
+        "end_exclusive": "0x400021970c68",
+        "size": 376,
+        "insn_count": 94,
+        "ret_count": 1,
+        "ret_vas": [
+          "0x400021970c64"
+        ],
+        "gap_bytes": 0,
+        "boundary_status": "closed_contiguous_cfg",
+        "slice_sha256": "4bd40a0b5d7adbd07303c2c0a47043c574612aa8ef9b0dde18a23a88e58e0d06",
+        "contained_in_vma": "0x40002196a000-0x4000219f6000",
+        "original_trampoline": {
+          "ctx_slot_offset": "0x1108",
+          "trampoline_va": "0x74d3728010dc",
+          "return_literal_va": "0x4000323acab4",
+          "return_literal_minus_12_matches_stub": true,
+          "instructions": [
+            "str x20, [sp, #-0x20]!",
+            "stp x19, x30, [sp, #0x10]",
+            "mov w19, w1"
+          ]
+        },
+        "blr_sites_and_calls_note": "blr 视为普通调用顺序继续；handler 内 blr 原函数点见 semantics/key_instructions"
+      },
+      "slot_calls": [
+        {
+          "call_va": "0x400021970b98",
+          "slot_w0": 5,
+          "next_insns": [
+            "cbz x19, #0x400021970c50",
+            "cmp x20, #1",
+            "b.lt #0x400021970c50",
+            "cmp w0, #2"
+          ]
+        }
+      ],
+      "ctx_trampoline_load_offset": "0x1108",
+      "semantics": {
+        "role": "gameplay_feature（服务移动倍率/移速倍率槽 5）",
+        "native_args": "x0=this(BattleEntityStat*), w1=statType(int 枚举 StatType), x2=隐藏参数；返回 System.Int64（x0）",
+        "orig_call": "开头先 blr [ctx+0x1108] 调原函数（传 (x0=x19 原 this, w1=w21 原 statType, x2=x20 原 x2)）并保存返回 x20=x0；后续不修改原函数调用参数，只修改返回值",
+        "steps": [
+          "调原函数得 orig = (int64)x0，保存到 x20。若 ctx 为空或 trampoline 为空返回 0（0x400021970c4c mov x20,xzr）。",
+          "门控条件依次：x19(this) != 0；orig (x20) >= 1（有符号 cmp x20,#1 b.lt）；get_slot_value(5) >= 2（cmp w0,#2 b.lt，值 1 等同原版）。",
+          "属性键过滤：ldr w8,[x22,#0x38]（ctx+0x38=13），要求 w8 == w21（即 statType == 13，FlatData.StatType.MoveSpeed），不等则返回 orig。",
+          "对象过滤：要求 this（x19）出现在缓存数组 B（ctx+0x288 指针数组，计数在 ctx+0x488，读取上限 min(count,64)）中，未命中返回 orig。",
+          "倍率钳制与溢出保护：cap = *(uint32_t*)(ctx+0x48)（默认 5）；m = min(slot5, cap)（csel w8,w8,w0,gt 取小）；m64=(int64)(int32)m；若 orig <= INT64_MAX / m64 返回 m64 * orig，否则 m64 退为 1 返回 1 * orig（csinc x8,x8,xzr,le 精确语义）。"
+        ],
+        "pseudocode": "int64_t h04(BattleEntityStat* self, int32_t statType, void* m) {\n  void* tr = ctx ? *(void**)((char*)ctx + 0x1108) : 0;\n  if (!tr) return 0;\n  int64_t orig = ((int64_t(*)(void*,int32_t,void*))tr)(self, statType, m);\n  int v = get_slot_value(5);\n  if (self && orig >= 1 && v >= 2 && statType == *(int32_t*)((char*)ctx + 0x38) /*13*/\n      && in_cached_array_B(ctx, self)) {\n    int32_t cap = *(int32_t*)((char*)ctx + 0x48); // 5\n    int32_t mm = (v > cap) ? cap : v;\n    int64_t mult = (int64_t)mm;\n    int64_t m_eff = (orig <= INT64_MAX / mult) ? mult : 1;\n    return m_eff * orig;\n  }\n  return orig;\n}",
+        "field_evidence": {
+          "ctx+0x38": "13（FlatData.StatType 门控值，对应 MoveSpeed）",
+          "ctx+0x48": "5（移速倍率上限 cap 默认常量）",
+          "ctx+0x288/+0x488": "h01 收集的缓存指针数组 B 与计数"
+        },
+        "notes": "statType=13 门控值确定；对应 StatType.MoveSpeed（MoveSpeed 字段索引 39761 比 None 39748 大 13，且菜单标签为移速倍率）。"
+      },
+      "key_instructions": [
+        {
+          "va": "0x400021970b78",
+          "hex": "c88648f9",
+          "text": "ldr      x8, [x22, #0x1108]"
+        },
+        {
+          "va": "0x400021970b7c",
+          "hex": "880600b4",
+          "text": "cbz      x8, #0x400021970c4c"
+        },
+        {
+          "va": "0x400021970b80",
+          "hex": "e00313aa",
+          "text": "mov      x0, x19"
+        },
+        {
+          "va": "0x400021970b84",
+          "hex": "e103152a",
+          "text": "mov      w1, w21"
+        },
+        {
+          "va": "0x400021970b88",
+          "hex": "e20314aa",
+          "text": "mov      x2, x20"
+        },
+        {
+          "va": "0x400021970b8c",
+          "hex": "00013fd6",
+          "text": "blr      x8"
+        },
+        {
+          "va": "0x400021970b90",
+          "hex": "f40300aa",
+          "text": "mov      x20, x0"
+        },
+        {
+          "va": "0x400021970b94",
+          "hex": "a0008052",
+          "text": "mov      w0, #5"
+        },
+        {
+          "va": "0x400021970b98",
+          "hex": "52170094",
+          "text": "bl       #0x4000219768e0"
+        },
+        {
+          "va": "0x400021970b9c",
+          "hex": "b30500b4",
+          "text": "cbz      x19, #0x400021970c50"
+        },
+        {
+          "va": "0x400021970ba0",
+          "hex": "9f0600f1",
+          "text": "cmp      x20, #1"
+        },
+        {
+          "va": "0x400021970ba4",
+          "hex": "6b050054",
+          "text": "b.lt     #0x400021970c50"
+        },
+        {
+          "va": "0x400021970ba8",
+          "hex": "1f080071",
+          "text": "cmp      w0, #2"
+        },
+        {
+          "va": "0x400021970bac",
+          "hex": "2b050054",
+          "text": "b.lt     #0x400021970c50"
+        },
+        {
+          "va": "0x400021970bb0",
+          "hex": "c83a40b9",
+          "text": "ldr      w8, [x22, #0x38]"
+        },
+        {
+          "va": "0x400021970bb4",
+          "hex": "1f01156b",
+          "text": "cmp      w8, w21"
+        },
+        {
+          "va": "0x400021970bb8",
+          "hex": "c1040054",
+          "text": "b.ne     #0x400021970c50"
+        },
+        {
+          "va": "0x400021970bbc",
+          "hex": "c9221291",
+          "text": "add      x9, x22, #0x488"
+        },
+        {
+          "va": "0x400021970bc0",
+          "hex": "c84a40b9",
+          "text": "ldr      w8, [x22, #0x48]"
+        },
+        {
+          "va": "0x400021970bc4",
+          "hex": "2afddf88",
+          "text": "ldar     w10, [x9]"
+        },
+        {
+          "va": "0x400021970bc8",
+          "hex": "09088052",
+          "text": "mov      w9, #0x40"
+        },
+        {
+          "va": "0x400021970bcc",
+          "hex": "5f010171",
+          "text": "cmp      w10, #0x40"
+        },
+        {
+          "va": "0x400021970bd0",
+          "hex": "49b1891a",
+          "text": "csel     w9, w10, w9, lt"
+        },
+        {
+          "va": "0x400021970bd4",
+          "hex": "5f050071",
+          "text": "cmp      w10, #1"
+        },
+        {
+          "va": "0x400021970bd8",
+          "hex": "cb030054",
+          "text": "b.lt     #0x400021970c50"
+        },
+        {
+          "va": "0x400021970bdc",
+          "hex": "ca4641f9",
+          "text": "ldr      x10, [x22, #0x288]"
+        },
+        {
+          "va": "0x400021970be0",
+          "hex": "3f050071",
+          "text": "cmp      w9, #1"
+        },
+        {
+          "va": "0x400021970be4",
+          "hex": "2bc59f1a",
+          "text": "csinc    w11, w9, wzr, gt"
+        },
+        {
+          "va": "0x400021970be8",
+          "hex": "5f0113eb",
+          "text": "cmp      x10, x19"
+        },
+        {
+          "va": "0x400021970bec",
+          "hex": "e0010054",
+          "text": "b.eq     #0x400021970c28"
+        },
+        {
+          "va": "0x400021970bf0",
+          "hex": "ec031faa",
+          "text": "mov      x12, xzr"
+        },
+        {
+          "va": "0x400021970bf4",
+          "hex": "297d4093",
+          "text": "sxtw     x9, w9"
+        },
+        {
+          "va": "0x400021970bf8",
+          "hex": "ca420a91",
+          "text": "add      x10, x22, #0x290"
+        },
+        {
+          "va": "0x400021970bfc",
+          "hex": "6b0500d1",
+          "text": "sub      x11, x11, #1"
+        },
+        {
+          "va": "0x400021970c00",
+          "hex": "ed030caa",
+          "text": "mov      x13, x12"
+        },
+        {
+          "va": "0x400021970c04",
+          "hex": "7f010ceb",
+          "text": "cmp      x11, x12"
+        },
+        {
+          "va": "0x400021970c08",
+          "hex": "a0000054",
+          "text": "b.eq     #0x400021970c1c"
+        },
+        {
+          "va": "0x400021970c0c",
+          "hex": "4c796df8",
+          "text": "ldr      x12, [x10, x13, lsl #3]"
+        },
+        {
+          "va": "0x400021970c10",
+          "hex": "9f0113eb",
+          "text": "cmp      x12, x19"
+        },
+        {
+          "va": "0x400021970c14",
+          "hex": "ac050091",
+          "text": "add      x12, x13, #1"
+        },
+        {
+          "va": "0x400021970c18",
+          "hex": "41ffff54",
+          "text": "b.ne     #0x400021970c00"
+        },
+        {
+          "va": "0x400021970c1c",
+          "hex": "aa050091",
+          "text": "add      x10, x13, #1"
+        },
+        {
+          "va": "0x400021970c20",
+          "hex": "5f0109eb",
+          "text": "cmp      x10, x9"
+        },
+        {
+          "va": "0x400021970c24",
+          "hex": "6a010054",
+          "text": "b.ge     #0x400021970c50"
+        },
+        {
+          "va": "0x400021970c28",
+          "hex": "1f00086b",
+          "text": "cmp      w0, w8"
+        },
+        {
+          "va": "0x400021970c2c",
+          "hex": "08c1801a",
+          "text": "csel     w8, w8, w0, gt"
+        },
+        {
+          "va": "0x400021970c30",
+          "hex": "087d4093",
+          "text": "sxtw     x8, w8"
+        },
+        {
+          "va": "0x400021970c34",
+          "hex": "0900f092",
+          "text": "mov      x9, #0x7fffffffffffffff"
+        },
+        {
+          "va": "0x400021970c38",
+          "hex": "290dc89a",
+          "text": "sdiv     x9, x9, x8"
+        },
+        {
+          "va": "0x400021970c3c",
+          "hex": "9f0209eb",
+          "text": "cmp      x20, x9"
+        },
+        {
+          "va": "0x400021970c40",
+          "hex": "08d59f9a",
+          "text": "csinc    x8, x8, xzr, le"
+        },
+        {
+          "va": "0x400021970c44",
+          "hex": "007d149b",
+          "text": "mul      x0, x8, x20"
+        },
+        {
+          "va": "0x400021970c48",
+          "hex": "03000014",
+          "text": "b        #0x400021970c54"
+        },
+        {
+          "va": "0x400021970c4c",
+          "hex": "f4031faa",
+          "text": "mov      x20, xzr"
+        },
+        {
+          "va": "0x400021970c50",
+          "hex": "e00314aa",
+          "text": "mov      x0, x20"
+        }
+      ],
+      "status": "confirmed",
+      "status_scope": "hook 点位置、槽位、handler 分支条件/字段偏移/写回与原函数调用策略已由反汇编、运行期方法/类/字段表与槽表实测交叉闭合；对官方原版的 RVA/AOB 适用性复核与战斗内缓存实时值另列 pending"
+    },
+    {
+      "id": "h05",
+      "role": "gameplay_feature（服务百倍攻速槽 4）",
+      "module": "libil2cpp.so",
+      "abi": "arm64-v8a",
+      "rva": "0xe3ae364",
+      "method": {
+        "namespace": "MX.Logic.Actions",
+        "class": "NewNormalAttackAction",
+        "full_class_name": "MX.Logic.Actions.NewNormalAttackAction",
+        "method": "GetRuntimeNormalAttackSpeedRate",
+        "return_type": "MX.Core.Math.FP",
+        "signature_csharp": "MX.Core.Math.FP MX.Logic.Actions.NewNormalAttackAction::GetRuntimeNormalAttackSpeedRate(System.String strKey)",
+        "argc": 1,
+        "parameters": [
+          {
+            "name": "strKey",
+            "type_name": "System.String",
+            "typeIndex": "0xef0b"
+          }
+        ],
+        "methoddef_token": "0x60149ba",
+        "methoddef_index": 84409,
+        "methoddef_flags": "0x81",
+        "rva_declaration_exact": false,
+        "rva_declaration_note": "未使用 dump.cs 声明行（Il2CppDumper 在 v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException 未产出 dump.cs）；方法名/类名/参数名直接来自运行期 MethodInfo 记录（methodPointer 字段精确等于桩地址）与 Il2CppClass.name/namespaze，并经 MethodDef token（0x06000001+ri，7/7 验证）及参数表字段交叉确认",
+        "name_source": "runtime_MethodInfo_and_Il2CppClass_with_MethodDef_token_crosscheck"
+      },
+      "stub": {
+        "address": "0x4000323ae364",
+        "rva": "0xe3ae364",
+        "bytes_hex": "11aef7d03102249120021fd6",
+        "decoded_handler_va": "0x400021970900",
+        "disk_first12_hex": "ffc300d1f55301a9f37b02a9",
+        "disk_prologue_encrypted_or_differs_from_trampoline": false,
+        "original_prologue_from_trampoline_insns": [
+          "sub sp, sp, #0x30",
+          "stp x21, x20, [sp, #0x10]",
+          "stp x19, x30, [sp, #0x20]"
+        ],
+        "original_prologue_first12_hex": "ffc300d1f55301a9f37b02a9",
+        "runtime_bytes_12_to_48_hex": "15f600f0a83e5339f30301aaf40300aa28010037e0b500b0001c45f9c863009600b400f0",
+        "aob": {
+          "pattern_hex": "ff c3 00 d1 f5 53 01 a9 f3 7b 02 a9 ?? ?? ?? ?? a8 3e 53 39 f3 03 01 aa f4 03 00 aa ?? ?? ?? 37 ?? ?? ?? ?? 00 1c 45 f9 ?? ?? ?? ?? ?? ?? ?? ??",
+          "byte_length": 48,
+          "match_count_in_restored_runtime_text": 1,
+          "match_rvas": [
+            "0xe3ae364"
+          ],
+          "self_rva_hit": true,
+          "verification_scope": "已在把 7 个 Dobby 桩前 12B 恢复为蹦床原序言后的运行期 libil2cpp 文本镜像中验证唯一命中自身 RVA；须在官方原版 libil2cpp.so 上再次复核"
+        }
+      },
+      "handler": {
+        "entry": "0x400021970900",
+        "end_exclusive": "0x400021970aec",
+        "size": 492,
+        "insn_count": 123,
+        "ret_count": 1,
+        "ret_vas": [
+          "0x400021970a80"
+        ],
+        "gap_bytes": 0,
+        "boundary_status": "closed_contiguous_cfg",
+        "slice_sha256": "2d414a8dd785ed75efbb4aa765788d977ceff2a49a0eb7ed628ae79468f3630f",
+        "contained_in_vma": "0x40002196a000-0x4000219f6000",
+        "original_trampoline": {
+          "ctx_slot_offset": "0x1110",
+          "trampoline_va": "0x74d3728010f8",
+          "return_literal_va": "0x4000323ae370",
+          "return_literal_minus_12_matches_stub": true,
+          "instructions": [
+            "sub sp, sp, #0x30",
+            "stp x21, x20, [sp, #0x10]",
+            "stp x19, x30, [sp, #0x20]"
+          ]
+        },
+        "blr_sites_and_calls_note": "blr 视为普通调用顺序继续；handler 内 blr 原函数点见 semantics/key_instructions"
+      },
+      "slot_calls": [
+        {
+          "call_va": "0x4000219709ac",
+          "slot_w0": 4,
+          "next_insns": [
+            "cbz x22, #0x400021970a68",
+            "cmp x20, #1",
+            "b.lt #0x400021970a68",
+            "mov w21, w0"
+          ]
+        }
+      ],
+      "ctx_trampoline_load_offset": "0x1110",
+      "semantics": {
+        "role": "gameplay_feature（服务百倍攻速槽 4）",
+        "native_args": "x0=this(NewNormalAttackAction*), x1=strKey(System.String*), x2=隐藏参数；返回 MX.Core.Math.FP（handler 按 64 位整型寄存器 x0 缩放）",
+        "orig_call": "开头先 blr [ctx+0x1110] 调原函数（传 (x0=x22 原 this, x1=x21 原 x1, x2=x20 原 x2)），保存 orig = x0 到 x20；不修改传给原函数的参数",
+        "steps": [
+          "调原函数得 orig（x20）。若 ctx 为空或 trampoline 为空返回 0（0x400021970a64 mov x20,xzr）。",
+          "门控条件：this (x22) != 0；orig >= 1（有符号）；get_slot_value(4) >= 2（w21 保存槽 4 值，cmp w0,#2 b.lt）。",
+          "子对象匹配：cap 默认读 ctx+0x44（w23，默认 100）；读偏移 ctx+0x30（=0x1c8）处指针偏移并安全读 this + 0x1c8 处 8 字节指针 x1，即 NewNormalAttackAction.ownerCharacter（字段表已核实 0x1c8=ownerCharacter）；要求该指针非空且 obj_match(ctx, ownerCharacter)（0x400021971210）返回值非 0。",
+          "倍率与溢出保护：m = min(slot4, cap(ctx[0x44]=100))（cmp w21,w23 csel w8,w23,w21,gt 取小）；若 orig <= INT64_MAX / m 返回 m * orig，否则按 csinc 语义退为 1 * orig。"
+        ],
+        "pseudocode": "int64_t h05(NewNormalAttackAction* self, void* strKey, void* m) {\n  void* tr = ctx ? *(void**)((char*)ctx + 0x1110) : 0;\n  if (!tr) return 0;\n  int64_t orig = ((int64_t(*)(void*,void*,void*))tr)(self, strKey, m);\n  int v = get_slot_value(4);\n  if (!self || orig < 1 || v < 2) return orig;\n  void* ownerCharacter = read_ptr_checked(self + *(uint32_t*)((char*)ctx + 0x30) /*0x1c8 ownerCharacter*/);\n  if (!ownerCharacter || !obj_match(ctx, ownerCharacter)) return orig;\n  int32_t cap = *(int32_t*)((char*)ctx + 0x44); // 100\n  int32_t mm = (v > cap) ? cap : v;\n  int64_t mult = (int64_t)mm;\n  int64_t m_eff = (orig <= INT64_MAX / mult) ? mult : 1;\n  return m_eff * orig;\n}",
+        "field_evidence": {
+          "NewNormalAttackAction+0x1c8": "ownerCharacter（字段表 by_offset 实测）",
+          "ctx+0x44": "100（攻速倍率上限 cap 默认常量）"
+        },
+        "notes": "方法名与类名直接闭合菜单「我方学生普通攻击速度倍率（1-100倍）」。"
+      },
+      "key_instructions": [
+        {
+          "va": "0x40002197098c",
+          "hex": "688a48f9",
+          "text": "ldr      x8, [x19, #0x1110]"
+        },
+        {
+          "va": "0x400021970990",
+          "hex": "a80600b4",
+          "text": "cbz      x8, #0x400021970a64"
+        },
+        {
+          "va": "0x400021970994",
+          "hex": "e00316aa",
+          "text": "mov      x0, x22"
+        },
+        {
+          "va": "0x400021970998",
+          "hex": "e10315aa",
+          "text": "mov      x1, x21"
+        },
+        {
+          "va": "0x40002197099c",
+          "hex": "e20314aa",
+          "text": "mov      x2, x20"
+        },
+        {
+          "va": "0x4000219709a0",
+          "hex": "00013fd6",
+          "text": "blr      x8"
+        },
+        {
+          "va": "0x4000219709a4",
+          "hex": "f40300aa",
+          "text": "mov      x20, x0"
+        },
+        {
+          "va": "0x4000219709a8",
+          "hex": "80008052",
+          "text": "mov      w0, #4"
+        },
+        {
+          "va": "0x4000219709ac",
+          "hex": "cd170094",
+          "text": "bl       #0x4000219768e0"
+        },
+        {
+          "va": "0x4000219709b0",
+          "hex": "d60500b4",
+          "text": "cbz      x22, #0x400021970a68"
+        },
+        {
+          "va": "0x4000219709b4",
+          "hex": "9f0600f1",
+          "text": "cmp      x20, #1"
+        },
+        {
+          "va": "0x4000219709b8",
+          "hex": "8b050054",
+          "text": "b.lt     #0x400021970a68"
+        },
+        {
+          "va": "0x4000219709bc",
+          "hex": "f503002a",
+          "text": "mov      w21, w0"
+        },
+        {
+          "va": "0x4000219709c0",
+          "hex": "1f080071",
+          "text": "cmp      w0, #2"
+        },
+        {
+          "va": "0x4000219709c4",
+          "hex": "2b050054",
+          "text": "b.lt     #0x400021970a68"
+        },
+        {
+          "va": "0x4000219709c8",
+          "hex": "683240b9",
+          "text": "ldr      w8, [x19, #0x30]"
+        },
+        {
+          "va": "0x4000219709cc",
+          "hex": "774640b9",
+          "text": "ldr      w23, [x19, #0x44]"
+        },
+        {
+          "va": "0x4000219709d0",
+          "hex": "2900a092",
+          "text": "mov      x9, #-0x10001"
+        },
+        {
+          "va": "0x4000219709d4",
+          "hex": "0900e0f2",
+          "text": "movk     x9, #0, lsl #48"
+        },
+        {
+          "va": "0x4000219709d8",
+          "hex": "1601168b",
+          "text": "add      x22, x8, x22"
+        },
+        {
+          "va": "0x4000219709dc",
+          "hex": "c84240d1",
+          "text": "sub      x8, x22, #0x10, lsl #12"
+        },
+        {
+          "va": "0x4000219709e0",
+          "hex": "1f0109eb",
+          "text": "cmp      x8, x9"
+        },
+        {
+          "va": "0x4000219709e4",
+          "hex": "ff0700f9",
+          "text": "str      xzr, [sp, #8]"
+        },
+        {
+          "va": "0x4000219709e8",
+          "hex": "08040054",
+          "text": "b.hi     #0x400021970a68"
+        },
+        {
+          "va": "0x4000219709ec",
+          "hex": "e8230091",
+          "text": "add      x8, sp, #8"
+        },
+        {
+          "va": "0x4000219709f0",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x4000219709f4",
+          "hex": "a8273fa9",
+          "text": "stp      x8, x9, [x29, #-0x10]"
+        },
+        {
+          "va": "0x4000219709f8",
+          "hex": "f62702a9",
+          "text": "stp      x22, x9, [sp, #0x20]"
+        },
+        {
+          "va": "0x4000219709fc",
+          "hex": "cd130294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x400021970a00",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x400021970a04",
+          "hex": "a24300d1",
+          "text": "sub      x2, x29, #0x10"
+        },
+        {
+          "va": "0x400021970a08",
+          "hex": "e4830091",
+          "text": "add      x4, sp, #0x20"
+        },
+        {
+          "va": "0x400021970a0c",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x400021970a10",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x400021970a14",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x400021970a18",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x400021970a1c",
+          "hex": "c9130294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x400021970a20",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x400021970a24",
+          "hex": "01030054",
+          "text": "b.ne     #0x400021970a84"
+        },
+        {
+          "va": "0x400021970a28",
+          "hex": "e80740f9",
+          "text": "ldr      x8, [sp, #8]"
+        },
+        {
+          "va": "0x400021970a2c",
+          "hex": "01dd40f2",
+          "text": "ands     x1, x8, #0xffffffffffffff"
+        },
+        {
+          "va": "0x400021970a30",
+          "hex": "c0010054",
+          "text": "b.eq     #0x400021970a68"
+        },
+        {
+          "va": "0x400021970a34",
+          "hex": "e00313aa",
+          "text": "mov      x0, x19"
+        },
+        {
+          "va": "0x400021970a38",
+          "hex": "f6010094",
+          "text": "bl       #0x400021971210"
+        },
+        {
+          "va": "0x400021970a3c",
+          "hex": "60010034",
+          "text": "cbz      w0, #0x400021970a68"
+        },
+        {
+          "va": "0x400021970a40",
+          "hex": "bf02176b",
+          "text": "cmp      w21, w23"
+        },
+        {
+          "va": "0x400021970a44",
+          "hex": "e8c2951a",
+          "text": "csel     w8, w23, w21, gt"
+        },
+        {
+          "va": "0x400021970a48",
+          "hex": "087d4093",
+          "text": "sxtw     x8, w8"
+        },
+        {
+          "va": "0x400021970a4c",
+          "hex": "0900f092",
+          "text": "mov      x9, #0x7fffffffffffffff"
+        },
+        {
+          "va": "0x400021970a50",
+          "hex": "290dc89a",
+          "text": "sdiv     x9, x9, x8"
+        },
+        {
+          "va": "0x400021970a54",
+          "hex": "9f0209eb",
+          "text": "cmp      x20, x9"
+        },
+        {
+          "va": "0x400021970a58",
+          "hex": "08d59f9a",
+          "text": "csinc    x8, x8, xzr, le"
+        },
+        {
+          "va": "0x400021970a5c",
+          "hex": "007d149b",
+          "text": "mul      x0, x8, x20"
+        },
+        {
+          "va": "0x400021970a60",
+          "hex": "03000014",
+          "text": "b        #0x400021970a6c"
+        },
+        {
+          "va": "0x400021970a64",
+          "hex": "f4031faa",
+          "text": "mov      x20, xzr"
+        },
+        {
+          "va": "0x400021970a68",
+          "hex": "e00314aa",
+          "text": "mov      x0, x20"
+        },
+        {
+          "va": "0x400021970a6c",
+          "hex": "f44f47a9",
+          "text": "ldp      x20, x19, [sp, #0x70]"
+        }
+      ],
+      "status": "confirmed",
+      "status_scope": "hook 点位置、槽位、handler 分支条件/字段偏移/写回与原函数调用策略已由反汇编、运行期方法/类/字段表与槽表实测交叉闭合；对官方原版的 RVA/AOB 适用性复核与战斗内缓存实时值另列 pending"
+    },
+    {
+      "id": "h06",
+      "role": "gameplay_feature（服务玩家无敌槽 1 的第二道 HP 扣减拦截钩）",
+      "module": "libil2cpp.so",
+      "abi": "arm64-v8a",
+      "rva": "0xe3b57b0",
+      "method": {
+        "namespace": "MX.Logic.BattleEntities",
+        "class": "BattleEntity",
+        "full_class_name": "MX.Logic.BattleEntities.BattleEntity",
+        "method": "AddHitPoint",
+        "return_type": "System.Int64",
+        "signature_csharp": "System.Int64 MX.Logic.BattleEntities.BattleEntity::AddHitPoint(System.Int64 value)",
+        "argc": 1,
+        "parameters": [
+          {
+            "name": "value",
+            "type_name": "System.Int64",
+            "typeIndex": "0xc562"
+          }
+        ],
+        "methoddef_token": "0x6014a6b",
+        "methoddef_index": 84586,
+        "methoddef_flags": "0x86",
+        "rva_declaration_exact": false,
+        "rva_declaration_note": "未使用 dump.cs 声明行（Il2CppDumper 在 v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException 未产出 dump.cs）；方法名/类名/参数名直接来自运行期 MethodInfo 记录（methodPointer 字段精确等于桩地址）与 Il2CppClass.name/namespaze，并经 MethodDef token（0x06000001+ri，7/7 验证）及参数表字段交叉确认",
+        "name_source": "runtime_MethodInfo_and_Il2CppClass_with_MethodDef_token_crosscheck"
+      },
+      "stub": {
+        "address": "0x4000323b57b0",
+        "rva": "0xe3b57b0",
+        "bytes_hex": "d1adf7d031c23e9120021fd6",
+        "decoded_handler_va": "0x40002196ffb0",
+        "disk_first12_hex": "21c689303c9a8b60a9cb49f4",
+        "disk_prologue_encrypted_or_differs_from_trampoline": true,
+        "original_prologue_from_trampoline_insns": [
+          "str x22, [sp, #-0x30]!",
+          "stp x21, x20, [sp, #0x10]",
+          "stp x19, x30, [sp, #0x20]"
+        ],
+        "original_prologue_first12_hex": "f60f1df8f55301a9f37b02a9",
+        "runtime_bytes_12_to_48_hex": "f5f50090a8f25339f40301aaf30300aac800003740b500b0003444f9b546009628008052",
+        "aob": {
+          "pattern_hex": "f6 0f 1d f8 f5 53 01 a9 f3 7b 02 a9 ?? ?? ?? ?? a8 f2 53 39 f4 03 01 aa f3 03 00 aa ?? ?? ?? 37 ?? ?? ?? ?? 00 34 44 f9 ?? ?? ?? ?? 28 00 80 52",
+          "byte_length": 48,
+          "match_count_in_restored_runtime_text": 1,
+          "match_rvas": [
+            "0xe3b57b0"
+          ],
+          "self_rva_hit": true,
+          "verification_scope": "已在把 7 个 Dobby 桩前 12B 恢复为蹦床原序言后的运行期 libil2cpp 文本镜像中验证唯一命中自身 RVA；须在官方原版 libil2cpp.so 上再次复核"
+        }
+      },
+      "handler": {
+        "entry": "0x40002196ffb0",
+        "end_exclusive": "0x4000219700a8",
+        "size": 248,
+        "insn_count": 62,
+        "ret_count": 1,
+        "ret_vas": [
+          "0x4000219700a4"
+        ],
+        "gap_bytes": 0,
+        "boundary_status": "closed_contiguous_cfg",
+        "slice_sha256": "368ae094f8ee1196b586962f282f9f0fba6ed2898c49771716de247ef7480b69",
+        "contained_in_vma": "0x40002196a000-0x4000219f6000",
+        "original_trampoline": {
+          "ctx_slot_offset": "0x10e8",
+          "trampoline_va": "0x74d37280106c",
+          "return_literal_va": "0x4000323b57bc",
+          "return_literal_minus_12_matches_stub": true,
+          "instructions": [
+            "str x22, [sp, #-0x30]!",
+            "stp x21, x20, [sp, #0x10]",
+            "stp x19, x30, [sp, #0x20]"
+          ]
+        },
+        "blr_sites_and_calls_note": "blr 视为普通调用顺序继续；handler 内 blr 原函数点见 semantics/key_instructions"
+      },
+      "slot_calls": [
+        {
+          "call_va": "0x40002197004c",
+          "slot_w0": 1,
+          "next_insns": [
+            "cmp w0, #1",
+            "b.lt #0x40002197006c",
+            "mov x0, x22",
+            "mov x1, x21"
+          ]
+        }
+      ],
+      "ctx_trampoline_load_offset": "0x10e8",
+      "semantics": {
+        "role": "gameplay_feature（服务玩家无敌槽 1 的第二道 HP 扣减拦截钩）",
+        "native_args": "x0=this(BattleEntity*), x1=value(System.Int64 有符号 HP 变化量), x2=隐藏参数；返回原函数返回值",
+        "orig_call": "尾调原函数 br x3（x3=[ctx+0x10e8]），传 (x0=x21 原 this, x1=x20 可能被置 0 的 value, x2=x19 原 arg2) 并原样返回原函数结果；ctx 或 trampoline 为空的路径（0x400021970090）在 0x40002197009c mov x0,xzr 返回 0、不调原函数",
+        "steps": [
+          "保存 x21=x0(this)、x20=x1(value)、x19=x2；trampoline 偏移在 ctx+0x10e8（x8=[x22,#0x10e8]）。若 ctx 为空或 trampoline 为空，跳到 0x400021970090 恢复寄存器后在 0x40002197009c 执行 mov x0,xzr 返回 0。",
+          "门控顺序：this (x21) != 0；value 的 bit63 == 1（tbz x20,#0x3f 跳转，即只拦截负数 int64 value = 扣血/负向 HP 变化，正向回血不拦截）；get_slot_value(1) >= 1。",
+          "调用 obj_match(ctx, this)（0x400021971210）：若返回 w0 != 0（我方对象）则 csel x20,x20,xzr,eq 选 xzr，把 x20 置 0；若返回 0 保持原 x20。",
+          "尾调 br x3 调原函数 (this, x20, x2)。"
+        ],
+        "pseudocode": "int64_t h06(BattleEntity* self, int64_t value, void* m) {\n  void* tr = ctx ? *(void**)((char*)ctx + 0x10e8) : 0;\n  int64_t v = value;\n  if (!tr) return 0; // 0x40002197009c: mov x0,xzr（未调原函数）\n  if (self && value < 0 /*bit63==1*/) {\n    if (get_slot_value(1) >= 1 && obj_match(ctx, self) != 0) v = 0;\n  }\n  return ((int64_t(*)(void*,int64_t,void*))tr)(self, v, m); // 尾调 br x3\n}",
+        "field_evidence": {
+          "门控": "value(System.Int64) bit63 符号位（负数扣血）+ 槽 1 >= 1 + obj_match(ctx, this) 非 0"
+        },
+        "notes": "h06 目标函数在磁盘 libil2cpp.so 前 12 字节也是加密态（disk_diff=True），AOB 已用蹦床原序言重建并验证唯一；注意 handler 只拦负数 delta，正向 HP 增加照常走原函数。"
+      },
+      "key_instructions": [
+        {
+          "va": "0x400021970038",
+          "hex": "c87648f9",
+          "text": "ldr      x8, [x22, #0x10e8]"
+        },
+        {
+          "va": "0x40002197003c",
+          "hex": "a80200b4",
+          "text": "cbz      x8, #0x400021970090"
+        },
+        {
+          "va": "0x400021970040",
+          "hex": "750100b4",
+          "text": "cbz      x21, #0x40002197006c"
+        },
+        {
+          "va": "0x400021970044",
+          "hex": "5401f8b6",
+          "text": "tbz      x20, #0x3f, #0x40002197006c"
+        },
+        {
+          "va": "0x400021970048",
+          "hex": "20008052",
+          "text": "mov      w0, #1"
+        },
+        {
+          "va": "0x40002197004c",
+          "hex": "251a0094",
+          "text": "bl       #0x4000219768e0"
+        },
+        {
+          "va": "0x400021970050",
+          "hex": "1f040071",
+          "text": "cmp      w0, #1"
+        },
+        {
+          "va": "0x400021970054",
+          "hex": "cb000054",
+          "text": "b.lt     #0x40002197006c"
+        },
+        {
+          "va": "0x400021970058",
+          "hex": "e00316aa",
+          "text": "mov      x0, x22"
+        },
+        {
+          "va": "0x40002197005c",
+          "hex": "e10315aa",
+          "text": "mov      x1, x21"
+        },
+        {
+          "va": "0x400021970060",
+          "hex": "6c040094",
+          "text": "bl       #0x400021971210"
+        },
+        {
+          "va": "0x400021970064",
+          "hex": "1f000071",
+          "text": "cmp      w0, #0"
+        },
+        {
+          "va": "0x400021970068",
+          "hex": "94029f9a",
+          "text": "csel     x20, x20, xzr, eq"
+        },
+        {
+          "va": "0x40002197006c",
+          "hex": "c37648f9",
+          "text": "ldr      x3, [x22, #0x10e8]"
+        },
+        {
+          "va": "0x400021970070",
+          "hex": "e00315aa",
+          "text": "mov      x0, x21"
+        },
+        {
+          "va": "0x400021970074",
+          "hex": "e10314aa",
+          "text": "mov      x1, x20"
+        },
+        {
+          "va": "0x400021970078",
+          "hex": "e20313aa",
+          "text": "mov      x2, x19"
+        },
+        {
+          "va": "0x40002197007c",
+          "hex": "f44f43a9",
+          "text": "ldp      x20, x19, [sp, #0x30]"
+        },
+        {
+          "va": "0x400021970080",
+          "hex": "f65742a9",
+          "text": "ldp      x22, x21, [sp, #0x20]"
+        },
+        {
+          "va": "0x400021970084",
+          "hex": "f70b40f9",
+          "text": "ldr      x23, [sp, #0x10]"
+        },
+        {
+          "va": "0x400021970088",
+          "hex": "fd7bc4a8",
+          "text": "ldp      x29, x30, [sp], #0x40"
+        },
+        {
+          "va": "0x40002197008c",
+          "hex": "60001fd6",
+          "text": "br       x3"
+        },
+        {
+          "va": "0x400021970090",
+          "hex": "f44f43a9",
+          "text": "ldp      x20, x19, [sp, #0x30]"
+        },
+        {
+          "va": "0x400021970094",
+          "hex": "f65742a9",
+          "text": "ldp      x22, x21, [sp, #0x20]"
+        },
+        {
+          "va": "0x400021970098",
+          "hex": "f70b40f9",
+          "text": "ldr      x23, [sp, #0x10]"
+        },
+        {
+          "va": "0x40002197009c",
+          "hex": "e0031faa",
+          "text": "mov      x0, xzr"
+        },
+        {
+          "va": "0x4000219700a0",
+          "hex": "fd7bc4a8",
+          "text": "ldp      x29, x30, [sp], #0x40"
+        }
+      ],
+      "status": "confirmed",
+      "status_scope": "hook 点位置、槽位、handler 分支条件/字段偏移/写回与原函数调用策略已由反汇编、运行期方法/类/字段表与槽表实测交叉闭合；对官方原版的 RVA/AOB 适用性复核与战斗内缓存实时值另列 pending"
+    },
+    {
+      "id": "h07",
+      "role": "gameplay_feature_shared（同一钩同时承载玩家无敌槽 1 与百倍伤害槽 2，且槽 1/槽 2 单次调用互斥）",
+      "module": "libil2cpp.so",
+      "abi": "arm64-v8a",
+      "rva": "0xecdeb2c",
+      "method": {
+        "namespace": "MX.Logic.BattleEntities",
+        "class": "Character",
+        "full_class_name": "MX.Logic.BattleEntities.Character",
+        "method": "ApplyDamage",
+        "return_type": "MX.Logic.BattleEntities.DamageApplyResult",
+        "signature_csharp": "MX.Logic.BattleEntities.DamageApplyResult MX.Logic.BattleEntities.Character::ApplyDamage(MX.Logic.BattleEntities.BattleEntity attacker, MX.Logic.Battles.DamageResult damageResult, MX.Logic.Skills.SkillSpecification skillSpecification)",
+        "argc": 3,
+        "parameters": [
+          {
+            "name": "attacker",
+            "type_name": "MX.Logic.BattleEntities.BattleEntity",
+            "typeIndex": "0x90ae"
+          },
+          {
+            "name": "damageResult",
+            "type_name": "MX.Logic.Battles.DamageResult",
+            "typeIndex": "0xa5ea"
+          },
+          {
+            "name": "skillSpecification",
+            "type_name": "MX.Logic.Skills.SkillSpecification",
+            "typeIndex": "0xeb5d"
+          }
+        ],
+        "methoddef_token": "0x6014d29",
+        "methoddef_index": 85288,
+        "methoddef_flags": "0xc6",
+        "rva_declaration_exact": false,
+        "rva_declaration_note": "未使用 dump.cs 声明行（Il2CppDumper 在 v24 子版本 ProcessingMetadataUsage 抛 KeyNotFoundException 未产出 dump.cs）；方法名/类名/参数名直接来自运行期 MethodInfo 记录（methodPointer 字段精确等于桩地址）与 Il2CppClass.name/namespaze，并经 MethodDef token（0x06000001+ri，7/7 验证）及参数表字段交叉确认",
+        "name_source": "runtime_MethodInfo_and_Il2CppClass_with_MethodDef_token_crosscheck"
+      },
+      "stub": {
+        "address": "0x400032cdeb2c",
+        "rva": "0xecdeb2c",
+        "bytes_hex": "9164f7d031c2029120021fd6",
+        "decoded_handler_va": "0x4000219700b0",
+        "disk_first12_hex": "fc0f1af8fb6b01a9f96302a9",
+        "disk_prologue_encrypted_or_differs_from_trampoline": false,
+        "original_prologue_from_trampoline_insns": [
+          "str x28, [sp, #-0x60]!",
+          "stp x27, x26, [sp, #0x10]",
+          "stp x25, x24, [sp, #0x20]"
+        ],
+        "original_prologue_first12_hex": "fc0f1af8fb6b01a9f96302a9",
+        "runtime_bytes_12_to_48_hex": "f75b03a9f55304a9f37b05a9ff830cd1d6ac00b0c8566739f80303aaf40302aaf50301aa",
+        "aob": {
+          "pattern_hex": "fc 0f 1a f8 fb 6b 01 a9 f9 63 02 a9 f7 5b 03 a9 f5 53 04 a9 f3 7b 05 a9 ff 83 0c d1 ?? ?? ?? ?? c8 56 67 39 f8 03 03 aa f4 03 02 aa f5 03 01 aa",
+          "byte_length": 48,
+          "match_count_in_restored_runtime_text": 1,
+          "match_rvas": [
+            "0xecdeb2c"
+          ],
+          "self_rva_hit": true,
+          "verification_scope": "已在把 7 个 Dobby 桩前 12B 恢复为蹦床原序言后的运行期 libil2cpp 文本镜像中验证唯一命中自身 RVA；须在官方原版 libil2cpp.so 上再次复核"
+        }
+      },
+      "handler": {
+        "entry": "0x4000219700b0",
+        "end_exclusive": "0x400021970488",
+        "size": 984,
+        "insn_count": 246,
+        "ret_count": 1,
+        "ret_vas": [
+          "0x4000219703bc"
+        ],
+        "gap_bytes": 0,
+        "boundary_status": "closed_contiguous_cfg",
+        "slice_sha256": "f751538c50a6bb1420da0524e2a1196736b1dd49916c6d685bd470ea7bdf1709",
+        "contained_in_vma": "0x40002196a000-0x4000219f6000",
+        "original_trampoline": {
+          "ctx_slot_offset": "0x10f0",
+          "trampoline_va": "0x74d372801088",
+          "return_literal_va": "0x400032cdeb38",
+          "return_literal_minus_12_matches_stub": true,
+          "instructions": [
+            "str x28, [sp, #-0x60]!",
+            "stp x27, x26, [sp, #0x10]",
+            "stp x25, x24, [sp, #0x20]"
+          ]
+        },
+        "blr_sites_and_calls_note": "blr 视为普通调用顺序继续；handler 内 blr 原函数点见 semantics/key_instructions"
+      },
+      "slot_calls": [
+        {
+          "call_va": "0x400021970188",
+          "slot_w0": 1,
+          "next_insns": [
+            "mov w26, wzr",
+            "cbz x27, #0x400021970210",
+            "cbz w25, #0x400021970210",
+            "cmp w0, #1"
+          ]
+        },
+        {
+          "call_va": "0x400021970214",
+          "slot_w0": 2,
+          "next_insns": [
+            "cbnz w25, #0x400021970370",
+            "cmp w0, #2",
+            "b.lt #0x400021970370",
+            "ldr w8, [x24, #0x40]"
+          ]
+        }
+      ],
+      "ctx_trampoline_load_offset": "0x10f0",
+      "semantics": {
+        "role": "gameplay_feature_shared（同一钩同时承载玩家无敌槽 1 与百倍伤害槽 2，且槽 1/槽 2 单次调用互斥）",
+        "native_args": "x0=this(Character* 受击目标), x1=attacker(BattleEntity*), x2=damageResult(DamageResult* 结构数据指针), x3=skillSpecification 相关寄存器, x4=隐藏/第5寄存器；handler 调原函数与回写时透传 x0..x4 五寄存器",
+        "orig_call": "单次 blr [ctx+0x10f0] 调原函数（传 (x0=x23, x1=x22, x2=x19, x3=x21, x4=x20) 原五寄存器）；原函数返回后若 modified 标志 w26 非 0 则恢复原 damageResult+8 字段（恢复指令不改 x0，故原函数返回值原样保留）；ctx 或 trampoline 为空时走 0x4000219701f0 路径置 x0=0、x1=0 后返回",
+        "steps": [
+          "前置：trampoline [ctx+0x10f0] 非空；arg0(x23) 非空、arg2(x19, damageResult) 非空；偏移常量 ctx[0x34]=8 非 0；x27 = arg2 + 8（指向 DamageResult 未装箱 <Damage> 8 字节字段）。",
+          "判定 isTargetFriendly：w25 = obj_match(ctx, arg0)（0x400021971210）；slot1 = get_value(1)（0x4000219768e0，w0=1）。",
+          "槽 1 分支：若 x27 != 0 且 w25 != 0（目标我方）且 slot1 >= 1：经 WB 安全读把 x27 处原 8B 值读到栈缓冲 [sp,#0x10]；读取返回字节数 == 8 时置 w28=0、modified(w26)=1，并直写 *(uint64_t*)x27 = 0（0x4000219701e8 str xzr,[x27]）。随后无条件跳到槽 2 判定入口 0x210。",
+          "槽 2 判定入口 0x210：slot2 = get_value(2)（0x400021970214）；首条判断 0x400021970218 cbnz w25 -> 若 w25（目标为我方）非 0 直接跳到调原函数（0x370），故槽 1 与槽 2 单次互斥。仅当目标非我方（w25==0）时继续判 slot2 >= 2。",
+          "槽 2 条件与钳制：mult = min(slot2, ctx[0x40]=100) 存入 [sp]；调 obj_match(ctx, x22=attacker) 要求非 0（攻击者我方）；按 w28 分支读取原值：w28!=0 主路径先安全读 x27 原值存入 [sp,#0x10]，再第二次安全读当前值到 [sp,#8]（要求第二次读取返回字节数 == 8 使 w28 保持 1，否则跳过）；若读出的值 (int64) < 1 则跳过。",
+          "槽 2 溢出保护与乘算写入：q = INT64_MAX / (int64)(int32)mult；若当前值 > q（b.gt）跳过乘算直接调原函数（不置 modified）；否则写 *(int64*)x27 = 当前值 * mult（0x40002197036c str x8,[x27]），置 modified(w26)=1。",
+          "调原函数与恢复：blr [ctx+0x10f0]（0x400021970388）；返回后若 arg2 != 0 且 modified(w26) != 0，则把 [sp,#0x10] 保存的原值写回 *(arg2 + ctx[0x34])（0x40002197039c str x9,[x8,x19]）。若 ctx 或 trampoline 为空走 0x4000219701f0 路径 x0=0,x1=0 返回。"
+        ],
+        "pseudocode": "uint64_t h07(Character* self, BattleEntity* attacker, DamageResult* damageResult, void* a3, void* a4) { // 实际返回 DamageApplyResult，正常路径原样透传原函数 x0\n  void* tr = (ctx) ? *(void**)((char*)ctx + 0x10f0) : 0;\n  if (!tr) return 0; // 0x4000219701f0 路径同时置 x0=0, x1=0\n  bool modified = false; bool flag28 = true;\n  uint64_t saved10 = 0;\n  int8_t* field = (int8_t*)damageResult + 8; // ctx[0x34]=8，DamageResult.Damage (int64)\n  bool targetFriendly = (self && damageResult && *(uint32_t*)((char*)ctx + 0x34)) ? (obj_match(ctx, self) != 0) : false;\n  int slot1 = get_slot_value(1);\n  if (self && damageResult && field && targetFriendly && slot1 >= 1) {\n    uint64_t v;\n    if (safe_read_8(field, &v)) { saved10 = v; flag28 = false; modified = true; *(uint64_t*)field = 0; }\n  }\n  int slot2 = get_slot_value(2);\n  if (!targetFriendly && slot2 >= 2) {\n    int32_t cap = *(int32_t*)((char*)ctx + 0x40); // 100\n    int32_t mult = (slot2 > cap) ? cap : slot2;\n    if (obj_match(ctx, attacker)) {\n      // 按 w28 分支读原值；主路径两次安全读分别落 [sp,#0x10] 与 [sp,#8]\n      if (flag28) { uint64_t v; if (safe_read_8(field, &v)) saved10 = v; }\n      uint64_t cur;\n      if (safe_read_8(field, &cur) && (int64_t)cur >= 1) {\n        int64_t m64 = (int64_t)mult;\n        if ((int64_t)cur <= (INT64_MAX / m64)) { *(int64_t*)field = (int64_t)cur * m64; modified = true; }\n      }\n    }\n  }\n  uint64_t ret = ((uint64_t(*)(void*,void*,void*,void*,void*))tr)(self, attacker, damageResult, a3, a4);\n  if (damageResult && modified) *(uint64_t*)((int8_t*)damageResult + *(uint32_t*)((char*)ctx + 0x34)) = saved10; // 恢复指令不改 x0\n  return ret;\n}",
+        "field_evidence": {
+          "damageResult(参数 typeIndex=0xa5ea -> MX.Logic.Battles.DamageResult 值类型)+8": "DamageResult 未装箱偏移 +8 = <Damage>k__BackingField（boxed 偏移 24，去掉 0x10 值类型头后为 8；与 MaxCost 同为 Il2CppType I8 8 字节整数；字段名由运行时 FieldInfo 表与 typeIndex 双锚定）",
+          "attacker(typeIndex=0x90ae)": "MX.Logic.BattleEntities.BattleEntity（TypeDef+8/+20=0x90ae 匹配）",
+          "skillSpecification": "MX.Logic.Skills.SkillSpecification"
+        },
+        "notes": "1:1 复刻必须保留：调原函数前临时改、调原函数后按 modified 恢复原值的语义，以及目标我方/非我方的互斥分支（不要在复刻时私自简化成永久改字段不调原恢复）。"
+      },
+      "key_instructions": [
+        {
+          "va": "0x40002197014c",
+          "hex": "087b48f9",
+          "text": "ldr      x8, [x24, #0x10f0]"
+        },
+        {
+          "va": "0x400021970150",
+          "hex": "080500b4",
+          "text": "cbz      x8, #0x4000219701f0"
+        },
+        {
+          "va": "0x400021970154",
+          "hex": "fa031f2a",
+          "text": "mov      w26, wzr"
+        },
+        {
+          "va": "0x400021970158",
+          "hex": "ffff00a9",
+          "text": "stp      xzr, xzr, [sp, #8]"
+        },
+        {
+          "va": "0x40002197015c",
+          "hex": "b71000b4",
+          "text": "cbz      x23, #0x400021970370"
+        },
+        {
+          "va": "0x400021970160",
+          "hex": "931000b4",
+          "text": "cbz      x19, #0x400021970370"
+        },
+        {
+          "va": "0x400021970164",
+          "hex": "083740b9",
+          "text": "ldr      w8, [x24, #0x34]"
+        },
+        {
+          "va": "0x400021970168",
+          "hex": "a8040034",
+          "text": "cbz      w8, #0x4000219701fc"
+        },
+        {
+          "va": "0x40002197016c",
+          "hex": "e00318aa",
+          "text": "mov      x0, x24"
+        },
+        {
+          "va": "0x400021970170",
+          "hex": "e10317aa",
+          "text": "mov      x1, x23"
+        },
+        {
+          "va": "0x400021970174",
+          "hex": "1b01138b",
+          "text": "add      x27, x8, x19"
+        },
+        {
+          "va": "0x400021970178",
+          "hex": "26040094",
+          "text": "bl       #0x400021971210"
+        },
+        {
+          "va": "0x40002197017c",
+          "hex": "f903002a",
+          "text": "mov      w25, w0"
+        },
+        {
+          "va": "0x400021970180",
+          "hex": "20008052",
+          "text": "mov      w0, #1"
+        },
+        {
+          "va": "0x400021970184",
+          "hex": "3c008052",
+          "text": "mov      w28, #1"
+        },
+        {
+          "va": "0x400021970188",
+          "hex": "d6190094",
+          "text": "bl       #0x4000219768e0"
+        },
+        {
+          "va": "0x40002197018c",
+          "hex": "fa031f2a",
+          "text": "mov      w26, wzr"
+        },
+        {
+          "va": "0x400021970190",
+          "hex": "1b0400b4",
+          "text": "cbz      x27, #0x400021970210"
+        },
+        {
+          "va": "0x400021970194",
+          "hex": "f9030034",
+          "text": "cbz      w25, #0x400021970210"
+        },
+        {
+          "va": "0x400021970198",
+          "hex": "1f040071",
+          "text": "cmp      w0, #1"
+        },
+        {
+          "va": "0x40002197019c",
+          "hex": "ab030054",
+          "text": "b.lt     #0x400021970210"
+        },
+        {
+          "va": "0x4000219701a0",
+          "hex": "7adf4092",
+          "text": "and      x26, x27, #0xffffffffffffff"
+        },
+        {
+          "va": "0x4000219701a4",
+          "hex": "e8430091",
+          "text": "add      x8, sp, #0x10"
+        },
+        {
+          "va": "0x4000219701a8",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x4000219701ac",
+          "hex": "a8273fa9",
+          "text": "stp      x8, x9, [x29, #-0x10]"
+        },
+        {
+          "va": "0x4000219701b0",
+          "hex": "ba273ea9",
+          "text": "stp      x26, x9, [x29, #-0x20]"
+        },
+        {
+          "va": "0x4000219701b4",
+          "hex": "df150294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x4000219701b8",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x4000219701bc",
+          "hex": "a24300d1",
+          "text": "sub      x2, x29, #0x10"
+        },
+        {
+          "va": "0x4000219701c0",
+          "hex": "a48300d1",
+          "text": "sub      x4, x29, #0x20"
+        },
+        {
+          "va": "0x4000219701c4",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x4000219701c8",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x4000219701cc",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x4000219701d0",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x4000219701d4",
+          "hex": "db150294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x4000219701d8",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x4000219701dc",
+          "hex": "41010054",
+          "text": "b.ne     #0x400021970204"
+        },
+        {
+          "va": "0x4000219701e0",
+          "hex": "fc031f2a",
+          "text": "mov      w28, wzr"
+        },
+        {
+          "va": "0x4000219701e4",
+          "hex": "3a008052",
+          "text": "mov      w26, #1"
+        },
+        {
+          "va": "0x4000219701e8",
+          "hex": "7f0300f9",
+          "text": "str      xzr, [x27]"
+        },
+        {
+          "va": "0x4000219701ec",
+          "hex": "09000014",
+          "text": "b        #0x400021970210"
+        },
+        {
+          "va": "0x4000219701f0",
+          "hex": "e0031faa",
+          "text": "mov      x0, xzr"
+        },
+        {
+          "va": "0x400021970210",
+          "hex": "40008052",
+          "text": "mov      w0, #2"
+        },
+        {
+          "va": "0x400021970214",
+          "hex": "b3190094",
+          "text": "bl       #0x4000219768e0"
+        },
+        {
+          "va": "0x400021970218",
+          "hex": "d90a0035",
+          "text": "cbnz     w25, #0x400021970370"
+        },
+        {
+          "va": "0x40002197021c",
+          "hex": "1f080071",
+          "text": "cmp      w0, #2"
+        },
+        {
+          "va": "0x400021970220",
+          "hex": "8b0a0054",
+          "text": "b.lt     #0x400021970370"
+        },
+        {
+          "va": "0x400021970224",
+          "hex": "084340b9",
+          "text": "ldr      w8, [x24, #0x40]"
+        },
+        {
+          "va": "0x400021970228",
+          "hex": "e10316aa",
+          "text": "mov      x1, x22"
+        },
+        {
+          "va": "0x40002197022c",
+          "hex": "1f00086b",
+          "text": "cmp      w0, w8"
+        },
+        {
+          "va": "0x400021970230",
+          "hex": "19c1801a",
+          "text": "csel     w25, w8, w0, gt"
+        },
+        {
+          "va": "0x400021970234",
+          "hex": "e00318aa",
+          "text": "mov      x0, x24"
+        },
+        {
+          "va": "0x400021970238",
+          "hex": "f6030094",
+          "text": "bl       #0x400021971210"
+        },
+        {
+          "va": "0x40002197023c",
+          "hex": "a0090034",
+          "text": "cbz      w0, #0x400021970370"
+        },
+        {
+          "va": "0x400021970240",
+          "hex": "5c050034",
+          "text": "cbz      w28, #0x4000219702e8"
+        },
+        {
+          "va": "0x400021970244",
+          "hex": "7b0900b4",
+          "text": "cbz      x27, #0x400021970370"
+        },
+        {
+          "va": "0x400021970248",
+          "hex": "f90300f9",
+          "text": "str      x25, [sp]"
+        },
+        {
+          "va": "0x40002197024c",
+          "hex": "79df4092",
+          "text": "and      x25, x27, #0xffffffffffffff"
+        },
+        {
+          "va": "0x400021970250",
+          "hex": "e8430091",
+          "text": "add      x8, sp, #0x10"
+        },
+        {
+          "va": "0x400021970254",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x400021970258",
+          "hex": "a8273fa9",
+          "text": "stp      x8, x9, [x29, #-0x10]"
+        },
+        {
+          "va": "0x40002197025c",
+          "hex": "b9273ea9",
+          "text": "stp      x25, x9, [x29, #-0x20]"
+        },
+        {
+          "va": "0x400021970260",
+          "hex": "b4150294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x400021970264",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x400021970268",
+          "hex": "a24300d1",
+          "text": "sub      x2, x29, #0x10"
+        },
+        {
+          "va": "0x40002197026c",
+          "hex": "a48300d1",
+          "text": "sub      x4, x29, #0x20"
+        },
+        {
+          "va": "0x400021970270",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x400021970274",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x400021970278",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x40002197027c",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x400021970280",
+          "hex": "b0150294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x400021970284",
+          "hex": "8003f8b6",
+          "text": "tbz      x0, #0x3f, #0x4000219702f4"
+        },
+        {
+          "va": "0x400021970288",
+          "hex": "b2150294",
+          "text": "bl       #0x4000219f5950"
+        },
+        {
+          "va": "0x40002197028c",
+          "hex": "080040b9",
+          "text": "ldr      w8, [x0]"
+        },
+        {
+          "va": "0x400021970290",
+          "hex": "1f990071",
+          "text": "cmp      w8, #0x26"
+        },
+        {
+          "va": "0x400021970294",
+          "hex": "60000054",
+          "text": "b.eq     #0x4000219702a0"
+        },
+        {
+          "va": "0x400021970298",
+          "hex": "1f050071",
+          "text": "cmp      w8, #1"
+        },
+        {
+          "va": "0x40002197029c",
+          "hex": "c1020054",
+          "text": "b.ne     #0x4000219702f4"
+        },
+        {
+          "va": "0x4000219702a0",
+          "hex": "e1a30091",
+          "text": "add      x1, sp, #0x28"
+        },
+        {
+          "va": "0x4000219702a4",
+          "hex": "e2830091",
+          "text": "add      x2, sp, #0x20"
+        },
+        {
+          "va": "0x4000219702a8",
+          "hex": "e3630091",
+          "text": "add      x3, sp, #0x18"
+        },
+        {
+          "va": "0x4000219702ac",
+          "hex": "e00319aa",
+          "text": "mov      x0, x25"
+        },
+        {
+          "va": "0x4000219702b0",
+          "hex": "ff7f02a9",
+          "text": "stp      xzr, xzr, [sp, #0x20]"
+        },
+        {
+          "va": "0x4000219702b4",
+          "hex": "ff0f00f9",
+          "text": "str      xzr, [sp, #0x18]"
+        },
+        {
+          "va": "0x4000219702b8",
+          "hex": "52f3ff97",
+          "text": "bl       #0x40002196d000"
+        },
+        {
+          "va": "0x4000219702bc",
+          "hex": "c0010036",
+          "text": "tbz      w0, #0, #0x4000219702f4"
+        },
+        {
+          "va": "0x4000219702c0",
+          "hex": "e8634039",
+          "text": "ldrb     w8, [sp, #0x18]"
+        },
+        {
+          "va": "0x4000219702c4",
+          "hex": "1fc90171",
+          "text": "cmp      w8, #0x72"
+        },
+        {
+          "va": "0x4000219702c8",
+          "hex": "61010054",
+          "text": "b.ne     #0x4000219702f4"
+        },
+        {
+          "va": "0x4000219702cc",
+          "hex": "e81340f9",
+          "text": "ldr      x8, [sp, #0x20]"
+        },
+        {
+          "va": "0x4000219702d0",
+          "hex": "29230091",
+          "text": "add      x9, x25, #8"
+        },
+        {
+          "va": "0x4000219702d4",
+          "hex": "3f0108eb",
+          "text": "cmp      x9, x8"
+        },
+        {
+          "va": "0x4000219702d8",
+          "hex": "e8000054",
+          "text": "b.hi     #0x4000219702f4"
+        },
+        {
+          "va": "0x4000219702dc",
+          "hex": "680340f9",
+          "text": "ldr      x8, [x27]"
+        },
+        {
+          "va": "0x4000219702e0",
+          "hex": "e80b00f9",
+          "text": "str      x8, [sp, #0x10]"
+        },
+        {
+          "va": "0x4000219702e4",
+          "hex": "04000014",
+          "text": "b        #0x4000219702f4"
+        },
+        {
+          "va": "0x4000219702e8",
+          "hex": "5b0400b4",
+          "text": "cbz      x27, #0x400021970370"
+        },
+        {
+          "va": "0x4000219702ec",
+          "hex": "f90300f9",
+          "text": "str      x25, [sp]"
+        },
+        {
+          "va": "0x4000219702f0",
+          "hex": "79df4092",
+          "text": "and      x25, x27, #0xffffffffffffff"
+        },
+        {
+          "va": "0x4000219702f4",
+          "hex": "e8230091",
+          "text": "add      x8, sp, #8"
+        },
+        {
+          "va": "0x4000219702f8",
+          "hex": "09018052",
+          "text": "mov      w9, #8"
+        },
+        {
+          "va": "0x4000219702fc",
+          "hex": "a8273fa9",
+          "text": "stp      x8, x9, [x29, #-0x10]"
+        },
+        {
+          "va": "0x400021970300",
+          "hex": "b9273ea9",
+          "text": "stp      x25, x9, [x29, #-0x20]"
+        },
+        {
+          "va": "0x400021970304",
+          "hex": "8b150294",
+          "text": "bl       #0x4000219f5930"
+        },
+        {
+          "va": "0x400021970308",
+          "hex": "017c4093",
+          "text": "sxtw     x1, w0"
+        },
+        {
+          "va": "0x40002197030c",
+          "hex": "a24300d1",
+          "text": "sub      x2, x29, #0x10"
+        },
+        {
+          "va": "0x400021970310",
+          "hex": "a48300d1",
+          "text": "sub      x4, x29, #0x20"
+        },
+        {
+          "va": "0x400021970314",
+          "hex": "c0218052",
+          "text": "mov      w0, #0x10e"
+        },
+        {
+          "va": "0x400021970318",
+          "hex": "23008052",
+          "text": "mov      w3, #1"
+        },
+        {
+          "va": "0x40002197031c",
+          "hex": "25008052",
+          "text": "mov      w5, #1"
+        },
+        {
+          "va": "0x400021970320",
+          "hex": "e6031faa",
+          "text": "mov      x6, xzr"
+        },
+        {
+          "va": "0x400021970324",
+          "hex": "3c008052",
+          "text": "mov      w28, #1"
+        },
+        {
+          "va": "0x400021970328",
+          "hex": "86150294",
+          "text": "bl       #0x4000219f5940"
+        },
+        {
+          "va": "0x40002197032c",
+          "hex": "1f2000f1",
+          "text": "cmp      x0, #8"
+        },
+        {
+          "va": "0x400021970330",
+          "hex": "60000054",
+          "text": "b.eq     #0x40002197033c"
+        },
+        {
+          "va": "0x400021970334",
+          "hex": "6007f8b7",
+          "text": "tbnz     x0, #0x3f, #0x400021970420"
+        },
+        {
+          "va": "0x400021970338",
+          "hex": "fc031f2a",
+          "text": "mov      w28, wzr"
+        },
+        {
+          "va": "0x40002197033c",
+          "hex": "bc010034",
+          "text": "cbz      w28, #0x400021970370"
+        },
+        {
+          "va": "0x400021970340",
+          "hex": "e80740f9",
+          "text": "ldr      x8, [sp, #8]"
+        },
+        {
+          "va": "0x400021970344",
+          "hex": "1f0500f1",
+          "text": "cmp      x8, #1"
+        },
+        {
+          "va": "0x400021970348",
+          "hex": "4b010054",
+          "text": "b.lt     #0x400021970370"
+        },
+        {
+          "va": "0x40002197034c",
+          "hex": "e90340f9",
+          "text": "ldr      x9, [sp]"
+        },
+        {
+          "va": "0x400021970350",
+          "hex": "0a00f092",
+          "text": "mov      x10, #0x7fffffffffffffff"
+        },
+        {
+          "va": "0x400021970354",
+          "hex": "297d4093",
+          "text": "sxtw     x9, w9"
+        },
+        {
+          "va": "0x400021970358",
+          "hex": "4a0dc99a",
+          "text": "sdiv     x10, x10, x9"
+        },
+        {
+          "va": "0x40002197035c",
+          "hex": "1f010aeb",
+          "text": "cmp      x8, x10"
+        },
+        {
+          "va": "0x400021970360",
+          "hex": "8c000054",
+          "text": "b.gt     #0x400021970370"
+        },
+        {
+          "va": "0x400021970364",
+          "hex": "087d099b",
+          "text": "mul      x8, x8, x9"
+        },
+        {
+          "va": "0x400021970368",
+          "hex": "3a008052",
+          "text": "mov      w26, #1"
+        },
+        {
+          "va": "0x40002197036c",
+          "hex": "680300f9",
+          "text": "str      x8, [x27]"
+        },
+        {
+          "va": "0x400021970370",
+          "hex": "087b48f9",
+          "text": "ldr      x8, [x24, #0x10f0]"
+        },
+        {
+          "va": "0x400021970374",
+          "hex": "e00317aa",
+          "text": "mov      x0, x23"
+        },
+        {
+          "va": "0x400021970378",
+          "hex": "e10316aa",
+          "text": "mov      x1, x22"
+        },
+        {
+          "va": "0x40002197037c",
+          "hex": "e20313aa",
+          "text": "mov      x2, x19"
+        },
+        {
+          "va": "0x400021970380",
+          "hex": "e30315aa",
+          "text": "mov      x3, x21"
+        },
+        {
+          "va": "0x400021970384",
+          "hex": "e40314aa",
+          "text": "mov      x4, x20"
+        },
+        {
+          "va": "0x400021970388",
+          "hex": "00013fd6",
+          "text": "blr      x8"
+        },
+        {
+          "va": "0x40002197038c",
+          "hex": "b30000b4",
+          "text": "cbz      x19, #0x4000219703a0"
+        },
+        {
+          "va": "0x400021970390",
+          "hex": "9a000034",
+          "text": "cbz      w26, #0x4000219703a0"
+        },
+        {
+          "va": "0x400021970394",
+          "hex": "083740b9",
+          "text": "ldr      w8, [x24, #0x34]"
+        },
+        {
+          "va": "0x400021970398",
+          "hex": "e90b40f9",
+          "text": "ldr      x9, [sp, #0x10]"
+        },
+        {
+          "va": "0x40002197039c",
+          "hex": "096933f8",
+          "text": "str      x9, [x8, x19]"
+        },
+        {
+          "va": "0x4000219703a0",
+          "hex": "f44f4aa9",
+          "text": "ldp      x20, x19, [sp, #0xa0]"
+        }
+      ],
+      "status": "confirmed",
+      "status_scope": "hook 点位置、槽位、handler 分支条件/字段偏移/写回与原函数调用策略已由反汇编、运行期方法/类/字段表与槽表实测交叉闭合；对官方原版的 RVA/AOB 适用性复核与战斗内缓存实时值另列 pending"
+    }
+  ],
+  "features": [
+    {
+      "feature_id": "damage_multiplier",
+      "user_label": "百倍伤害",
+      "menu_ui_label": "百倍伤害",
+      "slot": 2,
+      "ui_kind": "slider（数值滑条+输入应用）",
+      "range": [
+        1,
+        100
+      ],
+      "cap_constant": 100,
+      "cap_constant_source": "ctx+0x40 = 100（handler 内钳制上限）；UI 显示 上限 ×100",
+      "ui_intro_text": "自定义伤害倍率（1-100倍），仅我方学生攻击放大",
+      "captured_on_ui": true,
+      "captured_value_ui": 100,
+      "captured_value_native_slot_table": 100,
+      "hook_ids": [
+        "h07"
+      ],
+      "supporting_common_hooks": [
+        "h01（公共对象/队伍缓存）"
+      ],
+      "semantics_summary": "在 Character::ApplyDamage 的 h07 分支 B：受击者 arg0(this) 非我方（obj_match==0）且攻击者 arg1(attacker) 为我方（obj_match!=0）、槽 2 值 >= 2 且 DamageResult+8 当前 int64 值 >= 1 时，临时将该字段乘以 min(槽2值,100)（带 INT64_MAX 除法溢出保护），调原函数后恢复原值。只对『我方攻击敌方』放大，不会放大敌方打我方。",
+      "status": "confirmed（语义与槽值闭合；原版 RVA/AOB 复核列 pending）"
+    },
+    {
+      "feature_id": "attack_speed_multiplier",
+      "user_label": "百倍攻速",
+      "menu_ui_label": "百倍攻速",
+      "slot": 4,
+      "ui_kind": "slider（数值滑条+输入应用）",
+      "range": [
+        1,
+        100
+      ],
+      "cap_constant": 100,
+      "cap_constant_source": "ctx+0x44 = 100（handler 内钳制上限）；UI 显示 上限 ×100",
+      "ui_intro_text": "我方学生普通攻击速度倍率（1-100倍）",
+      "captured_on_ui": true,
+      "captured_value_ui": 100,
+      "captured_value_native_slot_table": 100,
+      "hook_ids": [
+        "h05"
+      ],
+      "supporting_common_hooks": [],
+      "semantics_summary": "挂 NewNormalAttackAction::GetRuntimeNormalAttackSpeedRate(strKey)。先调原函数拿 FP 返回值（按 int64 寄存器处理），当 this 非空、原返回值 >= 1、槽 4 值 >= 2 且 ownerCharacter（this+0x1c8）通过我方匹配时，返回 min(槽4值,100) * 原返回值（带 INT64_MAX 溢出退 1 保护）；否则返回原返回值。",
+      "status": "confirmed（语义与槽值闭合；原版 RVA/AOB 复核列 pending）"
+    },
+    {
+      "feature_id": "player_invincible",
+      "user_label": "玩家无敌",
+      "menu_ui_label": "玩家无敌",
+      "slot": 1,
+      "ui_kind": "switch（开关）",
+      "range": [
+        0,
+        1
+      ],
+      "cap_constant": null,
+      "cap_constant_source": "开关型槽（启用判定为槽值 >= 1）",
+      "ui_intro_text": "战斗中我方学生免疫所有伤害（敌方…）（界面卡片简介末尾省略号截断）",
+      "captured_on_ui": true,
+      "captured_value_ui": 1,
+      "captured_value_native_slot_table": 1,
+      "hook_ids": [
+        "h06",
+        "h07"
+      ],
+      "supporting_common_hooks": [
+        "h01（公共对象/队伍缓存）"
+      ],
+      "semantics_summary": "槽 1 共用两处钩：(1) h07 在 Character::ApplyDamage 中对受击者属于我方的调用，临时把 damageResult+8（DamageResult.Damage int64）写 0 调原函数并在返回后恢复原值；(2) h06 在 BattleEntity::AddHitPoint(value:int64) 中仅当 value 为负（bit63=1 扣血）且 this 属我方且槽 1 >= 1 时把 value 改为 0 再尾调原函数（正向回血不改）。作用范围由 obj_match/TeamId 限定我方，非敌方。",
+      "status": "confirmed（语义与槽值闭合；原版 RVA/AOB 复核列 pending）"
+    },
+    {
+      "feature_id": "move_speed_multiplier",
+      "user_label": "移动倍率",
+      "menu_ui_label": "移速倍率",
+      "slot": 5,
+      "ui_kind": "slider（数值滑条+输入应用）",
+      "range": [
+        1,
+        5
+      ],
+      "cap_constant": 5,
+      "cap_constant_source": "ctx+0x48 = 5（handler 内钳制上限）；UI 显示 上限 ×5",
+      "ui_intro_text": "我方学生移动速度倍率（1-5倍）",
+      "captured_on_ui": true,
+      "captured_value_ui": 5,
+      "captured_value_native_slot_table": 5,
+      "hook_ids": [
+        "h04"
+      ],
+      "supporting_common_hooks": [
+        "h01（缓存数组 B）"
+      ],
+      "semantics_summary": "挂 BattleEntityStat::get_Item(statType)（返回 Int64）。先调原函数得 orig；当 this 非空、orig >= 1、槽 5 值 >= 2、statType == 13（FlatData.StatType 移速枚举，对应 MoveSpeed）且 this 命中缓存数组 B（ctx+0x288，计数 ctx+0x488）时，返回 min(槽5值,5) * orig（带溢出退 1 保护）；否则返回原值。注意菜单界面标签是「移速倍率」，任务书叫「移动倍率」。",
+      "status": "confirmed（语义与槽值闭合；原版 RVA/AOB 复核列 pending）"
+    },
+    {
+      "feature_id": "infinite_skill",
+      "user_label": "无限技能",
+      "menu_ui_label": "无限技能",
+      "slot": 3,
+      "ui_kind": "switch（开关）",
+      "range": [
+        0,
+        1
+      ],
+      "cap_constant": null,
+      "cap_constant_source": "开关型槽（启用判定为槽值 >= 1）",
+      "ui_intro_text": "EX技能不消耗费用且无视冷却，随…（界面卡片简介末尾省略号截断）",
+      "captured_on_ui": true,
+      "captured_value_ui": 1,
+      "captured_value_native_slot_table": 1,
+      "hook_ids": [
+        "h03",
+        "h02"
+      ],
+      "supporting_common_hooks": [],
+      "semantics_summary": "槽 3 由两钩实现：h03 挂 CharacterGroup::HaveEnoughSkillCost(cost:FP, isCostOverloaded:bool, aiGroupId, type)，当 this 非空、槽 3 >= 1 且 helper_1550 阵营/组匹配时直接返回 true 不调原函数（技能费用检查恒够）；h02 挂 CostSkillCardManager::ProcessSkillCard()，先调原函数，再当槽 3 >= 1 且 IsMainPlayerSkillCard(byte @0x90)==1 且 MaxCost(int64 @0x40) 在 [1, 100000000000] 区间且 CurCost(@0x48) != MaxCost 时把 CurCost 写成 MaxCost（主玩家卡当前费用回满）。",
+      "status": "confirmed（语义与槽值闭合；原版 RVA/AOB 复核列 pending）",
+      "critical_1to1_warning": "菜单简介写「EX技能不消耗费用且无视冷却」，但抓到的槽 3 handler 没有任何冷却计时字段写操作，实际逻辑是费用检查恒 true + 主玩家卡 CurCost 回满到 MaxCost。按 AGENTS.md §6「斌哥抓点 1:1 实现」，阶段 2 默认严格按这两钩语义实现，不得私自改成清冷却；若用户希望改成清冷却，须用户明确确认并记入路线锁定偏离。"
+    }
+  ],
+  "protection_profile": {
+    "manifest": {
+      "application_name": "com.tech.core.TechApplication",
+      "appComponentFactory": "androidx.core.app.CoreComponentFactory",
+      "package": "com.RoamingStar.BlueArchive",
+      "versionName": "3.0.2",
+      "versionCode": 73
+    },
+    "signature_block_ids": [
+      {
+        "id": "1ZWB",
+        "id_hex": "0x42575a31",
+        "value_size": 2507402,
+        "bwp2_version": 3,
+        "entries": [
+          "classes.dex",
+          "libwbmod.so",
+          "wb_logo.png"
+        ]
+      },
+      {
+        "id": "DSWB",
+        "id_hex": "0x42575344",
+        "value_size": 1499209,
+        "bwp2_version": 4,
+        "entries": [
+          "sdk_classes.dex",
+          "arm64/libtoolChecker.so",
+          "arm64/libmsy-sdk.so",
+          "sdk_bridge.dex"
+        ]
+      },
+      {
+        "id": "werB",
+        "id_hex": "0x42726577",
+        "value_size": 1201
+      },
+      {
+        "id": "v2/v3 signing",
+        "ids": [
+          "0x7109871a",
+          "0xf05368c0"
+        ],
+        "note": "另有签名块标准 v2/v3 对，apksigner 验证通过且 signer 为 binge2"
+      }
+    ],
+    "bwp2_1ZWB_libwbmod_sha256": "59e859ef85a8574061c158eaa29c73685231e9db84dbf9b4ae5655794db1987a",
+    "bwp2_1ZWB_classes_dex_sha256": "8f12a72ef03406509fd7be44d176c92439fd46a2a89d3fdb255254d0e14cccd6",
+    "zip_crc_anomaly": {
+      "classes.dex": {
+        "size": 9327708,
+        "zip_crc": "0xce71d74e",
+        "calc_crc": "0x7f55d09f",
+        "crc_match": false,
+        "head_hex": "6465780a303337008dcd8072e0c51b71",
+        "markers": {
+          "com/bw/lsxy": 1,
+          "Signature": 29
+        }
+      },
+      "classes2.dex": {
+        "size": 10158904,
+        "zip_crc": "0xbe3734c8",
+        "calc_crc": "0xd68df028",
+        "crc_match": false,
+        "head_hex": "6465780a30333500aee08e66f60e1596",
+        "markers": {
+          "com/bw/lsxy": 10,
+          "com/ace/gshell": 4,
+          "PayloadLoader": 3,
+          "Signature": 61
+        }
+      }
+    },
+    "dex_markers": {
+      "classes.dex": {
+        "com/bw/lsxy": 1,
+        "Signature": 29
+      },
+      "classes2.dex": {
+        "com/bw/lsxy": 10,
+        "com/ace/gshell": 4,
+        "PayloadLoader": 3,
+        "Signature": 61
+      }
+    },
+    "apk_libs_protection_components": [
+      "lib/arm64-v8a/libtprt.so（进程已加载）",
+      "lib/arm64-v8a/libthemis.so",
+      "lib/arm64-v8a/libsigner.so",
+      "lib/arm64-v8a/libmsaoaidsec.so",
+      "DSWB 内 arm64/libtoolChecker.so 与 libmsy-sdk.so"
+    ],
+    "ace_evidence": "logcat 出现 com.ace.gshell.GP7Worker / :GP7Service 子进程启动与退出记录，classes2.dex 含 com/ace/gshell 字符串，libtprt.so 在 maps 中映射",
+    "libil2cpp_and_metadata_protection": "metadata 磁盘文件头非 af1bb1fa（首 16B 94437212184b9eec…），运行期解密后 magic 清零为 00000000；libil2cpp 中 h01/h06 目标函数前 12B 在磁盘为密文；dex 的 ZIP CRC32 被改成不匹配值",
+    "phase2_route_constraints_from_repo_rules": [
+      "AGENTS.md §3.4 与 skill/re-analyze/protection/ace-tss.md「新菜单接入先判交集」：ACE/TSS 游戏优先路线为官方字节保真 + APK Signing Block 载荷 + 薄引导（不新增 ZIP 条目、不改 Manifest、不 patch 官方 dex）；但必须先完成保护画像与 mod-menu 模板源码（GuardBoot 等）硬约束求交集，不能把其他游戏私有工程样例当硬要求。",
+      "若模板 GuardBoot/XGYX/pin 硬校验与该路线冲突，按 AGENTS.md §3.4 停止写代码与装机、回路线层报告用户，不硬打补丁或反复装机试参。",
+      "游戏私有文件隔离：只建 mod-menu/mod-menu-games/wlda/ 与游戏私有脚本，不改 mod-menu 公共模板，不影响其他游戏；Guard v2 构建级随机、12 层随机与加密须正常生效（新 seed、active CoreManifest，至少两次独立干净构建比对随机差异）。",
+      "设备边界：只在雷电模拟器-2（emulator-5558）操作；用户已授权阶段 2 可卸载斌哥包后直接安装星光版、不要开另一个实例；阶段 1 未卸载斌哥包、未安装任何包、未修改任何游戏文件；同实例内 com.actgames.bbee（另一路苍翼任务）全程未触碰。"
+    ]
+  },
+  "repro": {
+    "pull_base_apk": "adb -s emulator-5558 pull /data/app/~~7oKEaS2-QGLz9ab657_SUg==/com.RoamingStar.BlueArchive-asK27CCA7ToOjg8gRJ8wMQ==/base.apk 02_apks/蔚蓝档案/binge_3.0.2/base.apk",
+    "serial_identity": "ldconsole.exe list2 查 index=2 标题「雷电模拟器-2」PID=27916；ldconsole.exe adb --index 2 --command \"shell getprop ro.serialno\" = 009fd961，与 adb -s emulator-5558 shell getprop ro.serialno 一致",
+    "non_ptrace_read": "/data/local/tmp/wlda_memtool read <pid> <hex_start> <hex_size> <out_bin>（源码与静态编译命令在 13_scratch/wlda/，clang --target=x86_64-linux-android35 -nostdlib -static -fno-pie -fno-stack-protector -fno-builtin -Os）",
+    "non_ptrace_scan": "/data/local/tmp/wlda_memtool scan <pid> <hexpat> <align> <min_sz> <max_sz> <path_filter|__ANON__> <max_hits>；metadata 结构扫描器 /data/local/tmp/wlda_scanmeta <pid>",
+    "method_and_field_resolution_scripts": "13_scratch/wlda/ 下 extract_cargo.py、wlda_capture_runtime.py、disasm_core_and_ctx.py（含 blr 修复后的 CFG）、build_phase1_deliverables.py；输入 sha256 均登记在 evidence",
+    "disassembler": "Capstone Python 5.0.7（CS_ARCH_ARM64, CS_MODE_ARM），CFG 递归跟随 b/b.cond/cbz/cbnz/tbz/tbnz，bl 与 blr 顺序继续，br/ret 终止基本路径"
+  },
+  "pending": [
+    {
+      "id": "P1_official_base_recheck",
+      "severity": "阶段 2 前置阻塞",
+      "item": "官方原版底包尚未提供；所有 RVA（如 0xecdeb2c 等）与 48B AOB 必须在官方原版 libil2cpp.so 上复核",
+      "detail": "用户说明原版由其自行下载后放入 02_apks。特别地 h01(RVA 0x72150a8) 与 h06(RVA 0xe3b57b0) 在斌哥包磁盘 libil2cpp.so 的前 12B 为密文（与蹦床原序言不同），本报告 AOB 由蹦床原序言前 12B（通配 PC 相对立即数）+ 运行期 +12..+48 字节重建并在恢复桩后的运行期代码镜像中验证唯一；官方原版到位后须在官方明文 so 上复跑 AOB 命中与 RVA 一致性。"
+    },
+    {
+      "id": "P2_in_battle_cache_values",
+      "severity": "建议阶段 2 补证（不阻塞抓点归属）",
+      "item": "h01 的战斗缓存数组 A/B 实时元素类型与数组填充来源偏移未在战斗中采样",
+      "detail": "抓点时游戏前台为「正在初始化游戏数据......」，ctx 快照中 ctx+0x58/+0x60/+0x70/+0x78 与计数 ctx+0x280/ctx+0x488 均为 0（h01 缓存未填充时 obj_match 回退因 ctx+0x70=0 返回 0，handler 走原逻辑）。h04 移速钩明确检查 this 在数组 B(ctx+0x288) 中，阶段 2 若直接按 handler 原样 1:1 移植需连同 h01 的缓存填充逻辑或其明确等价语义一并实现；若改用 IL2CPP 属性/阵营字段直接判定代替 WB 缓存链表遍历，属于实现路径偏离，按 AGENTS 1:1 与路线锁定规则必须先报用户确认。"
+    },
+    {
+      "id": "P3_two_param_types_unresolved",
+      "severity": "不影响 handler 语义",
+      "item": "HaveEnoughSkillCost 参数 aiGroupId(typeIndex 0xc559) 与 type(typeIndex 0xf1f8) 的精确类型名未解析",
+      "detail": "两参数在 TypeDef+8/+20 表未命中唯一类型名；参数名（aiGroupId、type）、参数个数 pcount=4、返回值 Boolean 已确认，且 h03 handler 从不对这两个参数做判断或修改（只做 x0 非空、槽 3 值与 helper_1550 判断，随后原寄存器透传调原函数），故不影响 hook 语义与 1:1 复刻。"
+    },
+    {
+      "id": "P4_stattype_constant_blob",
+      "severity": "低风险说明",
+      "item": "FlatData.StatType=13 的符号名 MoveSpeed 为强交叉证据而非 fieldDefaultValues 字节直读",
+      "detail": "门控常量本身确定（ctx[0x38]=13）。StatType 枚举声明顺序中 MoveSpeed 字段索引 39761 恰比 None(39748) 大 13，字段名为 MoveSpeed，且菜单项为移速倍率；fieldDefaultValues 常量数据区编码未单独解码。"
+    },
+    {
+      "id": "P5_helper_port_scope",
+      "severity": "阶段 2 实现口径提醒",
+      "item": "WB 安全读封装（process_vm_readv）与 obj_match/group_match 的内存访问方式",
+      "detail": "按 AGENTS 斌哥抓点 1:1 规则，门控条件、字段偏移、数值改写/恢复与原函数调用策略须严格 1:1。helper 内部用 process_vm_readv 自读（nr 0x10e）+ errno 回退是 WB 的防崩读法，同进程 native hook 中若改用等价的受控直读，需确认属于等价访存而非语义偏离；若有疑虑先询问用户，不擅自更换。"
+    },
+    {
+      "id": "P6_raw_dump_retention",
+      "severity": "取证落点说明",
+      "item": "原始内存转储位于 13_scratch/wlda/ 临时目录，按仓库收尾规则最终清理不保留",
+      "detail": "与仓内先例一致：文档与 hooks.json 已内嵌全部 RVA、桩 12B hex、handler 切片大小/SHA-256、蹦床回跳与原序言、AOB、槽表解码值、关键指令序列与原始转储 SHA-256；收尾删除 13_scratch/wlda 后哈希可按同版本重新抓取复算。"
+    },
+    {
+      "id": "P7_menu_intro_vs_actual_infinite_skill",
+      "severity": "需用户在阶段 2 前知悉的口径",
+      "item": "无限技能菜单简介提到「无视冷却」，实际 handler 无冷却字段写入",
+      "detail": "槽 3 实际为 HaveEnoughSkillCost 恒 true + 主玩家卡 CurCost=MaxCost。阶段 2 按 1:1 规则实现该实际语义；若用户要求额外/改成清冷却，需用户明确指令后才偏离。"
+    }
+  ]
+}
