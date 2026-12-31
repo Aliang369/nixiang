@@ -1,0 +1,1203 @@
+{
+  "schema_version": "1.0",
+  "game": "苍翼：混沌效应",
+  "package": "com.actgames.bbee",
+  "version": {
+    "name": "1.1.8",
+    "code": 146975,
+    "abi": "arm64-v8a"
+  },
+  "capture": {
+    "device_serial": "emulator-5556",
+    "emulator_name": "雷电模拟器-1",
+    "adb_serial": "emulator-5556",
+    "pid": 1891,
+    "package": "com.actgames.bbee",
+    "version_name": "1.1.8",
+    "version_code": 146975,
+    "abi": "arm64-v8a",
+    "android_release": "14",
+    "android_sdk": 34,
+    "root": true,
+    "frida_client": "17.16.4",
+    "frida_server_pid": 3503,
+    "captured_at_start": "2026-12-31T15:23:19+08:00",
+    "captured_at_end": "2026-12-31T16:45:46+08:00",
+    "wb_variant": "WBQuartz (libwbmod.so anonymous runtime module)",
+    "wb_stat_native": "active:6",
+    "wb_on": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "wb_values": [
+      0,
+      100,
+      0,
+      0,
+      10,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "process_state": "running, PID 1891",
+    "note": "Only read memory/state; no restart, no injection, no game/menu modification."
+  },
+  "modules": [
+    {
+      "name": "libwbmod.so",
+      "path": "/data/app/~~usAR_xOivlNkcL0qusD7XA==/com.actgames.bbee-BP0LuBk21QDFN6wE1_Ef3Q==/lib/arm64/libwbmod.so",
+      "runtime_base": "0x400020a00000",
+      "file_size": 3242488,
+      "sha256": "607b8fa86b6fab3d9089a2d69262f6772dfe63da30d0da0d42da2508579c0fe7",
+      "note": "WBQuartz; file .text obfuscated; runtime anonymous segments hold code/data"
+    },
+    {
+      "name": "libil2cpp.so",
+      "path": "/data/app/~~usAR_xOivlNkcL0qusD7XA==/com.actgames.bbee-BP0LuBk21QDFN6wE1_Ef3Q==/lib/arm64/libil2cpp.so",
+      "runtime_base": "0x400023a00000",
+      "file_size": 130029816,
+      "sha256": "ba52d12c76e6087fa70f1d8da29de6e7f45ff1b1025b9e4377e592ba5d8544c3",
+      "note": "multiple r--p mappings under Houdini; text memory byte-identical to disk"
+    },
+    {
+      "name": "libunity.so",
+      "path": "/data/app/~~usAR_xOivlNkcL0qusD7XA==/com.actgames.bbee-BP0LuBk21QDFN6wE1_Ef3Q==/lib/arm64/libunity.so",
+      "runtime_base": "0x400021000000",
+      "file_size": 25175672,
+      "sha256": "8ee0b3b8faa4a0f11ac8daa2590ab6b8c6d4852c3ec35554f22c7163470c4221"
+    },
+    {
+      "name": "libpuerts.so",
+      "path": "/data/app/~~usAR_xOivlNkcL0qusD7XA==/com.actgames.bbee-BP0LuBk21QDFN6wE1_Ef3Q==/lib/arm64/libpuerts.so",
+      "runtime_base": "0x40002d000000",
+      "file_size": 13358352,
+      "sha256": "092958192d503bd684af02665063eacdd4432eb20214b9e997c3f4663ec99807"
+    },
+    {
+      "name": "global-metadata.dat",
+      "path": "assets/bin/Data/Managed/Metadata/global-metadata.dat (APK entry)",
+      "file_size": 23617452,
+      "sha256": "7897023693669a63b5fe06eae96404ae46fa89f5543a18a42d6e4370963703c3",
+      "note": "metadata version 31; Il2CppDumper inferred 29.1"
+    },
+    {
+      "name": "base.apk",
+      "path": "/data/app/~~usAR_xOivlNkcL0qusD7XA==/com.actgames.bbee-BP0LuBk21QDFN6wE1_Ef3Q==/base.apk",
+      "file_size": 4265100523,
+      "sha256": "a2e534067c447712e997a9f50a3ffe6d046b3149cc1b960e233add024a7b0037"
+    }
+  ],
+  "static_context": {
+    "ctx_global_slot": "0x400020e283f0",
+    "ctx_heap_base": "0x771456f5c000",
+    "ctx_heap_size": 3952,
+    "hook_count": 8,
+    "hook_count_runtime": "0x400020e28470",
+    "hook_table_runtime": "0x400020e28478",
+    "hook_descriptor_stride": 408,
+    "hook_descriptor_record_size": 408,
+    "hook_descriptor_first_address": "0x771456f5c138",
+    "hook_descriptor_last_address": "0x771456f5cc60",
+    "ctx_original_fn_offsets": {
+      "0xec8": "h01 PlayerObj.DealDamage",
+      "0xed0": "h02 ActorAttrMgr.ChangeHPBy",
+      "0xed8": "h03 PlayerSkillChain.DoUpdate",
+      "0xee0": "h04 ActorAttrMgr.ChangeMPBy",
+      "0xee8": "h05 ActorAttrMgr.GetMP",
+      "0xef0": "h06 ActorTiming.UpdateTiming",
+      "0xef8": "h07 ActionMgr.DeltaMoveByInput",
+      "0xf00": "h08 BattleDamage.ActorHitActor"
+    },
+    "slot_helper": "0x400020d77690",
+    "object_match_helper": "0x400020d70a30",
+    "battle_helper": "0x400020d70ba0",
+    "wb_anon_r2_base": "0x400020d6b000",
+    "wb_anon_r2_size": 573440
+  },
+  "evidence": [
+    {
+      "file": "bbee_base.apk",
+      "purpose": "Bin Ge modified APK pulled from device (base.apk)",
+      "runtime_base": null,
+      "size": 4265100523,
+      "sha256": "a2e534067c447712e997a9f50a3ffe6d046b3149cc1b960e233add024a7b0037"
+    },
+    {
+      "file": "apk/libwbmod.so",
+      "purpose": "Bin Ge WB native module (file state; .text invalid/obfuscated for static disassembly)",
+      "runtime_base": null,
+      "size": 3242488,
+      "sha256": "607b8fa86b6fab3d9089a2d69262f6772dfe63da30d0da0d42da2508579c0fe7"
+    },
+    {
+      "file": "apk/libil2cpp.so",
+      "purpose": "Bin Ge libil2cpp.so file state",
+      "runtime_base": null,
+      "size": 130029816,
+      "sha256": "ba52d12c76e6087fa70f1d8da29de6e7f45ff1b1025b9e4377e592ba5d8544c3"
+    },
+    {
+      "file": "apk/libunity.so",
+      "purpose": "Bin Ge libunity.so file state",
+      "runtime_base": null,
+      "size": 25175672,
+      "sha256": "8ee0b3b8faa4a0f11ac8daa2590ab6b8c6d4852c3ec35554f22c7163470c4221"
+    },
+    {
+      "file": "apk/libpuerts.so",
+      "purpose": "Bin Ge libpuerts.so file state",
+      "runtime_base": null,
+      "size": 13358352,
+      "sha256": "092958192d503bd684af02665063eacdd4432eb20214b9e997c3f4663ec99807"
+    },
+    {
+      "file": "apk/global-metadata.dat",
+      "purpose": "Bin Ge global-metadata.dat (metadata v31)",
+      "runtime_base": null,
+      "size": 23617452,
+      "sha256": "7897023693669a63b5fe06eae96404ae46fa89f5543a18a42d6e4370963703c3"
+    },
+    {
+      "file": "dump/dump.cs",
+      "purpose": "Il2CppDumper output (51,517,349 B) used for exact RVA method mapping",
+      "runtime_base": null,
+      "size": 51517349,
+      "sha256": "1a4ef16d625fc94f93dde4564628829b9162fb66cd51b6e237f756dbe678d154"
+    },
+    {
+      "file": "mem2/wb_anon_r2.bin",
+      "purpose": "WB anonymous r--p segment containing decrypted ARM64 handlers and slot helper",
+      "runtime_base": "0x400020d6b000",
+      "size": 573440,
+      "sha256": "37ef3b430ebcfdc0425b112733b171770a7fef35e24de2a2d4f60ec6dbe4718d",
+      "mapping": "r--p anonymous 0x400020d6b000-0x400020df7000"
+    },
+    {
+      "file": "mem2/wb_rx_anon.bin",
+      "purpose": "WB anonymous rw-p segment containing WBTCFG01, pointers and data",
+      "runtime_base": "0x400020e05000",
+      "size": 401408,
+      "sha256": "7ca5b692bce609ceb073c27bfd4d6aa18f2bfb343fa206d6d6fe008b6b8a2618",
+      "mapping": "rw-p anonymous 0x400020e05000-0x400020e67000"
+    },
+    {
+      "file": "mem2/wb_anon_rw.bin",
+      "purpose": "WB anonymous r--p data segment (WBText/native method name strings)",
+      "runtime_base": "0x400020d25000",
+      "size": 274432,
+      "sha256": "e2ebdcd2e475df78e106489e83ec38849ad2d52295a17d4e752672d556958eca",
+      "mapping": "r--p anonymous 0x400020d25000-0x400020d68000"
+    },
+    {
+      "file": "mem2/wb_file_rw.bin",
+      "purpose": "libwbmod.so rw-p file mapping (relocated static context, global ctx slot and hook table)",
+      "runtime_base": "0x400020c97000",
+      "size": 581632,
+      "sha256": "d10504208a06d6ccf3ef4c30302ecafedcbfcb5c1e052deccd5eb90e4f5153ac",
+      "mapping": "rw-p file offset 0x287000 0x400020c97000-0x400020d25000"
+    },
+    {
+      "file": "mem2/wb_anon_r.bin",
+      "purpose": "WB anonymous r--p segment (all zero at capture)",
+      "runtime_base": "0x400020c83000",
+      "size": 65536,
+      "sha256": "de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "mapping": "r--p anonymous 0x400020c83000-0x400020c93000"
+    },
+    {
+      "file": "mem2/wb_anon_r3.bin",
+      "purpose": "WB anonymous r--p segment",
+      "runtime_base": "0x400020dfa000",
+      "size": 45056,
+      "sha256": "134c83e1c69513a7c8757bbb7c148275c4be820e2e645e8eb0fc5c588de5f2e6",
+      "mapping": "r--p anonymous 0x400020dfa000-0x400020e05000"
+    },
+    {
+      "file": "mem2/wb_anon_r4.bin",
+      "purpose": "libwbmod.so tail r--p file mapping",
+      "runtime_base": "0x400020e67000",
+      "size": 12288,
+      "sha256": "29e2781ffdfaad60f21f5ff7cc1f0838cba430a96c91f5a59af737b8f6489af5",
+      "mapping": "r--p file offset 0x315000 0x400020e67000-0x400020e6a000"
+    },
+    {
+      "file": "mem2/wb_anon_rw2.bin",
+      "purpose": "WB anonymous rw-p segment (zero at capture)",
+      "runtime_base": "0x400020df7000",
+      "size": 12288,
+      "sha256": "f3cc103136423a57975750907ebc1d367e2985ac6338976d4d5a439f50323f4a",
+      "mapping": "rw-p anonymous 0x400020df7000-0x400020dfa000"
+    },
+    {
+      "file": "mem2/wb_anon_rw3.bin",
+      "purpose": "WB anonymous rw-p segment (zero at capture)",
+      "runtime_base": "0x400020d68000",
+      "size": 12288,
+      "sha256": "f3cc103136423a57975750907ebc1d367e2985ac6338976d4d5a439f50323f4a",
+      "mapping": "rw-p anonymous 0x400020d68000-0x400020d6b000"
+    },
+    {
+      "file": "mem2/il2cpp_1.bin",
+      "purpose": "il2cpp first text/ro runtime segment; no 12B hook stubs found",
+      "runtime_base": "0x400023a00000",
+      "size": 43823104,
+      "sha256": "595dfe80e05814bc120f5145560bf0d7e66b848edc87094983252e2a21efdcf9",
+      "mapping": "r--p 0x400023a00000-0x4000263cc000 (dump one page short)",
+      "truncated": true
+    },
+    {
+      "file": "mem2/il2cpp_2.bin",
+      "purpose": "il2cpp partial runtime dump; contains all 8 hook stubs; hook table count=8",
+      "runtime_base": "0x4000263cf000",
+      "size": 96468992,
+      "sha256": "cc56fab209a4d2909b7a33e0e5e426bdd5c02f2d3e0173f123c15efefd150d2f",
+      "mapping": "r--p 0x4000263cf000-0x40002bfcf000 (partial; holes in maps)",
+      "partial": true
+    },
+    {
+      "file": "ctx_heap.bin",
+      "purpose": "WB heap ctx snapshot: 8 hook descriptors and 8 original-function trampoline pointers",
+      "runtime_base": "0x771456f5c000",
+      "size": 3952,
+      "sha256": "b9c657c48c8d667824f8c3979563dafcd8257d43ccb6f7c7083ef2ab71712220"
+    },
+    {
+      "file": "tramps64.json",
+      "purpose": "Frida dump of 64 bytes at each ctx+0xec8..0xf00 trampoline pointer",
+      "runtime_base": null,
+      "size": 1749,
+      "sha256": "9d34e15c399dd1c7bc0204ebaf9e456f7dfd99bbf35426e76d20ef2b42dbeb2b"
+    },
+    {
+      "file": "probe2_result.json",
+      "purpose": "Frida Java bridge WB runtime state: statNative, ON/VALUES, WBModals.STATE.features",
+      "runtime_base": null,
+      "size": 31459,
+      "sha256": "3611373e3f1905b96e744b2c0cc49f039b3493f26c3352c364a8937520b7b57d"
+    },
+    {
+      "file": "maps_now.txt",
+      "purpose": "/proc/1891/maps snapshot used for mapping bases and permissions",
+      "runtime_base": null,
+      "size": 351739,
+      "sha256": "6e37e8b5bf2c22faa7bc62fd78bbf47be7a555c3676dc1a4ae12f5c1bc2de923"
+    }
+  ],
+  "dumper": {
+    "tool": "Il2CppDumper",
+    "input_libil2cpp_sha256": "ba52d12c76e6087fa70f1d8da29de6e7f45ff1b1025b9e4377e592ba5d8544c3",
+    "input_metadata_sha256": "7897023693669a63b5fe06eae96404ae46fa89f5543a18a42d6e4370963703c3",
+    "metadata_version": 31,
+    "inferred_version": "29.1",
+    "warnings": [
+      "WARNING: find JNI_OnLoad",
+      "ERROR: This file may be protected.",
+      "Il2Cpp Version: 29 -> 29.1"
+    ],
+    "output": "dump.cs",
+    "output_size": 51517349,
+    "output_sha256": "1a4ef16d625fc94f93dde4564628829b9162fb66cd51b6e237f756dbe678d154",
+    "status": "complete; non-empty parseable; all 8 hook RVAs match exact method declarations"
+  },
+  "hooks": [
+    {
+      "id": "h01",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "PlayerObj",
+        "name": "DealDamage",
+        "signature": "Fp DealDamage(ActorHpLoss hpLoss)",
+        "argc": 1,
+        "rva": "0x4615d38",
+        "name_source": "dump.cs exact RVA declaration match (primary); WB descriptor class/namespace/RVA cross-check; descriptor method_name_raw conflicts (PlayerObj)",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "PlayerObj",
+        "descriptor_name_conflict": true
+      },
+      "stub": {
+        "address": "0x400028015d38",
+        "rva": "0x4615d38",
+        "bytes_hex": "d16afcb03142239120021fd6",
+        "handler": "0x400020d6e8d0"
+      },
+      "handler": {
+        "entry": "0x400020d6e8d0",
+        "end_exclusive": "0x400020d6ee58",
+        "size": 1416,
+        "instruction_count": 354,
+        "slice_sha256": "597fd43590e01c0226bc8e849f6fdee4b7116f2c0799e32a2e482b0e03f33c26",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6ec54"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0x138",
+        "runtime_address": "0x771456f5c138",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "PlayerObj",
+        "method_name_raw": "PlayerObj",
+        "argc_u32": 1,
+        "rva_u32": "0x4615d38",
+        "flags_u32_0": 1,
+        "flags_u32_1": 1,
+        "signature_hex": "FE 0F 1D F8 F6 57 01 A9 F4 4F 02 A9 ?? ?? ?? ?? ?? ?? ?? ?? C8 BE 48 39 B5 8A 44 F9 F4 03 01 AA",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5cec8",
+        "pointer": "0x7714f91f8050",
+        "bytes_hex": "ff8301d1fe0b00f9fa6702a95100005820021fd6445d012800400000",
+        "size": 28,
+        "literal_target": "0x400028015d44",
+        "expected_return_target": "0x400028015d44",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 2,
+          "order": 1,
+          "gate": "slot_helper(2) >= 1",
+          "object_match": "0x400020d70a30(ctx, this) != 0 (this == BattleBase.Cur.PlayerSelf at BattleBase+0x58)",
+          "condition": "object is local player",
+          "operation": "return 0 (skip original)",
+          "writeback": "x0 = 0",
+          "original_call": "none (early return)",
+          "field_check": "object match via helper 0x400020d70a30(ctx, this); BattleBase.PlayerSelf offset +0x58; confirmed by helper field chain",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "BattleBase.Cur+0x58 PlayerSelf (object match helper 0x400020d70a30)"
+          ],
+          "write_bases": [
+            "x0 return register = 0"
+          ]
+        },
+        {
+          "slot": 1,
+          "order": 2,
+          "gate": "slot_helper(1) >= 2",
+          "clamp": "w25 = min(value, 100)",
+          "object_match": "none (faction conditions only)",
+          "condition": "this.Faction != 1 (ActorFaction.Player) AND hpLoss.Attacker != this AND hpLoss.Attacker.Faction == 1",
+          "operation": "ActorHpLoss.HPDelta (hpLoss+0xC, Fp) *= w25; write modified copy to stack",
+          "writeback": "str x9,[sp+0x0c] in 24-byte ActorHpLoss copy; x9 = original HPDelta * w25",
+          "original_call": "blr ctx+0xec8 with (this, modified_hpLoss_copy, x2 preserved)",
+          "field_check": "ctx+0xc=0x108 ActorBase.Faction; ctx+0x54=0 ActorHpLoss.Attacker; ctx+0x58=0xC ActorHpLoss.HPDelta; ctx+0x5c=1 ActorFaction.Player; dump fields match",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "ctx+0x0c -> target+0x108 (ActorBase.Faction)",
+            "ctx+0x54 -> hpLoss+0x0 (ActorHpLoss.Attacker)",
+            "ctx+0x58 -> hpLoss+0x0c (ActorHpLoss.HPDelta)",
+            "ctx+0x5c = 1 (ActorFaction.Player)"
+          ],
+          "write_bases": [
+            "stack ActorHpLoss copy +0x0c = HPDelta * w25"
+          ]
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "id": "h02",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "ActorAttrMgr",
+        "name": "ChangeHPBy",
+        "signature": "void ChangeHPBy(Fp delta)",
+        "argc": 1,
+        "rva": "0x45736f8",
+        "name_source": "dump.cs exact RVA declaration match; WB descriptor class/namespace/RVA cross-check",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "ChangeHPBy",
+        "descriptor_name_conflict": false
+      },
+      "stub": {
+        "address": "0x400027f736f8",
+        "rva": "0x45736f8",
+        "bytes_hex": "d16ffcf03182399120021fd6",
+        "handler": "0x400020d6ee60"
+      },
+      "handler": {
+        "entry": "0x400020d6ee60",
+        "end_exclusive": "0x400020d6f018",
+        "size": 440,
+        "instruction_count": 110,
+        "slice_sha256": "c70d54b6949562992aba8220b3b347745c1c8a969261fc71c447f29feb46e6d5",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6efb4"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0x2d0",
+        "runtime_address": "0x771456f5c2d0",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "ActorAttrMgr",
+        "method_name_raw": "ChangeHPBy",
+        "argc_u32": 1,
+        "rva_u32": "0x45736f8",
+        "flags_u32_0": 1,
+        "flags_u32_1": 1,
+        "signature_hex": "FE 0F 1C F8 F8 5F 01 A9 F6 57 02 A9 F4 4F 03 A9 ?? ?? ?? ?? ?? ?? ?? ?? C8 1E 67 39 94 52 47 F9",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5ced0",
+        "pointer": "0x7714f91f806c",
+        "bytes_hex": "fe0f1df8f65701a9f44f02a95100005820021fd60437f72700400000",
+        "size": 28,
+        "literal_target": "0x400027f73704",
+        "expected_return_target": "0x400027f73704",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 2,
+          "order": 1,
+          "gate": "slot_helper(2) >= 1",
+          "condition": "delta (x1/Fp) has bit63=1 (negative delta, i.e. HP loss); this == BattleBase.Cur.PlayerSelf",
+          "operation": "return without calling original",
+          "writeback": "none (void)",
+          "original_call": "none (early return); positive/non-negative delta goes to original ctx+0xed0",
+          "field_check": "ActorAttrMgr instance method; delta in x1; object match helper 0x400020d70a30(ctx, this); confirmed",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "x1 delta (Fp)",
+            "ctx+0x0c -> this+0x108 (ActorBase.Faction)",
+            "BattleBase.Cur+0x58 PlayerSelf (object match helper)"
+          ],
+          "write_bases": [
+            "none (void early return)"
+          ]
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "id": "h03",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "PlayerSkillChain",
+        "name": "DoUpdate",
+        "signature": "void DoUpdate(Fp dt)",
+        "argc": 1,
+        "rva": "0x4631760",
+        "name_source": "dump.cs exact RVA declaration match; WB descriptor class/namespace/RVA cross-check",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "DoUpdate",
+        "descriptor_name_conflict": false
+      },
+      "stub": {
+        "address": "0x400028031760",
+        "rva": "0x4631760",
+        "bytes_hex": "f169fcd03182009120021fd6",
+        "handler": "0x400020d6f020"
+      },
+      "handler": {
+        "entry": "0x400020d6f020",
+        "end_exclusive": "0x400020d6f2c4",
+        "size": 676,
+        "instruction_count": 169,
+        "slice_sha256": "73b86a13b9201a35a799b7a9afbe9659bf333ccd7cc4d63a324a43917f45ae6a",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6f1fc"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0x468",
+        "runtime_address": "0x771456f5c468",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "PlayerSkillChain",
+        "method_name_raw": "DoUpdate",
+        "argc_u32": 1,
+        "rva_u32": "0x4631760",
+        "flags_u32_0": 1,
+        "flags_u32_1": 1,
+        "signature_hex": "FE 5F BD A9 F6 57 01 A9 F4 4F 02 A9 ?? ?? ?? ?? ?? ?? ?? ?? C8 2A 49 39 F7 52 47 F9 F3 03 02 2A",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5ced8",
+        "pointer": "0x7714f91f8088",
+        "bytes_hex": "fe0f1cf8f85f01a9f65702a95100005820021fd66c17032800400000",
+        "size": 28,
+        "literal_target": "0x40002803176c",
+        "expected_return_target": "0x40002803176c",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 3,
+          "order": 1,
+          "gate": "slot_helper(3) >= 1",
+          "condition": "this == BattleBase.Cur.PlayerSelf",
+          "operation": "zero this+0x40 (CoolDownRemain) and this+0x54 (MuteRemain)",
+          "writeback": "str xzr,[this+0x40]; str xzr,[this+0x54]",
+          "original_call": "blr ctx+0xed8 after zeroing",
+          "field_check": "ctx+0x20=0x40 PlayerSkillChain.CoolDownRemain; ctx+0x24=0x54 PlayerSkillChain.MuteRemain; dump offsets match",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "this+0x40 (PlayerSkillChain.CoolDownRemain)",
+            "this+0x54 (PlayerSkillChain.MuteRemain)"
+          ],
+          "write_bases": [
+            "this+0x40 = 0",
+            "this+0x54 = 0"
+          ]
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "id": "h04",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "ActorAttrMgr",
+        "name": "ChangeMPBy",
+        "signature": "void ChangeMPBy(Fp delta, int slot)",
+        "argc": 2,
+        "rva": "0x4575608",
+        "name_source": "dump.cs exact RVA declaration match; WB descriptor class/namespace/RVA cross-check",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "ChangeMPBy",
+        "descriptor_name_conflict": false
+      },
+      "stub": {
+        "address": "0x400027f75608",
+        "rva": "0x4575608",
+        "bytes_hex": "d16ffcd031420b9120021fd6",
+        "handler": "0x400020d6f2d0"
+      },
+      "handler": {
+        "entry": "0x400020d6f2d0",
+        "end_exclusive": "0x400020d6f49c",
+        "size": 460,
+        "instruction_count": 115,
+        "slice_sha256": "ff15e283d6ea0aa084d41debbe89dc3ba3bda84c3e9e05f384541eebfc55bd57",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6f438"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0x600",
+        "runtime_address": "0x771456f5c600",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "ActorAttrMgr",
+        "method_name_raw": "ChangeMPBy",
+        "argc_u32": 2,
+        "rva_u32": "0x4575608",
+        "flags_u32_0": 1,
+        "flags_u32_1": 1,
+        "signature_hex": "FE 57 BE A9 F4 4F 01 A9 ?? ?? ?? ?? A8 22 49 39 F3 03 01 2A F4 03 00 AA C8 00 00 37 ?? ?? ?? ??",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5cee0",
+        "pointer": "0x7714f91f80a4",
+        "bytes_hex": "fe5fbda9f65701a9f44f02a95100005820021fd61456f72700400000",
+        "size": 28,
+        "literal_target": "0x400027f75614",
+        "expected_return_target": "0x400027f75614",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 3,
+          "order": 1,
+          "gate": "slot_helper(3) >= 1",
+          "condition": "delta (x1/Fp) has bit63=1 (negative delta) AND this == BattleBase.Cur.PlayerSelf",
+          "operation": "return without calling original (no MP deduction)",
+          "writeback": "none (void)",
+          "original_call": "none (early return); non-negative delta goes to original ctx+0xee0",
+          "field_check": "ActorAttrMgr.ChangeMPBy(Fp delta,int slot): x1=delta, w2=slot index; object match helper; confirmed",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "x1 delta (Fp)",
+            "w2 slot index",
+            "ctx+0x0c -> this+0x108 (ActorBase.Faction)",
+            "BattleBase.Cur+0x58 PlayerSelf (object match helper)"
+          ],
+          "write_bases": [
+            "none (void early return)"
+          ]
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "id": "h05",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "ActorAttrMgr",
+        "name": "GetMP",
+        "signature": "Fp GetMP(int order)",
+        "argc": 1,
+        "rva": "0x45744bc",
+        "name_source": "dump.cs exact RVA declaration match; WB descriptor class/namespace/RVA cross-check",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "GetMP",
+        "descriptor_name_conflict": false
+      },
+      "stub": {
+        "address": "0x400027f744bc",
+        "rva": "0x45744bc",
+        "bytes_hex": "d16ffcf03182129120021fd6",
+        "handler": "0x400020d6f4a0"
+      },
+      "handler": {
+        "entry": "0x400020d6f4a0",
+        "end_exclusive": "0x400020d6f670",
+        "size": 464,
+        "instruction_count": 116,
+        "slice_sha256": "ca0f345e0923352608839aa5b6f982570e7c577d84787243a584bcdf813d6a01",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6f60c"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0x798",
+        "runtime_address": "0x771456f5c798",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "ActorAttrMgr",
+        "method_name_raw": "GetMP",
+        "argc_u32": 1,
+        "rva_u32": "0x45744bc",
+        "flags_u32_0": 1,
+        "flags_u32_1": 1,
+        "signature_hex": "FE 0F 1A F8 FC 6F 01 A9 FA 67 02 A9 F8 5F 03 A9 F6 57 04 A9 F4 4F 05 A9 ?? ?? ?? ?? ?? ?? ?? ?? 68 7F 4D 39 D6 8A 44 F9",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5cee8",
+        "pointer": "0x7714f91f80c0",
+        "bytes_hex": "fe57bea9f44f01a9150090d2356ca5f21500c8f21500e0f25100005820021fd6c844f72700400000",
+        "size": 40,
+        "literal_target": "0x400027f744c8",
+        "expected_return_target": "0x400027f744c8",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 3,
+          "order": 1,
+          "gate": "slot_helper(3) >= 1 AND order (w1) <= 0xC",
+          "condition": "this == BattleBase.Cur.PlayerSelf",
+          "operation": "return Fp value 9999 (raw 0x270f00000000)",
+          "writeback": "x0 = 0x270f00000000",
+          "original_call": "none (early return); order > 0xC or other conditions go to original ctx+0xee8",
+          "field_check": "Fp.ONE=0x100000000; 9999*0x100000000=0x270f00000000; dump Fp.value is long; confirmed",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "w1 order",
+            "ctx+0x0c -> this+0x108 (ActorBase.Faction)",
+            "BattleBase.Cur+0x58 PlayerSelf (object match helper)"
+          ],
+          "write_bases": [
+            "x0 return register = 0x270f00000000"
+          ]
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "id": "h06",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "ActorTiming",
+        "name": "UpdateTiming",
+        "signature": "void UpdateTiming(DeltaTimeAndScale time, Fp actionTimeScaleMul, Fp activeActionTimeScaleAdd, Fp activeMotionTimeScaleAdd, Fp passiveActionTimeScaleAdd, Fp passiveMotionTimeScaleAdd)",
+        "argc": 6,
+        "rva": "0x45941b4",
+        "name_source": "dump.cs exact RVA declaration match; WB descriptor class/namespace/RVA cross-check",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "UpdateTiming",
+        "descriptor_name_conflict": false
+      },
+      "stub": {
+        "address": "0x400027f941b4",
+        "rva": "0x45941b4",
+        "bytes_hex": "d16efcf031c2199120021fd6",
+        "handler": "0x400020d6f670"
+      },
+      "handler": {
+        "entry": "0x400020d6f670",
+        "end_exclusive": "0x400020d6fb94",
+        "size": 1316,
+        "instruction_count": 329,
+        "slice_sha256": "ce3ab84c80cd7c67919155b9248d810a32172a9d284f1f1a85e89ec08de41388",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6f9ac"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0x930",
+        "runtime_address": "0x771456f5c930",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "ActorTiming",
+        "method_name_raw": "UpdateTiming",
+        "argc_u32": 6,
+        "rva_u32": "0x45941b4",
+        "flags_u32_0": 1,
+        "flags_u32_1": 1,
+        "signature_hex": "FF 83 01 D1 FE 0B 00 F9 FA 67 02 A9 F8 5F 03 A9 F6 57 04 A9 F4 4F 05 A9 ?? ?? ?? ?? ?? ?? ?? ?? 48 23 47 39 39 8B 44 F9",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5cef0",
+        "pointer": "0x7714f91f80e8",
+        "bytes_hex": "fe0f1af8fc6f01a9fa6702a95100005820021fd6c041f92700400000",
+        "size": 28,
+        "literal_target": "0x400027f941c0",
+        "expected_return_target": "0x400027f941c0",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 4,
+          "order": 1,
+          "gate": "slot_helper(4) >= 2",
+          "clamp": "w10 = min(value, 10)",
+          "condition": "this == BattleBase.Cur.PlayerSelf",
+          "operation": "activeActionTimeScaleAdd (x3/Fp, 4th explicit arg) *= w10 with signed overflow guard",
+          "writeback": "x3 = clamped product; x23 saved register passed as x3 to original",
+          "original_call": "blr ctx+0xef0 with (this,time,actionTimeScaleMul,modified x3,x4,x5,x6)",
+          "field_check": "dump signature: arg0 this=x0, arg1 time=x1, arg2 actionTimeScaleMul=x2, arg3 activeActionTimeScaleAdd=x3; handler saves x3->x23 and passes x23 as x3; confirmed",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "x3 activeActionTimeScaleAdd (Fp)",
+            "ctx+0x0c -> this+0x108 (ActorBase.Faction)",
+            "BattleBase.Cur+0x58 PlayerSelf (object match helper)"
+          ],
+          "write_bases": [
+            "x3 = clamped product"
+          ]
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "id": "h07",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "ActionMgr",
+        "name": "DeltaMoveByInput",
+        "signature": "bool DeltaMoveByInput(Fp2 inputDir, Fp2 moveSpeed, Fp deltaTime)",
+        "argc": 3,
+        "rva": "0x45677bc",
+        "name_source": "dump.cs exact RVA declaration match; WB descriptor class/namespace/RVA cross-check",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "DeltaMoveByInput",
+        "descriptor_name_conflict": false
+      },
+      "stub": {
+        "address": "0x400027f677bc",
+        "rva": "0x45677bc",
+        "bytes_hex": "5170fc9031822e9120021fd6",
+        "handler": "0x400020d6fba0"
+      },
+      "handler": {
+        "entry": "0x400020d6fba0",
+        "end_exclusive": "0x400020d6fdd4",
+        "size": 564,
+        "instruction_count": 141,
+        "slice_sha256": "8e7fe9429c58362e1af89a5942f2c398866d224ef5ab06003d89134a3c03a01f",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6fd6c"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0xac8",
+        "runtime_address": "0x771456f5cac8",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "ActionMgr",
+        "method_name_raw": "DeltaMoveByInput",
+        "argc_u32": 3,
+        "rva_u32": "0x45677bc",
+        "flags_u32_0": 1,
+        "flags_u32_1": 1,
+        "signature_hex": "FF 43 05 D1 FD 7B 0F A9 FC 6F 10 A9 FA 67 11 A9 F8 5F 12 A9 F6 57 13 A9 F4 4F 14 A9 E6 9F 08 A9",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5cef8",
+        "pointer": "0x7714f91f8104",
+        "bytes_hex": "ff8301d1fe0b00f9fa6702a95100005820021fd6c877f62700400000",
+        "size": 28,
+        "literal_target": "0x400027f677c8",
+        "expected_return_target": "0x400027f677c8",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 5,
+          "order": 1,
+          "gate": "slot_helper(5) >= 2",
+          "clamp": "w10 = min(value, 5)",
+          "condition": "this == BattleBase.Cur.PlayerSelf",
+          "operation": "moveSpeed.x (x3/Fp, first register of second Fp2 arg) *= w10 with signed overflow guard",
+          "writeback": "x3 = clamped product; x22 saved register passed as x3 to original; x4 (moveSpeed.y) unchanged",
+          "original_call": "blr ctx+0xef8 with (this, inputDir.x=x1, inputDir.y=x2, modified moveSpeed.x=x3, moveSpeed.y=x4, deltaTime=x5, x6 preserved)",
+          "field_check": "Fp2 fields x@0,y@8 (two Fp longs); AAPCS64 passes inputDir in x1,x2 and moveSpeed in x3,x4; handler multiplies x22 from x3; confirmed",
+          "semantics_status": "confirmed",
+          "read_bases": [
+            "x3 moveSpeed.x (Fp)",
+            "ctx+0x0c -> this+0x108 (ActorBase.Faction)",
+            "BattleBase.Cur+0x58 PlayerSelf (object match helper)"
+          ],
+          "write_bases": [
+            "x3 = clamped product"
+          ]
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "id": "h08",
+      "method": {
+        "namespace": "GamePlay",
+        "class": "BattleDamage",
+        "name": "ActorHitActor",
+        "signature": "bool ActorHitActor(ActorBase attacker, ActorBase target, ActionHitData hitPro, HitBox hitBox, BehitBox behitBox, SkillActivateFixedPointWrap skillActivate, SkillDamageFixedPointWrap skillDamage, Fp damageScale)",
+        "argc": 8,
+        "rva": "0x464edd4",
+        "name_source": "dump.cs exact RVA declaration match; WB descriptor class/namespace/RVA cross-check",
+        "rva_declaration_exact": true,
+        "descriptor_method_name_raw": "ActorHitActor",
+        "descriptor_name_conflict": false
+      },
+      "stub": {
+        "address": "0x40002804edd4",
+        "rva": "0x464edd4",
+        "bytes_hex": "1169fcb03182379120021fd6",
+        "handler": "0x400020d6fde0"
+      },
+      "handler": {
+        "entry": "0x400020d6fde0",
+        "end_exclusive": "0x400020d70a24",
+        "size": 3140,
+        "instruction_count": 785,
+        "slice_sha256": "23d43179ce59298802a87cd804b21e595f6068a53446d6cf5db57ca33641cab9",
+        "boundary_status": "confirmed",
+        "return_points": [
+          "0x400020d6fef8"
+        ],
+        "terminal": "ret"
+      },
+      "descriptor": {
+        "ctx_offset": "0xc60",
+        "runtime_address": "0x771456f5cc60",
+        "record_stride": 408,
+        "record_size": 408,
+        "namespace": "GamePlay",
+        "class_name": "BattleDamage",
+        "method_name_raw": "ActorHitActor",
+        "argc_u32": 8,
+        "rva_u32": "0x464edd4",
+        "flags_u32_0": 1,
+        "flags_u32_1": 0,
+        "signature_hex": "FE 0F 1E F8 F4 4F 01 A9 ?? ?? ?? ?? ?? ?? ?? ?? 88 2E 69 39 73 3E 47 F9 C8 00 00 37 ?? ?? ?? ??",
+        "raw_field_layout": {
+          "namespace": "+0x00 (64B inline string)",
+          "class_name": "+0x40 (64B inline string)",
+          "method_name": "+0x80 (64B inline string)",
+          "argc": "+0xc0 u32",
+          "rva": "+0xc8 u32",
+          "flags": "+0xd0 u32,u32",
+          "signature": "+0xd8 inline hex string"
+        }
+      },
+      "original_trampoline": {
+        "ctx_slot": "0x771456f5cf00",
+        "pointer": "0x7714f91f8120",
+        "bytes_hex": "ff4305d1fd7b0fa9fc6f10a95100005820021fd6e0ed042800400000",
+        "size": 28,
+        "literal_target": "0x40002804ede0",
+        "expected_return_target": "0x40002804ede0",
+        "verified": true
+      },
+      "slots": [
+        {
+          "slot": 6,
+          "order": 1,
+          "gate": "slot_helper(6) > 0",
+          "condition": "attacker (x0) Faction == 1 (ActorFaction.Player); original ActorHitActor is called once first; then candidate loop only if slot6 > 0",
+          "operation": "enumerate BattleBase.Cur.PlayerObjMgr.ActorList; for each candidate with Faction != 1, IsDead == 0, Attr != null, Attr.m_HP >= 1, call original ActorHitActor again with target=candidate, hitBox=null, behitBox=null, same hitPro/skillActivate/skillDamage/damageScale and stack arg",
+          "writeback": "no field writes to candidate; repeated original calls; loop counter at 0x400020e07e30 incremented",
+          "original_call": "blr ctx+0xf00 with (attacker, candidate, hitPro, 0, 0, skillActivate, skillDamage, damageScale, stack arg preserved)",
+          "field_check": "helper 0x400020d70ba0(ctx) returns BattleBase; ctx+0x40=0x50 BattleBase.PlayerObjMgr; ctx+0x44=0x18 PlayerObjMgr.ActorList; ctx+0x0c=0x108 ActorBase.Faction; ctx+0x50=0x17c ActorBase.IsDead; ctx+0x48=0x70 ActorBase.Attr; ctx+0x4c=0x50 ActorAttrMgr.m_HP; ctx+0x5c=1 ActorFaction.Player; dump fields match",
+          "semantics_status": "confirmed",
+          "notes": [
+            "helper 0x400020d70ba0 internal field names/decoding not fully decompiled; BattleBase/PlayerObjMgr/ActorList chain inferred from dump.cs field offsets and handler accesses"
+          ],
+          "read_bases": [
+            "x0 attacker+0x108 (ActorBase.Faction)",
+            "BattleBase.Cur+0x50 (BattleBase.PlayerObjMgr)",
+            "PlayerObjMgr+0x18 (PlayerObjMgr.ActorList)",
+            "candidate+0x108 (ActorBase.Faction)",
+            "candidate+0x17c (ActorBase.IsDead)",
+            "candidate+0x70 (ActorBase.Attr)",
+            "ActorAttrMgr+0x50 (m_HP)"
+          ],
+          "write_bases": [
+            "no candidate field writes; repeated original calls; counter at 0x400020e07e30 incremented"
+          ],
+          "helper_note": "helper 0x400020d70ba0 internal field names/decoding not fully decompiled; BattleBase/PlayerObjMgr/ActorList chain inferred from dump.cs field offsets and handler accesses"
+        }
+      ],
+      "status": "confirmed"
+    }
+  ],
+  "features": [
+    {
+      "slot": 1,
+      "id": 401,
+      "name": "百倍伤害",
+      "kind": "slider",
+      "min": 1,
+      "max": 100,
+      "default": 100,
+      "description": "主角及我方单位攻击敌方造成自定义倍率伤害（1-100倍）",
+      "hooks": [
+        "h01"
+      ],
+      "semantics_status": "confirmed",
+      "cur_on_at_capture": true,
+      "cur_val_at_capture": 100
+    },
+    {
+      "slot": 2,
+      "id": 402,
+      "name": "玩家无敌",
+      "kind": "toggle",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "description": "主角免疫敌方伤害与持续掉血（保留掉落重生等机制复位）",
+      "hooks": [
+        "h01",
+        "h02"
+      ],
+      "semantics_status": "confirmed",
+      "cur_on_at_capture": true,
+      "cur_val_at_capture": 0
+    },
+    {
+      "slot": 3,
+      "id": 403,
+      "name": "无限技能",
+      "kind": "toggle",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "description": "主角技能冷却归零且释放不消耗MP，可连续释放",
+      "hooks": [
+        "h03",
+        "h04",
+        "h05"
+      ],
+      "semantics_status": "confirmed",
+      "cur_on_at_capture": true,
+      "cur_val_at_capture": 0
+    },
+    {
+      "slot": 4,
+      "id": 404,
+      "name": "攻速倍率",
+      "kind": "slider",
+      "min": 1,
+      "max": 10,
+      "default": 5,
+      "description": "主角普攻与技能动作速度倍率（1-10倍），不影响空中坠落判定",
+      "hooks": [
+        "h06"
+      ],
+      "semantics_status": "confirmed",
+      "cur_on_at_capture": true,
+      "cur_val_at_capture": 10
+    },
+    {
+      "slot": 5,
+      "id": 405,
+      "name": "移速倍率",
+      "kind": "slider",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "description": "主角左右移动速度倍率（1-5倍），重力保持原版安全",
+      "hooks": [
+        "h07"
+      ],
+      "semantics_status": "confirmed",
+      "cur_on_at_capture": true,
+      "cur_val_at_capture": 5
+    },
+    {
+      "slot": 6,
+      "id": 406,
+      "name": "全屏攻击",
+      "kind": "toggle",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "description": "主角攻击碰撞盒范围扩大至全屏覆盖，命中判定走原生伤害链",
+      "hooks": [
+        "h08"
+      ],
+      "semantics_status": "confirmed",
+      "cur_on_at_capture": true,
+      "cur_val_at_capture": 0,
+      "semantics_note": "handler 0x400020d70ba0 internal field names not fully decompiled; BattleBase/PlayerObjMgr/ActorList chain inferred from dump.cs offsets and handler accesses"
+    }
+  ],
+  "pending": [
+    "h01 descriptor method_name_raw is PlayerObj (not DealDamage); method name is taken from dump.cs exact RVA declaration; descriptor method field conflict retained.",
+    "WBTCFG01 at wb_rx_anon+0x2fc0 is flags=0x20000 KDF variant and decode_wbtcfg.py output was garbled; feature names/values were read from WBModals.STATE.features via Frida Java bridge.",
+    "il2cpp_2.bin is a partial runtime dump (96,468,992 bytes from 0x4000263cf000); all 8 hook-table stubs were found within it and hook table count=8; no additional il2cpp executable segments beyond this dump were scanned.",
+    "helper 0x400020d70ba0 internal field names/decoding are not fully decompiled; BattleBase/PlayerObjMgr/ActorList chain is inferred from dump.cs field offsets and handler accesses.",
+    "object match helper 0x400020d70a30 is used as player-object predicate; its internal field chain was not fully decompiled.",
+    "No porting or game modification was performed in stage 1."
+  ],
+  "notes": [
+    "il2cpp_2 memory scan: exactly 8 adrp x17/add x17/br x17 stubs found, all matching the 8 hook-table entries; il2cpp_1 first 43,823,104 bytes: zero stubs; libil2cpp memory vs disk text byte-identical.",
+    "Fp encoding: ONE=0x100000000; 9999=0x270f00000000.",
+    "UpdateTiming handler modifies x3 activeActionTimeScaleAdd, not x2 actionTimeScaleMul.",
+    "DeltaMoveByInput handler modifies x3 moveSpeed.x, not x4 moveSpeed.y.",
+    "ActorHitActor handler slot6 re-hits all alive non-player actors from BattleBase.Cur.PlayerObjMgr.ActorList."
+  ]
+}

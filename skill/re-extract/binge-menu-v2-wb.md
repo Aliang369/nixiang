@@ -189,6 +189,13 @@ strings -a libwbmod.so | grep -m3 -E 'wbmod|WBText'
 5. 本地玩家/目标判定：handler 通常经 ctx 的函数指针调用引擎 helper（弱指针解析、对象 owner 解析、布尔属性读取），并把本地玩家对象缓存在 ctx 固定字段；先反编译这些 helper 与 handler 内的 ctx 偏移，再写语义。不同 handler 会分别读直接对象、owner/父链或缓存对象。
 6. UE handler 常有 `str d8,[sp,#-0x40]!` 这类 SIMD 预索引保存；IDA 9.3 Hex-Rays 可能报 `positive sp` 并给出错误输出。把匿名段做成最小 ELF 的分析副本，把该指令换成 `sub sp,sp,#N`、对应 epilogue `ldr d8,[sp],#N` 换成 `add sp,sp,#N`（只改分析副本，原 dump 不改），即可正常反编译；纯 capstone 反汇编可作交叉校验。
 7. 签名/过检测：这种变体常见 `classes4.dex` = `bin.mt.signature.KillerApplication193`（ApkSignatureKillerEx），`GameApplication` 改继承它并在 `onCreate` 注入 `WB.attach`；其 `killPM(pkg, base64证书)` 让 app 内 PackageManager 返回伪造证书。可用 Frida 对比 app 内 `getPackageInfo(GET_SIGNATURES)` 与系统 `dumpsys package` 的签名验证是否生效。其它 SDK 检测（root/emulator）是否被改，必须等原版到位做差分，不能只看库存在就下结论。
+### 8.4 WBQuartz + Unity IL2CPP 匿名子模块：Frida 读内存 + 堆描述符表（2026-12-31 实测）
+
+- **雷电 Houdini 下 Frida 17 是 x86_64 进程**：`Process.enumerateModules()` 看不到 ARM64 模块，但 `ptr(ARM64_VA).readByteArray(n)` 可直接读真实内存（`/proc/<pid>/mem` 在 su 下读报 I/O error 时改用这个）；读匿名段/il2cpp 靠 `/proc/<pid>/maps` 的 VA 手工给。Java 侧用 `frida-java-bridge` 7.0.13 打包 agent 读 `WB.statNative()`、`WB.ON/VALUES`、`WBModals.STATE.features` 字段。
+- **8 个桩与隐藏描述符表**：`libil2cpp` 内存两段逐字扫 `adrp x17 / add x17,x17,#imm / br x17`，命中数就是 WB 的 hook 表项数（本例 8）；每个桩按 adrp/add 解出的目标在 `wb_anon_r2` 匿名可执行段，是独立短 handler。WB 堆 ctx（全局指针 `ldar` 读得）在 +0xec8..+0xf00 存 8 个原函数 trampoline 指针（每条 28B 或 40B：原序言 12/24B + ldr x17/br x17 + 8B 字面量回跳桩+0xC；handler 结束时 `blr x8` 回去）。堆内描述符表 stride 408B（0x198）：ns@+0x00、class@+0x40、method@+0x80、argc@+0xc0、RVA@+0xc8、flags@+0xd0、签名hex串@+0xd8（按全表等距与逐条 RVA 核对，不跨版本套用）。8 项按槽位 1–6 串联：一个桩可同时判 1/2（DealDamage），同一功能也可挂 2–3 个方法（无限技能挂 DoUpdate+GetMP+ChangeMPBy）；首条描述符 method 字段曾为 PlayerObj 而 dump.cs 精确 RVA 为 DealDamage，方法名以精确声明为准并保留冲突。
+- **槽位 helper**：`mov w0,#slot; bl 0x400020d77690` 返回解码后的槽值（0=关，滑条值即倍率）；对象匹配 helper 0x400020d70a30；`WB.statNative()` 给 active 计数，WB.ON/VALUES 数组给逐槽状态，两路交叉核对。
+- **槽位语义串**：slider 值 >=2 才改（1 等同原版），上限用 `min(槽值, maxVal)` 钳制后再做 Fp 溢出安全乘；倍率参数写回栈副本/寄存器后回跳。DoUpdate 清 `CoolDownRemain(+0x40)`/`MuteRemain(+0x54)`，GetMP 对 order<=0xC 返回 Fp 9999（0x270f00000000），ChangeMPBy 只拦负 delta。全屏攻击 ActorHitActor 槽6：先调一次原函数，再遍历 BattleBase.Cur.PlayerObjMgr.ActorList（BattleBase+0x50 -> PlayerObjMgr+0x18），跳过 Faction==Player、IsDead、Attr==null、Attr.m_HP<1 的候选，对其余候选以 hitBox=0/behitBox=0 再次调用原 ActorHitActor；helper 内部字段名未完全反编译时保留 note。
+
 ## 10. WBQuartz + 自研 Lua 引擎：首次启用时抓临时 Lua 原文（2026-12-24 实测）
 
 **适用判据**：`libwbmod.so` 无文件态 `WBTCFG01`，运行期匿名段解密；游戏主库不是 Unity/Cocos，而是自研 C++ 引擎并导出 `lua_*`/`tolua_*`；WB 子模块内含 `lua_gettop`/`luaL_loadbuffer`/`lua_pcall`/`lua_settop`/`lua_getfield`/`lua_pushcclosure`/`lua_pushnumber`/`lua_setfield` 函数指针表。

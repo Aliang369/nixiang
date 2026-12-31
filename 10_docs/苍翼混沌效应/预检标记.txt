@@ -1,0 +1,4 @@
+pkg|com.actgames.bbee
+menu_load|CyhdxyOverlay|payload: verified|hook so loaded
+menu_shown|attached to |overlay host initialized|native menu shown
+hook_hit|all hooks ready|\[Cyhdxy\] state dmg=
