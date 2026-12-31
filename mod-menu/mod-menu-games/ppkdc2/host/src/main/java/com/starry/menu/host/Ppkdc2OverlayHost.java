@@ -98,7 +98,7 @@ public final class Ppkdc2OverlayHost {
             @Override public void run() {
                 if (sClosed) return;
                 boolean ok = callInstallHooks();
-                if (!ok && attempts++ < 20) MAIN.postDelayed(this, 2000L);
+                if (!ok) MAIN.postDelayed(this, attempts++ < 20 ? 2000L : 5000L);
             }
         };
         MAIN.postDelayed(hookInit, 8000L);

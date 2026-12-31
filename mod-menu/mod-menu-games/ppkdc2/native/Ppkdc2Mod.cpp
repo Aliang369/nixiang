@@ -338,18 +338,22 @@ static bool InstallItemProbHooks();
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_starry_magic_ppkdc2_Ppkdc2Hooks_nativeInit(JNIEnv* env, jclass cls) {
     (void)env; (void)cls;
-    if (g_origManagedDynTick && g_origKbSysUpd && g_origDynSetBoost && g_origNativeDynSetBoost) return JNI_TRUE;
-    if (!EnsureApi()) { LOGW("nativeInit: il2cpp api not ready"); return JNI_FALSE; }
-    bool dynOk = InstallManagedDynTickHook();
-    bool sysOk = InstallSysUpdateHook();
-    bool sbOk = InstallDynSetBoostHook();
-    bool nbOk = InstallNativeDynSetBoostHook();
-    if (!dynOk || !sysOk || !sbOk || !nbOk) {
-        LOGW("nativeInit incomplete (dynTick=%d sysUpdate=%d dynSetBoost=%d nativeSetBoost=%d)", dynOk ? 1 : 0, sysOk ? 1 : 0, sbOk ? 1 : 0, nbOk ? 1 : 0);
+    if (!(g_origManagedDynTick && g_origKbSysUpd && g_origDynSetBoost && g_origNativeDynSetBoost)) {
+        if (!EnsureApi()) { LOGW("nativeInit: il2cpp api not ready"); return JNI_FALSE; }
+        bool dynOk = InstallManagedDynTickHook();
+        bool sysOk = InstallSysUpdateHook();
+        bool sbOk = InstallDynSetBoostHook();
+        bool nbOk = InstallNativeDynSetBoostHook();
+        if (!dynOk || !sysOk || !sbOk || !nbOk) {
+            LOGW("nativeInit incomplete (dynTick=%d sysUpdate=%d dynSetBoost=%d nativeSetBoost=%d)", dynOk ? 1 : 0, sysOk ? 1 : 0, sbOk ? 1 : 0, nbOk ? 1 : 0);
+            return JNI_FALSE;
+        }
+        LOGI("nativeInit -> 1");
+    }
+    if (!InstallItemProbHooks()) {
+        LOGW("nativeInit: ItemProb hook pending, retry later");
         return JNI_FALSE;
     }
-    LOGI("nativeInit -> 1");
-    InstallItemProbHooks();
     return JNI_TRUE;
 }
 
