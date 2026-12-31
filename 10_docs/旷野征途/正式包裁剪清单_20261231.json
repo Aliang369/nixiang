@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/旷野征途",
+  "keep": "旷野征途_5.8_xgyx-releaseSigned.apk",
+  "keep_size": 196412331,
+  "keep_md5": "d8e9d0181ca8afa6949d5fee357df01c",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "旷野征途_5.8_kyzt-signed.apk",
+      "size": 195314242,
+      "md5": "d5dd00cf37b056fb4279583d27b1fdf0"
+    },
+    {
+      "name": "旷野征途_5.8_kyzt-signed.apk.idsig",
+      "size": 1545755,
+      "md5": "665d0eb79f71e41eb2453d7beff145a8"
+    },
+    {
+      "name": "旷野征途_5.8_kyzt-unsigned.apk",
+      "size": 195194770,
+      "md5": "50a51579e5274bbdf310b040da1116f0"
+    }
+  ],
+  "removed_count": 3
+}

@@ -1,20 +1,20 @@
 {
   "game": "旷野征途",
-  "version": "5.6 / vc56 / com.xf.kyzt（TapTap）",
-  "notes": "2026-12-22：雷电 emulator-5554 实拉 TapTap 官方原版 5.6；新 mod-menu 私有工程 kyzt（7 项 + TapTap 登录）；Guard v2 构建级随机；含更新免疫 hook（TapTap CheckForceUpdate 抑制 + ClientManager.ApplyServerVersions 强制继续）。",
+  "version": "5.8 / vc58 / com.xf.kyzt（TapTap）",
+  "notes": "2026-12-31：雷电模拟器-2（emulator-5558）实拉 TapTap 官方原版 5.8/vc58；沿用 kyzt 私有工程复刻 5.6 全量范围（7 项 + TapTap 登录 + 反篡改 + 更新免疫 + 封号放行/积分补账）；Guard v2 每次构建重新生成 seed。",
   "params": {
     "game_id": "kyzt",
     "package": "com.xf.kyzt",
-    "serial": "emulator-5554",
-    "version": "5.6",
-    "version_code": 56,
+    "serial": "emulator-5558",
+    "version": "5.8",
+    "version_code": 58,
     "channel": "TapTap",
-    "base_apk": "02_apks/旷野征途/旷野征途_5.6_taptap_official.apk",
-    "base_size": 185849379,
-    "base_md5": "1e34d101f694a84e3e82dc12a7ed778c",
-    "base_sha256": "2e9949f9c23e7d9c7fda3f5814a4ce837fcc70b67d2bd2f460d6ed4836a40c14",
+    "base_apk": "02_apks/旷野征途/旷野征途_5.8_taptap_official.apk",
+    "base_size": 194846476,
+    "base_md5": "7ea9733b16bb8497cd0b0e09acfef7fb",
+    "base_sha256": "03029ee29bfc81257358befb0d3e4bc6a1f1251e1cc7fb236ccdc716a7a9a685",
     "official_signer_sha256": "0a3b782591c7895437472a4768a4754e6487fd27cbe1887697ebc38de41a048f",
-    "release_apk": "08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk"
+    "release_apk": "08_output/旷野征途/旷野征途_5.8_xgyx-releaseSigned.apk"
   },
   "workdir": "E:/nixiang",
   "stages": [
@@ -22,7 +22,7 @@
       "id": "device_ready",
       "name": "雷电实例只读识别（serial/root/当前安装官方原版）",
       "requires": [],
-      "command": "bash 04_scripts/旷野征途/kyzt_device_ready.sh",
+      "command": "KYZT_SERIAL=emulator-5558 bash 04_scripts/旷野征途/kyzt_device_ready.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -30,10 +30,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 01:51:16",
+      "done_at": "2026-12-31 19:35:17",
       "artifacts": {
         "E:/nixiang/04_scripts/旷野征途/.device_serial": {
-          "md5": "3e4571c14722b029184fcec22c987b65"
+          "md5": "b5b936348def5bbd7db9b40fedd676f2"
         }
       }
     },
@@ -43,11 +43,11 @@
       "requires": [
         "device_ready"
       ],
-      "command": "SERIAL=emulator-5554 bash 04_scripts/旷野征途/fetch_installed_official_kyzt.sh",
+      "command": "SERIAL=emulator-5558 bash 04_scripts/旷野征途/fetch_installed_official_kyzt.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk"
+          "path": "E:/nixiang/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk"
         },
         {
           "type": "file_exists",
@@ -55,26 +55,26 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 01:52:16",
+      "done_at": "2026-12-31 19:36:26",
       "artifacts": {
-        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": {
-          "md5": "1e34d101f694a84e3e82dc12a7ed778c"
+        "E:/nixiang/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk": {
+          "md5": "7ea9733b16bb8497cd0b0e09acfef7fb"
         },
         "E:/nixiang/04_scripts/旷野征途/official_apk.json": {
-          "md5": "411969c86b2b51f58ec40391048e6eb3"
+          "md5": "227fc62cf628cfa171d19debd9d6404b"
         }
       },
       "inputs": {
-        "E:/nixiang/04_scripts/旷野征途/.device_serial": "3e4571c14722b029184fcec22c987b65"
+        "E:/nixiang/04_scripts/旷野征途/.device_serial": "b5b936348def5bbd7db9b40fedd676f2"
       }
     },
     {
       "id": "build_killer",
-      "name": "从 5.6 官方底包重建 killer dex（官方 DER）",
+      "name": "从 5.8 官方底包重建 killer dex（官方 DER）",
       "requires": [
         "fetch_official"
       ],
-      "command": "KYZT_BASE_APK=02_apks/旷野征途/旷野征途_5.6_taptap_official.apk KYZT_KILLER_OUTDIR=E:/nixiang/mod-menu/mod-menu-games/kyzt/build/killer bash 04_scripts/旷野征途/rebuild_killer_dex_kyzt.sh",
+      "command": "KYZT_BASE_APK=02_apks/旷野征途/旷野征途_5.8_taptap_official.apk KYZT_KILLER_OUTDIR=E:/nixiang/mod-menu/mod-menu-games/kyzt/build/killer bash 04_scripts/旷野征途/rebuild_killer_dex_kyzt.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -88,10 +88,15 @@
         ]
       },
       "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/killer/kyzt_signature_killer.dex; 原 md5=864a6fa81985cf43125fe2b0326402ad",
-      "done_at": "2026-12-22 03:34:58",
+      "done_at": "2026-12-31 20:01:54",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/killer/kyzt_signature_killer.dex": {
+          "md5": "864a6fa81985cf43125fe2b0326402ad"
+        }
+      },
       "inputs": {
-        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
-        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
+        "E:/nixiang/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk": "7ea9733b16bb8497cd0b0e09acfef7fb",
+        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "227fc62cf628cfa171d19debd9d6404b"
       }
     },
     {
@@ -114,15 +119,20 @@
         ]
       },
       "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/bootstrap/classes4.dex; 原 md5=00491baf3a726497533b54773c0b5327",
-      "done_at": "2026-12-22 03:35:02",
+      "done_at": "2026-12-31 20:01:58",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/bootstrap/classes4.dex": {
+          "md5": "985e3f9dfa3eed1ad4fef1b0b6287274"
+        }
+      },
       "inputs": {
-        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
-        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
+        "E:/nixiang/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk": "7ea9733b16bb8497cd0b0e09acfef7fb",
+        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "227fc62cf628cfa171d19debd9d6404b"
       }
     },
     {
       "id": "prepare_dex",
-      "name": "静态 TapTap 改包：classes.dex P1/P3/P5/P6 + classes2.dex P2/P4（vc56=0x38）",
+      "name": "静态 TapTap 改包：classes.dex P1/P3/P5/P6 + classes2.dex P2/P4（vc58=0x3a）",
       "requires": [
         "fetch_official"
       ],
@@ -145,10 +155,18 @@
         ]
       },
       "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes.dex; 原 md5=7157bfcddbde57675100a8468215000c\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes2.dex; 原 md5=7a0b4ace084ae25050cb45a6ebfdbbbf\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes.dex; 原 md5=c53f023ff1b9ab970b8d1e4c3ebf6fdf\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes2.dex; 原 md5=2bc2478a3170d4c1e285e88bb243fdde",
-      "done_at": "2026-12-22 03:35:19",
+      "done_at": "2026-12-31 20:02:20",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes.dex": {
+          "md5": "a6d9fbc050949f536751806da0b4723c"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes2.dex": {
+          "md5": "92471551403405ebae61bad067855534"
+        }
+      },
       "inputs": {
-        "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk": "1e34d101f694a84e3e82dc12a7ed778c",
-        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "411969c86b2b51f58ec40391048e6eb3"
+        "E:/nixiang/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk": "7ea9733b16bb8497cd0b0e09acfef7fb",
+        "E:/nixiang/04_scripts/旷野征途/official_apk.json": "227fc62cf628cfa171d19debd9d6404b"
       }
     },
     {
@@ -183,7 +201,24 @@
         ]
       },
       "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/menu.apk; 原 md5=a40331aa6d9e87ba64e2c06573e6ed40\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libkyzt_hook.so; 原 md5=359035303ae74c4882bffdb9d726ccb4\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libstarryguard.so; 原 md5=548b42983ece275ffda7903cb7d9c7e1\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/menu.apk; 原 md5=e983bd45dad5169163a66f974e7a935f\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libkyzt_hook.so; 原 md5=780e39525b9ad24a73dc5571dacff522\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libstarryguard.so; 原 md5=cd9f6b2bf65ca7272f6d42d4c0e3dd65",
-      "done_at": "2026-12-22 04:33:32"
+      "done_at": "2026-12-31 20:03:17",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/menu.apk": {
+          "md5": "8ed9bb810bcf6f4c928ebf0dd85bddbb"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libkyzt_hook.so": {
+          "md5": "abaf378ce474f997cf4f20112f1224a6"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libstarryguard.so": {
+          "md5": "67621eb40eb7b0e41c59b7cb0e7b12bf"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/bootstrap/classes4.dex": "985e3f9dfa3eed1ad4fef1b0b6287274",
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes.dex": "a6d9fbc050949f536751806da0b4723c",
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/patched/out_classes2.dex": "92471551403405ebae61bad067855534",
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/killer/kyzt_signature_killer.dex": "864a6fa81985cf43125fe2b0326402ad"
+      }
     },
     {
       "id": "pack_payload",
@@ -210,7 +245,20 @@
         ]
       },
       "note": "2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/cargo.bin; 原 md5=514b73259bdfefe1f395058d5d32fa6c\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/starry_guard_pin.json; 原 md5=a96a65a78649ad1a47530e8e9cb62506\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/cargo.bin; 原 md5=7aced7ef068ca791ee82650f1acc9d29\n2026-12-22 收尾清理: E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/starry_guard_pin.json; 原 md5=753405caa1da220c6802b34cbb41ea3b",
-      "done_at": "2026-12-22 04:33:35"
+      "done_at": "2026-12-31 20:04:26",
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/cargo.bin": {
+          "md5": "8893f67a7871c0b60613a83a5c6bb478"
+        },
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/starry_guard_pin.json": {
+          "md5": "dcd7e63448f5bb5aeacacfc287164f07"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/menu.apk": "8ed9bb810bcf6f4c928ebf0dd85bddbb",
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libkyzt_hook.so": "abaf378ce474f997cf4f20112f1224a6",
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/libstarryguard.so": "67621eb40eb7b0e41c59b7cb0e7b12bf"
+      }
     },
     {
       "id": "assemble",
@@ -222,15 +270,19 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/旷野征途/旷野征途_5.8_xgyx-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 04:33:58",
+      "done_at": "2026-12-31 20:05:20",
       "artifacts": {
-        "E:/nixiang/08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk": {
-          "md5": "504bb5dacb752342f1cc5daa670531fa"
+        "E:/nixiang/08_output/旷野征途/旷野征途_5.8_xgyx-releaseSigned.apk": {
+          "md5": "d8e9d0181ca8afa6949d5fee357df01c"
         }
+      },
+      "inputs": {
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/cargo.bin": "8893f67a7871c0b60613a83a5c6bb478",
+        "E:/nixiang/mod-menu/mod-menu-games/kyzt/build/payload/starry_guard_pin.json": "dcd7e63448f5bb5aeacacfc287164f07"
       }
     },
     {
@@ -242,14 +294,15 @@
       "command": "bash 04_scripts/旷野征途/kyzt_static_gates.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-22 04:34:09",
+      "done_at": "2026-12-31 20:06:07",
+      "artifacts": {},
       "inputs": {
-        "E:/nixiang/08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk": "504bb5dacb752342f1cc5daa670531fa"
+        "E:/nixiang/08_output/旷野征途/旷野征途_5.8_xgyx-releaseSigned.apk": "d8e9d0181ca8afa6949d5fee357df01c"
       }
     },
     {
       "id": "install",
-      "name": "装机（用户已明确授权：emulator-5554 卸载官方原版并安装星光版，不备份）",
+      "name": "装机（用户已明确授权：emulator-5558 卸载官方原版并安装星光版，不备份）",
       "requires": [
         "static_gates"
       ],
@@ -261,10 +314,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-22 04:34:17",
+      "done_at": "2026-12-31 20:06:53",
       "artifacts": {
         "E:/nixiang/04_scripts/旷野征途/.install_ok": {
-          "md5": "d6e30f5802157ae8cbe592b7c3c8ac1e"
+          "md5": "5e7569d7730e80e3ce17301979f97947"
         }
       }
     },
@@ -277,9 +330,10 @@
       "command": "bash 04_scripts/旷野征途/kyzt_runtime_startup.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-22 04:39:17",
+      "done_at": "2026-12-31 20:08:12",
+      "artifacts": {},
       "inputs": {
-        "E:/nixiang/04_scripts/旷野征途/.install_ok": "d6e30f5802157ae8cbe592b7c3c8ac1e"
+        "E:/nixiang/04_scripts/旷野征途/.install_ok": "5e7569d7730e80e3ce17301979f97947"
       }
     }
   ]

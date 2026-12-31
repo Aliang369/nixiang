@@ -2,7 +2,7 @@
 <resources>
     <string name="kyzt_app_name">旷野征途</string>
     <string name="kyzt_catalog_subtitle">TapTap · 游戏适配 · 本地配置</string>
-    <string name="kyzt_catalog_version">v5.6 · 星光版</string>
+    <string name="kyzt_catalog_version">v5.8</string>
     <string name="kyzt_section_economy">资源</string>
     <string name="kyzt_section_combat">战斗</string>
     <string name="kyzt_gold_label">金币+9999</string>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""旷野征途 5.6：流式复制官方底包；替换 Manifest 与静态 TapTap 补丁后的 classes.dex/classes2.dex；新增 killer classes3.dex、bootstrap classes4.dex、Guard so 与 pin。"""
+"""旷野征途 5.8：流式复制官方底包；替换 Manifest 与静态 TapTap 补丁后的 classes.dex/classes2.dex；新增 killer classes3.dex、bootstrap classes4.dex、Guard so 与 pin。"""
 import argparse, re, shutil, zipfile
 zipfile.ZIP64_LIMIT = 0xFFFFFFFF
 SIG_RE = re.compile(r"^META-INF/(?:MANIFEST\.MF|.*\.(?:SF|RSA|DSA|EC))$", re.I)

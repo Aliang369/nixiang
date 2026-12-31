@@ -3,7 +3,7 @@
   "name": "旷野征途",
   "package": "com.xf.kyzt",
   "game_id": "kyzt",
-  "source": "mod-menu/mod-menu-games/kyzt/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 5.6",
+  "source": "mod-menu/mod-menu-games/kyzt/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 5.8",
   "features": [
     {
       "key": "economy.gold9999",

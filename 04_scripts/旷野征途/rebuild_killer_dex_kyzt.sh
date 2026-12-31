@@ -14,7 +14,7 @@
 #           13_scratch/kyzt32_killer/rebuild_kyzt_killer.sh 内跑通，本条已提升入库）。
 #
 # 前置条件：
-#   1. 官方底包在位：02_apks/旷野征途/旷野征途_3.5_taptap_official.apk（可用 KYZT_BASE_APK 覆盖）
+#   1. 官方底包在位：02_apks/旷野征途/旷野征途_5.8_taptap_official.apk（可用 KYZT_BASE_APK 覆盖）
 #      ——必须与装机底包同版，否则 #6155/DER 对应关系错、反篡改仍会失败。
 #   2. smali 工具：01_tools/smali/smali-fat.jar + baksmali-fat.jar
 #   3. JDK 17（JAVA_HOME 或 NIXIANG_JAVA17 指向），python3 可执行
@@ -33,7 +33,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-BASE_APK="${KYZT_BASE_APK:-$NIXIANG/02_apks/旷野征途/旷野征途_3.5_taptap_official.apk}"
+BASE_APK="${KYZT_BASE_APK:-$NIXIANG/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk}"
 PKG="com.xf.kyzt"
 # 官方证书 DER 的 SHA-256（3.2 底包 apksigner verify --print-certs 实测）
 CERT_SHA256_EXPECT="0a3b782591c7895437472a4768a4754e6487fd27cbe1887697ebc38de41a048f"
@@ -50,7 +50,7 @@ fi
 JAVA="${NIXIANG_JAVA17:-${JAVA_HOME:-/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot}}/bin/java"
 
 # 默认沿用历史目录；KYZT_KILLER_OUTDIR 可指定版本独立的 13_scratch 暂存目录（不覆盖旧产物）
-OUTDIR="${KYZT_KILLER_OUTDIR:-$NIXIANG/13_scratch/kyzt32_killer}"
+OUTDIR="${KYZT_KILLER_OUTDIR:-$NIXIANG/13_scratch/kyzt58/killer_manual}"
 OUT="$OUTDIR/kyzt_signature_killer.dex"
 
 [[ -f "$BASE_APK" ]] || { echo "ERROR: 缺少官方底包 $BASE_APK" >&2; exit 1; }

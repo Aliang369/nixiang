@@ -204,7 +204,7 @@ static void  LogHookDiag(const char* tag, void* target, void* orig, int installe
 static uintptr_t kRvaShowInternal = 0x1C8A9AC;   // 1.8 实测（file）
 static uintptr_t kRvaHandleNative = 0x1C8A724;   // 1.8 实测（file，只调不挂）
 static uintptr_t kRvaEnterInterp  = 0x19876a8;   // 1.8 实测（file）
-static std::atomic<int> g_libVer{0};             // 0=未知 / 18=1.8 / 22=2.2 / 24=2.4 / 32=3.2 / 33=3.3 / 35=3.5 / 36=3.6 / 42=4.2 / 50=5.0 / 52=5.2
+static std::atomic<int> g_libVer{0};             // 0=未知 / 18=1.8 / 22=2.2 / 24=2.4 / 32=3.2 / 33=3.3 / 35=3.5 / 36=3.6 / 42=4.2 / 50=5.0 / 52=5.2 / 56=5.6 / 58=5.8
 
 // 3.2 指纹常量（2026-11-24 静态实测；全部 **file offset**，VA = file + 0x4000）
 static const uintptr_t kOff32Show   = 0x1CFC6D0u;  // ShowInternal（VA 0x1D006D0，序言 0xF81E0FFE）
@@ -320,6 +320,22 @@ static const uintptr_t kOff56IntegrityContents = 0x2E0DB78u;   // RVA 0x2E11B78�
 static const uintptr_t kOff56IntegritySigner   = 0x2E0E9A0u;   // RVA 0x2E129A0，序言 0xD10183FF
 static const uint32_t  kInsn56IntegrityContents = 0xD10283FFu;
 static const uint32_t  kInsn56IntegritySigner   = 0xD10183FFu;
+// 5.8 指纹常量（2026-12-31 静态实测；底包 旷野征途_5.8_taptap_official.apk / vc58 / 单 ABI arm64-v8a）
+//   libil2cpp.so 69,283,336 B / sha256 64c0a2473d365cd1cc124a92d7ee8e4b42a08b7c1113f8a12ee0a638b6ef4add
+//   段表 LOAD2(.text) file 0x18D8E2C / VA 0x18DCE2C ⇒ delta 0x4000；下列挂点均在该段。
+//   Il2CppDumper：Metadata Version 31 / Il2Cpp Version 29.1；CodeRegistration 0x3D4A688 / MetadataRegistration 0x3E890A0。
+static const uintptr_t kOff58Show   = 0x1E71E60u;  // DirichletRewardAdBase::ShowInternal（RVA 0x1E75E60，序言 0xF81E0FFE）
+static const uintptr_t kOff58HandleNative = 0x1E71BD8u;  // DirichletRewardAdBase::HandleNativeEvent（RVA 0x1E75BD8，序言 0xD10183FF；只调不挂）
+static const uintptr_t kOff58Timescale = 0x3A67090u;     // UnityEngine.Time::set_timeScale（RVA 0x3A6B090，序言 0xFC1E0FE8）
+static const uintptr_t kOff58Interp = 0x1B62A80u;  // InterpFrameGroup::EnterFrameFromInterpreter（RVA 0x1B66A80，序言 0xF81D0FFE）
+static const unsigned long long kSize58Lib = 69283336ull;  // libil2cpp.so 69,283,336 B
+// 5.8 反篡改三挂点（ET.AndroidPackageIntegrity；新增平台摘要校验 VerifyWithPlatformDigest）
+static const uintptr_t kOff58IntegrityContents = 0x2E0DCA0u;   // RVA 0x2E11CA0，序言 0xD10283FF
+static const uintptr_t kOff58IntegritySigner   = 0x2E0EAC8u;   // RVA 0x2E12AC8，序言 0xD10183FF
+static const uintptr_t kOff58IntegrityPlatform = 0x2E0D320u;   // RVA 0x2E11320，序言 0xD10203FF
+static const uint32_t  kInsn58IntegrityContents = 0xD10283FFu;
+static const uint32_t  kInsn58IntegritySigner   = 0xD10183FFu;
+static const uint32_t  kInsn58IntegrityPlatform = 0xD10203FFu;
 
 
 // 3.5 指纹常量（2026-11-28 静态实测；全部 **file offset**，VA = file + 0x4000）
@@ -347,13 +363,33 @@ static int DetectLibVersion() {
     // 3.2 单点序言不足（0xF81E0FFE 在段内多处同构）⇒ 三点取二，见下。
     // 3.6 / 3.5 首插表首（2026-11-28）：两版三个首字都与 3.3 一模一样（同段结构），
     //   只能靠「各版地址表 + 文件大小」区分 ⇒ 36、35 各自先试，3.3 分支原样保留。
-    static const Probe probes[] = {{56, kOff56Show}, {52, kOff52Show}, {50, kOff50Show}, {42, kOff42Show}, {36, kOff36Show}, {35, kOff35Show}, {33, kOff33Show}, {32, kOff32Show}, {24, 0x1CCE6CCu}, {22, 0x1CA9130u}, {18, 0x1C8A9ACu}};
+    static const Probe probes[] = {{58, kOff58Show}, {56, kOff56Show}, {52, kOff52Show}, {50, kOff50Show}, {42, kOff42Show}, {36, kOff36Show}, {35, kOff35Show}, {33, kOff33Show}, {32, kOff32Show}, {24, 0x1CCE6CCu}, {22, 0x1CA9130u}, {18, 0x1C8A9ACu}};
     for (const auto& pr : probes) {
         void* va = FileOffToVa(TPL_TARGET_LIB, pr.off);
         if (!va) continue;
         uint32_t insn = 0;
         const bool prologueOk = ReadU32Guarded("verprobe", va, &insn) && insn == 0xF81E0FFEu;
 
+        if (pr.ver == 58) {
+            // 5.8 判据（三取二，2026-12-31 静态实测）：① ShowInternal 序言 ② 帧入口序言 ③ libil2cpp 文件大小
+            const bool c1 = prologueOk;
+            bool c2 = false, c3 = false;
+            uint32_t insn58 = 0;
+            void* va58 = FileOffToVa(TPL_TARGET_LIB, kOff58Interp);
+            if (va58) c2 = ReadU32Guarded("verprobe", va58, &insn58) && insn58 == 0xF81D0FFEu;
+            unsigned long long fsz58 = 0;
+            c3 = LibFileSize(TPL_TARGET_LIB, &fsz58) && fsz58 == kSize58Lib;
+            LOGI(TPL_LOG " verprobe 5.8 cond show=%d interp=%d size=%d/%llu", (int)c1, (int)c2, (int)c3, fsz58);
+            DbgLog("verprobe: 5.8 cond show=%d interp=%d size=%d/%llu", (int)c1, (int)c2, (int)c3, fsz58);
+            if (!((c1 && (c2 || c3)) || (c2 && c3))) continue;
+            g_libVer.store(58);
+            kRvaShowInternal = kOff58Show;
+            kRvaHandleNative = kOff58HandleNative;
+            kRvaEnterInterp  = kOff58Interp;
+            LOGI(TPL_LOG " lib version probe: 5.8 (ShowInternal file=0x1E71E60, interp=0x1B62A80)");
+            DbgLog("verprobe: 5.8 showInternal=0x1E71E60 interp=0x1B62A80");
+            return 58;
+        }
         if (pr.ver == 56) {
             // 5.6 判据（三取二，2026-12-22 静态实测）：① ShowInternal 序言 ② 帧入口序言 ③ libil2cpp 文件大小
             const bool c1 = prologueOk;
@@ -1372,6 +1408,7 @@ static void Hooked_SetTimeScale(float value, void* method) {
 // ============================================================================
 static void* g_origVerifyContents = nullptr;   // 只在 g_installMutex 下写
 static void* g_origVerifySigner   = nullptr;   // 只在 g_installMutex 下写
+static void* g_origVerifyPlatform = nullptr;   // 5.8 平台摘要校验；只在 g_installMutex 下写
 
 static bool Hooked_VerifyPackageContents(void* /*apkPath*/, void* /*versionCode*/,
                                          void* /*abi*/, void* /*verifyFileIndex*/) {
@@ -1384,6 +1421,13 @@ static bool Hooked_VerifyCurrentSigner(void* /*info*/, bool /*modern*/) {
     ModHitFirst("IntegritySigner");     // MODHIT：签名校验确实被调用
     DbgLog("integrity: signer -> true (bypass, no orig)");
     return true;   // 恒放行：不转发 g_origVerifySigner
+}
+
+static bool Hooked_VerifyWithPlatformDigest(void* /*apkPath*/, void* /*versionCode*/,
+                                            void* /*abi*/, void* /*verifier*/, void* /*methodInfo*/) {
+    ModHitFirst("IntegrityPlatform");   // MODHIT：5.8 平台摘要校验确实被调用
+    DbgLog("integrity: platform -> true (bypass, no orig)");
+    return true;   // 恒放行：不转发 g_origVerifyPlatform
 }
 
 // TODO：rva/expectInsn 由 dump.cs / IDA 实测后回填（0 = 仅按名）
@@ -1425,6 +1469,8 @@ static HookSlot kIntegritySlots[] = {
      (void*)Hooked_VerifyPackageContents, (void**)&g_origVerifyContents},
     {"IntegritySigner", 0x0u, 0x0u, "ET", "AndroidPackageIntegrity", "VerifyCurrentSigner", 2,
      (void*)Hooked_VerifyCurrentSigner, (void**)&g_origVerifySigner},
+    {"IntegrityPlatform", 0x0u, 0x0u, "ET", "AndroidPackageIntegrity", "VerifyWithPlatformDigest", 4,
+     (void*)Hooked_VerifyWithPlatformDigest, (void**)&g_origVerifyPlatform},
 };
 static const int kIntegritySlotsCount = (int)(sizeof(kIntegritySlots) / sizeof(kIntegritySlots[0]));
 static std::atomic<bool> g_integrityDone{false};   // 已装齐标记（幂等快路径；只在 g_installMutex 下写）
@@ -1442,7 +1488,14 @@ static int InstallIntegrityHooks() {
     const int ver = (g_libVer.load() == 0) ? DetectLibVersion() : g_libVer.load();
     // 版本 → 两个挂点的 (file offset, 序言) 一一对应：4.2 与 3.6 的序言字**不同**（0xD10283FF vs 0xD10203FF），
     // 混用会当场被序言校验拒掉 ⇒ 这里必须成对取，不允许跨版本借用。
-    if (ver == 56) {
+    if (ver == 58) {
+        kIntegritySlots[0].rva = kOff58IntegrityContents;
+        kIntegritySlots[0].expectInsn = kInsn58IntegrityContents;
+        kIntegritySlots[1].rva = kOff58IntegritySigner;
+        kIntegritySlots[1].expectInsn = kInsn58IntegritySigner;
+        kIntegritySlots[2].rva = kOff58IntegrityPlatform;
+        kIntegritySlots[2].expectInsn = kInsn58IntegrityPlatform;
+    } else if (ver == 56) {
         kIntegritySlots[0].rva = kOff56IntegrityContents;
         kIntegritySlots[0].expectInsn = kInsn56IntegrityContents;
         kIntegritySlots[1].rva = kOff56IntegritySigner;
@@ -1475,7 +1528,8 @@ static int InstallIntegrityHooks() {
     }
 
     int ok = 0, dead = 0;
-    for (int i = 0; i < kIntegritySlotsCount; ++i) {
+    const int need = (ver == 58) ? kIntegritySlotsCount : 2;
+    for (int i = 0; i < need; ++i) {
         g_lastFatal = false;
         if (HookSlotInstall(kIntegritySlots[i])) {
             ++ok;
@@ -1487,9 +1541,9 @@ static int InstallIntegrityHooks() {
     }
     g_integrityOk.store(ok);
     g_integrityDead.store(dead);
-    g_integrityDone.store(ok == kIntegritySlotsCount);
-    LOGI(TPL_LOG " integrity hooks: ok=%d dead=%d ver=%d", ok, dead, ver);
-    DbgLog("integrity hooks: ok=%d dead=%d ver=%d", ok, dead, ver);
+    g_integrityDone.store(ok == need);
+    LOGI(TPL_LOG " integrity hooks: ok=%d/%d dead=%d ver=%d", ok, need, dead, ver);
+    DbgLog("integrity hooks: ok=%d/%d dead=%d ver=%d", ok, need, dead, ver);
     return ok;
 }
 
@@ -1498,7 +1552,8 @@ static void InitSlotAddrs() {
     const int ver = (g_libVer.load() == 0) ? DetectLibVersion() : g_libVer.load();
     // 未知版本（ver==0）没有指纹依据 ⇒ 所有 RVA 归零，只保留按名路径；禁止默认套 1.8 地址。
     // 全部是 **file offset**（HookAtRva/FileOffToVa 口径，运行时走 /proc/self/maps；禁 base+RVA）。
-    const uintptr_t interp = (ver == 56) ? kOff56Interp
+    const uintptr_t interp = (ver == 58) ? kOff58Interp
+                           : (ver == 56) ? kOff56Interp
                            : (ver == 18) ? 0x19876a8u
                            : (ver == 22) ? 0x19a5004u          // VA 0x19a9004
                            : (ver == 24) ? 0x19C9A78u          // VA 0x19cda78
@@ -1509,7 +1564,8 @@ static void InitSlotAddrs() {
                            : (ver == 35) ? kOff35Interp        // 3.5 VA 0x1A02258（序言 0xF81D0FFE）
                            : (ver == 33) ? kOff33Interp        // 3.3 VA 0x19FCA30（序言 0xF81D0FFE）
                            : (ver == 32) ? kOff32Interp : 0u;  // 3.2 VA 0x19FA364（序言 0xF81D0FFE）
-    const uintptr_t noad   = (ver == 56) ? kOff56Show
+    const uintptr_t noad   = (ver == 58) ? kOff58Show
+                           : (ver == 56) ? kOff56Show
                            : (ver == 18) ? 0x1C8A9ACu
                            : (ver == 22) ? 0x1CA9130u
                            : (ver == 24) ? 0x1CCE6CCu          // VA 0x1CD26CC
@@ -1522,7 +1578,8 @@ static void InitSlotAddrs() {
                            : (ver == 32) ? kOff32Show : 0u;    // 3.2 VA 0x1D006D0
     kRvaEnterInterp = interp;
     kRvaShowInternal = noad;
-    kRvaHandleNative = (ver == 56) ? kOff56HandleNative
+    kRvaHandleNative = (ver == 58) ? kOff58HandleNative
+                     : (ver == 56) ? kOff56HandleNative
                      : (ver == 18) ? 0x1C8A724u
                      : (ver == 22) ? 0x1CA8EA8u
                      : (ver == 24) ? 0x1CCE444u            // 2.4 只记录不挂
@@ -1537,7 +1594,8 @@ static void InitSlotAddrs() {
     //   UnityEngine.Time::set_timeScale 在游戏 C# 里是 **AOT 直调**（bl 到函数体），
     //   by-name 换 MethodInfo->methodPointer 影响不到直调点 ⇒ 装钩成功但零命中（MODHIT 缺失）。
     //   GameUpdate 之所以 by-name 能命中，是因为它由 Unity 引擎回调（delegate/虚表路径）。
-    const uintptr_t timescale = (ver == 56) ? kOff56Timescale
+    const uintptr_t timescale = (ver == 58) ? kOff58Timescale
+                              : (ver == 56) ? kOff56Timescale
                               : (ver == 52) ? kOff52Timescale    // 5.2 VA 0x3A08504，序言 0xFC1E0FE8
                               : (ver == 50) ? kOff50Timescale    // 5.0 VA 0x39FDF94，序言 0xFC1E0FE8
                               : (ver == 42) ? kOff42Timescale    // 4.2 VA 0x37D39C8，序言 0xFC1E0FE8
@@ -1831,7 +1889,7 @@ static int InstallBattleHooks() {
     // 地址一律取 InitSlotAddrs 填好的 kRvaEnterInterp（不在此写版本字面量）。
     const int verHook = g_libVer.load();
     if (verHook == 22 || verHook == 24 || verHook == 32 || verHook == 33 || verHook == 35 || verHook == 36
-        || verHook == 42 || verHook == 50 || verHook == 52 || verHook == 56) {
+        || verHook == 42 || verHook == 50 || verHook == 52 || verHook == 56 || verHook == 58) {
         if (HookAtRva("Battle", kRvaEnterInterp, 0xF81D0FFEu,
                       (void*)kb::Hooked_EnterFrame, &kb::g_origEnter)) {
             ++ok;
@@ -2706,7 +2764,7 @@ bool 旷野征途_TryInit(JavaVM* /*vm*/) {
     if (verGate == 35) {
         InstallAntiTamperHooks();  // §⑥-b 3.5 反篡改：恒通，不调 orig
         InstallExitProbeHooks();   // §⑥-c 3.5 退出探针：同样不依赖开关
-    } else if (verGate == 36 || verGate == 42 || verGate == 50 || verGate == 52 || verGate == 56) {
+    } else if (verGate == 36 || verGate == 42 || verGate == 50 || verGate == 52 || verGate == 56 || verGate == 58) {
         // ★ 2026-11-28 时序修正（houdini-safe）；4.2 沿用同一时序（真机无翻译层也照装，晚 2s 不影响）：
         //   merge 回 3.5 的 early-init 线程后，装钩发生在
         //   lib appeared +18ms —— 此时 libhoudini 尚未完成翻译/页状态稳定，Dobby 写入的 patch 被
@@ -2787,7 +2845,7 @@ void 旷野征途_OnFeatureChanged(int featNum, bool enabled) {
         //（delta24 已核 2.4 HotUpdate.dll 名字齐备）⇒ 字段常量零改动，只放行版本门。
         if (g_libVer.load() == 22 || g_libVer.load() == 24 || g_libVer.load() == 32 ||
             g_libVer.load() == 33 || g_libVer.load() == 35 || g_libVer.load() == 36 ||
-            g_libVer.load() == 42 || g_libVer.load() == 50 || g_libVer.load() == 52 || g_libVer.load() == 56) {
+            g_libVer.load() == 42 || g_libVer.load() == 50 || g_libVer.load() == 52 || g_libVer.load() == 56 || g_libVer.load() == 58) {
             // 2.2：菜单回调（Java UI 线程）**只入队**，真正调用发生在 ET.GameManagerMono.Update
             // （Unity 线程）里 drain —— 不在 UI 线程直接碰 il2cpp 对象。
             const unsigned long ut = g_unityTid.load();
@@ -2987,24 +3045,31 @@ static bool Hooked_ApplyServerVersions(void* self, void* response) {
     return true;
 }
 
-/* 5.6 实测：这两个方法的 MethodInfo->methodPointer 不在可执行段（HookByName 的 IsExecutableRange 拒绝），
+/* 5.6 / 5.8 实测：这两个方法的 MethodInfo->methodPointer 不在可执行段（HookByName 的 IsExecutableRange 拒绝），
  * 改走与反篡改双钩同款的 RVA 直挂（file offset = dump RVA - 0x4000，先校验序言字）。 */
 static const uintptr_t kOff56TapForceUpdate = 0x36EA580u;   /* TapTapUpdate.CheckForceUpdate RVA 0x36EE580 */
 static const uint32_t  kInsn56TapForceUpdate = 0xF81E0FFEu;
 static const uintptr_t kOff56AppUpdateGate = 0x2E190F4u;    /* ClientManager.ApplyServerVersions RVA 0x2E1D0F4 */
 static const uint32_t  kInsn56AppUpdateGate = 0xF81C0FFEu;
+static const uintptr_t kOff58TapForceUpdate = 0x36EA734u;   /* TapTapUpdate.CheckForceUpdate RVA 0x36EE734 */
+static const uint32_t  kInsn58TapForceUpdate = 0xF81E0FFEu;
+static const uintptr_t kOff58AppUpdateGate = 0x2E1921Cu;    /* ClientManager.ApplyServerVersions RVA 0x2E1D21C */
+static const uint32_t  kInsn58AppUpdateGate = 0xF81C0FFEu;
 
 static int InstallUpdateImmunityHooks() {
     if (g_updImmOk.load() >= 2) return g_updImmOk.load();
+    const int ver = (g_libVer.load() == 0) ? DetectLibVersion() : g_libVer.load();
+    const uintptr_t tapOff = (ver == 58) ? kOff58TapForceUpdate : kOff56TapForceUpdate;
+    const uintptr_t gateOff = (ver == 58) ? kOff58AppUpdateGate : kOff56AppUpdateGate;
     int ok = 0;
     static void* origTap = nullptr;
-    if (HookAtRva("TapForceUpdate", kOff56TapForceUpdate, kInsn56TapForceUpdate,
+    if (HookAtRva("TapForceUpdate", tapOff, kInsn56TapForceUpdate,
                   (void*)Hooked_TapCheckForceUpdate, &origTap)) ++ok;
-    if (HookAtRva("AppUpdateGate", kOff56AppUpdateGate, kInsn56AppUpdateGate,
+    if (HookAtRva("AppUpdateGate", gateOff, kInsn56AppUpdateGate,
                   (void*)Hooked_ApplyServerVersions, (void**)&g_origApplyServerVersions)) ++ok;
     g_updImmOk.store(ok);
-    LOGI(TPL_LOG " update-immunity hooks: ok=%d/2", ok);
-    DbgLog("update-immunity hooks: ok=%d/2", ok);
+    LOGI(TPL_LOG " update-immunity hooks: ok=%d/2 ver=%d", ok, ver);
+    DbgLog("update-immunity hooks: ok=%d/2 ver=%d", ok, ver);
     return ok;
 }
 
@@ -3017,12 +3082,12 @@ static std::atomic<int> g_il2cppAttached{0};
  * il2cpp_init 完成前该指针为 null → SIGSEGV（debuggerd 随后 SIGABRT 杀进程，sigsetjmp 吞不掉）。
  * 先只读这两个指针（不调用任何 il2cpp API）作为「il2cpp 已初始化」的就绪判据。 */
 static bool Il2cppReadyHint() {
-    /* il2cpp_domain_get 的缓存全局：[libil2cpp RVA 0x4236148]（adrp 0x4236000 + ldr #0x148）。
+    /* il2cpp_domain_get 的缓存全局：[libil2cpp RVA 0x4236328]（adrp 0x4236000 + ldr #0x328）。
      * il2cpp_init 完成前为 null（此时调用会走懒初始化并 SIGSEGV）；非 null 时 domain_get 直接返回它。 */
     char* base = (char*)FileOffToVa(TPL_TARGET_LIB, 0);
     if (!base) return false;
     void* dom = nullptr;
-    memcpy(&dom, base + 0x4236148u, sizeof(dom));
+    memcpy(&dom, base + 0x4236328u, sizeof(dom));
     return dom != nullptr;
 }
 
@@ -3135,7 +3200,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
         pthread_t th;
         if (pthread_create(&th, nullptr, KyztHookWorker, (void*)vm) == 0) pthread_detach(th);
     }
-    LOGI(TPL_LOG " hook so loaded (new mod-menu private hook, kyzt 5.6)");
+    LOGI(TPL_LOG " hook so loaded (new mod-menu private hook, kyzt 5.8)");
     return JNI_VERSION_1_6;
 }
 

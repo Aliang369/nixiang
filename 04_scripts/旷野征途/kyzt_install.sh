@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 旷野征途 5.6 星光版 kyzt 装机：默认覆盖；异签名且用户已明确授权时 KYZT_ALLOW_UNINSTALL=1 卸载重装（不备份）。
+# 旷野征途 5.8 星光版 kyzt 装机：默认覆盖；异签名且用户已明确授权时 KYZT_ALLOW_UNINSTALL=1 卸载重装（不备份）。
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 GAME="旷野征途"
-VERSION="5.6"
+VERSION="5.8"
 PKG="com.xf.kyzt"
 SERIAL_FILE="$SCRIPT_DIR/.device_serial"
 APK="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_xgyx-releaseSigned.apk"
@@ -13,7 +13,7 @@ INSTALL_OK="$SCRIPT_DIR/.install_ok"
 md5f() { md5sum "$1" | awk '{print $1}'; }
 [ -f "$SERIAL_FILE" ] || { echo "ERROR: missing ${SERIAL_FILE}" >&2; exit 1; }
 SERIAL="$(tr -d '[:space:]' < "$SERIAL_FILE")"
-[ "$SERIAL" = "emulator-5554" ] || { echo "ERROR: unexpected serial $SERIAL" >&2; exit 1; }
+[ "$SERIAL" = "emulator-5558" ] || { echo "ERROR: unexpected serial $SERIAL" >&2; exit 1; }
 [ -f "$APK" ] || { echo "ERROR: missing $APK" >&2; exit 1; }
 rm -f "$INSTALL_OK"
 APK_MD5="$(md5f "$APK")"

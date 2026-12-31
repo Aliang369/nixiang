@@ -3,10 +3,10 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SERIAL="${KYZT_SERIAL:-emulator-5554}"
+SERIAL="${KYZT_SERIAL:-emulator-5558}"
 PKG="com.xf.kyzt"
 STAMP="$(date '+%Y%m%d_%H%M%S')"
-OUT="$NIXIANG/09_test/旷野征途/runtime_${STAMP}"
+OUT="$NIXIANG/13_scratch/kyzt58/runtime_${STAMP}"
 mkdir -p "$OUT"
 LOG="$OUT/logcat.txt"
 adb -s "$SERIAL" shell am force-stop "$PKG" || true

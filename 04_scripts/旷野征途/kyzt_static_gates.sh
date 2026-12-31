@@ -4,13 +4,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
-APK="$NIXIANG/08_output/旷野征途/旷野征途_5.6_xgyx-releaseSigned.apk"
-BASE="$NIXIANG/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk"
+APK="$NIXIANG/08_output/旷野征途/旷野征途_5.8_xgyx-releaseSigned.apk"
+BASE="$NIXIANG/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk"
 CPP="$NIXIANG/mod-menu/mod-menu-games/kyzt/native/KyztMod.cpp"
 KYZT="$NIXIANG/mod-menu/mod-menu-games/kyzt"
 for f in "$APK" "$BASE" "$CPP"; do [ -s "$f" ] || { echo "ERROR: missing $f" >&2; exit 1; }; done
 echo "[gate 1/8] release 包（禁用串、debuggable、版本一致性）"
-bash "$NIXIANG/04_scripts/_common/check_release_apk.sh" --apk "$APK" --game 旷野征途 --expect-vn 5.6 --expect-vc 56 --require-aapt2
+bash "$NIXIANG/04_scripts/_common/check_release_apk.sh" --apk "$APK" --game 旷野征途 --expect-vn 5.8 --expect-vc 58 --require-aapt2
 echo "[gate 2/8] 正式包源码清洁"
 bash "$NIXIANG/04_scripts/_common/check_release_code_clean.sh" --cpp "$CPP"
 echo "[gate 3/8] 共享旧框架隔离"

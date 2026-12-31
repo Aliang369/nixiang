@@ -18,7 +18,7 @@ source "$NIXIANG_ROOT/04_scripts/_common/env.sh"
 
 PKG="${PKG:-com.xf.kyzt}"
 GAME="旷野征途"
-SERIAL="${SERIAL:-f9a116a2}"
+SERIAL="${SERIAL:-emulator-5558}"
 ADB_BIN="${ADB_BIN:-adb}"
 META_FILE="$SCRIPT_DIR/official_apk.json"
 # 官方签名基线（2.2 实测；换密钥必须显式改这里并在 10_docs/旷野征途/ 记录依据）

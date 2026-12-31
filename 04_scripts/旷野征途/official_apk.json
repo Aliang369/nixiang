@@ -3,17 +3,17 @@
   "game": "旷野征途",
   "channel": "taptap",
   "kind": "official_from_device",
-  "apk_path": "E:/nixiang/02_apks/旷野征途/旷野征途_5.6_taptap_official.apk",
+  "apk_path": "E:/nixiang/02_apks/旷野征途/旷野征途_5.8_taptap_official.apk",
   "apk_exists": true,
-  "version_name": "5.6",
-  "version_code": 56,
+  "version_name": "5.8",
+  "version_code": 58,
   "installer": "com.taptap",
   "primary_cpu_abi": "arm64-v8a",
-  "serial": "emulator-5554",
-  "remote_path": "/data/app/~~lmic4CboUS1-L0Ew76q5kw==/com.xf.kyzt-EAtc5w_SKQuH16WYYXZugQ==/base.apk",
-  "size": 185849379,
-  "sha256": "2e9949f9c23e7d9c7fda3f5814a4ce837fcc70b67d2bd2f460d6ed4836a40c14",
-  "md5": "1e34d101f694a84e3e82dc12a7ed778c",
+  "serial": "emulator-5558",
+  "remote_path": "/data/app/~~0eKPs1km-l6I268cH-RwMg==/com.xf.kyzt-lqHm4WQg9gl0HpUJIxZs2w==/base.apk",
+  "size": 194846476,
+  "sha256": "03029ee29bfc81257358befb0d3e4bc6a1f1251e1cc7fb236ccdc716a7a9a685",
+  "md5": "7ea9733b16bb8497cd0b0e09acfef7fb",
   "signer_dn": "O=xiefeng",
   "signer_sha256": "0a3b782591c7895437472a4768a4754e6487fd27cbe1887697ebc38de41a048f",
   "signer_sha1": "9de90671cac0eea12092a81f9f4b0e237b9bf591",
@@ -24,8 +24,8 @@
   "so_count": 8,
   "dex_count": 2,
   "key_entry_sizes": {
-    "lib/arm64-v8a/libil2cpp.so": 69282848,
+    "lib/arm64-v8a/libil2cpp.so": 69283336,
     "lib/arm64-v8a/libunity.so": 25197712,
-    "assets/bin/Data/Managed/Metadata/global-metadata.dat": 11881880
+    "assets/bin/Data/Managed/Metadata/global-metadata.dat": 11898868
   }
 }

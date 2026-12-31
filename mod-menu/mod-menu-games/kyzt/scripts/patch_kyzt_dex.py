@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""旷野征途 5.6 / vc56：TapTap 静态改包法的两个 dex 补丁（新 mod-menu 私有工程脚本）。
+"""旷野征途 5.8 / vc58：TapTap 静态改包法的两个 dex 补丁（新 mod-menu 私有工程脚本）。
 
-本文件是 5.6 登录补丁的可重放实现（继承 5.2 P1–P6 语义）；不写 APK，不改设备。
+本文件是 5.8 登录补丁的可重放实现（继承 P1–P6 语义）；不写 APK，不改设备。
   classes.dex  P1 GatekeeperRepository.showErrorToast -> return-void
                P3 TapSignKit.getSign -> 官方证书 DER 的 MD5
                P5 InitializerServiceImpl.checkInitialize(Z)Z -> true
                P6 InitializerServiceImpl.checkLocalInitialize(Z)Z -> true
   classes2.dex P2 DefaultTapLoginFragmentProvider.provide 唯一 aget 后插 const/4 v2, 0x3
-               P4 PrivacyActivity.getVerifiedVersionCode -> const-wide/16 v0, 0x34; return-wide v0
+               P4 PrivacyActivity.getVerifiedVersionCode -> const-wide/16 v0, 0x3a; return-wide v0
 
-P5/P6：5.2/5.6 TapTapLogin.loginWithScopes → TapSdkChecker.checkInitialize → InitializerServiceImpl
+P5/P6：TapTapLogin.loginWithScopes → TapSdkChecker.checkInitialize → InitializerServiceImpl
 只认 TapInitState.Success；Failed 态阻断登录。P1 只掐 showErrorToast，不阻止 Failed 状态写入。
 
 用法：
   python mod-menu/mod-menu-games/kyzt/scripts/patch_kyzt_dex.py
-  python mod-menu/mod-menu-games/kyzt/scripts/patch_kyzt_dex.py --apk <5.6官方底包> --out-dir mod-menu/mod-menu-games/kyzt/build/patched
+  python mod-menu/mod-menu-games/kyzt/scripts/patch_kyzt_dex.py --apk <5.8官方底包> --out-dir mod-menu/mod-menu-games/kyzt/build/patched
 输出：<out-dir>/out_classes.dex、out_classes2.dex；核对原包/原 dex 固定 sha256、类集合与 DEX 头。
 注：smali-fat 2.5.2 assemble 对同一输入不保证逐字节确定；新生成的产物应冻结，并把其实际
     sha256 写入 surgical_kyzt_5.2.sh 的 KYZT_CLASSES*_SHA256_EXPECT；不要用旧候选哈希。
@@ -31,16 +31,16 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-DEFAULT_APK = ROOT / "02_apks" / "旷野征途" / "旷野征途_5.6_taptap_official.apk"
+DEFAULT_APK = ROOT / "02_apks" / "旷野征途" / "旷野征途_5.8_taptap_official.apk"
 DEFAULT_OUT = ROOT / "mod-menu" / "mod-menu-games" / "kyzt" / "build" / "patched"
-BASE_SHA256 = "2e9949f9c23e7d9c7fda3f5814a4ce837fcc70b67d2bd2f460d6ed4836a40c14"
+BASE_SHA256 = "03029ee29bfc81257358befb0d3e4bc6a1f1251e1cc7fb236ccdc716a7a9a685"
 CERT_MD5 = "360c78f563dd471fa6df02cc68045a31"
 BAKSMALI = ROOT / "01_tools" / "smali" / "baksmali-fat.jar"
 SMALI = ROOT / "01_tools" / "smali" / "smali-fat.jar"
-# 5.6 原 dex 固定 sha256（输入身份钉）；assemble 输出必须结构核验后另行冻结哈希
+# 5.8 原 dex 固定 sha256（输入身份钉）；assemble 输出必须结构核验后另行冻结哈希
 EXPECTED = {
-    "classes.dex": "761a248c8ad96ffa6607f7dd913292052e39e61de40649f4e7ec76bd594144ed",
-    "classes2.dex": "62eb3d3f2e07c572fe8513ee2765d003e81d8ec42f0efcc0f921b4497bada75a",
+    "classes.dex": "be53ad30877431cff2e9fb14f1e95667b9aa192bc449a3c6bf616c8bac9b6a15",
+    "classes2.dex": "4ec21102b721943fea5f75bca35d299515bcbd2dbff37bc9039fe40785ad01f5",
 }
 TRUE_BODY = "    .registers 5\n\n    const/4 v0, 0x1\n\n    return v0\n"
 
@@ -123,14 +123,14 @@ def patch_classes2(dec):
         block2 = block.replace(needle, needle + "\n    const/4 v2, 0x3\n", 1)
         return text[:hits[0].start()] + block2 + text[hits[0].end():]
     def p4(text):
-        body = "    .registers 3\n\n    const-wide/16 v0, 0x38\n\n    return-wide v0\n"
+        body = "    .registers 3\n\n    const-wide/16 v0, 0x3a\n\n    return-wide v0\n"
         return replace_method(text, "public static getVerifiedVersionCode(Landroid/content/Context;)J", body, "P4 PrivacyActivity.getVerifiedVersionCode")
     edit_smali(dec, "com/taptap/sdk/login/impl/ui/fragment/DefaultTapLoginFragmentProvider.smali", p2)
     edit_smali(dec, "com/xiefeng/game2d/PrivacyActivity.smali", p4)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="旷野征途 5.6 TapTap 登录 dex 补丁（私有构建输入）")
+    ap = argparse.ArgumentParser(description="旷野征途 5.8 TapTap 登录 dex 补丁（私有构建输入）")
     ap.add_argument("--apk", default=str(DEFAULT_APK))
     ap.add_argument("--out-dir", default=str(DEFAULT_OUT))
     ap.add_argument("--keep-work", action="store_true", help="保留 _work_dex 供比对")
@@ -147,7 +147,7 @@ def main():
     work = out / "_work_dex"
     if work.exists(): shutil.rmtree(work)
     work.mkdir(parents=True)
-    print("[0] 5.6 官方底包 %d B sha256=%s" % (apk.stat().st_size, got_base))
+    print("[0] 5.8 官方底包 %d B sha256=%s" % (apk.stat().st_size, got_base))
     with zipfile.ZipFile(apk) as z:
         for dex in ("classes.dex", "classes2.dex"):
             raw = z.read(dex)

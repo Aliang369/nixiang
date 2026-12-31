@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# 旷野征途 5.6 — 星光版外科组装 + 签名 + XGYX 载荷（新 mod-menu 私有工程 kyzt）
+# 旷野征途 5.8 — 星光版外科组装 + 签名 + XGYX 载荷（新 mod-menu 私有工程 kyzt）
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 KYZT="$(cd "$SCRIPT_DIR/.." && pwd)"
 NIXIANG="$(cd "$KYZT/../../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 GAME="旷野征途"
-VERSION="5.6"
+VERSION="5.8"
 PKG="com.xf.kyzt"
 BASE="$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_taptap_official.apk"
-EXPECT_BASE_MD5="1e34d101f694a84e3e82dc12a7ed778c"
+EXPECT_BASE_MD5="7ea9733b16bb8497cd0b0e09acfef7fb"
 OUT="$NIXIANG/08_output/$GAME"
 UNSIGNED="$OUT/${GAME}_${VERSION}_kyzt-unsigned.apk"
 SIGNED="$OUT/${GAME}_${VERSION}_kyzt-signed.apk"
 FINAL="$OUT/${GAME}_${VERSION}_xgyx-releaseSigned.apk"
-WORK="$NIXIANG/13_scratch/kyzt56_stage"
+WORK="$NIXIANG/13_scratch/kyzt58_stage"
 SMALI="$NIXIANG/01_tools/smali"
 BAKSMALI_JAR="$SMALI/baksmali-fat.jar"
 APKTOOL_JAR="$NIXIANG/01_tools/apktool/apktool.jar"

@@ -3,7 +3,7 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SERIAL="${KYZT_SERIAL:-emulator-5554}"
+SERIAL="${KYZT_SERIAL:-emulator-5558}"
 PKG="com.xf.kyzt"
 [ "$(adb -s "$SERIAL" get-state 2>/dev/null | tr -d '\r')" = "device" ] || { echo "ERROR: $SERIAL not device" >&2; exit 1; }
 ROOT_ID="$(adb -s "$SERIAL" shell 'su -c id' 2>&1 | tr -d '\r' | head -1)"
