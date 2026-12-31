@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ================================================================
-#  workspace_health.sh — 工作区一屏体检（月度/收尾时跑一次）
+#  workspace_health.sh — 工作区一屏体检（独立维护或明确要求时运行）
 #
 #  用法:
 #    bash 04_scripts/_common/workspace_health.sh          # 摘要（默认）
@@ -17,12 +17,14 @@
 #  红线（任一即 rc=1）：
 #    ① 冲突标记残留  ② _index.md 过期  ③ 脚本索引过期
 #    ④ 规则门禁映射有错  ⑤ AGENTS.md 超硬闸
+#    ⑦ 状态摘要与两份看板的一致性；检查只读，刷新另走独立维护入口。
 #    ⑨ 段内：13_scratch 子目录残留（check_cleanup_residue.sh）
 #    ⑩ 文档引用完整性：断链 / 经验卡 evidence 与 merged_commit（2026-11-27 加）
 #  提示项（不挡关）：
 #    ⑥ 文档覆盖率  ⑦ 摘要陈旧  ⑧ 未跟踪/脏文件  ⑨ 产物体积明细
 # ================================================================
 set -uo pipefail
+export PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 GIT_OPTIONAL_LOCKS=0
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT" || exit 2
@@ -107,15 +109,21 @@ fi
 # ---------- ⑥ 文档覆盖率 ----------
 hdr "6. 单游戏文档覆盖率"
 if [ -n "$PY" ] && [ -f 04_scripts/_common/audit_game_docs_coverage.py ]; then
-  out=$(PYTHONUTF8=1 "$PY" 04_scripts/_common/audit_game_docs_coverage.py scan 2>&1 | tail -20)
-  tot=$(printf '%s\n' "$out" | grep -c '^| `')
-  hz=$(grep -c '^\- 有 `硬约束.md`' 2>/dev/null || true)
+  # 只读下方现有清单；不重复扫描，也不从交互终端读取标准输入。
   warn "覆盖清单：$(sed -n 's/^- 游戏目录总数：\*\*\([0-9]*\)\*\*/\1/p' 10_docs/_state/游戏文档覆盖清单.md 2>/dev/null) 个目录 / 硬约束 $(sed -n 's/^- 有 `硬约束.md`：\*\*\([0-9]*\)\*\*/\1/p' 10_docs/_state/游戏文档覆盖清单.md 2>/dev/null) / 路线锁定 $(sed -n 's/^- 有 `路线锁定.md`：\*\*\([0-9]*\)\*\*/\1/p' 10_docs/_state/游戏文档覆盖清单.md 2>/dev/null)"
   warn "缺硬约束的游戏下次接手时只能靠摘要+记忆（不阻断，但接老游戏前先补）"
 fi
 
 # ---------- ⑦ 摘要陈旧度 ----------
 hdr "7. 状态摘要新鲜度"
+if [ -n "$PY" ] && [ -f 04_scripts/_common/gen_state_index.py ]; then
+  if out=$(PYTHONUTF8=1 "$PY" -B 04_scripts/_common/gen_state_index.py --check 2>&1); then
+    ok "两份状态看板与游戏摘要一致"
+  else
+    bad "状态看板待集中刷新或摘要无效"
+    printf '%s\n' "$out" | head -5
+  fi
+fi
 if [ -d 10_docs/_state/games ]; then
   n=$(ls 10_docs/_state/games/*.md 2>/dev/null | wc -l | tr -d ' ')
   big=$(find 10_docs/_state/games -name '*.md' -size +12k 2>/dev/null | wc -l | tr -d ' ')
@@ -125,12 +133,19 @@ fi
 
 # ---------- ⑧ Git 工作区 ----------
 hdr "8. Git 工作区"
-untracked=$(git status --porcelain 2>/dev/null | grep -c '^??' || true)
-modified=$(git status --porcelain 2>/dev/null | grep -c '^ M' || true)
-branch=$(git status -sb 2>/dev/null | head -1)
+if snapshot=$(git --no-pager --no-optional-locks status --porcelain --branch 2>/dev/null); then
+  untracked=$(printf '%s\n' "$snapshot" | grep -c '^??' || true)
+  modified=$(printf '%s\n' "$snapshot" | grep -vcE '^(##|[?][?])' || true)
+  branch=$(printf '%s\n' "$snapshot" | sed -n '1p')
+else
+  bad '无法读取 Git 工作区状态'
+  untracked=0; modified=0; branch='状态未知'
+fi
 say "  $branch"
-[ "${untracked:-0}" -gt 50 ] && warn "$untracked 个未跟踪项（根目录散落？用 trash_paths.sh 归位）" || ok "未跟踪 ${untracked:-0} 个"
-[ "${modified:-0}" -gt 0 ] && warn "$modified 个已修改未提交" || ok "无未提交改动"
+if [ "$branch" != '状态未知' ]; then
+  [ "${untracked:-0}" -gt 50 ] && warn "$untracked 个未跟踪项（根目录散落？用 trash_paths.sh 归位）" || ok "未跟踪 ${untracked:-0} 个"
+  [ "${modified:-0}" -gt 0 ] && warn "$modified 个已修改未提交" || ok "已跟踪文件无未提交改动"
+fi
 
 # ---------- ⑨ 产物体积 + 收尾残留 ----------
 hdr "9. 产物体积 / 收尾残留"

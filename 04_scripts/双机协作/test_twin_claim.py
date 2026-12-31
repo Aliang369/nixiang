@@ -34,6 +34,9 @@ def run(args, env_extra=None):
     # 这里先清掉继承值，再由各用例显式指定夹具根，mac 侧无继承时是空操作。
     e.pop('NIXIANG_ROOT', None)
     e.pop('NIXIANG_CLAIM_ROOT', None)
+    for name in ('NIXIANG_CLAIMS_DIR', 'NIXIANG_SESSION', 'NX_GIT_HELD', 'NX_LEGACY_HELD',
+                 'NIXIANG_DAILY', 'NIXIANG_REQUIRE_DEVICE'):
+        e.pop(name, None)
     if env_extra:
         e.update(env_extra)
     # 2026-10-27 双机：win 上显式 utf-8，否则 cp936 解码中文输出会抛

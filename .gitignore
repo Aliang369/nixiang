@@ -25,6 +25,10 @@
 # 2026-11-22：本机运行状态目录（.local/state/gh/device-id、一次性探针与 sandbox 残留），永不入库
 .local/
 .workbuddy/
+/%SystemDrive%/
+/.breezell/
+/.dsh/
+/dsh-infinite-gen-5/
 
 # ===== 可再生的滚动物（临时产物统一落 13_scratch/<英文目录>/，如 ppkdc2）=====
 # 13_scratch/：临时试包、一次性分析脚本、中间产物、日志与测试的唯一合法落点；

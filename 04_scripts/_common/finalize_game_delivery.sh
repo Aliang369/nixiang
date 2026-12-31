@@ -46,8 +46,7 @@ usage() {
   - 默认 dry-run，只检查并打印将生成的交付路径。
   - --apply 才写文件（icon 落到 08_output/{游戏}/；裁剪仍只由 --prune 触发）。
   - --prune 才调用 prune_output_final.sh 裁剪 08_output/{游戏} 为唯一 APK。
-  - --sync-doc 打印「粘到游戏摘要 + current.md」的文档同步片段（**只打印，不自动改文件**：
-    `10_docs/_state/current.md` 与游戏摘要是多会话共享文件，须手工粘贴后按 AGENTS.md 内容级暂存）。
+  - --sync-doc 只打印本游戏摘要及 one_line 的同步片段，不修改共享看板。
   - icon/菜单模板为**按需**项：显式传 --icon-source / --menu-template 才处理；
     都不传 ⇒ 本次不生成任何文件（也不再自动扫描 10_docs 下的模板）。
   - icon **只落一张原图** `icon_{游戏}_{边长}.png`（边长＝源图自身像素，2026-10-14 用户 m00631/m00668
@@ -388,7 +387,7 @@ if [[ "$SYNC_DOC" == "1" ]]; then
   if [[ "$PRUNE" == "1" ]]; then
     echo "| \`10_docs/${GAME}/正式包裁剪清单_${DATE}.json\` | 裁剪清单（保留 ${APK_BASE}） | 最终交付 |"
   fi
-  echo "# ② 追加到 10_docs/_state/current.md 该游戏行末尾（整行 ≤400 字符）："
+  echo "# ② 更新本游戏摘要头部 one_line（投影整行 ≤400 字符，勿手改共享看板）："
   echo "收尾已交付：唯一正式包 ${APK_BASE}（${APK_SIZE} B，sha256 ${APK_SHA:0:12}…）"
   echo "# ③ 回扫提示（--apply 会重写下列产物，请回头核对已写过的摘要行）："
   if [[ -n "$ICON_SOURCE" ]]; then

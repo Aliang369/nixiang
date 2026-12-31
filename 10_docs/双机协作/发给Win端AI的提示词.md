@@ -64,7 +64,7 @@
 1. `AGENTS.md`（全仓唯一政策入口，必须完整读）
 2. `CLAUDE.md`
 3. `10_docs/双机协作/双机协作同步方案.md`（双机协作规则，重点读 §2 §3 §4 §6 §7）
-4. `10_docs/_state/current.md`（**只用 `rg -n -m 40` 看摘要索引，不要整读**）
+4. 直接读对应 `10_docs/_state/games/{游戏}.md` 摘要，`current.md` 仅作导航。
 
 读取纪律（规则里有，先照做）：
 - 禁止为了"了解全仓"通读所有游戏摘要、完整 logcat、`06_dumped` dump。
@@ -167,7 +167,7 @@ Win 端 AI 卡在步骤 1、2 时通常需要你出手（加 SSH key、提权、
 
 ```bash
 # 【Mac · zsh】开工
-cd /Users/aliang/Documents/nixiang && git status -sb && git pull --rebase --autostash
+cd /Users/aliang/Documents/nixiang && bash 04_scripts/双机协作/twin_status.sh --read-only
 
 # 【Mac · zsh】Win 端提交后确认拿到
 git log --oneline -5
@@ -206,13 +206,11 @@ git log --oneline -5
 唯一合法脚本执行环境是 Git Bash。mac 端刚推送了一批双机协作机制增强，
 你的任务：拉取 → 一次性配置 → 验证 → 回报。不要做任务之外的任何事。
 
-## 第 1 步：开工 SOP（AGENTS.md「双机协作」节原文，照抄执行）
+## 第 1 步：按 AGENTS.md §2 开工（先设置唯一 SESSION_ID）
     cd /e/nixiang
-    bash 04_scripts/双机协作/twin_status.sh   # 有 FAIL 先修再开工；结束自动写本机心跳
-    git status -sb                            # 必须干净；不干净先报告不要 pull
-    git pull --rebase --autostash
-    git log --oneline -5                      # 应看到 mac 端「双机协作强化包」提交
-    sed -n '1,6p' "10_docs/_state/机器心跳/mac.md"   # mac 心跳应为近期、FAIL=0；超 7 天或含 FAIL → 报告用户
+    export NIXIANG_SESSION="${SESSION_ID:?请设置唯一会话 ID}"
+    bash 04_scripts/双机协作/twin_status.sh --daily --session "$NIXIANG_SESSION" --path 04_scripts/双机协作 --handoff --sync
+    # 仅在授权跨机接手时同步。暂缓或冲突不等于已同步，先确认再继续。
 
 ## 第 2 步：启用 pre-push 机器关（本机一次性配置）
     git config core.hooksPath 04_scripts/_common/git-hooks
@@ -220,23 +218,15 @@ git log --oneline -5
 （等价做法：重跑 win_bootstrap.ps1，其 Step 4 末尾已自动配置）
 
 ## 第 3 步：验证三个新机制（Git Bash，逐条贴原始输出）
-    # 3a. 本机心跳已生成（第 1 步体检自动写的）
-    cat 10_docs/_state/机器心跳/win.md
-    # 3b. 游戏归属登记工具可用
+    # 查看会话和旧台账；门禁回归仅在临时仓库执行
     bash 04_scripts/双机协作/claim_game.sh --list
-    # 3c. pre-push 门禁真实拦截（测完恢复原状，不留 commit 不留文件）
-    printf '#!/usr/bin/env bash\nmapfile -t x < /dev/null\n' > 04_scripts/双机协作/_gate_test.sh
-    git add 04_scripts/双机协作/_gate_test.sh && git commit -m "temp: gate test"
-    git push --dry-run 2>&1        # 期望：[pre-push] 跑 preflight，报 mapfile 是 bash 4 才有，push 被阻断
-    git reset -q HEAD~1 && rm 04_scripts/双机协作/_gate_test.sh
-    git status -sb                 # 应恢复干净
+    python3 -B 04_scripts/_common/test_workspace_flow.py
+    bash 04_scripts/双机协作/claim_game.sh --done --session "$NIXIANG_SESSION"
 
-## 本轮落地的新规则（后续必须遵守，全文见 AGENTS.md「双机协作」）
-1. 开工第 0 步 = twin_status.sh 体检，有 FAIL 禁止开工。
-2. 机器心跳：twin_status.sh 自动重写 10_docs/_state/机器心跳/win.md，收工随 git 提交；
-   开工 pull 后看 mac.md，超 7 天未更新或含 FAIL → 提醒用户，勿默认对方环境正常。
-3. 一机一游戏：写某游戏前先 bash 04_scripts/双机协作/claim_game.sh <游戏> 认领；
-   对方已认领未释放 → 禁止写（脚本 exit 3 拒绝）；收工 --done 释放。认领/释放都要随 git 提交。
+## 日常协作（唯一正文见 AGENTS.md §2 和双机协作同步方案 §6）
+1. 日常 --daily 复用当日体检，WARN 不重试，失败先处理；手动 --full 才发布心跳。
+2. 按会话认领游戏和公共路径，不做无关全库维护；默认仅本机，跨机须共享锁目录或先明确分工。
+3. Git 操作仅按授权，经白名单归档及 push_main；待推不等于已同步。
 4. pre-push 机器关：push 涉及的 .sh 自动过 preflight（bash 3.2 门禁），FAIL 阻断；
    应急逃生门 git push --no-verify 仅限紧急，用了必须在汇报里写明。
 5. 跨机接手游戏先看 games/{游戏}.md 摘要的「接手重建：」行（dump 产物不入库，按历史路径找会扑空）。
@@ -254,10 +244,10 @@ git log --oneline -5
    | 断言 | 判定(PROVEN/NOT PROVEN) | 证据 |
    |---|---|---|
    | pull 到强化包提交且工作区干净 | | |
-   | mac 心跳正常（近期/FAIL=0） | | |
+   | 已确认跨机分工和同步状态 | | |
    | core.hooksPath 已配置 | | |
-   | 本机心跳 win.md 已生成 | | |
+   | 日常体检未重写 win.md | | |
    | claim_game --list 可用 | | |
-   | pre-push 门禁成功拦截坏脚本 | | |
+   | 临时仓库门禁回归通过 | | |
 3. 阻塞项（若有）：现象 + 需要的用户动作
 ````

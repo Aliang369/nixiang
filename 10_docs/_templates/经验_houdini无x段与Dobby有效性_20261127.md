@@ -3,8 +3,8 @@ experience_id: exp-20261127-houdini-no-x-segment
 class: tech
 status: merged
 scope: "雷电模拟器（x86_64 + houdini 转译，Android 14/SDK34）下的 arm64 IL2CPP 包；MuMu/BlueStacks 未验"
-source: "10_docs/独奏骑士/复刻_1.1.768_雷电模拟器_20261127.md"
-evidence: "10_docs/独奏骑士/复刻_1.1.768_雷电模拟器_20261127.md"
+source: "git:6f34ed7967481be4b8f4f7177b73e4445eef1f25:10_docs/独奏骑士/复刻_1.1.768_雷电模拟器_20261127.md"
+evidence: "git:6f34ed7967481be4b8f4f7177b73e4445eef1f25:10_docs/独奏骑士/复刻_1.1.768_雷电模拟器_20261127.md"
 targets: "skill/re-implement/hook-rules.md#30.2, skill/re-implement/hook-rules.md#30.4, skill/starry-mod/SKILL.md"
 approved_by: auto:tech-promote
 approved_at: 2026-11-27

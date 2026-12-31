@@ -173,10 +173,13 @@ check_one() {
       fi
       ;;
     md)
-      # 索引一致性关（2026-11-09）：current.md/archive_index.md 是 games/*.md frontmatter 的**投影**，
-      # 改任一侧都要求同步重生成，否则索引与实际状态漂移（旧的「手工加一行」模式已废除）。
-      case "$f" in
-        *10_docs/_state/games/*.md|*_state/current.md|*_state/archive_index.md)
+      # 游戏会话只改自己的真源；显式提交看板时仍对两份投影做全量校验。
+      case "/${f#./}" in
+        */10_docs/_state/games/README.md|*/10_docs/_state/games/infrastructure.md) ;;
+        */10_docs/_state/games/*.md)
+          _state_name=${f##*/}
+          _state_args+=(--game "${_state_name%.md}") ;;
+        */10_docs/_state/current.md|*/10_docs/_state/archive_index.md)
           # --check 一次扫全部 games/*.md，结果与文件名无关；本进程内只跑一次（否则 101 个游戏
           # 文件就是 101 × 138 ms ≈ 14 s）。
           if [ "${_IDX_CHECKED:-0}" = "1" ]; then
@@ -363,10 +366,32 @@ fi
 
 check_legacy_layout || true
 
+_state_args=()
+_doc_args=()
+_checked=()
 for f in "$@"; do
   case "$f" in --*) continue ;; esac
+  f=${f//\\//}
+  f=${f#./}
+  duplicate=0
+  for prev in ${_checked[@]+"${_checked[@]}"}; do
+    if [ "$prev" = "$f" ]; then duplicate=1; break; fi
+  done
+  [ "$duplicate" = 0 ] || continue
+  _checked+=("$f")
+  case "/$f" in
+    */10_docs/_state/*|*/10_docs/_templates/*|*/10_docs/tools/*|*/10_docs/双机协作/*|*/10_docs/_batch_binge6/*) ;;
+    */10_docs/*/*) _doc_args+=("$f") ;;
+  esac
   check_one "$f"
 done
+if [ "${#_state_args[@]}" -gt 0 ]; then
+  if _idx_py=$(idx_python) && PYTHONUTF8=1 "$_idx_py" -B "$SCRIPT_DIR/gen_state_index.py" --check "${_state_args[@]}"; then
+    echo '✓ PASS  [目标状态摘要]'; pass=$((pass+1))
+  else
+    echo '✗ FAIL  [目标状态摘要]'; fail=$((fail+1))
+  fi
+fi
 
 # ---------------------------------------------------------------
 # 自动闸门 ①：分析工具链体检（2026-11-04）
@@ -456,32 +481,23 @@ fi
 #   每个 `10_docs/{游戏}/` 有生成物 `_index.md`，列出本目录文件并标出
 #   【当前】/【历史】。它解决「50 个文件平铺、AI 不知道哪 5 个是当前的」。
 #   只在「改动了游戏目录文件」或「改动了 _index.md 本身」时触发 ——
-#   否则每轮都跑一遍全库比对纯属浪费（全库 114 个目录约 0.5 s，触发时也不贵，
-#   但无谓地把无关轮次的输出撑长）。
+#   按变更路径一次检查相关目录；全库差异只在独立维护时报告。
 # ---------------------------------------------------------------
 if [ -f "$SCRIPT_DIR/gen_game_doc_index.py" ] && [ "$FILE_ARGS" -ge 1 ]; then
-  _gi_need=0
-  for f in "$@"; do
-    case "$f" in --*) continue;; esac
-    case "$f" in
-      */10_docs/_state/*|*/10_docs/_templates/*|*/10_docs/tools/*) ;;
-      */10_docs/*) _gi_need=1 ;;
-      *_index.md) _gi_need=1 ;;
-    esac
-  done
-  if [ "$_gi_need" = "1" ]; then
+  if [ "${#_doc_args[@]}" -gt 0 ]; then
     _gi_py=$(idx_python) || _gi_py=""
     if [ -n "$_gi_py" ]; then
-      if _gi_out=$(PYTHONUTF8=1 "$_gi_py" "$SCRIPT_DIR/gen_game_doc_index.py" --check 2>&1); then
+      if _gi_out=$(PYTHONUTF8=1 "$_gi_py" -B "$SCRIPT_DIR/gen_game_doc_index.py" --check --changed "${_doc_args[@]}" 2>&1); then
         echo "✓ PASS  [游戏文档索引] _index.md 与目录内容一致"
         pass=$((pass+1))
       else
-        echo "✗ FAIL  [游戏文档索引] 有目录的 _index.md 缺失或过期 ——"
+        echo "✗ FAIL  [游戏文档索引] 本轮游戏的 _index.md 缺失或过期 ——"
         printf '%s\n' "$_gi_out" | sed 's/^/       /' | head -6
         fail=$((fail+1))
       fi
     fi
   fi
+fi
 
 # ---------------------------------------------------------------
 # 自动闸门 ⑤：公共脚本索引新鲜度（2026-11-10）
@@ -491,10 +507,9 @@ if [ -f "$SCRIPT_DIR/gen_game_doc_index.py" ] && [ "$FILE_ARGS" -ge 1 ]; then
 # ---------------------------------------------------------------
 if [ -f "$SCRIPT_DIR/gen_scripts_index.py" ] && [ "$FILE_ARGS" -ge 1 ]; then
   _si_need=0
-  for f in "$@"; do
-    case "$f" in --*) continue;; esac
-    case "$f" in
-      */04_scripts/_common/*|*_common/*) _si_need=1 ;;
+  for f in ${_checked[@]+"${_checked[@]}"}; do
+    case "/$f" in
+      */04_scripts/_common/*.py|*/04_scripts/_common/*.sh|*/04_scripts/_common/scripts_index.tsv|/_common/*.sh|/_common/*.py|/_common/scripts_index.tsv) _si_need=1 ;;
     esac
   done
   if [ "$_si_need" = "1" ]; then
@@ -510,7 +525,6 @@ if [ -f "$SCRIPT_DIR/gen_scripts_index.py" ] && [ "$FILE_ARGS" -ge 1 ]; then
       fi
     fi
   fi
-fi
 fi
 
 env_rc=0

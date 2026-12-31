@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
-# claim_game.sh - 一机一游戏归属登记 (双机协作, bash 3.2 兼容)
+# claim_game.sh - 会话级认领；兼容旧双机台账 (bash 3.2)
+# 日常: claim_game.sh --session ID [--game 游戏] [--path 路径]；--done --session ID 仅释放本会话。
 #
 # 用法:
 #   bash 04_scripts/双机协作/claim_game.sh <游戏名>          # 认领 (本机已持有则幂等刷新)
@@ -48,6 +49,20 @@ remove_row() {
   awk -F'\t' -v g="$1" -v h="$2" '!($1==g && $2==h)' "$TSV" > "$tmp" && mv "$tmp" "$TSV"
 }
 
+COORD="$(cd "$(dirname "$0")/../_common" && pwd -P)/workspace_coord.py"
+export PYTHONUTF8=1
+session_mode=${NIXIANG_SESSION:-}
+for arg in "$@"; do
+  case "$arg" in
+    --list|--audit)
+      python3 -B "$COORD" list --root "$ROOT" || exit $?
+      session_mode=""; break ;;
+    --session|--session=*|--game|--game=*|--path|--path=*) session_mode=1 ;;
+  esac
+done
+if [ -n "$session_mode" ]; then
+  exec python3 -B "$COORD" claim --root "$ROOT" "$@"
+fi
 MODE=claim
 GAME=""
 for arg in "$@"; do
@@ -123,12 +138,17 @@ if [ "$MODE" = "list" ]; then
     echo "当前占用 (10_docs/双机协作/本轮归属.tsv):"
     sed 's/^/  /' "$TSV"
   else
-    echo "当前无任何游戏被占用"
+    echo "旧归属表无占用"
   fi
   exit 0
 fi
 
 [ -n "$GAME" ] || usage
+# 兼容旧脚本：读、判定、修改持有同一把锁，防止不同游戏同时更新时丢行。
+if [ "${NX_LEGACY_HELD:-0}" != 1 ]; then
+  self="$(cd "$(dirname "$0")" && pwd -P)/claim_game.sh"
+  exec python3 -B "$COORD" legacy --root "$ROOT" --game "$GAME" -- bash "$self" "$@"
+fi
 
 case "$MODE" in
   claim)

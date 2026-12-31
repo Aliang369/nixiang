@@ -5,9 +5,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-# P0-5：传输自适应推送（SSH 不可达时自动 HTTPS+gh token，见 git_push_main.sh）
+# 默认仅网络失败时短重试，显式诊断通道见 git_push_main.sh。
 source "$(dirname "$0")/git_push_main.sh"
 
+# 工作区写操作使用同一把短锁；旧参数和带空格的路径原样转发。
+if [[ "${NX_GIT_HELD:-0}" != 1 ]]; then
+  export PYTHONUTF8=1
+  exec python3 -B 04_scripts/_common/workspace_coord.py git -- bash 04_scripts/_common/archive_scoped_git.sh "$@"
+fi
+# 仅对此进程禁用路径转义，不写入仓库配置。
+git() { command git --no-pager -c core.quotepath=false "$@"; }
 MESSAGE=""
 # 默认提交后推送（用户口令「git」= 提交 + 推送连体）；--no-push 才关。
 PUSH=1
@@ -21,6 +28,7 @@ REQUIRE_CLEAN_PATHS=0
 # 提交 9aed48b9 混入伊莫会话 17 行证书常量），故这里做硬门禁，只允许内容级暂存。
 SHARED_FILES=(
   "10_docs/_state/current.md"
+  "10_docs/_state/archive_index.md"
   "10_docs/_state/底包再获取台账.md"
 )
 
@@ -37,6 +45,7 @@ usage() {
 用法:
   bash 04_scripts/_common/archive_scoped_git.sh \
     --message "提交说明" \
+    [--session ID] \
     [--no-push] \
     [--staged-only] \
     [--require-clean-paths] \
@@ -55,18 +64,19 @@ usage() {
   - --require-clean-paths: 白名单路径仍有未暂存改动时直接停止；用于防止混有其它会话改动的共享文件被路径级 add 误带。
   - 共享文件硬门禁: 下列多会话共享文件永远不做路径级 git add（只能内容级暂存后 --staged-only）：
       10_docs/_state/current.md
+      10_docs/_state/archive_index.md
       10_docs/_state/底包再获取台账.md
-    这些文件出现在**暂存区**时自动放行，**不需要**额外传 --path；
+    共享文件也必须显式列入 --path 并逐行核验；指定会话时还需持有对应路径。
     它们也不参与 --require-clean-paths（别的写者留下的未暂存改动不算本任务的问题）。
     内容级暂存工具: python3 04_scripts/_common/stage_shared_file.py --path <file> --drop-pattern ...
-    被拒时报错会打印「本次 --path 清单 + 自动放行清单 + 两条处置命令」，照做即可。
+    被拒时只处理本任务的路径，其他会话的暂存内容原样保留。
   - 目录白名单顺带纳入的新增文件会逐条打印提醒（确认是否属于本任务，例如同目录下别的会话的新文件）。
   - 默认提交后推送 origin/main（用户口令「git」= 提交 + 推送连体）。
     只有明确不想推送时才加 --no-push，并在汇报里说明未推送。
   - push 失败/冲突则保留本地提交并报错，不自动强推。
   - 退出码（2026-10-16 起，调用方应按失败处理）：0 = 已提交且（按需）推送成功，或 --no-push；
-    **1 = 提交成功但未推送**（网络/通道问题，提交在本地、汇报须写明 ahead）；
-    **3 = 远端与本地历史分叉**（需 fetch/rebase，绝不 force）。
+    1 = 提交或推送失败；有本地提交号时保留提交，只有 PUSH_RESULT=PENDING 才可自动补推。
+    3 = 资源占用或历史分叉，保持现状，禁止强推。
     仅「提交本身失败」（白名单越界、空白门禁等）沿用各自原有的非 0 码。
   - 空白检查自动排除 pipeline.log、evidence 原始日志和二进制。
 EOF
@@ -100,6 +110,10 @@ while [[ $# -gt 0 ]]; do
       REQUIRE_CLEAN_PATHS=1
       shift
       ;;
+    --session)
+      [[ $# -ge 2 && -n "$2" ]] || usage
+      export NIXIANG_SESSION="$2"
+      shift 2 ;;
     --path)
       [[ $# -ge 2 ]] || usage
       case "$2" in
@@ -127,19 +141,19 @@ if [[ "$DRY_RUN" == "1" ]]; then
   STAGED_ONLY=1
 fi
 
-git config core.quotepath false
+python3 -B 04_scripts/_common/workspace_coord.py guard -- "${PATHS[@]}"
+# 不让带 ./、多余分隔符、大小写别名的路径绕过共享文件的内容检查。
+for path in "${PATHS[@]}"; do
+  case "$path" in
+    .|./*|*/.|*/./*|*//*|*/|*\\*) echo "错误: --path 请使用规范的仓库相对路径: $path" >&2; exit 2 ;;
+  esac
+done
 
 is_allowed() {
   local path="$1" allowed
-  # 共享文件自动放行（无需 --path）：它们只可能经 stage_shared_file.py 内容级暂存进来，
-  # 路径级 add 已被下方共享门禁拦住，故放行不会带入别会话内容。
-  # 2026-10-02 实际摩擦：调用方忘了额外传 --path 10_docs/_state/current.md，
-  # 内容级暂存明明成功，却在此处被拒，且报错没说清「它其实是允许的」。
-  is_shared_file "$path" && return 0
   for allowed in "${PATHS[@]}"; do
-    case "$path" in
-      "$allowed"|"$allowed"/*) return 0 ;;
-    esac
+    if [[ "$path" == "$allowed" ]]; then return 0; fi
+    if ! is_shared_file "$path" && [[ "$path" == "$allowed"/* ]]; then return 0; fi
   done
   return 1
 }
@@ -153,15 +167,15 @@ check_staged_scope() {
         echo "错误: 暂存区出现白名单外路径，拒绝提交: $path"
         echo "       本次 --path 白名单只有:"
         printf '         %s\n' "${PATHS[@]}"
-        echo "       自动放行的共享文件（不需要 --path）:"
+        echo "       须显式列出的共享文件:"
         printf '         %s\n' "${SHARED_FILES[@]}"
         echo "       处置:"
         echo "         · $path 确属本任务 → 追加 --path '$path' 重跑"
-        echo "         · $path 属于其它工作 → git restore --staged -- '$path' 后再提交"
+        echo "         · 属于其它工作 → 保持不动，等持有者完成暂存和提交"
       } >&2
       exit 1
     fi
-  done < <(git diff --cached --name-only)
+  done < <(git diff --cached --no-renames --name-only)
 }
 
 check_clean_allowed_paths() {
@@ -210,9 +224,13 @@ fi
 # 共享文件门禁：路径级 add 前先看它是否混有其它会话的在写改动。
 SHARED_DIRTY=()
 for path in "${PATHS[@]}"; do
-  if is_shared_file "$path" && [[ -n "$(git diff --name-only -- "$path")" ]]; then
-    SHARED_DIRTY+=("$path")
-  fi
+  for shared in "${SHARED_FILES[@]}"; do
+    if [[ "$shared" == "$path" || "$shared" == "${path%/}"/* ]]; then
+      if ! git --literal-pathspecs diff --quiet -- "$shared" || [[ -n "$(git --literal-pathspecs ls-files --others --exclude-standard -- "$shared")" ]]; then
+        SHARED_DIRTY+=("$shared")
+      fi
+    fi
+  done
 done
 if [[ ${#SHARED_DIRTY[@]} -gt 0 ]]; then
   echo "注意: 以下共享文件仍有未暂存改动（可能含其它会话在写的内容）:" >&2
@@ -254,7 +272,7 @@ if [[ "$STAGED_ONLY" == "0" ]]; then
       KEEP_DELETED="${KEEP_DELETED}${_f}"$'\n'
     done < <(git diff --cached --name-only --diff-filter=D -- "$path")
 
-    git add -A -- "$path"
+    git --literal-pathspecs add -A -- "$path"
 
     if [[ -n "$KEEP_DELETED" ]]; then
       while IFS= read -r _f; do
@@ -327,6 +345,7 @@ if [[ "$DRY_RUN" == "1" ]]; then
 fi
 
 git commit -m "$MESSAGE"
+echo "==> 已本地提交: $(git rev-parse --short HEAD)"
 
 # 推送结果必须经退出码传出去（2026-10-16 修）：旧写法 `push_main main || echo "…"`
 # 把失败吞掉后仍以 0 结束，于是**调用方只看 rc 就会把「已提交但没推上去」当成功**——
@@ -336,14 +355,14 @@ PUSH_RC=0
 if [[ "$PUSH" == "1" ]]; then
   push_main main || PUSH_RC=$?
   if [[ "$PUSH_RC" != "0" ]]; then
-    echo "[push] 未推送（push_main rc=${PUSH_RC}）：本地提交已保留（$(git rev-parse --short HEAD)），汇报里写明 ahead"
+    echo "[push] 未推送（push_main rc=${PUSH_RC}）：本地提交已保留（$(git rev-parse --short HEAD)），未收到远端成功回执，按 PUSH_RESULT 处理"
   fi
 fi
 
 echo "==> 提交完成: $(git log -1 --oneline)"
 
 if [[ "$PUSH_RC" != "0" ]]; then
-  # 1 = 未推送/网络问题（提交在本地）；3 = 远端分叉（需 fetch/rebase，绝不 force）。
+  # 1 = 未推送（区分网络、权限和门禁）；3 = 分叉或占用，绝不强推。
   echo "==> 退出码 ${PUSH_RC}：提交已在本地，**远端未同步**，调用方请按失败处理" >&2
 fi
 exit "$PUSH_RC"
