@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lmskzs_app_name">绿梦：时空之声</string>
+    <string name="lmskzs_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="lmskzs_catalog_version">v1.2.4</string>
+    <string name="lmskzs_section_gameplay">全部功能</string>
+    <string name="lmskzs_hp_label">自定义血量</string>
+    <string name="lmskzs_hp_desc">输入目标血量后应用，0 表示不启用</string>
+    <string name="lmskzs_hp_placeholder">0 = 不启用</string>
+    <string name="lmskzs_speed_label">全局变速</string>
+    <string name="lmskzs_speed_desc">1 为原速，最高 10 倍</string>
+    <string name="lmskzs_damage_label">伤害倍率</string>
+    <string name="lmskzs_damage_desc">1 为原倍率，最高 1000 倍</string>
+    <string name="lmskzs_skill_label">无限技能</string>
+    <string name="lmskzs_skill_desc">开启后技能冷却与能量保持最大</string>
+    <string name="lmskzs_jump_label">无限跳跃</string>
+    <string name="lmskzs_jump_desc">开启后可在空中连续跳跃</string>
+</resources>

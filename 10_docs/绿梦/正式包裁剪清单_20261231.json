@@ -1,0 +1,25 @@
+{
+  "game_dir": "E:/nixiang/08_output/绿梦",
+  "keep": "绿梦_1.2.4_lmskzs-releaseSigned.apk",
+  "keep_size": 422856834,
+  "keep_md5": "307d37ebeaec4c1074aaa8f46c826bbe",
+  "mode": "--apply",
+  "removed": [
+    {
+      "name": "绿梦_1.2.4_lmskzs-signed.apk",
+      "size": 421775051,
+      "md5": "fc16b6228ff1b34aaaf18eb369e60b60"
+    },
+    {
+      "name": "绿梦_1.2.4_lmskzs-signed.apk.idsig",
+      "size": 3331611,
+      "md5": "6c9a047b864522d599d653ed0fdc775a"
+    },
+    {
+      "name": "绿梦_1.2.4_lmskzs-unsigned.apk",
+      "size": 421653427,
+      "md5": "e1c51b74948c66eb5646d16770fa07c2"
+    }
+  ],
+  "removed_count": 3
+}

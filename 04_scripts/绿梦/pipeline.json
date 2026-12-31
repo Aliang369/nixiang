@@ -1,0 +1,251 @@
+{
+  "game": "绿梦",
+  "version": "1.2.4 / vc13066 / com.zhuziplay.lvmengnew.op（TapTap 官方原版）",
+  "notes": "2026-12-31：雷电模拟器-2（emulator-5558）拉取 TapTap 原版；使用新 mod-menu 私有工程 lmskzs（game_id=lmskzs）复刻旧五项功能，公共模板与其他游戏零改动；Guard v2 每次构建重新生成 seed；用户人工验收五项功能全部正常（2026-12-31）。",
+  "params": {
+    "game_id": "lmskzs",
+    "package": "com.zhuziplay.lvmengnew.op",
+    "serial": "emulator-5558",
+    "channel": "TapTap",
+    "version": "1.2.4",
+    "version_code": 13066,
+    "base_apk": "02_apks/绿梦/绿梦_1.2.4_taptap_official.apk",
+    "base_size": 210605491,
+    "base_md5": "903193ae9a648f49beefce444e58205b",
+    "base_sha256": "76c4dcbe7b597822f4310070bee25d75f088df6a503613788e514730b14f56eb",
+    "official_signer_sha256": "cb41e01ea39b0d81ccb17c4bc6f4ef6a6fc4fcf1942adebcb8ada2c9a8da3081",
+    "release_apk": "08_output/绿梦/绿梦_1.2.4_lmskzs-releaseSigned.apk"
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "雷电模拟器-2（emulator-5558）root / 当前安装官方原版只读识别",
+      "requires": [],
+      "command": "LMSKZS_SERIAL=emulator-5558 bash 04_scripts/绿梦/lmskzs_device_ready.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/绿梦/.device_serial"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 20:50:29",
+      "artifacts": {
+        "E:/nixiang/04_scripts/绿梦/.device_serial": {
+          "md5": "b5b936348def5bbd7db9b40fedd676f2"
+        }
+      }
+    },
+    {
+      "id": "fetch_official",
+      "name": "只读拉取模拟器当前安装 TapTap 官方原版 1.2.4 到 02_apks/绿梦 并记录身份",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "SERIAL=emulator-5558 bash 04_scripts/绿梦/lmskzs_fetch_official.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/02_apks/绿梦/绿梦_1.2.4_taptap_official.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/绿梦/official_apk.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 20:52:46",
+      "artifacts": {
+        "E:/nixiang/02_apks/绿梦/绿梦_1.2.4_taptap_official.apk": {
+          "md5": "903193ae9a648f49beefce444e58205b"
+        },
+        "E:/nixiang/04_scripts/绿梦/official_apk.json": {
+          "md5": "a823e58d8cc471dc2f38ad3023cc94ea"
+        }
+      },
+      "inputs": {
+        "E:/nixiang/04_scripts/绿梦/.device_serial": "b5b936348def5bbd7db9b40fedd676f2"
+      }
+    },
+    {
+      "id": "prepare_dex",
+      "name": "TapTap 静态改包 classes2.dex（P1-P5；官方证书 MD5 回灌）",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "python 04_scripts/绿梦/patch_lmskzs_dex.py",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/patched/out_classes2.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 20:59:54",
+      "inputs": {
+        "E:/nixiang/02_apks/绿梦/绿梦_1.2.4_taptap_official.apk": "903193ae9a648f49beefce444e58205b",
+        "E:/nixiang/04_scripts/绿梦/official_apk.json": "a823e58d8cc471dc2f38ad3023cc94ea"
+      },
+      "cleaned": {
+        "2026-12-31": [
+          "mod-menu\\mod-menu-games\\lmskzs\\build\\*"
+        ]
+      },
+      "note": "2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/patched/out_classes2.dex; 原 md5=926acae25ee4dd7a81acb86bd9ea4a53"
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "薄引导 dex（classes4.dex：LmskzsInitProvider/Loader/Hooks/ResourceContext + 共享 GuardBoot）",
+      "requires": [
+        "fetch_official"
+      ],
+      "command": "bash mod-menu/mod-menu-games/lmskzs/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/bootstrap/classes4.dex"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 21:06:07",
+      "inputs": {
+        "E:/nixiang/02_apks/绿梦/绿梦_1.2.4_taptap_official.apk": "903193ae9a648f49beefce444e58205b",
+        "E:/nixiang/04_scripts/绿梦/official_apk.json": "a823e58d8cc471dc2f38ad3023cc94ea"
+      },
+      "cleaned": {
+        "2026-12-31": [
+          "mod-menu\\mod-menu-games\\lmskzs\\build\\*"
+        ]
+      },
+      "note": "2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/bootstrap/classes4.dex; 原 md5=291fd9064dba1c9276b3d99d83c16071"
+    },
+    {
+      "id": "build_payload",
+      "name": "lmskzs 私有菜单与 native hook：Guard prepare 新 seed + menu.apk + liblmskzs_hook.so + libstarryguard.so",
+      "requires": [
+        "build_bootstrap",
+        "prepare_dex"
+      ],
+      "command": "bash mod-menu/mod-menu-games/lmskzs/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/liblmskzs_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/libstarryguard.so"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 21:06:51",
+      "cleaned": {
+        "2026-12-31": [
+          "mod-menu\\mod-menu-games\\lmskzs\\build\\*"
+        ]
+      },
+      "note": "2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/menu.apk; 原 md5=eebe55a38421419821d498c2c7431e18\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/liblmskzs_hook.so; 原 md5=fbf305f1492d45e32e3735665d18ab0b\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/libstarryguard.so; 原 md5=11f5901a9f2dc3abe1bb9bf2a1308ce0"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签名 + 自动登记 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/lmskzs/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 21:06:54",
+      "cleaned": {
+        "2026-12-31": [
+          "mod-menu\\mod-menu-games\\lmskzs\\build\\*"
+        ]
+      },
+      "note": "2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/cargo.bin; 原 md5=cbc4c7889525524a245046595ad2210a\n2026-12-31 收尾清理: E:/nixiang/mod-menu/mod-menu-games/lmskzs/build/payload/starry_guard_pin.json; 原 md5=09e3347d2875e60e21e31918742544ef"
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + 签名 + 写入 XGYX 签名块 + Guard release verify",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/lmskzs/scripts/assemble_lmskzs.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/绿梦/绿梦_1.2.4_lmskzs-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 21:07:37",
+      "artifacts": {
+        "E:/nixiang/08_output/绿梦/绿梦_1.2.4_lmskzs-releaseSigned.apk": {
+          "md5": "307d37ebeaec4c1074aaa8f46c826bbe"
+        }
+      }
+    },
+    {
+      "id": "static_gates",
+      "name": "交付前机器门禁：release 包/源码清洁/框架隔离/pre_install_gate/zipalign/apksigner/Guard verify/结构断言/模板零改动",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/绿梦/lmskzs_static_gates.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-31 21:07:54",
+      "inputs": {
+        "E:/nixiang/08_output/绿梦/绿梦_1.2.4_lmskzs-releaseSigned.apk": "307d37ebeaec4c1074aaa8f46c826bbe"
+      }
+    },
+    {
+      "id": "install",
+      "name": "装机（用户已明确授权：emulator-5558 卸载官方原版并安装星光版，清应用数据不备份）",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "LMSKZS_ALLOW_UNINSTALL=1 bash 04_scripts/绿梦/lmskzs_install.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/绿梦/.install_ok"
+        }
+      ],
+      "status": "done",
+      "done_at": "2026-12-31 21:09:39",
+      "artifacts": {
+        "E:/nixiang/04_scripts/绿梦/.install_ok": {
+          "md5": "a9191df873836983f96bb005aea86e35"
+        }
+      }
+    },
+    {
+      "id": "post_install_precheck",
+      "name": "lmskzs 新菜单启动取证（载荷验签/Guard 自检/hook 装载/悬浮球挂载；不自动化玩法测试）",
+      "requires": [
+        "install"
+      ],
+      "command": "bash 04_scripts/绿梦/lmskzs_runtime_startup.sh",
+      "verify": [],
+      "status": "done",
+      "done_at": "2026-12-31 21:09:49",
+      "inputs": {
+        "E:/nixiang/04_scripts/绿梦/.install_ok": "a9191df873836983f96bb005aea86e35"
+      }
+    }
+  ]
+}
