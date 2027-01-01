@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2027-01-01T13:44:43+00:00",
+  "generated_at": "2027-01-01T13:46:05+00:00",
   "game": "霓虹深渊2",
   "version": "2026.12.31.32883e23b4d / vc1128 / com.veewo.neonabyss2（TapTap）",
   "package": "com.veewo.neonabyss2",
@@ -19,8 +19,8 @@
     "install": "done",
     "runtime_startup": "done"
   },
-  "source_commit": "f22df2628aa80175381513747d0d68bdec925dba",
-  "source_tree": "362787638b2841821c8bb563722e86b98829c32e",
+  "source_commit": "37fa01d6509ddd8fabe6cf94fe725998642751e9",
+  "source_tree": "f741fc75564db40c966ff922dda8a959514b8acd",
   "apk": {
     "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk",
     "available": true,
