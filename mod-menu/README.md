@@ -72,6 +72,11 @@ python tools\build_guard_release.py --version 1.0.0 --games starry_self
 
 私有脚本不再各自维护 `guard_build_*.py` 或 `xgyx_tool.py` 副本。新游戏只需复制模板 `bootstrap` 调用 `GuardBoot.verifyAndParse`，并在自身流水线填入 game_id/package/hook 名/宿主证书。
 
+### 游戏私有工程的两条跨游戏硬规则（2027-01-01 用户定）
+
+1. **窗口硬件加速兜底（防菜单卡顿/掉帧，模板统一负责）**：模板 `menu-ui` 的 `com.starry.menu.ui.MenuWindowRender` 是跨游戏唯一权威实现；`MenuController` 构造时自动调用 `MenuWindowRender.install(context)`，在每个 Activity 窗口 addView 前（`onActivityCreated`/`onActivityStarted`）为缺少 `FLAG_HARDWARE_ACCELERATED` 的窗口补标志。原因：部分游戏官方 Manifest 给主 Activity 写 `android:hardwareAccelerated="false"`（如圣翼传说 `UnityPlayerActivity`、霓虹深渊2 `CustomAndroidActivity`），窗口默认软件渲染，挂在 DecorView 上的自绘菜单会每帧在主线程 CPU 光栅化掉帧。**新游戏私有 `OverlayHost` 不再需要单独手写 `enableHwAccel`**；存量游戏已有的私有 `enableHwAccel` 保留不合并（实现幂等，缺标志才补，互不冲突）。接入验收可在 logcat 查 `hw accel flag set on <游戏主Activity>`（TAG `StarryMenuRender` 或私有 TAG）。注意：该辅助只处理窗口渲染加速，若玩法定路径本身掉帧仍按游戏 native 热路径单独排查。
+2. **「游戏功能」页单分组平铺**：私有 `StarlightCatalog` 的 `gameplayTab` 统一用模型层 **`MenuSection.single(id, title, items)`**（`menu-model` 的 `com.starry.menu.model.MenuSection` 静态方法）把功能项包成单个 `MenuSection`，功能顺序按点名单排列。原因：模板 `MenuContentBody` 在「游戏功能」页不画分组标题（`showSectionHeaders=false`），但对 `s > 0` 的后续 `MenuSection` 仍额外加 `12dp` 间距预留（叠在原有 `12dp` 卡片行距上变成 24dp），会在后续分组首行卡片上方产生可见空白。确需多分组展示的特殊游戏设计须先取得用户明确同意；改动 `sections` 结构会改变服务端 `fingerprint`，需提示用户在后台放行新版本并勾选放行全部功能。
+
 ### 排障/初始化
 
 ```powershell

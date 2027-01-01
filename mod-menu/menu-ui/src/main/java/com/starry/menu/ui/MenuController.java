@@ -88,6 +88,7 @@ public final class MenuController {
     };
 
     public MenuController(Context context, MenuHost host) {
+        MenuWindowRender.install(context);
         this.context = context.getApplicationContext();
         this.host = host;
         this.hostInfo = host.hostInfo();

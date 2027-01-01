@@ -331,6 +331,13 @@ bash 04_scripts/_common/starry_prefs_edit.sh --seed-features 5,7,8,9,10,11,12 [-
 3. 预检 `menu_shown` 标记不锁死主 Activity（用 `OverlayTag.*attached to ` 或包名前缀）；验收同时看 `attached to <首个 Activity>` 的时间早于/同步于该 Activity 的 `Displayed`。
 4. 先例（含冷启时序与日志）：见 `10_docs/保卫萝卜4/保卫萝卜4_1.4.1_斌哥抓点.md` §6.6。
 
+### 新 mod-menu 窗口硬件加速与单分组规则（2027-01-01 用户定，跨游戏生效）
+
+> 适用于 `E:/nixiang/mod-menu` 原生自绘菜单；细则与代码入口同时登记在 `mod-menu/README.md`「游戏私有工程的两条跨游戏硬规则」。
+
+1. **菜单卡顿/掉帧先查宿主窗口软件渲染，权威兜底在模板**：若游戏主 Activity 在官方 Manifest 写了 `android:hardwareAccelerated="false"`（先例：圣翼传说 `UnityPlayerActivity`、霓虹深渊2 `CustomAndroidActivity`），窗口软件渲染会让加在 DecorView 上的自绘菜单每帧 CPU 光栅化而卡（圣翼传说 trace 曾测 `avgGap≈115~125ms`）。模板已在 `menu-ui` 提供 `com.starry.menu.ui.MenuWindowRender.ensureHardwareAccelerated(Activity)` 并由 `MenuController` 构造时 `install(context)` 自动给缺标志窗口补 `FLAG_HARDWARE_ACCELERATED`（窗口 addView 前）。**新游戏接入直接用模板兜底，不再在私有 `OverlayHost` 重复手写；存量私有 `enableHwAccel` 保留不合并（幂等共存）**。验收看 logcat `hw accel flag set on <游戏主Activity>`。不要为此去改 APK Manifest 的 `hardwareAccelerated` 或改 `MenuContentBody` 绘制逻辑。
+2. **「游戏功能」只用单分组 `MenuSection.single`**：私有 `StarlightCatalog` 的 `gameplayTab` 统一调用 `com.starry.menu.model.MenuSection.single(id, title, items)` 包装单分组（`menu-model` 内代码，勿在别处另写分组合并工具）。模板 `MenuContentBody` 在 GAMEPLAY 页虽不画分组标题，但对 `s > 0` 分组额外加 `12dp` 间距预留，会出现双倍空白带。单分组函数等价于 `Collections.singletonList(new MenuSection(id, title, items))`；若从多分组改为单分组会改变服务端清单 `fingerprint`，必须在后台放行新指纹并勾选全部功能放行。
+
 ### 分发自检：文档说修了 ≠ 用户拿到的包修了
 
 「源码已修 + 本机验证」不等于用户手里的包已修。**任何游戏**对外分发前逐条执行：
