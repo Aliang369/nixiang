@@ -1,0 +1,149 @@
+{
+  "generated_at": "2027-01-01",
+  "game_id": "nhsy2-dz",
+  "game_version": "2026.12.31.32883e23b4d (vc1128)",
+  "method": "两次独立干净构建（每次构建前删除 build/payload、build/native、build/guard、host/build、host/.cxx；仅运行私有 build_payload.sh，均调 guard_build.py prepare 新 32B seed 并重编 libstarryguard.so）",
+  "verdict": "PASS",
+  "random_fields": {
+    "seed": {
+      "A": "70dd34e22ccccdd0d90ad6691950c70cbc38526a606b00f5842abee28488416f",
+      "B": "9b08444edd7848b6d5489f999f2bffc2520585e6dacf3490ab7643778bf5b997",
+      "different": true
+    },
+    "core_build_id": {
+      "A": "gcb_20270101143643_70dd34e2",
+      "B": "gcb_20270101150127_9b08444e",
+      "different": true
+    },
+    "watermark": {
+      "A": "wm_20270101143643_2ccccd",
+      "B": "wm_20270101150127_dd7848",
+      "different": true
+    },
+    "params_variant": {
+      "A": 1893545186,
+      "B": 2601010254,
+      "different": true
+    },
+    "layer_order": {
+      "A": [
+        8,
+        1,
+        6,
+        2,
+        10,
+        7,
+        5,
+        0,
+        4,
+        11,
+        9,
+        3
+      ],
+      "B": [
+        10,
+        5,
+        0,
+        3,
+        8,
+        11,
+        7,
+        4,
+        6,
+        9,
+        1,
+        2
+      ],
+      "different": true
+    },
+    "verify_key": {
+      "A": "1d5397fd88a1172f5a377a180af174082ab5cde859fd343f5d2605818ef14f3e",
+      "B": "891faee98b7853656ac76b44ae1080defc7779bc86d74af643e0fbba6f0c3e83",
+      "different": true
+    },
+    "core_hash": {
+      "A": "7786924814957e6975a38852191cdbc6fadb1c41546b7dcae4d9913769695946",
+      "B": "9605dd3f718782681c3d95d3608f0166fab8218b79e7ccfcdd9fc686276d8cb5",
+      "different": true
+    }
+  },
+  "guard_params_h_diff_line_count": 64,
+  "artifacts_sha256": {
+    "libstarryguard.so": {
+      "A": "d7e3de48abcd229e281d45e9184d2da76794acebf1bb7aa616d4297f19286198",
+      "B": "ec4934f5047e7b69421bb4a326e5dc45f3232b700b19077ccce05627af9435b1",
+      "different": true
+    },
+    "menu.apk": {
+      "A": "2529b8620b44aba19b9aba1e7b27719810592f1839c8f7bf96a5695115a24831",
+      "B": "ad19cebc0bf7512efb06dc731ff3c7a17772062e0e95e38875a759a7ed98e1e1",
+      "different": true
+    },
+    "libnhsy2dz_hook.so": {
+      "A": "3563e92ae5f0cf638a0ac9549d9282b72112fbb721f89cba2c942415e4000ef8",
+      "B": "3563e92ae5f0cf638a0ac9549d9282b72112fbb721f89cba2c942415e4000ef8",
+      "different": false
+    }
+  },
+  "menu_apk_embedded_guard_so_sha256": {
+    "A": "d7e3de48abcd229e281d45e9184d2da76794acebf1bb7aa616d4297f19286198",
+    "B": "ec4934f5047e7b69421bb4a326e5dc45f3232b700b19077ccce05627af9435b1"
+  },
+  "business_hook_determinism_note": "libnhsy2dz_hook.so 由纯业务源码 Nhsy2DzMod.cpp 确定编译，两次构建哈希相同（预期）；构建级随机作用于 Guard v2 核心 libstarryguard.so、guard_params.h、menu.apk、CoreManifest/pin、seed 与 12 层顺序。",
+  "reference_layer_orders_distinct_from_B": {
+    "formal_nhsy2_vc1128": [
+      7,
+      9,
+      0,
+      4,
+      10,
+      5,
+      3,
+      2,
+      8,
+      1,
+      6,
+      11
+    ],
+    "dz_vc1042_20261229": [
+      5,
+      11,
+      6,
+      7,
+      8,
+      1,
+      4,
+      0,
+      10,
+      3,
+      2,
+      9
+    ],
+    "different_from_both": true
+  },
+  "delivered_build": "B（两次对比中第二次干净构建，重新走 pack/finalize 自动登记 active 并由 assemble_nhsy2dz.sh 组装签名）",
+  "delivered_core_build_id": "gcb_20270101150127_9b08444e",
+  "delivered_watermark": "wm_20270101150127_dd7848",
+  "delivered_layer_order": [
+    10,
+    5,
+    0,
+    3,
+    8,
+    11,
+    7,
+    4,
+    6,
+    9,
+    1,
+    2
+  ],
+  "delivered_params_variant": 2601010254,
+  "delivered_apk": {
+    "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2dz-xgyx-releaseSigned.apk",
+    "size": 1229451873,
+    "md5": "f201661056094e6c24753973a2bc6edd",
+    "sha256": "86ad01e62d152a7af551a4538b08fe3190e00c2d8a2b4017d891ddbbd10a0dd4",
+    "hook_so_md5": "bd69478b708fd91b1c617a1cad335b05"
+  }
+}

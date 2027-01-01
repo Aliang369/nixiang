@@ -3,7 +3,7 @@
   "name": "霓虹深渊2（定制）",
   "package": "com.veewo.neonabyss2",
   "game_id": "nhsy2-dz",
-  "source": "mod-menu/mod-menu-games/nhsy2-dz/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 2026.12.23",
+  "source": "mod-menu/mod-menu-games/nhsy2-dz/host/src/main/java/com/starry/menu/host/StarlightCatalog.java @ 2026.12.31",
   "features": [
     {
       "key": "combat.invincible",

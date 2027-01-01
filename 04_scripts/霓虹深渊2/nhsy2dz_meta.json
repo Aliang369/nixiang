@@ -1,0 +1,16 @@
+{
+  "gameId": "nhsy2-dz",
+  "package": "com.veewo.neonabyss2",
+  "channel": "TapTap",
+  "serial": "emulator-5558",
+  "versionName": "2026.12.31.32883e23b4d",
+  "versionCode": 1128,
+  "installerPackageName": "com.taptap",
+  "baseApk": "02_apks/霓虹深渊2.apk",
+  "size": 1234609346,
+  "md5": "9b0502259504a4589b4f601559dba003",
+  "sha256": "63ebc6b419e53a2e7231cbd1ed244d84694425978d4e7b1ec3328a3752b41129",
+  "officialCertMd5": "bbe1da8584fb2fb1017a512b2e99ff21",
+  "officialCertSha256": "b86bbedff816e493b4542e47a8e5d8c33d8a883fa0ec32154fcbbc843c11b8a8",
+  "releaseApk": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2dz-xgyx-releaseSigned.apk"
+}

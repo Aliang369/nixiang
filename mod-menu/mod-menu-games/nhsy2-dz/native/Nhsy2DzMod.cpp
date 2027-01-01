@@ -3836,7 +3836,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* /*vm*/, void* /*reserved*/)
         pthread_t th;
         if (pthread_create(&th, nullptr, Nhsy2DzHookWorker, nullptr) == 0) pthread_detach(th);
     }
-    LOGI(TPL_LOG " hook so loaded (new mod-menu private hook, nhsy2-dz vc1042)");
+    LOGI(TPL_LOG " hook so loaded (new mod-menu private hook, nhsy2-dz)");
     return JNI_VERSION_1_6;
 }
 

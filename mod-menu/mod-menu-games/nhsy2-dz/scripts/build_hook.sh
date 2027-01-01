@@ -9,7 +9,7 @@ NDK="${ANDROID_NDK_HOME:-$HOME/AppData/Local/Android/Sdk/ndk/27.0.12077973}"
 NDK_BUILD="$NDK/ndk-build.cmd"
 [ -f "$NDK_BUILD" ] || NDK_BUILD="$NDK/ndk-build"
 [ -f "$NDK_BUILD" ] || { echo "ERROR: ndk-build missing at $NDK" >&2; exit 1; }
-STAGE="$NIXIANG/13_scratch/nhsy2dz_1042_ndk"
+STAGE="$NIXIANG/13_scratch/nhsy2dz_ndk"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/src/Dobby/arm64-v8a" "$STAGE/obj" "$STAGE/libs"
 cp -R "$NHSY2DZ/native/." "$STAGE/src/"
