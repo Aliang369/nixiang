@@ -8,8 +8,10 @@
     <string name="cyhdxy_damage_desc">主角及我方单位攻击敌方造成自定义倍率伤害（1-100倍）</string>
     <string name="cyhdxy_invincible_label">玩家无敌</string>
     <string name="cyhdxy_invincible_desc">主角免疫敌方伤害与持续掉血（保留掉落重生等机制复位）</string>
-    <string name="cyhdxy_infinite_label">无限技能</string>
-    <string name="cyhdxy_infinite_desc">主角技能冷却归零且释放不消耗MP，可连续释放</string>
+    <string name="cyhdxy_infinite_mp_label">无限蓝</string>
+    <string name="cyhdxy_infinite_mp_desc">主角释放技能不消耗MP且MP保持充足</string>
+    <string name="cyhdxy_infinite_cd_label">无限冷却</string>
+    <string name="cyhdxy_infinite_cd_desc">主角技能冷却与沉默时间归零，冷却立即结束</string>
     <string name="cyhdxy_attack_speed_label">攻速倍率</string>
     <string name="cyhdxy_attack_speed_desc">主角普攻与技能动作速度倍率（1-10倍），不影响空中坠落判定</string>
     <string name="cyhdxy_move_speed_label">移速倍率</string>

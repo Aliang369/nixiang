@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** 苍翼：混沌效应 1.1.8 私有菜单清单：game_id=cyhdxy，仅抓点确认的六项功能。 */
+/** 苍翼：混沌效应 1.1.8 私有菜单清单：game_id=cyhdxy，八项点名功能（无限技能拆分为无限蓝与无限冷却）。 */
 public final class StarlightCatalog {
     private StarlightCatalog() {
     }
@@ -34,8 +34,9 @@ public final class StarlightCatalog {
     }
 
     private static MenuTab gameplayTab(Context c) {
-        List<MenuSection> sections = Collections.singletonList(
-                new MenuSection("gameplay", c.getString(R.string.cyhdxy_section_gameplay), Arrays.asList(
+        // 单分组平铺（MenuSection.single），与模板「游戏功能」页规则一致
+        List<MenuSection> sections = MenuSection.single(
+                "gameplay", c.getString(R.string.cyhdxy_section_gameplay), Arrays.asList(
                         MenuItem.builder("combat.damageMultiplier", ItemType.SLIDER)
                                 .actionId("combat.damageMultiplier")
                                 .label(c.getString(R.string.cyhdxy_damage_label))
@@ -53,10 +54,17 @@ public final class StarlightCatalog {
                                 .defaultValue(Boolean.FALSE)
                                 .risk(Risk.MEDIUM)
                                 .build(),
-                        MenuItem.builder("skill.infinite", ItemType.TOGGLE)
-                                .actionId("skill.infinite")
-                                .label(c.getString(R.string.cyhdxy_infinite_label))
-                                .description(c.getString(R.string.cyhdxy_infinite_desc))
+                        MenuItem.builder("skill.infiniteMp", ItemType.TOGGLE)
+                                .actionId("skill.infiniteMp")
+                                .label(c.getString(R.string.cyhdxy_infinite_mp_label))
+                                .description(c.getString(R.string.cyhdxy_infinite_mp_desc))
+                                .defaultValue(Boolean.FALSE)
+                                .risk(Risk.MEDIUM)
+                                .build(),
+                        MenuItem.builder("skill.infiniteCd", ItemType.TOGGLE)
+                                .actionId("skill.infiniteCd")
+                                .label(c.getString(R.string.cyhdxy_infinite_cd_label))
+                                .description(c.getString(R.string.cyhdxy_infinite_cd_desc))
                                 .defaultValue(Boolean.FALSE)
                                 .risk(Risk.MEDIUM)
                                 .build(),
@@ -93,7 +101,7 @@ public final class StarlightCatalog {
                                 .description(c.getString(R.string.cyhdxy_datapoint_desc))
                                 .defaultValue(Boolean.FALSE)
                                 .risk(Risk.MEDIUM)
-                                .build())));
+                                .build()));
         return new MenuTab(MenuTabIds.GAMEPLAY,
                 c.getString(R.string.tab_gameplay),
                 "bolt", "violet",

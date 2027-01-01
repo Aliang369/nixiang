@@ -7,7 +7,7 @@ NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 GAME="苍翼：混沌效应"
 PKG="com.actgames.bbee"
-BASE="$NIXIANG/02_apks/$GAME/base.apk"
+BASE="$NIXIANG/02_apks/苍翼：混沌效应_1.1.8（官方原版包）.apk"
 APK="$NIXIANG/08_output/$GAME/${GAME}_1.1.8_cyhdxy-releaseSigned.apk"
 CYHDXY="$NIXIANG/mod-menu/mod-menu-games/cyhdxy"
 [ -f "$APK" ] || { echo "ERROR: missing $APK" >&2; exit 1; }

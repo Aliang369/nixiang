@@ -1,56 +1,59 @@
 {
   "game": "苍翼混沌效应",
   "version": "1.1.8 / vc146975 / com.actgames.bbee",
-  "notes": "2027-01-01 苍翼：混沌效应 1.1.8 官方原版 + 新 mod-menu 私有工程 cyhdxy（game_id=cyhdxy）+ XGYX 载荷 + Guard v2：百倍伤害/玩家无敌/无限技能/攻速倍率/移速倍率/全屏攻击 + 无限兑换点（双模式源码内联 Coin=5 / DataPoint=13）。七项功能 L3 人工验收全部通过并收官。",
+  "notes": "2027-01-01 苍翼：混沌效应 1.1.8 官方原版 + 新 mod-menu 私有工程 cyhdxy（game_id=cyhdxy）+ XGYX 载荷 + Guard v2：八项功能（百倍伤害/玩家无敌/无限蓝/无限冷却/攻速倍率/移速倍率/全屏攻击 + 无限兑换点 Coin=5/DataPoint=13）。无限蓝与无限冷却拆为两个独立开关（native g_infMp / g_infCd）；菜单防卡顿由模板 MenuWindowRender 补硬件加速标志。已装机通过静态门禁与 post_install_precheck（PASS），Guard v2 新 seed 随机 12 层已登记 active；待用户 L3 人工终审。",
   "params": {
     "game_id": "cyhdxy",
     "package": "com.actgames.bbee",
     "serial": "emulator-5556",
     "version_name": "1.1.8",
     "version_code": 146975,
-    "base_apk": "02_apks/苍翼：混沌效应/base.apk",
+    "base_apk": "02_apks/苍翼：混沌效应_1.1.8（官方原版包）.apk",
     "base_md5": "4798f84b9d22c1c9379495ca7b198999",
     "base_sha256": "558b3fbc9f3646ea30b5c394b55f843d728dd2b58de7a1a226c2246abef21293",
     "libil2cpp_sha256": "ba52d12c76e6087fa70f1d8da29de6e7f45ff1b1025b9e4377e592ba5d8544c3",
     "metadata_sha256": "7897023693669a63b5fe06eae96404ae46fa89f5543a18a42d6e4370963703c3",
     "payload_block_id": "XGYX",
-    "user_manual_acceptance": "pass",
-    "core_build_id": "gcb_20261231193523_69a5841a",
-    "watermark": "wm_20261231193523_a32f45",
-    "params_variant": 1772454938,
+    "user_manual_acceptance": "pending_l3",
+    "core_build_id": "gcb_20270101150005_ecd3df03",
+    "watermark": "wm_20270101150005_42380d",
+    "params_variant": 3973308163,
     "layer_order": [
-      6,
-      8,
+      11,
+      4,
       3,
       0,
-      4,
-      10,
-      1,
-      2,
-      5,
-      11,
       9,
-      7
+      10,
+      7,
+      5,
+      6,
+      2,
+      1,
+      8
     ],
     "final_apk": "08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk",
-    "final_apk_size": 4020444216,
-    "final_apk_md5": "df273c79b04c81fa3d525ddc40577738",
-    "final_apk_sha256": "ca20632b4703dce836eaf4f73716549b3279a50946faa1dc27948ff7a3996605",
-    "menu_apk_md5": "3ca9f187d0cc35a6339b9dc1a75178f4",
-    "menu_apk_sha256": "c91e3847d3aa36a465e151e276b121f2468a1b83c617943aeda604b475fabe2b",
-    "hook_so_md5": "d5fa4a6cbc1189baa7810db27cac10c5",
-    "hook_so_sha256": "c78c1e0f6df90542041069f785ce019427b2365331f67a3715f25b8fbf387d61",
-    "guard_so_md5": "cc85d70f4f5555c668fc151cbecfcc15",
-    "guard_so_sha256": "22dc9093a5494c2113e7fd2960351ac0d2330a4ed68d2200c070f8713246ce01",
+    "final_apk_size": 4020449384,
+    "final_apk_md5": "f78baa6ab1f0b8185cda4c9548f9cb57",
+    "final_apk_sha256": "0d91c126803a41e03c31a46f0a389394abea5d8bab612476371aebe72d49c60d",
+    "menu_apk_md5": "d50b9b8fb9bb9443f6b8d9c292024c81",
+    "menu_apk_sha256": "ee058c38d5a49e56e43d93055fb0ffb2be888c6b655a58d0a67495037566bb81",
+    "hook_so_md5": "a397cd2daaf6a9ce59bcda18bfd68a36",
+    "hook_so_sha256": "db5bb7f59f8e6038d0b9a19d24f5f74a84296e32a0924ee55e9438ee590a7851",
+    "guard_so_md5": "78b46ea2d31e1fe565dda3c39ca690d1",
+    "guard_so_sha256": "03d3e3c095e181d7381e6f9d4161c5c77468e275b5ed8db4ab95ace6e85b8aaf",
     "guard_registered": true,
     "installed_serial": "emulator-5556",
-    "installed_device_md5": "df273c79b04c81fa3d525ddc40577738",
-    "precheck": "PASS_TO_HUMAN",
+    "installed_device_md5": "f78baa6ab1f0b8185cda4c9548f9cb57",
+    "precheck": "PASS",
     "slider_defaults": "1/1/1",
     "taptap_web_login": true,
     "infinite_data_point": "pass",
     "hook_count": 12,
-    "fullscreen_attack_manual": "pass"
+    "fullscreen_attack_manual": "pass",
+    "feature_count": 8,
+    "infinite_mp_feature_id": "skill.infiniteMp",
+    "infinite_cd_feature_id": "skill.infiniteCd"
   },
   "workdir": "E:/nixiang",
   "stages": [
@@ -61,8 +64,32 @@
       "command": "bash 04_scripts/苍翼混沌效应/check_apk_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 18:21:48",
-      "completion": "command"
+      "done_at": "2027-01-01 22:58:23",
+      "completion": "command",
+      "attempt": {
+        "run_id": "6aba24b2757d4c8c991c57a3b2d658bc",
+        "started_at": "2027-01-01 22:58:02",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "68edbe5190cb4428eb3fa2da60d5fbabb9ca3bc316f6995c9dbccd000995bf99",
+          "sources": {},
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "6aba24b2757d4c8c991c57a3b2d658bc",
+        "started_at": "2027-01-01 22:58:02",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "68edbe5190cb4428eb3fa2da60d5fbabb9ca3bc316f6995c9dbccd000995bf99",
+          "sources": {},
+          "upstream": {}
+        },
+        "outputs": {},
+        "completed_at": "2027-01-01 22:58:23"
+      }
     },
     {
       "id": "build_bootstrap",
@@ -78,13 +105,41 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-01 00:02:24",
+      "done_at": "2027-01-01 22:58:27",
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/bootstrap/classes4.dex; 原 md5=9bba18678ee01cffd5f1422a8910d200\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/bootstrap/classes4.dex; 原 md5=888e5aa424318a9102091c7c973c72e9",
+      "attempt": {
+        "run_id": "0be0c0dbbec74ddca76f59baaee569fa",
+        "started_at": "2027-01-01 22:58:24",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8e1a590243fcf6ae928fbc083f625dbd0968d01d07889ca4dbc5d793813c0737",
+          "sources": {},
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "0be0c0dbbec74ddca76f59baaee569fa",
+        "started_at": "2027-01-01 22:58:24",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8e1a590243fcf6ae928fbc083f625dbd0968d01d07889ca4dbc5d793813c0737",
+          "sources": {},
+          "upstream": {}
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/bootstrap/classes4.dex": {
+            "md5": "888e5aa424318a9102091c7c973c72e9"
+          }
+        },
+        "completed_at": "2027-01-01 22:58:27"
+      },
       "cleaned": {
         "2027-01-01": [
           "mod-menu\\mod-menu-games\\cyhdxy\\build\\bootstrap\\classes4.dex"
         ]
-      },
-      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/bootstrap/classes4.dex; 原 md5=9bba18678ee01cffd5f1422a8910d200"
+      }
     },
     {
       "id": "build_payload",
@@ -108,15 +163,8 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-01 03:35:46",
-      "cleaned": {
-        "2027-01-01": [
-          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libcyhdxy_hook.so",
-          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libstarryguard.so",
-          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\menu.apk"
-        ]
-      },
-      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk; 原 md5=3ca9f187d0cc35a6339b9dc1a75178f4\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so; 原 md5=d5fa4a6cbc1189baa7810db27cac10c5\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so; 原 md5=cc85d70f4f5555c668fc151cbecfcc15",
+      "done_at": "2027-01-01 23:00:25",
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk; 原 md5=3ca9f187d0cc35a6339b9dc1a75178f4\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so; 原 md5=d5fa4a6cbc1189baa7810db27cac10c5\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so; 原 md5=cc85d70f4f5555c668fc151cbecfcc15\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk; 原 md5=d50b9b8fb9bb9443f6b8d9c292024c81\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so; 原 md5=a397cd2daaf6a9ce59bcda18bfd68a36\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so; 原 md5=78b46ea2d31e1fe565dda3c39ca690d1",
       "input_paths": [
         "mod-menu/mod-menu-games/cyhdxy/scripts",
         "mod-menu/mod-menu-games/cyhdxy/native",
@@ -149,7 +197,178 @@
         "ANDROID_HOME",
         "ANDROID_NDK_HOME"
       ],
-      "replay_safe": true
+      "replay_safe": true,
+      "attempt": {
+        "run_id": "2557b743b7d64a45b0332f5089b3b201",
+        "started_at": "2027-01-01 23:00:04",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "5ecf64f753562c49ca026e846486c22c6faac932e2ce8f73aa0bccba9ec3c1da",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\__pycache__\\merge_apk_cyhdxy.cpython-311.pyc": "8d4d3dc614371d19dfa65f911b2bcab3",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\__pycache__\\patch_tap_cyhdxy.cpython-311.pyc": "804106bfea7af48500c2878af57258fc",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\assemble_cyhdxy.sh": "f11ccab2f0924d7d2d4ea3db1bdb3e0f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_bootstrap.sh": "2c6ca1cfe501b99809a1212817adf76c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_hook.sh": "3605a966b11d7f74bd95818056e14322",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_payload.sh": "4b5035b6ad65c0a3b1b84a503ddde0ed",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\merge_apk_cyhdxy.py": "c14789f09fbf93df134c6113a0be7597",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\pack_payload.sh": "ac3eb032b759ab104928ed68d1c6cb9a",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\patch_tap_cyhdxy.py": "669c55555b0f2fcd11855d0ea1b014a4",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\Android.mk": "91ca217036fad2125a1f8e2456aacb5b",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\Application.mk": "b1ef26127c19dd46fd61c5877a65e53d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\CyhdxyMod.cpp": "88ffd3ad8e2e07f57c8f9f39baa198d0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\CyhdxyMenuHost.java": "644a76a6bcf7e88553cd41cf360aaf26",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\CyhdxyOverlayHost.java": "c40f18e7607444dcdc13190f03ac0a7d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "f9739684b77e248bb6a13af01a21428d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\res\\values\\strings.xml": "841db1fcf496986296bb3aaf2033b32b",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\build.gradle": "dcb2c8ff878b99399a6f86687140e0d9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\settings.gradle": "1a1ee5879c5979fb6ff7adfb09693fdc",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle\\wrapper\\gradle-wrapper.jar": "5b3da2d857848551bdaf3acd7e3129b5",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle\\wrapper\\gradle-wrapper.properties": "34725b8653438cadfc5474a2ffe119f9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradlew": "857faf4b42fc9e324fb40b7223f2a94a",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\GuardAccountCache.java": "63ed21a6fcf90c87bdec561cbd708342",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\LocalMenuHost.java": "cca7a35c518473b18a9bb2cb2b9cd254",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\MenuShellActivity.java": "6a0b0509585d29c7930da7cb24f9b2d3",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteAccountGateway.java": "dd0089ff6a3e5ade52684fecb2dc0532",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteNativeMenuGateway.java": "bae426ef17ce909d4bc58931f2e5ddc5",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "dc1e5e98f13ebd98b7a743cc11f99b62",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\drawable-xxxhdpi\\ic_launcher_foreground.png": "32b41641a028703fe37704720d913d28",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher.xml": "a00b3afc787985b40b33bbcc04ee4d92",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher.png": "0edb88bc312da55fb03f415300ab9da8",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher.png": "b3624bfa979dd0cbfe254f5074e92928",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher.png": "a877c33a4dd97dcc3b6aba0c4c42df01",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher.png": "dcfc35d9851e17b93e7903c147c5ca26",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher.png": "5f315677f51f449b0fb8118331312bb6",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\colors.xml": "b823947315fcd0aa939072a01d60dc94",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\strings.xml": "e9085cdfda655de495ba12edc196784c",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\themes.xml": "e4019c31e1c20f47508684c99d9a1e80"
+          },
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "2557b743b7d64a45b0332f5089b3b201",
+        "started_at": "2027-01-01 23:00:04",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "5ecf64f753562c49ca026e846486c22c6faac932e2ce8f73aa0bccba9ec3c1da",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\__pycache__\\merge_apk_cyhdxy.cpython-311.pyc": "8d4d3dc614371d19dfa65f911b2bcab3",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\__pycache__\\patch_tap_cyhdxy.cpython-311.pyc": "804106bfea7af48500c2878af57258fc",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\assemble_cyhdxy.sh": "f11ccab2f0924d7d2d4ea3db1bdb3e0f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_bootstrap.sh": "2c6ca1cfe501b99809a1212817adf76c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_hook.sh": "3605a966b11d7f74bd95818056e14322",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_payload.sh": "4b5035b6ad65c0a3b1b84a503ddde0ed",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\merge_apk_cyhdxy.py": "c14789f09fbf93df134c6113a0be7597",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\pack_payload.sh": "ac3eb032b759ab104928ed68d1c6cb9a",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\patch_tap_cyhdxy.py": "669c55555b0f2fcd11855d0ea1b014a4",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\Android.mk": "91ca217036fad2125a1f8e2456aacb5b",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\Application.mk": "b1ef26127c19dd46fd61c5877a65e53d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\CyhdxyMod.cpp": "88ffd3ad8e2e07f57c8f9f39baa198d0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\CyhdxyMenuHost.java": "644a76a6bcf7e88553cd41cf360aaf26",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\CyhdxyOverlayHost.java": "c40f18e7607444dcdc13190f03ac0a7d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "f9739684b77e248bb6a13af01a21428d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\res\\values\\strings.xml": "841db1fcf496986296bb3aaf2033b32b",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\build.gradle": "dcb2c8ff878b99399a6f86687140e0d9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\settings.gradle": "1a1ee5879c5979fb6ff7adfb09693fdc",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle\\wrapper\\gradle-wrapper.jar": "5b3da2d857848551bdaf3acd7e3129b5",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle\\wrapper\\gradle-wrapper.properties": "34725b8653438cadfc5474a2ffe119f9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradlew": "857faf4b42fc9e324fb40b7223f2a94a",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\GuardAccountCache.java": "63ed21a6fcf90c87bdec561cbd708342",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\LocalMenuHost.java": "cca7a35c518473b18a9bb2cb2b9cd254",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\MenuShellActivity.java": "6a0b0509585d29c7930da7cb24f9b2d3",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteAccountGateway.java": "dd0089ff6a3e5ade52684fecb2dc0532",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteNativeMenuGateway.java": "bae426ef17ce909d4bc58931f2e5ddc5",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "dc1e5e98f13ebd98b7a743cc11f99b62",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\drawable-xxxhdpi\\ic_launcher_foreground.png": "32b41641a028703fe37704720d913d28",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher.xml": "a00b3afc787985b40b33bbcc04ee4d92",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher.png": "0edb88bc312da55fb03f415300ab9da8",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher.png": "b3624bfa979dd0cbfe254f5074e92928",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher.png": "a877c33a4dd97dcc3b6aba0c4c42df01",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher.png": "dcfc35d9851e17b93e7903c147c5ca26",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher.png": "5f315677f51f449b0fb8118331312bb6",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\colors.xml": "b823947315fcd0aa939072a01d60dc94",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\strings.xml": "e9085cdfda655de495ba12edc196784c",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\themes.xml": "e4019c31e1c20f47508684c99d9a1e80"
+          },
+          "upstream": {}
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk": {
+            "md5": "d50b9b8fb9bb9443f6b8d9c292024c81"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so": {
+            "md5": "a397cd2daaf6a9ce59bcda18bfd68a36"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so": {
+            "md5": "78b46ea2d31e1fe565dda3c39ca690d1"
+          }
+        },
+        "completed_at": "2027-01-01 23:00:25"
+      },
+      "inputs": {
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\__pycache__\\merge_apk_cyhdxy.cpython-311.pyc": "8d4d3dc614371d19dfa65f911b2bcab3",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\__pycache__\\patch_tap_cyhdxy.cpython-311.pyc": "804106bfea7af48500c2878af57258fc",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\assemble_cyhdxy.sh": "f11ccab2f0924d7d2d4ea3db1bdb3e0f",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_bootstrap.sh": "2c6ca1cfe501b99809a1212817adf76c",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_hook.sh": "3605a966b11d7f74bd95818056e14322",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\build_payload.sh": "4b5035b6ad65c0a3b1b84a503ddde0ed",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\merge_apk_cyhdxy.py": "c14789f09fbf93df134c6113a0be7597",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\pack_payload.sh": "ac3eb032b759ab104928ed68d1c6cb9a",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\scripts\\patch_tap_cyhdxy.py": "669c55555b0f2fcd11855d0ea1b014a4",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\Android.mk": "91ca217036fad2125a1f8e2456aacb5b",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\Application.mk": "b1ef26127c19dd46fd61c5877a65e53d",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\native\\CyhdxyMod.cpp": "88ffd3ad8e2e07f57c8f9f39baa198d0",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\CyhdxyMenuHost.java": "644a76a6bcf7e88553cd41cf360aaf26",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\CyhdxyOverlayHost.java": "c40f18e7607444dcdc13190f03ac0a7d",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "f9739684b77e248bb6a13af01a21428d",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\src\\main\\res\\values\\strings.xml": "841db1fcf496986296bb3aaf2033b32b",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\host\\build.gradle": "dcb2c8ff878b99399a6f86687140e0d9",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\settings.gradle": "1a1ee5879c5979fb6ff7adfb09693fdc",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle\\wrapper\\gradle-wrapper.jar": "5b3da2d857848551bdaf3acd7e3129b5",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradle\\wrapper\\gradle-wrapper.properties": "34725b8653438cadfc5474a2ffe119f9",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\gradlew": "857faf4b42fc9e324fb40b7223f2a94a",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\GuardAccountCache.java": "63ed21a6fcf90c87bdec561cbd708342",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\LocalMenuHost.java": "cca7a35c518473b18a9bb2cb2b9cd254",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\MenuShellActivity.java": "6a0b0509585d29c7930da7cb24f9b2d3",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteAccountGateway.java": "dd0089ff6a3e5ade52684fecb2dc0532",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteNativeMenuGateway.java": "bae426ef17ce909d4bc58931f2e5ddc5",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "dc1e5e98f13ebd98b7a743cc11f99b62",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\drawable-xxxhdpi\\ic_launcher_foreground.png": "32b41641a028703fe37704720d913d28",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher.xml": "a00b3afc787985b40b33bbcc04ee4d92",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher.png": "0edb88bc312da55fb03f415300ab9da8",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher.png": "b3624bfa979dd0cbfe254f5074e92928",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher.png": "a877c33a4dd97dcc3b6aba0c4c42df01",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher.png": "dcfc35d9851e17b93e7903c147c5ca26",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher.png": "5f315677f51f449b0fb8118331312bb6",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\colors.xml": "b823947315fcd0aa939072a01d60dc94",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\strings.xml": "e9085cdfda655de495ba12edc196784c",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\res\\values\\themes.xml": "e4019c31e1c20f47508684c99d9a1e80"
+      },
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libcyhdxy_hook.so",
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libstarryguard.so",
+          "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\menu.apk"
+        ]
+      }
     },
     {
       "id": "pack_payload",
@@ -169,14 +388,53 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-01 03:36:10",
+      "done_at": "2027-01-01 23:00:27",
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/cargo.bin; 原 md5=32fe7d65fe69cfeddefc1c0d9c22689b\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/starry_guard_pin.json; 原 md5=37487822bc7fc4a5c04561ef939ad4d9\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/cargo.bin; 原 md5=97f770c3a989818c944792b4ddc7a4eb\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/starry_guard_pin.json; 原 md5=11605a2e88aa8c1b37d184cf257b26b3",
+      "attempt": {
+        "run_id": "febeba032c634af7b6eebd83d41788cf",
+        "started_at": "2027-01-01 23:00:26",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c391d439fa88740069bd42714b95696eda31eba4c11b34d9806e2786def9cdf9",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libcyhdxy_hook.so": "a397cd2daaf6a9ce59bcda18bfd68a36",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libstarryguard.so": "78b46ea2d31e1fe565dda3c39ca690d1",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\menu.apk": "d50b9b8fb9bb9443f6b8d9c292024c81"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "febeba032c634af7b6eebd83d41788cf",
+        "started_at": "2027-01-01 23:00:26",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c391d439fa88740069bd42714b95696eda31eba4c11b34d9806e2786def9cdf9",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libcyhdxy_hook.so": "a397cd2daaf6a9ce59bcda18bfd68a36",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\libstarryguard.so": "78b46ea2d31e1fe565dda3c39ca690d1",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\menu.apk": "d50b9b8fb9bb9443f6b8d9c292024c81"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/cargo.bin": {
+            "md5": "97f770c3a989818c944792b4ddc7a4eb"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/starry_guard_pin.json": {
+            "md5": "11605a2e88aa8c1b37d184cf257b26b3"
+          }
+        },
+        "completed_at": "2027-01-01 23:00:27"
+      },
       "cleaned": {
         "2027-01-01": [
           "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\cargo.bin",
           "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\starry_guard_pin.json"
         ]
-      },
-      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/cargo.bin; 原 md5=32fe7d65fe69cfeddefc1c0d9c22689b\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/starry_guard_pin.json; 原 md5=37487822bc7fc4a5c04561ef939ad4d9"
+      }
     },
     {
       "id": "assemble",
@@ -193,11 +451,47 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-01 03:38:45",
+      "done_at": "2027-01-01 23:02:58",
       "artifacts": {
         "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": {
-          "md5": "df273c79b04c81fa3d525ddc40577738"
+          "md5": "f78baa6ab1f0b8185cda4c9548f9cb57"
         }
+      },
+      "attempt": {
+        "run_id": "42ea461169ef4ef080848aa1b9b8117b",
+        "started_at": "2027-01-01 23:00:32",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8fbbc3e8b0200b09e9a4812fcb057c35c8d37c4d112598b0c252bcbe263da44c",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\cargo.bin": "97f770c3a989818c944792b4ddc7a4eb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\starry_guard_pin.json": "11605a2e88aa8c1b37d184cf257b26b3",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\bootstrap\\classes4.dex": "888e5aa424318a9102091c7c973c72e9"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "42ea461169ef4ef080848aa1b9b8117b",
+        "started_at": "2027-01-01 23:00:32",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8fbbc3e8b0200b09e9a4812fcb057c35c8d37c4d112598b0c252bcbe263da44c",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\cargo.bin": "97f770c3a989818c944792b4ddc7a4eb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\starry_guard_pin.json": "11605a2e88aa8c1b37d184cf257b26b3",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\cyhdxy\\build\\bootstrap\\classes4.dex": "888e5aa424318a9102091c7c973c72e9"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": {
+            "md5": "f78baa6ab1f0b8185cda4c9548f9cb57"
+          }
+        },
+        "completed_at": "2027-01-01 23:02:58"
       }
     },
     {
@@ -209,11 +503,39 @@
       "command": "bash 04_scripts/苍翼混沌效应/static_gates_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2027-01-01 03:39:29",
+      "done_at": "2027-01-01 23:03:39",
       "inputs": {
-        "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "df273c79b04c81fa3d525ddc40577738"
+        "E:\\nixiang\\08_output\\苍翼：混沌效应\\苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "f78baa6ab1f0b8185cda4c9548f9cb57"
       },
-      "completion": "command"
+      "completion": "command",
+      "attempt": {
+        "run_id": "476d526daf1a4c2dbda0f57465d179fc",
+        "started_at": "2027-01-01 23:03:12",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "02a3933ccdc01f869daaaf0ae12acef535a95be29c7fd6766c3f3e9e1753ca21",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\苍翼：混沌效应\\苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "f78baa6ab1f0b8185cda4c9548f9cb57"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "476d526daf1a4c2dbda0f57465d179fc",
+        "started_at": "2027-01-01 23:03:12",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "02a3933ccdc01f869daaaf0ae12acef535a95be29c7fd6766c3f3e9e1753ca21",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\苍翼：混沌效应\\苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "f78baa6ab1f0b8185cda4c9548f9cb57"
+          }
+        },
+        "outputs": {},
+        "completed_at": "2027-01-01 23:03:39"
+      }
     },
     {
       "id": "device_ready",
@@ -224,9 +546,33 @@
       "command": "bash 04_scripts/苍翼混沌效应/device_ready_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 18:31:20",
+      "done_at": "2027-01-01 23:04:45",
       "completion": "command",
-      "replay_safe": false
+      "replay_safe": false,
+      "attempt": {
+        "run_id": "8f6d44e607984b199a3933bdced9f3fa",
+        "started_at": "2027-01-01 23:04:35",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "3910952cc8c5b77e5c374a757fa1ebea2c4e39628fc2a00b9e438c4b3c0458f8",
+          "sources": {},
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "8f6d44e607984b199a3933bdced9f3fa",
+        "started_at": "2027-01-01 23:04:35",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "3910952cc8c5b77e5c374a757fa1ebea2c4e39628fc2a00b9e438c4b3c0458f8",
+          "sources": {},
+          "upstream": {}
+        },
+        "outputs": {},
+        "completed_at": "2027-01-01 23:04:45"
+      }
     },
     {
       "id": "install",
@@ -236,7 +582,7 @@
         "static_gates",
         "device_ready"
       ],
-      "command": "bash 04_scripts/苍翼混沌效应/cyhdxy_install.sh",
+      "command": "CYHDXY_ALLOW_UNINSTALL=1 bash 04_scripts/苍翼混沌效应/cyhdxy_install.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -244,18 +590,50 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-01 03:40:49",
+      "done_at": "2027-01-01 23:15:18",
       "artifacts": {
         "E:/nixiang/04_scripts/苍翼混沌效应/.install_ok": {
-          "md5": "91bd4a579b7b082c2477550d8b0c714a"
+          "md5": "f040840dff978d206bf84a0fe379ff29"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "df273c79b04c81fa3d525ddc40577738"
+        "E:\\nixiang\\08_output\\苍翼：混沌效应\\苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "f78baa6ab1f0b8185cda4c9548f9cb57"
       },
       "replay_safe": false,
       "device_claim": {
         "serial_file": "04_scripts/苍翼混沌效应/.device_serial"
+      },
+      "attempt": {
+        "run_id": "8bdb1e2ccb4e4024a986234dc31063cc",
+        "started_at": "2027-01-01 23:13:28",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "3c6b11cd6c9cf1a7ca540264bc06c5345e7668dfb72f7dcb0673ccb77f779cf6",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\苍翼：混沌效应\\苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "f78baa6ab1f0b8185cda4c9548f9cb57"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "8bdb1e2ccb4e4024a986234dc31063cc",
+        "started_at": "2027-01-01 23:13:28",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "3c6b11cd6c9cf1a7ca540264bc06c5345e7668dfb72f7dcb0673ccb77f779cf6",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\苍翼：混沌效应\\苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "f78baa6ab1f0b8185cda4c9548f9cb57"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/04_scripts/苍翼混沌效应/.install_ok": {
+            "md5": "f040840dff978d206bf84a0fe379ff29"
+          }
+        },
+        "completed_at": "2027-01-01 23:15:18"
       }
     },
     {
@@ -278,9 +656,11 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-01 03:49:16",
+      "done_at": "2027-01-01 23:19:12",
       "inputs": {
-        "E:/nixiang/04_scripts/苍翼混沌效应/.install_ok": "91bd4a579b7b082c2477550d8b0c714a"
+        "E:\\nixiang\\04_scripts\\_common\\post_install_precheck.sh": "0fd0e1ab5ea564c6c973359b07339c31",
+        "E:\\nixiang\\04_scripts\\_common\\precheck_result.py": "e4a29300ae9022526ea15ef24517129d",
+        "E:\\nixiang\\04_scripts\\苍翼混沌效应\\.install_ok": "f040840dff978d206bf84a0fe379ff29"
       },
       "input_paths": [
         "04_scripts/_common/post_install_precheck.sh",
@@ -289,6 +669,49 @@
       "replay_safe": false,
       "device_claim": {
         "serial_file": "04_scripts/苍翼混沌效应/.device_serial"
+      },
+      "attempt": {
+        "run_id": "cfc1f8ee2a97422ab8c34472d74f38ef",
+        "started_at": "2027-01-01 23:16:07",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "2f0eeb0c85a65c935244f04dd4d029c3172247f208b89d6faf2ec144c0e33886",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\_common\\post_install_precheck.sh": "0fd0e1ab5ea564c6c973359b07339c31",
+            "E:\\nixiang\\04_scripts\\_common\\precheck_result.py": "e4a29300ae9022526ea15ef24517129d"
+          },
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\苍翼混沌效应\\.install_ok": "f040840dff978d206bf84a0fe379ff29"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "cfc1f8ee2a97422ab8c34472d74f38ef",
+        "started_at": "2027-01-01 23:16:07",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "2f0eeb0c85a65c935244f04dd4d029c3172247f208b89d6faf2ec144c0e33886",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\_common\\post_install_precheck.sh": "0fd0e1ab5ea564c6c973359b07339c31",
+            "E:\\nixiang\\04_scripts\\_common\\precheck_result.py": "e4a29300ae9022526ea15ef24517129d"
+          },
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\苍翼混沌效应\\.install_ok": "f040840dff978d206bf84a0fe379ff29"
+          }
+        },
+        "outputs": {
+          "04_scripts/苍翼混沌效应/.precheck_result.json": {
+            "md5": "213d5d8437d052fe267f2f5221c2c5a8"
+          }
+        },
+        "completed_at": "2027-01-01 23:19:12"
+      },
+      "artifacts": {
+        "04_scripts/苍翼混沌效应/.precheck_result.json": {
+          "md5": "213d5d8437d052fe267f2f5221c2c5a8"
+        }
       }
     }
   ]

@@ -19,7 +19,7 @@ import com.starry.menu.model.MenuState;
 import java.lang.reflect.Method;
 import java.util.List;
 
-/** 包装模板 LocalMenuHost，把六项菜单状态同步给苍翼 native 桥。 */
+/** 包装模板 LocalMenuHost，把八项菜单状态同步给苍翼 native 桥。 */
 public final class CyhdxyMenuHost implements MenuHost {
     private static final String TAG = "CyhdxyMenuHost";
     private static final String HOOKS = "com.starry.magic.cyhdxy.CyhdxyHooks";
@@ -91,8 +91,10 @@ public final class CyhdxyMenuHost implements MenuHost {
         int dmg = dmgAvail ? intValue(state, "combat.damageMultiplier", 1, 1, 100) : 1;
         boolean inv = isEffectivelyAvailable("combat.invincible")
                 && boolValue(state, "combat.invincible", false);
-        boolean inf = isEffectivelyAvailable("skill.infinite")
-                && boolValue(state, "skill.infinite", false);
+        boolean infMp = isEffectivelyAvailable("skill.infiniteMp")
+                && boolValue(state, "skill.infiniteMp", false);
+        boolean infCd = isEffectivelyAvailable("skill.infiniteCd")
+                && boolValue(state, "skill.infiniteCd", false);
         boolean atkAvail = isEffectivelyAvailable("combat.attackSpeed");
         int atk = atkAvail ? intValue(state, "combat.attackSpeed", 1, 1, 10) : 1;
         boolean moveAvail = isEffectivelyAvailable("movement.speedMultiplier");
@@ -103,9 +105,9 @@ public final class CyhdxyMenuHost implements MenuHost {
                 && boolValue(state, "economy.infiniteDataPoint", false);
         try {
             Class<?> cls = Class.forName(HOOKS);
-            Method apply = cls.getMethod("applyState", int.class, int.class, int.class,
+            Method apply = cls.getMethod("applyState", int.class, int.class, int.class, int.class,
                     int.class, int.class, int.class, int.class);
-            apply.invoke(null, dmg, inv ? 1 : 0, inf ? 1 : 0, atk, move, full ? 1 : 0, dp ? 1 : 0);
+            apply.invoke(null, dmg, inv ? 1 : 0, infMp ? 1 : 0, infCd ? 1 : 0, atk, move, full ? 1 : 0, dp ? 1 : 0);
         } catch (Throwable t) {
             Log.w(TAG, "sync native state failed: " + t);
         }

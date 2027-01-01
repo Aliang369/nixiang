@@ -56,7 +56,8 @@ static constexpr int64_t FP_9999                 = 0x270f00000000LL;
 // 菜单宿主关闭时回到中性状态；菜单打开后由 CyhdxyHooks.applyState 下发默认值。
 static std::atomic<int> g_dmg{1};
 static std::atomic<int> g_inv{0};
-static std::atomic<int> g_inf{0};
+static std::atomic<int> g_infMp{0};
+static std::atomic<int> g_infCd{0};
 static std::atomic<int> g_atkSpeed{1};
 static std::atomic<int> g_moveSpeed{1};
 static std::atomic<int> g_fullScreen{0};
@@ -245,7 +246,7 @@ static void HookChangeHPBy(void* self, int64_t delta) {
 }
 
 static void HookDoUpdate(void* self, int64_t dt) {
-    if (self && g_inf.load(std::memory_order_relaxed) >= 1 && IsPlayerOwned2(self)) {
+    if (self && g_infCd.load(std::memory_order_relaxed) >= 1 && IsPlayerOwned2(self)) {
         std::memset(UB(self) + OFF_SKILL_CD_REMAIN, 0, sizeof(int64_t));
         std::memset(UB(self) + OFF_SKILL_MUTE_REMAIN, 0, sizeof(int64_t));
     }
@@ -254,14 +255,14 @@ static void HookDoUpdate(void* self, int64_t dt) {
 
 static void HookChangeMPBy(void* self, int64_t delta, int slot) {
     if (self && (static_cast<uint64_t>(delta) >> 63) != 0 &&
-        g_inf.load(std::memory_order_relaxed) >= 1 && IsPlayerOwned1(self)) {
+        g_infMp.load(std::memory_order_relaxed) >= 1 && IsPlayerOwned1(self)) {
         return;
     }
     if (g_origChangeMPBy) g_origChangeMPBy(self, delta, slot);
 }
 
 static int64_t HookGetMP(void* self, int order) {
-    if (self && g_inf.load(std::memory_order_relaxed) >= 1 && order <= 0xC &&
+    if (self && g_infMp.load(std::memory_order_relaxed) >= 1 && order <= 0xC &&
         IsPlayerOwned1(self)) {
         return FP_9999;
     }
@@ -725,7 +726,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_starry_magic_cyhdxy_CyhdxyHooks_nativeSync(JNIEnv* env, jclass cls, jint dmg, jint inv, jint inf, jint atkSpeed, jint moveSpeed, jint fullScreen, jint infiniteDataPoint) {
+Java_com_starry_magic_cyhdxy_CyhdxyHooks_nativeSync(JNIEnv* env, jclass cls, jint dmg, jint inv, jint infMp, jint infCd, jint atkSpeed, jint moveSpeed, jint fullScreen, jint infiniteDataPoint) {
     (void)env;
     (void)cls;
     int d = static_cast<int>(dmg);
@@ -738,21 +739,24 @@ Java_com_starry_magic_cyhdxy_CyhdxyHooks_nativeSync(JNIEnv* env, jclass cls, jin
     if (m < 1) m = 1;
     if (m > 5) m = 5;
     bool invOn = inv != 0;
-    bool infOn = inf != 0;
+    bool infMpOn = infMp != 0;
+    bool infCdOn = infCd != 0;
     bool fullOn = fullScreen != 0;
     bool dpOn = infiniteDataPoint != 0;
     bool changed = (g_dmg.load() != d) || (g_inv.load() != (invOn ? 1 : 0)) ||
-                   (g_inf.load() != (infOn ? 1 : 0)) || (g_atkSpeed.load() != a) ||
-                   (g_moveSpeed.load() != m) || (g_fullScreen.load() != (fullOn ? 1 : 0)) || (g_infiniteDataPoint.load() != (dpOn ? 1 : 0));
+                   (g_infMp.load() != (infMpOn ? 1 : 0)) || (g_infCd.load() != (infCdOn ? 1 : 0)) ||
+                   (g_atkSpeed.load() != a) || (g_moveSpeed.load() != m) ||
+                   (g_fullScreen.load() != (fullOn ? 1 : 0)) || (g_infiniteDataPoint.load() != (dpOn ? 1 : 0));
     g_dmg.store(d, std::memory_order_relaxed);
     g_inv.store(invOn ? 1 : 0, std::memory_order_relaxed);
-    g_inf.store(infOn ? 1 : 0, std::memory_order_relaxed);
+    g_infMp.store(infMpOn ? 1 : 0, std::memory_order_relaxed);
+    g_infCd.store(infCdOn ? 1 : 0, std::memory_order_relaxed);
     g_atkSpeed.store(a, std::memory_order_relaxed);
     g_moveSpeed.store(m, std::memory_order_relaxed);
     g_fullScreen.store(fullOn ? 1 : 0, std::memory_order_relaxed);
     g_infiniteDataPoint.store(dpOn ? 1 : 0, std::memory_order_relaxed);
     if (changed) {
-        LOGI(TPL_LOG " state dmg=%d inv=%d inf=%d atk=%d move=%d full=%d dp=%d",
-             d, invOn ? 1 : 0, infOn ? 1 : 0, a, m, fullOn ? 1 : 0, dpOn ? 1 : 0);
+        LOGI(TPL_LOG " state dmg=%d inv=%d infMp=%d infCd=%d atk=%d move=%d full=%d dp=%d",
+             d, invOn ? 1 : 0, infMpOn ? 1 : 0, infCdOn ? 1 : 0, a, m, fullOn ? 1 : 0, dpOn ? 1 : 0);
     }
 }

@@ -3,7 +3,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
-BASE="$NIXIANG/02_apks/苍翼：混沌效应/base.apk"
+BASE="$NIXIANG/02_apks/苍翼：混沌效应_1.1.8（官方原版包）.apk"
 [ -f "$BASE" ] || { echo "ERROR: base.apk missing" >&2; exit 1; }
 SHA="$(sha256sum "$BASE" | awk '{print $1}')"
 MD5="$(md5sum "$BASE" | awk '{print $1}')"
