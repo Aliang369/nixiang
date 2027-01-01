@@ -100,9 +100,9 @@ public final class Nhsy2OverlayHost {
         sSensorManager = (SensorManager) app.getSystemService(Context.SENSOR_SERVICE);
         sAccelerometer = sSensorManager == null ? null : sSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityCreated(Activity activity, Bundle savedInstanceState) { }
-            @Override public void onActivityStarted(Activity activity) { }
-            @Override public void onActivityResumed(Activity activity) { maybeAttach(activity); }
+            @Override public void onActivityCreated(Activity activity, Bundle savedInstanceState) { enableHwAccel(activity); }
+            @Override public void onActivityStarted(Activity activity) { enableHwAccel(activity); }
+            @Override public void onActivityResumed(Activity activity) { enableHwAccel(activity); maybeAttach(activity); }
             @Override public void onActivityPaused(Activity activity) { }
             @Override public void onActivityStopped(Activity activity) { }
             @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) { }
@@ -117,6 +117,24 @@ public final class Nhsy2OverlayHost {
      */
     private static boolean isAttachableActivity(Activity activity) {
         return activity != null && !activity.isFinishing() && !activity.isDestroyed();
+    }
+
+    /** 官方 CustomAndroidActivity 在清单里写 hardwareAccelerated=false，窗口软件渲染会让挂在 DecorView 的
+     *  自绘菜单每帧在主线程 CPU 光栅化（圣翼传说同款卡顿根因）。在窗口 addView 前补 FLAG_HARDWARE_ACCELERATED。 */
+    private static void enableHwAccel(Activity activity) {
+        if (activity == null) return;
+        try {
+            android.view.Window w = activity.getWindow();
+            if (w == null) return;
+            if ((w.getAttributes().flags & android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED) == 0) {
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+                boolean appHw = (activity.getApplicationInfo().flags
+                        & android.content.pm.ApplicationInfo.FLAG_HARDWARE_ACCELERATED) != 0;
+                Log.i(TAG, "hw accel flag set on " + activity.getClass().getSimpleName() + " appHw=" + appHw);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "hw accel flag failed: " + t);
+        }
     }
 
     private static void maybeAttach(Activity activity) {

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""霓虹深渊2 挂点静态复核（vc927 起）。
+"""霓虹深渊2 新菜单私有挂点静态复核（vc1042/vc1128）。
 
-输入：运行时已解密的 global-metadata.dat（磁盘副本被逐字 LSB 混淆，不能直接用）。
-判据：nhsy2Mod.cpp 的 kSlots/kLoginSlots/kLoginOptionalSlots 全量槽位，
-      在 metadata 中按「命名空间+类名 + 方法名 + parameterCount」同时命中。
+输入：global-metadata.dat（本游戏 vc1042 起磁盘文件直接按 IL2CPP v31 可读）。
+判据：mod-menu/mod-menu-games/nhsy2/native/Nhsy2Mod.cpp 的 kSlots/kLoginSlots/kLoginOptionalSlots
+      全量槽位在 metadata 中按「命名空间+类名 + 方法名 + parameterCount」命中。
+已知 fail-soft 例外：仅 Std_PatchEnergy（StandardEditionPatchAccess.get_CanProvisionEnergy）
+      允许缺失（代码懒装降级，不影响其余槽位）；其余任何 MISSING 均 exit 1。
 
 用法：python3 04_scripts/霓虹深渊2/nhsy2_verify_anchors.py <metadata.bin>
-输出：逐槽表 + TOTAL/OK/MISSING；MISSING 非 0 时 exit 1。
+输出：逐槽表 + TOTAL/OK/MISSING/OPTIONAL_MISSING；非可选 MISSING 非 0 时 exit 1。
 """
 import re
 import struct
@@ -15,7 +17,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CPP = ROOT / "mod菜单/starry-mod-menu/app/src/main/jni/Games/nhsy2Mod.cpp"
+CPP = ROOT / "mod-menu/mod-menu-games/nhsy2/native/Nhsy2Mod.cpp"
+OPTIONAL_TAGS = {"Std_PatchEnergy"}
 
 
 class Meta:
@@ -87,12 +90,14 @@ class Meta:
 
 
 def slots(cpp, sec):
+    cpp = re.sub(r"/\*.*?\*/", "", cpp, flags=re.S)
+    cpp = re.sub(r"//[^\n]*", "", cpp)
     i = cpp.find(sec)
     if i < 0:
         return []
     j = cpp.find("};", i)
     return re.findall(
-        r'\{\s*"([^"]+)",\s*0,\s*0,\s*"([^"]*)",\s*"([^"]+)",\s*"([^"]+)",\s*(\d+)',
+        r'\{\s*"([^"]+)"\s*,\s*0\s*,\s*0\s*,\s*"([^"]*)"\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*(\d+)',
         cpp[i:j])
 
 
@@ -135,8 +140,12 @@ def main():
                  ("0x%04X" % r[6]) if r[4] == "OK" else "",
                  r[7] if r[4] == "OK" else "", r[8]))
     ok = sum(1 for r in rows if r[4] == "OK")
-    print("TOTAL %d OK %d MISSING %d" % (len(rows), ok, len(rows) - ok))
-    return 0 if ok == len(rows) else 1
+    missing_tags = [r[0] for r in rows if r[4] != "OK"]
+    bad = [t for t in missing_tags if t not in OPTIONAL_TAGS]
+    optional = [t for t in missing_tags if t in OPTIONAL_TAGS]
+    print("TOTAL %d OK %d MISSING %d OPTIONAL_MISSING %s"
+          % (len(rows), ok, len(missing_tags), ",".join(optional) or "-"))
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

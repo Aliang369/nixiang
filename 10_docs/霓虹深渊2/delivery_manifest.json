@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "generated_by": "04_scripts/_common/delivery_manifest.py",
+  "generated_at": "2027-01-01T13:44:43+00:00",
+  "game": "霓虹深渊2",
+  "version": "2026.12.31.32883e23b4d / vc1128 / com.veewo.neonabyss2（TapTap）",
+  "package": "com.veewo.neonabyss2",
+  "pipeline_state": "04_scripts/霓虹深渊2/pipeline.json",
+  "pipeline_sha256": "52e44be340b2876931d717dfd85db918fc1ab3a013df1c5135c0d427b2c41813",
+  "pipeline_status": {
+    "base_ready": "done",
+    "build_bootstrap": "done",
+    "prepare_dex": "done",
+    "build_killer": "done",
+    "build_payload": "done",
+    "pack_payload": "done",
+    "assemble": "done",
+    "static_gates": "done",
+    "install": "done",
+    "runtime_startup": "done"
+  },
+  "source_commit": "f22df2628aa80175381513747d0d68bdec925dba",
+  "source_tree": "362787638b2841821c8bb563722e86b98829c32e",
+  "apk": {
+    "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk",
+    "available": true,
+    "size": 1229580841,
+    "md5": "37ac999ba7e3b59df249df959897bd40",
+    "sha256": "3179af55f87606db50a0dee4d6e49b12f07bc72d2470a666f101b9bdd65425fb"
+  },
+  "apk_candidates": [
+    "02_apks/霓虹深渊2.apk",
+    "mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk",
+    "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk"
+  ],
+  "artifacts": [
+    {
+      "stage": "base_ready",
+      "path": "02_apks/霓虹深渊2.apk",
+      "recorded_md5": "9b0502259504a4589b4f601559dba003",
+      "available": true,
+      "current_md5": "9b0502259504a4589b4f601559dba003",
+      "current_sha256": "63ebc6b419e53a2e7231cbd1ed244d84694425978d4e7b1ec3328a3752b41129",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "base_ready",
+      "path": "04_scripts/霓虹深渊2/official_apk.json",
+      "recorded_md5": "7c26b1265a64da8fa3b54082867f5ba7",
+      "available": true,
+      "current_md5": "7c26b1265a64da8fa3b54082867f5ba7",
+      "current_sha256": "0311fa7db1ea478ccbeef21d7a31841b8e24fd86aee8ddc3d6b48373e3f77103",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "build_bootstrap",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/bootstrap/classes5.dex",
+      "recorded_md5": "3ac0266f29ee18bac709cde5f7ef3977",
+      "available": false
+    },
+    {
+      "stage": "prepare_dex",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex",
+      "recorded_md5": "d2b7aeb1fcba9e611e657ec508ea22b6",
+      "available": false
+    },
+    {
+      "stage": "build_killer",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex",
+      "recorded_md5": "dcb3315d144a2cff23666e5c99c6cb4c",
+      "available": false
+    },
+    {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk",
+      "recorded_md5": "e65ccc033e76f3fa1e36adb851f37b83",
+      "available": false
+    },
+    {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so",
+      "recorded_md5": "7c00fc6eae18601a54c8c77d20ed4f70",
+      "available": false
+    },
+    {
+      "stage": "build_payload",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so",
+      "recorded_md5": "9527374557da42021dd762f1b354d03d",
+      "available": false
+    },
+    {
+      "stage": "pack_payload",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin",
+      "recorded_md5": "6b637f9c5efda7215d3752e1cf94144c",
+      "available": false
+    },
+    {
+      "stage": "pack_payload",
+      "path": "mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json",
+      "recorded_md5": "e0178efda6ab371dad44f7cbf3c576b3",
+      "available": false
+    },
+    {
+      "stage": "assemble",
+      "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk",
+      "recorded_md5": "37ac999ba7e3b59df249df959897bd40",
+      "available": true,
+      "current_md5": "37ac999ba7e3b59df249df959897bd40",
+      "current_sha256": "3179af55f87606db50a0dee4d6e49b12f07bc72d2470a666f101b9bdd65425fb",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "static_gates",
+      "path": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk",
+      "recorded_md5": "37ac999ba7e3b59df249df959897bd40",
+      "available": true,
+      "current_md5": "37ac999ba7e3b59df249df959897bd40",
+      "current_sha256": "3179af55f87606db50a0dee4d6e49b12f07bc72d2470a666f101b9bdd65425fb",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "install",
+      "path": "04_scripts/霓虹深渊2/.install_ok",
+      "recorded_md5": "fd5924432950c47371e7ac77dcdd130e",
+      "available": true,
+      "current_md5": "fd5924432950c47371e7ac77dcdd130e",
+      "current_sha256": "f1609e627c887267332e0de3293b1144527c8d6a82d31ad4b0538f6ac0e0c8e9",
+      "matches_recorded_md5": true
+    },
+    {
+      "stage": "runtime_startup",
+      "path": "13_scratch/nhsy2/precheck/precheck_latest.json",
+      "recorded_md5": "0755318393001336962fe2852c283770",
+      "available": false
+    }
+  ],
+  "not_proven": [
+    "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
+  ],
+  "closure": {
+    "staged_scope_checked": null,
+    "generated_at_archive_close": null
+  }
+}

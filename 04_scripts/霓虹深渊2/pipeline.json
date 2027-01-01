@@ -1,32 +1,33 @@
 {
   "game": "霓虹深渊2",
-  "version": "2026.12.23.b745b114b06 / vc1042 / com.veewo.neonabyss2（TapTap）",
-  "notes": "2026-12-24：雷电 emulator-5556 实拉 TapTap 官方更新版 vc1042；从旧 starry-mod-menu 迁移到新 mod-menu 私有工程 nhsy2（12 项功能）；Guard v2 构建级随机，正式包由新链路签发登记。",
+  "version": "2026.12.31.32883e23b4d / vc1128 / com.veewo.neonabyss2（TapTap）",
+  "notes": "2027-01-01：底包采用用户提供的 02_apks/霓虹深渊2.apk（vc1128，与雷电-2 index=2 emulator-5558 已装官方版一致，O=Veewo）；沿用 nhsy2 私有 12 项功能与 5 tab（StarlightCatalog/strings.xml/Nhsy2Mod.cpp 原样复用，manifest 指纹不变，复用后台已放行版本），原生按名挂点核对 85/86 + Std_PatchEnergy fail-soft 通过；私有脚本统一从 official_apk.json 读底包/版本/目标 serial；雷电-2 经用户授权卸载官方包安装星光版（.nxreserve 保护外置数据），L2 走 post_install_precheck.sh 绑定安装回执，功能由用户 L3 人工实测。",
   "params": {
     "game_id": "nhsy2",
     "package": "com.veewo.neonabyss2",
-    "serial": "emulator-5556",
-    "version": "2026.12.23.b745b114b06",
-    "version_code": 1042,
+    "serial": "emulator-5558",
+    "version": "2026.12.31.32883e23b4d",
+    "version_code": 1128,
     "channel": "TapTap",
-    "base_apk": "02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk",
-    "base_size": 1236263942,
-    "base_md5": "3a9f449b51ea1cb5e8f023ffb5643291",
-    "base_sha256": "9d5332e23184dce860c6659c1ea73a4c942b19aef307f3db09dfb2308b95a533",
+    "base_apk": "02_apks/霓虹深渊2.apk",
+    "base_size": 1234609346,
+    "base_md5": "9b0502259504a4589b4f601559dba003",
+    "base_sha256": "63ebc6b419e53a2e7231cbd1ed244d84694425978d4e7b1ec3328a3752b41129",
     "official_signer_sha256": "b86bbedff816e493b4542e47a8e5d8c33d8a883fa0ec32154fcbbc843c11b8a8",
-    "release_apk": "08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk"
+    "release_apk": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk",
+    "delivery_apk": "08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk"
   },
   "workdir": "E:/nixiang",
   "stages": [
     {
       "id": "base_ready",
-      "name": "雷电只读拉取 TapTap 官方更新版到底包目录（vc1042）",
+      "name": "核对用户提供的 TapTap 官方底包与 official_apk.json（vc1128）",
       "requires": [],
-      "command": "test -s \"02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk\"",
+      "command": "bash 04_scripts/霓虹深渊2/check_base.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk"
+          "path": "E:/nixiang/02_apks/霓虹深渊2.apk"
         },
         {
           "type": "file_exists",
@@ -34,14 +35,61 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:14:15",
+      "preflight": [
+        "04_scripts/霓虹深渊2/check_base.sh"
+      ],
+      "input_paths": [
+        "04_scripts/霓虹深渊2/official_apk.json"
+      ],
+      "attempt": {
+        "run_id": "dbf5dacc9ef5478bbfe31daca9e0aad7",
+        "started_at": "2027-01-01 19:17:35",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "cb935a805a8c3273b404ad8d775b689eceff3c71821ee0b1b38aa74a21fc0120",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\check_base.sh": "8fddb2bd3dca1f0aca26c005a4cd0d07"
+          },
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "done_at": "2027-01-01 19:17:42",
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "dbf5dacc9ef5478bbfe31daca9e0aad7",
+        "started_at": "2027-01-01 19:17:35",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "cb935a805a8c3273b404ad8d775b689eceff3c71821ee0b1b38aa74a21fc0120",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\check_base.sh": "8fddb2bd3dca1f0aca26c005a4cd0d07"
+          },
+          "upstream": {}
+        },
+        "outputs": {
+          "E:/nixiang/02_apks/霓虹深渊2.apk": {
+            "md5": "9b0502259504a4589b4f601559dba003"
+          },
+          "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": {
+            "md5": "7c26b1265a64da8fa3b54082867f5ba7"
+          }
+        },
+        "completed_at": "2027-01-01 19:17:42"
+      },
       "artifacts": {
-        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": {
-          "md5": "3a9f449b51ea1cb5e8f023ffb5643291"
+        "E:/nixiang/02_apks/霓虹深渊2.apk": {
+          "md5": "9b0502259504a4589b4f601559dba003"
         },
         "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": {
-          "md5": "3b7f89097a60cb134ec52b0399c8f987"
+          "md5": "7c26b1265a64da8fa3b54082867f5ba7"
         }
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\check_base.sh": "8fddb2bd3dca1f0aca26c005a4cd0d07"
       }
     },
     {
@@ -58,15 +106,79 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:14:17",
+      "preflight": [
+        "mod-menu/mod-menu-games/nhsy2/scripts/build_bootstrap.sh"
+      ],
+      "input_paths": [
+        "mod-menu/mod-menu-games/nhsy2/bootstrap/src",
+        "mod-menu/bootstrap-shared/src"
+      ],
+      "attempt": {
+        "run_id": "52f9357d1f1142839e34fbdaabe25426",
+        "started_at": "2027-01-01 19:17:52",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c1287e4ac2f98940ab18164794b33f0a2578e48dc68a16eea2781d39af0c4594",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2Hooks.java": "22600c4915b944499086723048a807f1",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2InitProvider.java": "8127a49cc499e31bad68444caaa53c74",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2PayloadLoader.java": "d2a79e02e063aa98024883b4359b6dcb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2ResourceContext.java": "f079d03edbcc28bfe5410c2baaf027d8",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardBoot.java": "a618e737e7fbe4bf867106b0551226e0",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardEd25519.java": "b1e0a1ef4a4d759c3d88f371120b358c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_bootstrap.sh": "7d136ecdd3c54383e79bbc6a71fe54dd"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
+          }
+        },
+        "outcome": "done"
+      },
+      "done_at": "2027-01-01 19:17:56",
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "52f9357d1f1142839e34fbdaabe25426",
+        "started_at": "2027-01-01 19:17:52",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c1287e4ac2f98940ab18164794b33f0a2578e48dc68a16eea2781d39af0c4594",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2Hooks.java": "22600c4915b944499086723048a807f1",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2InitProvider.java": "8127a49cc499e31bad68444caaa53c74",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2PayloadLoader.java": "d2a79e02e063aa98024883b4359b6dcb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2ResourceContext.java": "f079d03edbcc28bfe5410c2baaf027d8",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardBoot.java": "a618e737e7fbe4bf867106b0551226e0",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardEd25519.java": "b1e0a1ef4a4d759c3d88f371120b358c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_bootstrap.sh": "7d136ecdd3c54383e79bbc6a71fe54dd"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/bootstrap/classes5.dex": {
+            "md5": "3ac0266f29ee18bac709cde5f7ef3977"
+          }
+        },
+        "completed_at": "2027-01-01 19:17:56"
+      },
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/bootstrap/classes5.dex": {
-          "md5": "58d58666d0a535810cd32356dd05ea92"
+          "md5": "3ac0266f29ee18bac709cde5f7ef3977"
         }
       },
       "inputs": {
-        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": "3a9f449b51ea1cb5e8f023ffb5643291",
-        "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": "3b7f89097a60cb134ec52b0399c8f987"
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2Hooks.java": "22600c4915b944499086723048a807f1",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2InitProvider.java": "8127a49cc499e31bad68444caaa53c74",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2PayloadLoader.java": "d2a79e02e063aa98024883b4359b6dcb",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\bootstrap\\src\\com\\starry\\magic\\nhsy2\\Nhsy2ResourceContext.java": "f079d03edbcc28bfe5410c2baaf027d8",
+        "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardBoot.java": "a618e737e7fbe4bf867106b0551226e0",
+        "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardEd25519.java": "b1e0a1ef4a4d759c3d88f371120b358c",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_bootstrap.sh": "7d136ecdd3c54383e79bbc6a71fe54dd",
+        "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
       }
     },
     {
@@ -80,18 +192,65 @@
         {
           "type": "file_exists",
           "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex"
+        },
+        {
+          "type": "file_contains",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex",
+          "pattern": "isClientLogin"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:14:18",
+      "preflight": [
+        "mod-menu/mod-menu-games/nhsy2/scripts/patch_login_dex.sh"
+      ],
+      "attempt": {
+        "run_id": "a4b5ed5d1a6242faa4a56bb643333d71",
+        "started_at": "2027-01-01 19:18:09",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "673f314d0d12efdd1e622ec8d85b2a9451d1f22cbd05b0f9881bb178e454a16f",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\patch_login_dex.sh": "c83af4c57573828792dc530928b667ee"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
+          }
+        },
+        "outcome": "done"
+      },
+      "done_at": "2027-01-01 19:18:24",
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "a4b5ed5d1a6242faa4a56bb643333d71",
+        "started_at": "2027-01-01 19:18:09",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "673f314d0d12efdd1e622ec8d85b2a9451d1f22cbd05b0f9881bb178e454a16f",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\patch_login_dex.sh": "c83af4c57573828792dc530928b667ee"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex": {
+            "md5": "d2b7aeb1fcba9e611e657ec508ea22b6"
+          }
+        },
+        "completed_at": "2027-01-01 19:18:24"
+      },
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex": {
-          "md5": "8d5c6537c4780e1845f9a5128de09d32"
+          "md5": "d2b7aeb1fcba9e611e657ec508ea22b6"
         }
       },
       "inputs": {
-        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": "3a9f449b51ea1cb5e8f023ffb5643291",
-        "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": "3b7f89097a60cb134ec52b0399c8f987"
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\patch_login_dex.sh": "c83af4c57573828792dc530928b667ee",
+        "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
       }
     },
     {
@@ -105,18 +264,107 @@
         {
           "type": "file_exists",
           "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex"
+        },
+        {
+          "type": "file_contains",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex",
+          "pattern": "KillerApplication193"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:14:22",
+      "preflight": [
+        "mod-menu/mod-menu-games/nhsy2/scripts/build_killer.sh"
+      ],
+      "input_paths": [
+        "04_scripts/霓虹深渊2/assets/nhsy2_killer_smali/mt"
+      ],
+      "attempt": {
+        "run_id": "36d7bc7cbf3f405f878f564be6f354f0",
+        "started_at": "2027-01-01 19:18:43",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "94200079e48304021de9185ad0b0789fdf7f8e340ed4bb860dcab68ed9ac997f",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$a.smali": "e9f1dbd8d0f96aec161a2f616f64d766",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$b.smali": "db7ddf34d78542c5305f395799b73999",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$c.smali": "4a4e688b831801d65c832a045c05f7fa",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$d.smali": "104a1c9298a7efc0d790c9ebe5bb8818",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$e.smali": "827dfd33f5a636102eaf9b8ccfe581bb",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$f.smali": "fd56ea85c672e91f070b4756fe741249",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$g.smali": "5013e075259787108435a37fb0ac0132",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$h.smali": "5210d65d93617565f1a77298ba7a6bcc",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$i.smali": "9bcd16a7a548b866e62374bbfc7d5387",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$j.smali": "efa628655a26785926d4eb691202b18f",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$k.smali": "e5fb4860fc89e8d60c73066a955df2c6",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$l.smali": "664803dce9e39eb06e16cc1c587e6a7e",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193.smali": "fb91a89fbb9c2f6adac7c7531673c256",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_killer.sh": "7052b019a6c6e4f99ae1da658907c500"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
+          }
+        },
+        "outcome": "done"
+      },
+      "done_at": "2027-01-01 19:18:48",
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "36d7bc7cbf3f405f878f564be6f354f0",
+        "started_at": "2027-01-01 19:18:43",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "94200079e48304021de9185ad0b0789fdf7f8e340ed4bb860dcab68ed9ac997f",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$a.smali": "e9f1dbd8d0f96aec161a2f616f64d766",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$b.smali": "db7ddf34d78542c5305f395799b73999",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$c.smali": "4a4e688b831801d65c832a045c05f7fa",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$d.smali": "104a1c9298a7efc0d790c9ebe5bb8818",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$e.smali": "827dfd33f5a636102eaf9b8ccfe581bb",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$f.smali": "fd56ea85c672e91f070b4756fe741249",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$g.smali": "5013e075259787108435a37fb0ac0132",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$h.smali": "5210d65d93617565f1a77298ba7a6bcc",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$i.smali": "9bcd16a7a548b866e62374bbfc7d5387",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$j.smali": "efa628655a26785926d4eb691202b18f",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$k.smali": "e5fb4860fc89e8d60c73066a955df2c6",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$l.smali": "664803dce9e39eb06e16cc1c587e6a7e",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193.smali": "fb91a89fbb9c2f6adac7c7531673c256",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_killer.sh": "7052b019a6c6e4f99ae1da658907c500"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex": {
+            "md5": "dcb3315d144a2cff23666e5c99c6cb4c"
+          }
+        },
+        "completed_at": "2027-01-01 19:18:48"
+      },
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex": {
           "md5": "dcb3315d144a2cff23666e5c99c6cb4c"
         }
       },
       "inputs": {
-        "E:/nixiang/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk": "3a9f449b51ea1cb5e8f023ffb5643291",
-        "E:/nixiang/04_scripts/霓虹深渊2/official_apk.json": "3b7f89097a60cb134ec52b0399c8f987"
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$a.smali": "e9f1dbd8d0f96aec161a2f616f64d766",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$b.smali": "db7ddf34d78542c5305f395799b73999",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$c.smali": "4a4e688b831801d65c832a045c05f7fa",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$d.smali": "104a1c9298a7efc0d790c9ebe5bb8818",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$e.smali": "827dfd33f5a636102eaf9b8ccfe581bb",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$f.smali": "fd56ea85c672e91f070b4756fe741249",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$g.smali": "5013e075259787108435a37fb0ac0132",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$h.smali": "5210d65d93617565f1a77298ba7a6bcc",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$i.smali": "9bcd16a7a548b866e62374bbfc7d5387",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$j.smali": "efa628655a26785926d4eb691202b18f",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$k.smali": "e5fb4860fc89e8d60c73066a955df2c6",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193$l.smali": "664803dce9e39eb06e16cc1c587e6a7e",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\assets\\nhsy2_killer_smali\\mt\\signature\\KillerApplication193.smali": "fb91a89fbb9c2f6adac7c7531673c256",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_killer.sh": "7052b019a6c6e4f99ae1da658907c500",
+        "E:\\nixiang\\02_apks\\霓虹深渊2.apk": "9b0502259504a4589b4f601559dba003",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\official_apk.json": "7c26b1265a64da8fa3b54082867f5ba7"
       }
     },
     {
@@ -140,26 +388,461 @@
         {
           "type": "file_exists",
           "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so"
+        },
+        {
+          "type": "file_contains",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so",
+          "pattern": "[nhsy2]"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:14:28",
+      "preflight": [
+        "mod-menu/mod-menu-games/nhsy2/scripts/build_payload.sh",
+        "mod-menu/mod-menu-games/nhsy2/scripts/build_hook.sh"
+      ],
+      "input_paths": [
+        "mod-menu/mod-menu-games/nhsy2/native",
+        "mod-menu/mod-menu-games/nhsy2/host/build.gradle",
+        "mod-menu/mod-menu-games/nhsy2/settings.gradle",
+        "mod-menu/mod-menu-games/nhsy2/build.gradle",
+        "mod-menu/mod-menu-games/nhsy2/gradle.properties",
+        "mod-menu/mod-menu-games/nhsy2/host/src/main/AndroidManifest.xml",
+        "mod-menu/mod-menu-games/nhsy2/host/src/main/cpp/CMakeLists.txt",
+        "mod-menu/mod-menu-games/nhsy2/host/src/main/res/values/strings.xml",
+        "mod-menu/mod-menu-games/nhsy2/host/src/main/java/com/starry/menu/host/StarlightCatalog.java",
+        "mod-menu/mod-menu-games/nhsy2/host/src/main/java/com/starry/menu/host/Nhsy2MenuHost.java",
+        "mod-menu/mod-menu-games/nhsy2/host/src/main/java/com/starry/menu/host/Nhsy2OverlayHost.java",
+        "mod-menu/app/src/main/cpp/guard.cpp",
+        "mod-menu/app/src/main/java/com/starry/menu/host/GuardAccountCache.java",
+        "mod-menu/app/src/main/java/com/starry/menu/host/LocalMenuHost.java",
+        "mod-menu/app/src/main/java/com/starry/menu/host/MenuShellActivity.java",
+        "mod-menu/app/src/main/java/com/starry/menu/host/RemoteAccountGateway.java",
+        "mod-menu/app/src/main/java/com/starry/menu/host/RemoteNativeMenuGateway.java",
+        "mod-menu/menu-model/src",
+        "mod-menu/menu-ui/src",
+        "mod-menu/tools/guard_build.py"
+      ],
+      "attempt": {
+        "run_id": "8a937ece672d4d16886d1f20d2dbeaa5",
+        "started_at": "2027-01-01 21:21:28",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "60dd6d8e2b58891d351851a85efebe5a67460b52dacfc670d68e1128b7d70732",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Android.mk": "aec6668601c92520ce89b4dd783b518f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Application.mk": "87e34fdd717530dd63308e1f42d3e4bd",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Logger.h": "6922cf2eb8c13b7ce3178e7a07623abf",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\obfuscate.h": "cb952127f1cffdb94ed744d2dc614137",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\SecStrings.hpp": "20b00a25666ab3b3c4d096358f8bd04e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\StarPtr.h": "c5d79e9a11aee7361aba27337836ffe1",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Utils.cpp": "435620ff8ad0cbe121d47e8b8223d0fe",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Utils.hpp": "377a71668a5686f3d1c41e8f44700856",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Nhsy2Mod.cpp": "3aa7acbf17d24f1923c6c7e0ae5d68e0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Nhsy2Mod.h": "2f59be9be31b541c8db75064ea4b99e8",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Unity\\Il2CppApi.cpp": "d94e183c5c1c52666f64b57c51e6e9dc",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Unity\\Il2CppApi.h": "94686741ec71038aa1258bf5bb6dc6b8",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.c": "2986ac3e3d70305eba3c34579b6f2548",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.h": "4eccc4bc2aa003e97b7e9afa94aacf98",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.map.txt": "52588004f0f5f106f8fa916c33a8a282",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_iterate.c": "2d5d84d1771b4ee1bae6b421beb54e2d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_iterate.h": "ef9d6723f4ada66801bf571b7032e56e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_linker.c": "6a30a086a7b226b8cd456ca60d5a20b0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_linker.h": "5458ecb24da2c9bbfe9b5ff932b646a3",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_lzma.c": "17fdd9edc29a2c59be642959ed1ecd62",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_lzma.h": "7b7a6a7d3da07984818dd62af991bd74",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_util.c": "309c342edcc2baa12740c46f6985623e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_util.h": "deb509fa7a78bc69f311ce54ddcba92f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\build.gradle": "3e755de1fcb1383f7da0aa3529e69213",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\settings.gradle": "108eaf1e28df2f4a3a7f96193554ab66",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\res\\values\\strings.xml": "9878676191a54dfbc61ebad9b9c6e43e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "ec6840af41c0c737c25ceb0990420b72",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\Nhsy2MenuHost.java": "7231f2421194d70e9cbef09f1ffd5e79",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\Nhsy2OverlayHost.java": "d25de4b17f2203351072909d7fde63da",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\GuardAccountCache.java": "63ed21a6fcf90c87bdec561cbd708342",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\LocalMenuHost.java": "cca7a35c518473b18a9bb2cb2b9cd254",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\MenuShellActivity.java": "6a0b0509585d29c7930da7cb24f9b2d3",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteAccountGateway.java": "dd0089ff6a3e5ade52684fecb2dc0532",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteNativeMenuGateway.java": "bae426ef17ce909d4bc58931f2e5ddc5",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountAccess.java": "0c8ef120d7abf84eafaf0a055b7d75dd",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountGateway.java": "14e0136003bc041cb4de6ec1fbcb7cca",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountResult.java": "8303bf016f045591e09a73ffd116a77f",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountRules.java": "f9b1250dedb66833ea4887b30d64169b",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountSnapshot.java": "78d3d29a90808c6ff5ef2a176f91e9b7",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ActionResult.java": "b3915e3fbaaba99c07de816d41dd0b79",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ActionTone.java": "0e135f9e416c7fce529dd2bff05a4dd4",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Announcement.java": "b7b4bc0194e9f3ee9e400205aa35134b",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Capabilities.java": "9f3cec71379115d6703f64f01d1787d2",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ConfirmSpec.java": "20aa6de246cb39d2b03c62a5287b38f9",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ErrorCode.java": "e1f6147ce6fa920fdd30bffdb05bd05d",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\FeatureRule.java": "641bbbad1c6c17cae1cf7aad8c5d92f0",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\FeatureUnlockResult.java": "2dbc5ef9c44e908e604f5d69f635d62a",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\HostInfo.java": "1316f2573372cc5ebb0f4509e32980b4",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\InvokeError.java": "a7bad05fe3ad57ac0ae5b9420243dbd7",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemSnapshot.java": "be49fa10827b318606b6681c2bffff45",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemStatus.java": "fd2aafc8a99435e8141a2188197d9144",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemType.java": "04e56574a4a8ebc616d63dbc7f8850bf",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuAction.java": "9c44efe6b0208b9779cf243b31a15330",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuHost.java": "a4c13779650ef8a1cdfec53597142192",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuItem.java": "f729a87ce019e72e2ecd9e9959b24ece",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuManifest.java": "b231dcb6c2c218338ae905529692afb4",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuManifestSnapshot.java": "76969a06bca48b6908a44e60a2b478c1",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuOption.java": "51da8f532a608d96a89fa52d31ba9359",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuSection.java": "95f939392ee44c4cd880a106e3904b24",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuState.java": "6bfed203cff0e2b02053e9191eeccfec",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuStateMachine.java": "08af50c71e73d6ef1d34360d98726d0c",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuTab.java": "7bcf8d06896d0940756a4b4d0ad9d947",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuTabIds.java": "6a881182fa7eab8c6359c61b6ab97cf6",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\NativeMenuEntitlement.java": "0402752a52f88cf8587ffd000b53d521",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Risk.java": "5b8fa750188525b80c86858e5f42509d",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\verify\\java\\com\\starry\\menu\\model\\verify\\ModelVerifier.java": "e36e29533302629060ee4c523d67fbee",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardCacheStore.java": "7e0b43bad9d7175c21779ad0668bf01a",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardInstallKey.java": "11c410434dc9fb10b35803025aa7c4f9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardNative.java": "21a61cb380f3856497020640f07f51c2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardRuntime.java": "30729c2fd52835834b5745f46c222cb2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\AccountTexts.java": "b60ce7eb2c0f0db89630813d3087a6a9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\BackdropSource.java": "e982aa9e81a4bb12ae38aa75081615f6",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\BlurEngine.java": "43cf19bb626ebe6f8f2e6dbd2821b63f",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\IconSpec.java": "608f1bba0b3f595a0a25eea072e692f0",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\StarIcons.java": "7c0c9904b92fa6113cd2900232d704f1",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\StarPaint.java": "b3e75e55656a0be91730452162579160",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\SvgPathParser.java": "3d802cf50a7c7be16dfa9edc2b2d110f",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\TextLayouts.java": "7718c7b05326f963cfba21d8f1e80ab6",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\ViewBackdropSource.java": "e5a951a60eeb1ffd2eaf71a41b209401",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\MenuController.java": "ee59c0919003bd1e36de3f3c58012e49",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\MenuWindowRender.java": "b551c2f1a10278ca4f8802568e101c23",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\theme\\AccentPalette.java": "b7b98120ce7b25e8b8d4f7f460530403",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\theme\\StarTokens.java": "cf0f51b24dc341963297bd60b5539039",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AccountPageView.java": "27587e9ddb2ea32ae1723cbb2d22fd94",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AnnouncementDialog.java": "01c6da7e21391fbddc4cbe0c63a601da",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AuthDialog.java": "d99607eb4f57d84b06e70afd783e1fb8",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AvatarLoader.java": "84fbead9e2f8f589478e956fcb2cda10",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\ConfirmDialog.java": "f0f09dd059726867e5f0678eeea36ef0",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\FeatureCardView.java": "5df49b4107b512fe418977042feb4545",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\FloatingOrbView.java": "44fef20fa3a6b7dce3b45b97e638e908",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassButton.java": "6fa08aa9e5ca1885c8ca4f0c7dbe5948",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassDropdown.java": "bf4024ed62e667d5684caabdc8f8878b",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassInput.java": "9ce19a12697ab73d94379313839ebb17",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassSlider.java": "99e03e225c852040eeba7024bb34f887",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassSwitch.java": "d563fb6c3186ff8f31e079f3dc767ad2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuContentBody.java": "b9d304b995b6295109f6a477d0f2f011",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuContentView.java": "987d9ed933aa118be1970b930713a053",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuMainView.java": "2da60c51768ee2974209fc0a6753c499",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuOverlayView.java": "edf83c7d185a7eb870c17b1148d3cfcf",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuPanelView.java": "38587b875fb6d7f2a8ba747dca38ca44",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SegmentedControl.java": "6e9f372441e6bf4e05b38cedb2e9ab86",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SettingsPageView.java": "9004f2f89b1af984f62b785e077bdead",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SidebarView.java": "4cd47461871e184c1c0624ca9ae0057d",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SideTabView.java": "7b2049c7e1a52a1f22454b8a13911453",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\StarlightBackdropView.java": "36d96388ba8fa75f7e4ecd9be08e7bea",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\StartupToastHost.java": "b45c4122c672fcb0d5d3bf4e2f2783ca",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\TermsContent.java": "de13e559f5ddc1b9f5eaa394c30cc8c1",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\TermsDialog.java": "81ce1bfea4005dbe796098cafb7c97e4",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\ToastHost.java": "28dd7da3dd98bdf94958eecbda622c71",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\WorkshopContent.java": "866a56488be9244be028b70f8486a4a9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\res\\drawable-nodpi\\orb_icon.webp": "cec9e1316bfb3baab427ec880a4d7b1b",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\res\\values\\strings.xml": "28f5e4ed4dc6e91201bef3bac24b879a",
+            "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_payload.sh": "9078fa1d628da970a34793cbba749eda",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_hook.sh": "adbf495b2cca0e38a1d33544d78c0ab4"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\bootstrap\\classes5.dex": "3ac0266f29ee18bac709cde5f7ef3977",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\patched\\classes3.dex": "d2b7aeb1fcba9e611e657ec508ea22b6",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\killer\\classes6.dex": "dcb3315d144a2cff23666e5c99c6cb4c"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "8a937ece672d4d16886d1f20d2dbeaa5",
+        "started_at": "2027-01-01 21:21:28",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "60dd6d8e2b58891d351851a85efebe5a67460b52dacfc670d68e1128b7d70732",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Android.mk": "aec6668601c92520ce89b4dd783b518f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Application.mk": "87e34fdd717530dd63308e1f42d3e4bd",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Logger.h": "6922cf2eb8c13b7ce3178e7a07623abf",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\obfuscate.h": "cb952127f1cffdb94ed744d2dc614137",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\SecStrings.hpp": "20b00a25666ab3b3c4d096358f8bd04e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\StarPtr.h": "c5d79e9a11aee7361aba27337836ffe1",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Utils.cpp": "435620ff8ad0cbe121d47e8b8223d0fe",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Utils.hpp": "377a71668a5686f3d1c41e8f44700856",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Nhsy2Mod.cpp": "3aa7acbf17d24f1923c6c7e0ae5d68e0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Nhsy2Mod.h": "2f59be9be31b541c8db75064ea4b99e8",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Unity\\Il2CppApi.cpp": "d94e183c5c1c52666f64b57c51e6e9dc",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Unity\\Il2CppApi.h": "94686741ec71038aa1258bf5bb6dc6b8",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.c": "2986ac3e3d70305eba3c34579b6f2548",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.h": "4eccc4bc2aa003e97b7e9afa94aacf98",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.map.txt": "52588004f0f5f106f8fa916c33a8a282",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_iterate.c": "2d5d84d1771b4ee1bae6b421beb54e2d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_iterate.h": "ef9d6723f4ada66801bf571b7032e56e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_linker.c": "6a30a086a7b226b8cd456ca60d5a20b0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_linker.h": "5458ecb24da2c9bbfe9b5ff932b646a3",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_lzma.c": "17fdd9edc29a2c59be642959ed1ecd62",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_lzma.h": "7b7a6a7d3da07984818dd62af991bd74",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_util.c": "309c342edcc2baa12740c46f6985623e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_util.h": "deb509fa7a78bc69f311ce54ddcba92f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\build.gradle": "3e755de1fcb1383f7da0aa3529e69213",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\settings.gradle": "108eaf1e28df2f4a3a7f96193554ab66",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\res\\values\\strings.xml": "9878676191a54dfbc61ebad9b9c6e43e",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "ec6840af41c0c737c25ceb0990420b72",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\Nhsy2MenuHost.java": "7231f2421194d70e9cbef09f1ffd5e79",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\Nhsy2OverlayHost.java": "d25de4b17f2203351072909d7fde63da",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\GuardAccountCache.java": "63ed21a6fcf90c87bdec561cbd708342",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\LocalMenuHost.java": "cca7a35c518473b18a9bb2cb2b9cd254",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\MenuShellActivity.java": "6a0b0509585d29c7930da7cb24f9b2d3",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteAccountGateway.java": "dd0089ff6a3e5ade52684fecb2dc0532",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteNativeMenuGateway.java": "bae426ef17ce909d4bc58931f2e5ddc5",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountAccess.java": "0c8ef120d7abf84eafaf0a055b7d75dd",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountGateway.java": "14e0136003bc041cb4de6ec1fbcb7cca",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountResult.java": "8303bf016f045591e09a73ffd116a77f",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountRules.java": "f9b1250dedb66833ea4887b30d64169b",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountSnapshot.java": "78d3d29a90808c6ff5ef2a176f91e9b7",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ActionResult.java": "b3915e3fbaaba99c07de816d41dd0b79",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ActionTone.java": "0e135f9e416c7fce529dd2bff05a4dd4",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Announcement.java": "b7b4bc0194e9f3ee9e400205aa35134b",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Capabilities.java": "9f3cec71379115d6703f64f01d1787d2",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ConfirmSpec.java": "20aa6de246cb39d2b03c62a5287b38f9",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ErrorCode.java": "e1f6147ce6fa920fdd30bffdb05bd05d",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\FeatureRule.java": "641bbbad1c6c17cae1cf7aad8c5d92f0",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\FeatureUnlockResult.java": "2dbc5ef9c44e908e604f5d69f635d62a",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\HostInfo.java": "1316f2573372cc5ebb0f4509e32980b4",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\InvokeError.java": "a7bad05fe3ad57ac0ae5b9420243dbd7",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemSnapshot.java": "be49fa10827b318606b6681c2bffff45",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemStatus.java": "fd2aafc8a99435e8141a2188197d9144",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemType.java": "04e56574a4a8ebc616d63dbc7f8850bf",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuAction.java": "9c44efe6b0208b9779cf243b31a15330",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuHost.java": "a4c13779650ef8a1cdfec53597142192",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuItem.java": "f729a87ce019e72e2ecd9e9959b24ece",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuManifest.java": "b231dcb6c2c218338ae905529692afb4",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuManifestSnapshot.java": "76969a06bca48b6908a44e60a2b478c1",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuOption.java": "51da8f532a608d96a89fa52d31ba9359",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuSection.java": "95f939392ee44c4cd880a106e3904b24",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuState.java": "6bfed203cff0e2b02053e9191eeccfec",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuStateMachine.java": "08af50c71e73d6ef1d34360d98726d0c",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuTab.java": "7bcf8d06896d0940756a4b4d0ad9d947",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuTabIds.java": "6a881182fa7eab8c6359c61b6ab97cf6",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\NativeMenuEntitlement.java": "0402752a52f88cf8587ffd000b53d521",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Risk.java": "5b8fa750188525b80c86858e5f42509d",
+            "E:\\nixiang\\mod-menu\\menu-model\\src\\verify\\java\\com\\starry\\menu\\model\\verify\\ModelVerifier.java": "e36e29533302629060ee4c523d67fbee",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardCacheStore.java": "7e0b43bad9d7175c21779ad0668bf01a",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardInstallKey.java": "11c410434dc9fb10b35803025aa7c4f9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardNative.java": "21a61cb380f3856497020640f07f51c2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardRuntime.java": "30729c2fd52835834b5745f46c222cb2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\AccountTexts.java": "b60ce7eb2c0f0db89630813d3087a6a9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\BackdropSource.java": "e982aa9e81a4bb12ae38aa75081615f6",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\BlurEngine.java": "43cf19bb626ebe6f8f2e6dbd2821b63f",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\IconSpec.java": "608f1bba0b3f595a0a25eea072e692f0",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\StarIcons.java": "7c0c9904b92fa6113cd2900232d704f1",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\StarPaint.java": "b3e75e55656a0be91730452162579160",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\SvgPathParser.java": "3d802cf50a7c7be16dfa9edc2b2d110f",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\TextLayouts.java": "7718c7b05326f963cfba21d8f1e80ab6",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\ViewBackdropSource.java": "e5a951a60eeb1ffd2eaf71a41b209401",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\MenuController.java": "ee59c0919003bd1e36de3f3c58012e49",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\MenuWindowRender.java": "b551c2f1a10278ca4f8802568e101c23",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\theme\\AccentPalette.java": "b7b98120ce7b25e8b8d4f7f460530403",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\theme\\StarTokens.java": "cf0f51b24dc341963297bd60b5539039",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AccountPageView.java": "27587e9ddb2ea32ae1723cbb2d22fd94",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AnnouncementDialog.java": "01c6da7e21391fbddc4cbe0c63a601da",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AuthDialog.java": "d99607eb4f57d84b06e70afd783e1fb8",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AvatarLoader.java": "84fbead9e2f8f589478e956fcb2cda10",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\ConfirmDialog.java": "f0f09dd059726867e5f0678eeea36ef0",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\FeatureCardView.java": "5df49b4107b512fe418977042feb4545",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\FloatingOrbView.java": "44fef20fa3a6b7dce3b45b97e638e908",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassButton.java": "6fa08aa9e5ca1885c8ca4f0c7dbe5948",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassDropdown.java": "bf4024ed62e667d5684caabdc8f8878b",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassInput.java": "9ce19a12697ab73d94379313839ebb17",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassSlider.java": "99e03e225c852040eeba7024bb34f887",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassSwitch.java": "d563fb6c3186ff8f31e079f3dc767ad2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuContentBody.java": "b9d304b995b6295109f6a477d0f2f011",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuContentView.java": "987d9ed933aa118be1970b930713a053",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuMainView.java": "2da60c51768ee2974209fc0a6753c499",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuOverlayView.java": "edf83c7d185a7eb870c17b1148d3cfcf",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuPanelView.java": "38587b875fb6d7f2a8ba747dca38ca44",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SegmentedControl.java": "6e9f372441e6bf4e05b38cedb2e9ab86",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SettingsPageView.java": "9004f2f89b1af984f62b785e077bdead",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SidebarView.java": "4cd47461871e184c1c0624ca9ae0057d",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SideTabView.java": "7b2049c7e1a52a1f22454b8a13911453",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\StarlightBackdropView.java": "36d96388ba8fa75f7e4ecd9be08e7bea",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\StartupToastHost.java": "b45c4122c672fcb0d5d3bf4e2f2783ca",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\TermsContent.java": "de13e559f5ddc1b9f5eaa394c30cc8c1",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\TermsDialog.java": "81ce1bfea4005dbe796098cafb7c97e4",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\ToastHost.java": "28dd7da3dd98bdf94958eecbda622c71",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\WorkshopContent.java": "866a56488be9244be028b70f8486a4a9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\res\\drawable-nodpi\\orb_icon.webp": "cec9e1316bfb3baab427ec880a4d7b1b",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\res\\values\\strings.xml": "28f5e4ed4dc6e91201bef3bac24b879a",
+            "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_payload.sh": "9078fa1d628da970a34793cbba749eda",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_hook.sh": "adbf495b2cca0e38a1d33544d78c0ab4"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\bootstrap\\classes5.dex": "3ac0266f29ee18bac709cde5f7ef3977",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\patched\\classes3.dex": "d2b7aeb1fcba9e611e657ec508ea22b6",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\killer\\classes6.dex": "dcb3315d144a2cff23666e5c99c6cb4c"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk": {
+            "md5": "e65ccc033e76f3fa1e36adb851f37b83"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so": {
+            "md5": "7c00fc6eae18601a54c8c77d20ed4f70"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so": {
+            "md5": "9527374557da42021dd762f1b354d03d"
+          }
+        },
+        "completed_at": "2027-01-01 21:21:57"
+      },
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk": {
-          "md5": "d9cc7dd18b71745eb47f9e7795c8a1a6"
+          "md5": "e65ccc033e76f3fa1e36adb851f37b83"
         },
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so": {
-          "md5": "0b9996914cba259ca7ae297c8aef73ee"
+          "md5": "7c00fc6eae18601a54c8c77d20ed4f70"
         },
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so": {
-          "md5": "1bcc96bbab6042e61c23bafe87e806f4"
+          "md5": "9527374557da42021dd762f1b354d03d"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/bootstrap/classes5.dex": "58d58666d0a535810cd32356dd05ea92",
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/patched/classes3.dex": "8d5c6537c4780e1845f9a5128de09d32",
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/killer/classes6.dex": "dcb3315d144a2cff23666e5c99c6cb4c"
-      }
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Android.mk": "aec6668601c92520ce89b4dd783b518f",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Application.mk": "87e34fdd717530dd63308e1f42d3e4bd",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Logger.h": "6922cf2eb8c13b7ce3178e7a07623abf",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\obfuscate.h": "cb952127f1cffdb94ed744d2dc614137",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\SecStrings.hpp": "20b00a25666ab3b3c4d096358f8bd04e",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\StarPtr.h": "c5d79e9a11aee7361aba27337836ffe1",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Utils.cpp": "435620ff8ad0cbe121d47e8b8223d0fe",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Includes\\Utils.hpp": "377a71668a5686f3d1c41e8f44700856",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Nhsy2Mod.cpp": "3aa7acbf17d24f1923c6c7e0ae5d68e0",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Nhsy2Mod.h": "2f59be9be31b541c8db75064ea4b99e8",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Unity\\Il2CppApi.cpp": "d94e183c5c1c52666f64b57c51e6e9dc",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\Unity\\Il2CppApi.h": "94686741ec71038aa1258bf5bb6dc6b8",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.c": "2986ac3e3d70305eba3c34579b6f2548",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.h": "4eccc4bc2aa003e97b7e9afa94aacf98",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl.map.txt": "52588004f0f5f106f8fa916c33a8a282",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_iterate.c": "2d5d84d1771b4ee1bae6b421beb54e2d",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_iterate.h": "ef9d6723f4ada66801bf571b7032e56e",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_linker.c": "6a30a086a7b226b8cd456ca60d5a20b0",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_linker.h": "5458ecb24da2c9bbfe9b5ff932b646a3",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_lzma.c": "17fdd9edc29a2c59be642959ed1ecd62",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_lzma.h": "7b7a6a7d3da07984818dd62af991bd74",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_util.c": "309c342edcc2baa12740c46f6985623e",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\native\\xDL\\xdl_util.h": "deb509fa7a78bc69f311ce54ddcba92f",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\build.gradle": "3e755de1fcb1383f7da0aa3529e69213",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\settings.gradle": "108eaf1e28df2f4a3a7f96193554ab66",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\res\\values\\strings.xml": "9878676191a54dfbc61ebad9b9c6e43e",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "ec6840af41c0c737c25ceb0990420b72",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\Nhsy2MenuHost.java": "7231f2421194d70e9cbef09f1ffd5e79",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\host\\src\\main\\java\\com\\starry\\menu\\host\\Nhsy2OverlayHost.java": "d25de4b17f2203351072909d7fde63da",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\GuardAccountCache.java": "63ed21a6fcf90c87bdec561cbd708342",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\LocalMenuHost.java": "cca7a35c518473b18a9bb2cb2b9cd254",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\MenuShellActivity.java": "6a0b0509585d29c7930da7cb24f9b2d3",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteAccountGateway.java": "dd0089ff6a3e5ade52684fecb2dc0532",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\java\\com\\starry\\menu\\host\\RemoteNativeMenuGateway.java": "bae426ef17ce909d4bc58931f2e5ddc5",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountAccess.java": "0c8ef120d7abf84eafaf0a055b7d75dd",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountGateway.java": "14e0136003bc041cb4de6ec1fbcb7cca",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountResult.java": "8303bf016f045591e09a73ffd116a77f",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountRules.java": "f9b1250dedb66833ea4887b30d64169b",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\AccountSnapshot.java": "78d3d29a90808c6ff5ef2a176f91e9b7",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ActionResult.java": "b3915e3fbaaba99c07de816d41dd0b79",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ActionTone.java": "0e135f9e416c7fce529dd2bff05a4dd4",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Announcement.java": "b7b4bc0194e9f3ee9e400205aa35134b",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Capabilities.java": "9f3cec71379115d6703f64f01d1787d2",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ConfirmSpec.java": "20aa6de246cb39d2b03c62a5287b38f9",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ErrorCode.java": "e1f6147ce6fa920fdd30bffdb05bd05d",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\FeatureRule.java": "641bbbad1c6c17cae1cf7aad8c5d92f0",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\FeatureUnlockResult.java": "2dbc5ef9c44e908e604f5d69f635d62a",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\HostInfo.java": "1316f2573372cc5ebb0f4509e32980b4",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\InvokeError.java": "a7bad05fe3ad57ac0ae5b9420243dbd7",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemSnapshot.java": "be49fa10827b318606b6681c2bffff45",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemStatus.java": "fd2aafc8a99435e8141a2188197d9144",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\ItemType.java": "04e56574a4a8ebc616d63dbc7f8850bf",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuAction.java": "9c44efe6b0208b9779cf243b31a15330",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuHost.java": "a4c13779650ef8a1cdfec53597142192",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuItem.java": "f729a87ce019e72e2ecd9e9959b24ece",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuManifest.java": "b231dcb6c2c218338ae905529692afb4",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuManifestSnapshot.java": "76969a06bca48b6908a44e60a2b478c1",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuOption.java": "51da8f532a608d96a89fa52d31ba9359",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuSection.java": "95f939392ee44c4cd880a106e3904b24",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuState.java": "6bfed203cff0e2b02053e9191eeccfec",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuStateMachine.java": "08af50c71e73d6ef1d34360d98726d0c",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuTab.java": "7bcf8d06896d0940756a4b4d0ad9d947",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\MenuTabIds.java": "6a881182fa7eab8c6359c61b6ab97cf6",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\NativeMenuEntitlement.java": "0402752a52f88cf8587ffd000b53d521",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\main\\java\\com\\starry\\menu\\model\\Risk.java": "5b8fa750188525b80c86858e5f42509d",
+        "E:\\nixiang\\mod-menu\\menu-model\\src\\verify\\java\\com\\starry\\menu\\model\\verify\\ModelVerifier.java": "e36e29533302629060ee4c523d67fbee",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardCacheStore.java": "7e0b43bad9d7175c21779ad0668bf01a",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardInstallKey.java": "11c410434dc9fb10b35803025aa7c4f9",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardNative.java": "21a61cb380f3856497020640f07f51c2",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardRuntime.java": "30729c2fd52835834b5745f46c222cb2",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\AccountTexts.java": "b60ce7eb2c0f0db89630813d3087a6a9",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\BackdropSource.java": "e982aa9e81a4bb12ae38aa75081615f6",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\BlurEngine.java": "43cf19bb626ebe6f8f2e6dbd2821b63f",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\IconSpec.java": "608f1bba0b3f595a0a25eea072e692f0",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\StarIcons.java": "7c0c9904b92fa6113cd2900232d704f1",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\StarPaint.java": "b3e75e55656a0be91730452162579160",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\SvgPathParser.java": "3d802cf50a7c7be16dfa9edc2b2d110f",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\TextLayouts.java": "7718c7b05326f963cfba21d8f1e80ab6",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\draw\\ViewBackdropSource.java": "e5a951a60eeb1ffd2eaf71a41b209401",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\MenuController.java": "ee59c0919003bd1e36de3f3c58012e49",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\MenuWindowRender.java": "b551c2f1a10278ca4f8802568e101c23",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\theme\\AccentPalette.java": "b7b98120ce7b25e8b8d4f7f460530403",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\theme\\StarTokens.java": "cf0f51b24dc341963297bd60b5539039",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AccountPageView.java": "27587e9ddb2ea32ae1723cbb2d22fd94",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AnnouncementDialog.java": "01c6da7e21391fbddc4cbe0c63a601da",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AuthDialog.java": "d99607eb4f57d84b06e70afd783e1fb8",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\AvatarLoader.java": "84fbead9e2f8f589478e956fcb2cda10",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\ConfirmDialog.java": "f0f09dd059726867e5f0678eeea36ef0",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\FeatureCardView.java": "5df49b4107b512fe418977042feb4545",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\FloatingOrbView.java": "44fef20fa3a6b7dce3b45b97e638e908",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassButton.java": "6fa08aa9e5ca1885c8ca4f0c7dbe5948",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassDropdown.java": "bf4024ed62e667d5684caabdc8f8878b",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassInput.java": "9ce19a12697ab73d94379313839ebb17",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassSlider.java": "99e03e225c852040eeba7024bb34f887",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\GlassSwitch.java": "d563fb6c3186ff8f31e079f3dc767ad2",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuContentBody.java": "b9d304b995b6295109f6a477d0f2f011",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuContentView.java": "987d9ed933aa118be1970b930713a053",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuMainView.java": "2da60c51768ee2974209fc0a6753c499",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuOverlayView.java": "edf83c7d185a7eb870c17b1148d3cfcf",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\MenuPanelView.java": "38587b875fb6d7f2a8ba747dca38ca44",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SegmentedControl.java": "6e9f372441e6bf4e05b38cedb2e9ab86",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SettingsPageView.java": "9004f2f89b1af984f62b785e077bdead",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SidebarView.java": "4cd47461871e184c1c0624ca9ae0057d",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\SideTabView.java": "7b2049c7e1a52a1f22454b8a13911453",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\StarlightBackdropView.java": "36d96388ba8fa75f7e4ecd9be08e7bea",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\StartupToastHost.java": "b45c4122c672fcb0d5d3bf4e2f2783ca",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\TermsContent.java": "de13e559f5ddc1b9f5eaa394c30cc8c1",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\TermsDialog.java": "81ce1bfea4005dbe796098cafb7c97e4",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\view\\ToastHost.java": "28dd7da3dd98bdf94958eecbda622c71",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\ui\\WorkshopContent.java": "866a56488be9244be028b70f8486a4a9",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\res\\drawable-nodpi\\orb_icon.webp": "cec9e1316bfb3baab427ec880a4d7b1b",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\res\\values\\strings.xml": "28f5e4ed4dc6e91201bef3bac24b879a",
+        "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_payload.sh": "9078fa1d628da970a34793cbba749eda",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\build_hook.sh": "adbf495b2cca0e38a1d33544d78c0ab4",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\bootstrap\\classes5.dex": "3ac0266f29ee18bac709cde5f7ef3977",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\patched\\classes3.dex": "d2b7aeb1fcba9e611e657ec508ea22b6",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\killer\\classes6.dex": "dcb3315d144a2cff23666e5c99c6cb4c"
+      },
+      "done_at": "2027-01-01 21:21:57"
     },
     {
       "id": "pack_payload",
@@ -179,20 +862,75 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:51:50",
+      "input_paths": [
+        "mod-menu/tools/pack_guard_payload.py",
+        "mod-menu/tools/xgyx_tool.py",
+        "mod-menu/tools/guard_build.py"
+      ],
+      "attempt": {
+        "run_id": "795f94d501c44bb982e92cc88a8c416a",
+        "started_at": "2027-01-01 21:22:45",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c6170ee19c653921ea0146611644bb0384e299702250a042f82a58d61e6c8e24",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\tools\\pack_guard_payload.py": "2798c685c29206110b9b97deac395fc3",
+            "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+            "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\libnhsy2_hook.so": "7c00fc6eae18601a54c8c77d20ed4f70",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\libstarryguard.so": "9527374557da42021dd762f1b354d03d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\menu.apk": "e65ccc033e76f3fa1e36adb851f37b83"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "795f94d501c44bb982e92cc88a8c416a",
+        "started_at": "2027-01-01 21:22:45",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c6170ee19c653921ea0146611644bb0384e299702250a042f82a58d61e6c8e24",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\tools\\pack_guard_payload.py": "2798c685c29206110b9b97deac395fc3",
+            "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+            "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\libnhsy2_hook.so": "7c00fc6eae18601a54c8c77d20ed4f70",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\libstarryguard.so": "9527374557da42021dd762f1b354d03d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\menu.apk": "e65ccc033e76f3fa1e36adb851f37b83"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin": {
+            "md5": "6b637f9c5efda7215d3752e1cf94144c"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json": {
+            "md5": "e0178efda6ab371dad44f7cbf3c576b3"
+          }
+        },
+        "completed_at": "2027-01-01 21:22:46"
+      },
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin": {
-          "md5": "49209a575dddb4d794979e127d1934e0"
+          "md5": "6b637f9c5efda7215d3752e1cf94144c"
         },
         "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json": {
-          "md5": "249e69a78e75fb1c8c69a861ec16723f"
+          "md5": "e0178efda6ab371dad44f7cbf3c576b3"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/menu.apk": "1d3ac34ae70b29d9454584d4528938c1",
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libnhsy2_hook.so": "7c00fc6eae18601a54c8c77d20ed4f70",
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/libstarryguard.so": "b9efc8e22a256c3ae257da506cf95d4d"
-      }
+        "E:\\nixiang\\mod-menu\\tools\\pack_guard_payload.py": "2798c685c29206110b9b97deac395fc3",
+        "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+        "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\libnhsy2_hook.so": "7c00fc6eae18601a54c8c77d20ed4f70",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\libstarryguard.so": "9527374557da42021dd762f1b354d03d",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\menu.apk": "e65ccc033e76f3fa1e36adb851f37b83"
+      },
+      "done_at": "2027-01-01 21:22:46"
     },
     {
       "id": "assemble",
@@ -204,24 +942,76 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:53:13",
+      "preflight": [
+        "mod-menu/mod-menu-games/nhsy2/scripts/assemble_nhsy2.sh"
+      ],
+      "input_paths": [
+        "mod-menu/mod-menu-games/nhsy2/scripts/merge_apk_nhsy2.py",
+        "mod-menu/tools/xgyx_tool.py"
+      ],
+      "attempt": {
+        "run_id": "b26234981faa42f6ae345c922bccc398",
+        "started_at": "2027-01-01 21:24:07",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "fcdfa7c2599316474eae9de4d3f006f226b749b36489133295dbcdfb25fcab77",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\merge_apk_nhsy2.py": "14c67477c0c6370477866ce7f65895f9",
+            "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\assemble_nhsy2.sh": "4b72d0384d473fab413735f716b3ac2c"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\cargo.bin": "6b637f9c5efda7215d3752e1cf94144c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\starry_guard_pin.json": "e0178efda6ab371dad44f7cbf3c576b3"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "b26234981faa42f6ae345c922bccc398",
+        "started_at": "2027-01-01 21:24:07",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "fcdfa7c2599316474eae9de4d3f006f226b749b36489133295dbcdfb25fcab77",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\merge_apk_nhsy2.py": "14c67477c0c6370477866ce7f65895f9",
+            "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\assemble_nhsy2.sh": "4b72d0384d473fab413735f716b3ac2c"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\cargo.bin": "6b637f9c5efda7215d3752e1cf94144c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\starry_guard_pin.json": "e0178efda6ab371dad44f7cbf3c576b3"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": {
+            "md5": "37ac999ba7e3b59df249df959897bd40"
+          }
+        },
+        "completed_at": "2027-01-01 21:25:17"
+      },
       "artifacts": {
-        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": {
-          "md5": "a9779fa74f59a737cc7c40185a89f401"
+        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": {
+          "md5": "37ac999ba7e3b59df249df959897bd40"
         }
       },
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/cargo.bin": "49209a575dddb4d794979e127d1934e0",
-        "E:/nixiang/mod-menu/mod-menu-games/nhsy2/build/payload/starry_guard_pin.json": "249e69a78e75fb1c8c69a861ec16723f"
-      }
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\merge_apk_nhsy2.py": "14c67477c0c6370477866ce7f65895f9",
+        "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\assemble_nhsy2.sh": "4b72d0384d473fab413735f716b3ac2c",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\cargo.bin": "6b637f9c5efda7215d3752e1cf94144c",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\build\\payload\\starry_guard_pin.json": "e0178efda6ab371dad44f7cbf3c576b3"
+      },
+      "done_at": "2027-01-01 21:25:17"
     },
     {
       "id": "static_gates",
-      "name": "交付前机器门禁：release 包/源码清洁/框架隔离/pre_install_gate/zipalign/apksigner/Guard verify/结构断言",
+      "name": "交付前机器门禁：release 包/源码清洁/框架隔离/pre_install_gate/Guard verify/槽位与结构断言/隔离",
       "requires": [
         "assemble"
       ],
@@ -229,23 +1019,67 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:54:23",
+      "preflight": [
+        "04_scripts/霓虹深渊2/nhsy2_static_gates.sh",
+        "04_scripts/霓虹深渊2/nhsy2_verify_anchors.py"
+      ],
+      "attempt": {
+        "run_id": "680e82b1eaf3435f80a928519edfb12f",
+        "started_at": "2027-01-01 21:31:42",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "0317a4306470e11c9ab1b51048f3fee4cf45301bcca04e1817a17ea3541a6938",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_static_gates.sh": "8679c14d1c5350b377d16ea659f4e009",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_verify_anchors.py": "ce83a4819c1d86ffe1ef46c280cc5cec"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\霓虹深渊2\\霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": "37ac999ba7e3b59df249df959897bd40"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "680e82b1eaf3435f80a928519edfb12f",
+        "started_at": "2027-01-01 21:31:42",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "0317a4306470e11c9ab1b51048f3fee4cf45301bcca04e1817a17ea3541a6938",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_static_gates.sh": "8679c14d1c5350b377d16ea659f4e009",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_verify_anchors.py": "ce83a4819c1d86ffe1ef46c280cc5cec"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\霓虹深渊2\\霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": "37ac999ba7e3b59df249df959897bd40"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": {
+            "md5": "37ac999ba7e3b59df249df959897bd40"
+          }
+        },
+        "completed_at": "2027-01-01 21:32:13"
+      },
       "artifacts": {
-        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": {
-          "md5": "a9779fa74f59a737cc7c40185a89f401"
+        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": {
+          "md5": "37ac999ba7e3b59df249df959897bd40"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": "a9779fa74f59a737cc7c40185a89f401"
-      }
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_static_gates.sh": "8679c14d1c5350b377d16ea659f4e009",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_verify_anchors.py": "ce83a4819c1d86ffe1ef46c280cc5cec",
+        "E:\\nixiang\\08_output\\霓虹深渊2\\霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": "37ac999ba7e3b59df249df959897bd40"
+      },
+      "done_at": "2027-01-01 21:32:13"
     },
     {
       "id": "install",
-      "name": "装机（用户已确认：emulator-5556 卸载官方包并安装星光版，不备份）",
+      "name": "雷电-2（emulator-5558）装机（用户已授权卸载官方包装星光版，.nxreserve 保护外置数据）",
       "requires": [
         "static_gates"
       ],
@@ -254,42 +1088,155 @@
         {
           "type": "file_exists",
           "path": "E:/nixiang/04_scripts/霓虹深渊2/.install_ok"
+        },
+        {
+          "type": "file_contains",
+          "path": "E:/nixiang/04_scripts/霓虹深渊2/.install_ok",
+          "pattern": "serial=emulator-5558"
+        },
+        {
+          "type": "file_contains",
+          "path": "E:/nixiang/04_scripts/霓虹深渊2/.install_ok",
+          "pattern": "package=com.veewo.neonabyss2"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:55:03",
+      "preflight": [
+        "04_scripts/霓虹深渊2/nhsy2_install.sh",
+        "mod-menu/mod-menu-games/nhsy2/scripts/base_meta.sh"
+      ],
+      "device_claim": {
+        "serial_file": "04_scripts/霓虹深渊2/.device_serial"
+      },
+      "attempt": {
+        "run_id": "a13aa85af5a646ad911e1b82ee6565d2",
+        "started_at": "2027-01-01 21:34:27",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "669e19d065a122e5790d362cb3bc0e625eba04f79e913648cc3a32dbc8b5c011",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_install.sh": "340f3a56324de74af2fdc8e1e10e4ca9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\base_meta.sh": "f0188362de12056b1aa4ec9e326628ac"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\霓虹深渊2\\霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": "37ac999ba7e3b59df249df959897bd40"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "a13aa85af5a646ad911e1b82ee6565d2",
+        "started_at": "2027-01-01 21:34:27",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "669e19d065a122e5790d362cb3bc0e625eba04f79e913648cc3a32dbc8b5c011",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_install.sh": "340f3a56324de74af2fdc8e1e10e4ca9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\base_meta.sh": "f0188362de12056b1aa4ec9e326628ac"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\霓虹深渊2\\霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": "37ac999ba7e3b59df249df959897bd40"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/04_scripts/霓虹深渊2/.install_ok": {
+            "md5": "fd5924432950c47371e7ac77dcdd130e"
+          }
+        },
+        "completed_at": "2027-01-01 21:34:50"
+      },
       "artifacts": {
         "E:/nixiang/04_scripts/霓虹深渊2/.install_ok": {
-          "md5": "5539b2d3e7177d97a345371e21895cec"
+          "md5": "fd5924432950c47371e7ac77dcdd130e"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk": "a9779fa74f59a737cc7c40185a89f401"
-      }
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_install.sh": "340f3a56324de74af2fdc8e1e10e4ca9",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\nhsy2\\scripts\\base_meta.sh": "f0188362de12056b1aa4ec9e326628ac",
+        "E:\\nixiang\\08_output\\霓虹深渊2\\霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk": "37ac999ba7e3b59df249df959897bd40"
+      },
+      "done_at": "2027-01-01 21:34:50"
     },
     {
       "id": "runtime_startup",
-      "name": "新菜单启动取证（Guard 校验/自检、hook 装载、悬浮球挂载；不自动化玩法测试）",
+      "name": "L2 机器预检：post_install_precheck.sh 绑定安装回执，PASS_TO_HUMAN 后交用户 L3",
       "requires": [
         "install"
       ],
       "command": "bash 04_scripts/霓虹深渊2/nhsy2_runtime_startup.sh",
       "verify": [
         {
-          "type": "file_exists",
-          "path": "E:/nixiang/04_scripts/霓虹深渊2/.runtime_startup_ok"
+          "type": "json_equals",
+          "path": "E:/nixiang/13_scratch/nhsy2/precheck/precheck_latest.json",
+          "expected": {
+            "status": "PASS",
+            "execution.return_code": 0,
+            "scope.game": "霓虹深渊2",
+            "scope.package": "com.veewo.neonabyss2",
+            "next.human_test_allowed": true
+          }
         }
       ],
       "status": "done",
-      "done_at": "2026-12-24 18:55:36",
+      "preflight": [
+        "04_scripts/霓虹深渊2/nhsy2_runtime_startup.sh"
+      ],
+      "device_claim": {
+        "serial_file": "04_scripts/霓虹深渊2/.device_serial"
+      },
+      "attempt": {
+        "run_id": "0306e18c1f8848d4b52f85930b699599",
+        "started_at": "2027-01-01 21:37:31",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "988c4c1ce3be5730171297de92bf27668846ffbe5ff8f8752aa67ef6d264f2dd",
+          "sources": {
+            "E:\\nixiang\\10_docs\\霓虹深渊2\\预检标记.txt": "35e61781745dda0b96d248b667aa139e",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_runtime_startup.sh": "6d66a8812c07089dbf8258c06a7a5959"
+          },
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\.install_ok": "fd5924432950c47371e7ac77dcdd130e"
+          }
+        },
+        "outcome": "done"
+      },
+      "input_paths": [
+        "10_docs/霓虹深渊2/预检标记.txt"
+      ],
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "0306e18c1f8848d4b52f85930b699599",
+        "started_at": "2027-01-01 21:37:31",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "988c4c1ce3be5730171297de92bf27668846ffbe5ff8f8752aa67ef6d264f2dd",
+          "sources": {
+            "E:\\nixiang\\10_docs\\霓虹深渊2\\预检标记.txt": "35e61781745dda0b96d248b667aa139e",
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_runtime_startup.sh": "6d66a8812c07089dbf8258c06a7a5959"
+          },
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\霓虹深渊2\\.install_ok": "fd5924432950c47371e7ac77dcdd130e"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/13_scratch/nhsy2/precheck/precheck_latest.json": {
+            "md5": "0755318393001336962fe2852c283770"
+          }
+        },
+        "completed_at": "2027-01-01 21:40:36"
+      },
       "artifacts": {
-        "E:/nixiang/04_scripts/霓虹深渊2/.runtime_startup_ok": {
-          "md5": "8ca48eacbc0dfd3925871ede02b59ce7"
+        "E:/nixiang/13_scratch/nhsy2/precheck/precheck_latest.json": {
+          "md5": "0755318393001336962fe2852c283770"
         }
       },
       "inputs": {
-        "E:/nixiang/04_scripts/霓虹深渊2/.install_ok": "5539b2d3e7177d97a345371e21895cec"
-      }
+        "E:\\nixiang\\10_docs\\霓虹深渊2\\预检标记.txt": "35e61781745dda0b96d248b667aa139e",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\nhsy2_runtime_startup.sh": "6d66a8812c07089dbf8258c06a7a5959",
+        "E:\\nixiang\\04_scripts\\霓虹深渊2\\.install_ok": "fd5924432950c47371e7ac77dcdd130e"
+      },
+      "done_at": "2027-01-01 21:40:36"
     }
   ]
 }

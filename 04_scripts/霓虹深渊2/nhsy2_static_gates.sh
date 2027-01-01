@@ -4,13 +4,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
-APK="$NIXIANG/08_output/霓虹深渊2/霓虹深渊2_2026.12.23_nhsy2-xgyx-releaseSigned.apk"
-BASE="$NIXIANG/02_apks/霓虹深渊2/nhsy2_base_2026.12.23.apk"
-CPP="$NIXIANG/mod-menu/mod-menu-games/nhsy2/native/Nhsy2Mod.cpp"
 NHSY2="$NIXIANG/mod-menu/mod-menu-games/nhsy2"
+source "$NHSY2/scripts/base_meta.sh"
+APK="$NHSY2_RELEASE_APK"
+BASE="$NHSY2_BASE"
+CPP="$NHSY2/native/Nhsy2Mod.cpp"
 for f in "$APK" "$BASE" "$CPP"; do [ -s "$f" ] || { echo "ERROR: missing $f" >&2; exit 1; }; done
 echo "[gate 1/8] release 包（禁用串、debuggable、版本一致性）"
-bash "$NIXIANG/04_scripts/_common/check_release_apk.sh" --apk "$APK" --game 霓虹深渊2 --expect-vn 2026.12.23.b745b114b06 --expect-vc 1042 --require-aapt2
+bash "$NIXIANG/04_scripts/_common/check_release_apk.sh" --apk "$APK" --game 霓虹深渊2 --expect-vn "$NHSY2_VER_NAME" --expect-vc "$NHSY2_VER_CODE" --require-aapt2
 echo "[gate 2/8] 正式包源码清洁"
 bash "$NIXIANG/04_scripts/_common/check_release_code_clean.sh" --cpp "$CPP"
 echo "[gate 3/8] 共享旧框架隔离"
@@ -50,7 +51,14 @@ if b"KillerApplication193" not in zf.read("classes6.dex"): raise SystemExit("cla
 if b"isClientLogin" not in zf.read("classes3.dex"): raise SystemExit("classes3 isClientLogin missing")
 print("structure PASS: unchanged=%d replaced=%s added=%s" % (unchanged, sorted(replaced), sorted(added)))
 PY
-echo "[gate 8/8] 私有 hook 标识/导出 + 模板与其他游戏零改动"
+echo "[gate 8/8] 私有 hook 标识/导出 + 新版 metadata 槽位复核 + 模板白名单与其他游戏隔离"
+META_BIN="$NIXIANG/13_scratch/nhsy2/build_work/global-metadata.dat"
+mkdir -p "$(dirname "$META_BIN")"
+"$NIXIANG_PYTHON" - "$BASE" "$META_BIN" <<'PY'
+import sys, zipfile
+open(sys.argv[2], "wb").write(zipfile.ZipFile(sys.argv[1]).read("assets/bin/Data/Managed/Metadata/global-metadata.dat"))
+PY
+"$NIXIANG_PYTHON" "$NIXIANG/04_scripts/霓虹深渊2/nhsy2_verify_anchors.py" "$META_BIN" | tail -3
 "$NIXIANG_PYTHON" - "$NHSY2/build/payload/libnhsy2_hook.so" <<'PY'
 import sys
 b=open(sys.argv[1],"rb").read()
@@ -59,6 +67,26 @@ for bad in (b"[Kyzt]", b"[kyzt]", b"[KYZT]", b"[Jfqs]", b"[Bwlb4]"):
     assert bad not in b, bad
 print("hook identity PASS: [nhsy2] + Nhsy2Hooks_nativeSync + JNI_OnLoad")
 PY
-git -C "$NIXIANG" diff --exit-code HEAD -- mod-menu/app mod-menu/menu-model mod-menu/menu-ui mod-menu/tools mod-menu/bootstrap-shared mod-menu/guard
+"$NIXIANG_PYTHON" - "$NIXIANG" <<'PY'
+import subprocess, sys
+root = sys.argv[1]
+dirs = ["mod-menu/app", "mod-menu/menu-model", "mod-menu/menu-ui", "mod-menu/tools",
+        "mod-menu/bootstrap-shared", "mod-menu/guard"]
+allowed = {
+    "mod-menu/menu-model/src/main/java/com/starry/menu/model/MenuSection.java",
+    "mod-menu/menu-ui/src/main/java/com/starry/menu/ui/MenuWindowRender.java",
+    "mod-menu/menu-ui/src/main/java/com/starry/menu/ui/MenuController.java",
+}
+out = subprocess.check_output(["git", "-C", root, "status", "--porcelain", "--"] + dirs, text=True)
+lines = [l for l in out.splitlines() if l.strip()]
+bad = []
+for l in lines:
+    p = l[3:].strip().strip('"')
+    if " -> " in p or p not in allowed:
+        bad.append(l)
+if bad:
+    raise SystemExit("ERROR: shared template changed beyond user-approved 3 rule files: %r" % bad)
+print("template scope PASS: only user-approved MenuSection/MenuWindowRender/MenuController (%d files)" % len(lines))
+PY
 if git -C "$NIXIANG" diff --name-only HEAD -- mod-menu/mod-menu-games | grep -v '^mod-menu/mod-menu-games/nhsy2/' | grep -q .; then echo "ERROR: other game projects changed" >&2; exit 1; fi
 echo "[gate] ALL PASS"

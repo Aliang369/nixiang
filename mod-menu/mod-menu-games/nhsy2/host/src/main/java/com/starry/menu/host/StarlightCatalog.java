@@ -50,26 +50,24 @@ public final class StarlightCatalog {
     }
 
     private static MenuTab gameplayTab(Context c) {
-        MenuSection combat = new MenuSection("combat", c.getString(R.string.nhsy2_section_combat),
-                Arrays.asList(
-                        slider(c, "combat.damageMultiplier", R.string.nhsy2_damage_label, R.string.nhsy2_damage_desc, 100),
-                        toggle(c, "combat.invincible", R.string.nhsy2_invincible_label, R.string.nhsy2_invincible_desc),
-                        toggle(c, "combat.fullscreenAttack", R.string.nhsy2_fullscreen_label, R.string.nhsy2_fullscreen_desc),
-                        slider(c, "movement.speedMultiplier", R.string.nhsy2_speed_label, R.string.nhsy2_speed_desc, 10),
-                        toggle(c, "movement.infiniteJump", R.string.nhsy2_jump_label, R.string.nhsy2_jump_desc),
-                        action(c, "weapon.upgrade", R.string.nhsy2_weapon_label, R.string.nhsy2_weapon_desc, R.string.nhsy2_weapon_action)));
-        MenuSection resources = new MenuSection("resources", c.getString(R.string.nhsy2_section_resources),
-                Arrays.asList(
-                        toggle(c, "unlock.standardEdition", R.string.nhsy2_standard_label, R.string.nhsy2_standard_desc),
-                        toggle(c, "economy.infiniteBombs", R.string.nhsy2_bomb_label, R.string.nhsy2_bomb_desc),
-                        toggle(c, "economy.infiniteCoins", R.string.nhsy2_coin_label, R.string.nhsy2_coin_desc),
-                        toggle(c, "economy.infiniteCrystals", R.string.nhsy2_crystal_label, R.string.nhsy2_crystal_desc),
-                        toggle(c, "economy.infiniteKeys", R.string.nhsy2_key_label, R.string.nhsy2_key_desc),
-                        toggle(c, "economy.infiniteRainbowKeys", R.string.nhsy2_rainbow_label, R.string.nhsy2_rainbow_desc)));
+        // 统一用模型层 MenuSection.single 单分组平铺（避免 GAMEPLAY 页多分组额外间距预留），12 项顺序不变。
         return new MenuTab(MenuTabIds.GAMEPLAY, c.getString(R.string.tab_gameplay),
                 "bolt", "violet", c.getString(R.string.kicker_gameplay),
                 c.getString(R.string.tab_gameplay_desc), c.getString(R.string.tab_gameplay_subtitle),
-                Arrays.asList(combat, resources));
+                MenuSection.single("gameplay", c.getString(R.string.tab_gameplay),
+                        Arrays.asList(
+                                slider(c, "combat.damageMultiplier", R.string.nhsy2_damage_label, R.string.nhsy2_damage_desc, 100),
+                                toggle(c, "combat.invincible", R.string.nhsy2_invincible_label, R.string.nhsy2_invincible_desc),
+                                toggle(c, "combat.fullscreenAttack", R.string.nhsy2_fullscreen_label, R.string.nhsy2_fullscreen_desc),
+                                slider(c, "movement.speedMultiplier", R.string.nhsy2_speed_label, R.string.nhsy2_speed_desc, 10),
+                                toggle(c, "movement.infiniteJump", R.string.nhsy2_jump_label, R.string.nhsy2_jump_desc),
+                                action(c, "weapon.upgrade", R.string.nhsy2_weapon_label, R.string.nhsy2_weapon_desc, R.string.nhsy2_weapon_action),
+                                toggle(c, "unlock.standardEdition", R.string.nhsy2_standard_label, R.string.nhsy2_standard_desc),
+                                toggle(c, "economy.infiniteBombs", R.string.nhsy2_bomb_label, R.string.nhsy2_bomb_desc),
+                                toggle(c, "economy.infiniteCoins", R.string.nhsy2_coin_label, R.string.nhsy2_coin_desc),
+                                toggle(c, "economy.infiniteCrystals", R.string.nhsy2_crystal_label, R.string.nhsy2_crystal_desc),
+                                toggle(c, "economy.infiniteKeys", R.string.nhsy2_key_label, R.string.nhsy2_key_desc),
+                                toggle(c, "economy.infiniteRainbowKeys", R.string.nhsy2_rainbow_label, R.string.nhsy2_rainbow_desc))));
     }
 
     private static MenuTab workshopTab(Context c) {
