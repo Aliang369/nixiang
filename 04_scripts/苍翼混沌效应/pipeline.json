@@ -1,7 +1,7 @@
 {
   "game": "苍翼混沌效应",
   "version": "1.1.8 / vc146975 / com.actgames.bbee",
-  "notes": "2027-01-01 苍翼：混沌效应 1.1.8 官方原版 + 新 mod-menu 私有工程 cyhdxy（game_id=cyhdxy）+ XGYX 载荷 + Guard v2：八项功能（百倍伤害/玩家无敌/无限蓝/无限冷却/攻速倍率/移速倍率/全屏攻击 + 无限兑换点 Coin=5/DataPoint=13）。无限蓝与无限冷却拆为两个独立开关（native g_infMp / g_infCd）；菜单防卡顿由模板 MenuWindowRender 补硬件加速标志。已装机通过静态门禁与 post_install_precheck（PASS），Guard v2 新 seed 随机 12 层已登记 active；待用户 L3 人工终审。",
+  "notes": "2027-01-01 苍翼：混沌效应 1.1.8 官方原版 + 新 mod-menu 私有工程 cyhdxy（game_id=cyhdxy）+ XGYX 载荷 + Guard v2：八项功能（百倍伤害/玩家无敌/无限蓝/无限冷却/攻速倍率/移速倍率/全屏攻击 + 无限兑换点 Coin=5/DataPoint=13）。无限蓝与无限冷却拆为两个独立开关（native g_infMp / g_infCd）；菜单防卡顿由模板 MenuWindowRender 补硬件加速标志。Guard v2 新 seed 随机 12 层已登记 active；静态门禁、装机预检 PASS 与用户 L3 人工终审（「功能都测试完没有问题」）全部通过并收官。",
   "params": {
     "game_id": "cyhdxy",
     "package": "com.actgames.bbee",
@@ -14,7 +14,7 @@
     "libil2cpp_sha256": "ba52d12c76e6087fa70f1d8da29de6e7f45ff1b1025b9e4377e592ba5d8544c3",
     "metadata_sha256": "7897023693669a63b5fe06eae96404ae46fa89f5543a18a42d6e4370963703c3",
     "payload_block_id": "XGYX",
-    "user_manual_acceptance": "pending_l3",
+    "user_manual_acceptance": "pass",
     "core_build_id": "gcb_20270101150005_ecd3df03",
     "watermark": "wm_20270101150005_42380d",
     "params_variant": 3973308163,
