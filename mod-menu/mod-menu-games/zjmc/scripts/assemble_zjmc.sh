@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# 追迹迷城 1.0.20261221 — zjmc 私有新菜单星光版外科组装 + 签名 + XGYX 载荷
+# 追迹迷城 1.0.20261231 — zjmc 私有新菜单星光版外科组装 + 签名 + XGYX 载荷
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ZJMC="$(cd "$SCRIPT_DIR/.." && pwd)"
 NIXIANG="$(cd "$ZJMC/../../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 GAME="追迹迷城"
-VERSION="1.0.20261221"
+VERSION="1.0.20261231"
 PKG="com.TeaMelo.DungeonChasers"
-BASE="$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_official.apk"
-EXPECT_BASE_SHA256="e48047d1cd06b97c488d4158ece9f760962d4ae4b4dd9f612da2cd2e3660b161"
+BASE="$NIXIANG/02_apks/${GAME}.apk"
+EXPECT_BASE_SHA256="bfaeab0f9f64439a1e1e18700ba3ed2e8743d9db934492ffb8d0adf18738d7aa"
 OUT="$NIXIANG/08_output/$GAME"
 UNSIGNED="$OUT/${GAME}_${VERSION}_zjmc-unsigned.apk"
 SIGNED="$OUT/${GAME}_${VERSION}_zjmc-signed.apk"
@@ -131,9 +131,9 @@ for bad in (b"Xxyx2InitProvider", b"MxyztInitProvider", b"StarryInitProvider", b
 for bad in ("libstarry_magic.so",):
     if "lib/arm64-v8a/" + bad in zf.namelist(): raise SystemExit("old/helper native leaked: " + bad)
 lib = zf.read("lib/arm64-v8a/libil2cpp.so")
-if hashlib.sha256(lib).hexdigest() != "01e63eab861fb6b6ff2e1db8504734e81a6e435628bbe29bd474fd1406f1b1c8": raise SystemExit("libil2cpp.so sha256 mismatch")
+if hashlib.sha256(lib).hexdigest() != "8ee65a8bd938183ab2912ec82c6b0c6aca8235f1ec7d60ab2304c0b8371c4e9f": raise SystemExit("libil2cpp.so sha256 mismatch")
 meta = zf.read("assets/bin/Data/Managed/Metadata/global-metadata.dat")
-if hashlib.sha256(meta).hexdigest() != "5edb5490b4e74617176e67c7487ce2f8cb131d1c3ea801f1d73ea7f023db4e93": raise SystemExit("global-metadata.dat sha256 mismatch")
+if hashlib.sha256(meta).hexdigest() != "aa04731de9509bd2c865274ef69152d9d2681f811916bb2a61190164e1f4e61c": raise SystemExit("global-metadata.dat sha256 mismatch")
 t = open(manifest_txt, encoding="utf-8").read()
 for must in ("com.starry.magic.zjmc.ZjmcInitProvider", "com.unity3d.player.UnityPlayerActivity", "androidx.core.app.CoreComponentFactory"):
     if must not in t: raise SystemExit("manifest missing " + must)

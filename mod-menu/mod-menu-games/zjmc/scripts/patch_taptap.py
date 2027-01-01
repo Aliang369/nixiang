@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""追迹迷城 1.0.20261221 私有 TapTap 兼容补丁：classes4.dex 三处最小静态补丁。"""
+"""追迹迷城 1.0.20261231 私有 TapTap 兼容补丁：classes4.dex 三处最小静态补丁。"""
 import argparse, os, shutil, subprocess, sys
 from pathlib import Path
 

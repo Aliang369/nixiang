@@ -5,8 +5,8 @@
 用途：版本位移时把 ZjmcMod.cpp 的 17 个 RVA 常量重新取值，语义原样复用（硬约束：禁止自创挂点）。
 
 用法:
-  python3 find_rva_zjmc.py --dump 06_dumped/追迹迷城/1.0.20261030_il2cpp/dump.cs \
-                           [--json 06_dumped/追迹迷城/1.0.20261030_il2cpp/rva_targets.json]
+  python3 find_rva_zjmc.py --dump 13_scratch/zjmc/1.0.20261030_il2cpp/dump.cs \
+                           [--json 13_scratch/zjmc/1.0.20261030_il2cpp/rva_targets.json]
 
 输出：每个目标的 RVA/Offset/VA + 类内相对间距核对（与上一版全等＝同源代码线性位移）。
 """

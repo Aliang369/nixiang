@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 追迹迷城 1.0.20261221 正式包运行锚点只读预检（不自动点击/玩法测试）。
+# 追迹迷城 1.0.20261231 正式包运行锚点只读预检（不自动点击/玩法测试）。
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 GAME="追迹迷城"
-VERSION="1.0.20261221"
+VERSION="1.0.20261231"
 PKG="com.TeaMelo.DungeonChasers"
 FINAL="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_zjmc-releaseSigned.apk"
 SERIAL="$(tr -d '[:space:]' < "$SCRIPT_DIR/.device_serial")"

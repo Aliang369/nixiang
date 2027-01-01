@@ -1,14 +1,13 @@
 {
   "package": "com.TeaMelo.DungeonChasers",
   "game": "追迹迷城",
-  "apk_path": "E:/nixiang/02_apks/追迹迷城/追迹迷城_1.0.20261221_official.apk",
-  "version_name": "1.0.20261221",
-  "version_code": 108501,
+  "apk_path": "E:/nixiang/02_apks/追迹迷城.apk",
+  "version_name": "1.0.20261231",
+  "version_code": 109503,
   "installer": "com.taptap",
   "primary_cpu_abi": "arm64-v8a",
-  "serial": "emulator-5558",
-  "remote_path": "/data/app/~~0VygHAq3OItUsT1zBVgVUQ==/com.TeaMelo.DungeonChasers-B0Vb24LkMybqhdXkiQFJDg==/base.apk",
-  "size": 1289752147,
-  "sha256": "e48047d1cd06b97c488d4158ece9f760962d4ae4b4dd9f612da2cd2e3660b161",
-  "md5": "64986a1669bec613b4c9f813b90d2540"
+  "serial": "emulator-5556",
+  "size": 1227892663,
+  "sha256": "bfaeab0f9f64439a1e1e18700ba3ed2e8743d9db934492ffb8d0adf18738d7aa",
+  "md5": "478556e5d79c11c0256bb3d9aeef63df"
 }

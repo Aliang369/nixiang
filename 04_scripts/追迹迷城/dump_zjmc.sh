@@ -36,7 +36,7 @@ command -v dotnet >/dev/null || { echo "错误: dotnet 不可用" >&2; exit 1; }
 echo "==> [1/3] jadx + apktool"
 bash "$NIXIANG_ROOT/04_scripts/_common/decode_apk.sh" "$GAME" "$APK" "$VERSION"
 
-DEC_ROOT="$NIXIANG_ROOT/03_decompiled/$GAME"
+DEC_ROOT="$NIXIANG_ROOT/13_scratch/$GAME"
 APKTOOL_DIR="$DEC_ROOT/apktool_$VERSION"
 SO=""
 for abi in arm64-v8a x86_64; do
@@ -49,7 +49,7 @@ META="$APKTOOL_DIR/assets/bin/Data/Managed/Metadata/global-metadata.dat"
 [[ -f "$SO" ]] || { echo "错误: 缺少 $SO" >&2; exit 1; }
 [[ -f "$META" ]] || { echo "错误: 缺少 $META" >&2; exit 1; }
 
-DUMP_ROOT="$NIXIANG_ROOT/06_dumped/$GAME"
+DUMP_ROOT="$NIXIANG_ROOT/13_scratch/zjmc"
 OUT="$DUMP_ROOT/${VERSION}_il2cpp"
 TOOL_DIR="$OUT.tool"
 rm -rf "$OUT" "$TOOL_DIR"

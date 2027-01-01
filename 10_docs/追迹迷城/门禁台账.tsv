@@ -1,4 +1,4 @@
 时间	游戏	门禁	结论	证据	记入者
-2026-12-29 22:15	追迹迷城	G1	通过	Guard release verify、XGYX、apksigner v1/v2/v3、代码清洁、模板隔离、APK结构/官方指纹、Manifest差异、classes4 TapSDK回读共8/8通过；正式包MD5 46f7e275ba96ecd911816d393bbb4046	ai
-2026-12-29 22:28	追迹迷城	G2	通过	Guard available=true；payload verified；附着 UnityPlayerActivity；17个hook全部成功；无FATAL/ANR；设备包MD5与正式包一致	ai
-2026-12-29 22:38	追迹迷城	G3	通过	用户确认秒杀、无敌、全屏秒杀、无限技能、免广告及TapTap登录全部正常	ai
+2027-01-02 01:53	追迹迷城	G1	通过	Guard release verify（core gcb_20270101173450_af017c8c，12层随机层序）、XGYX、apksigner v1/v2/v3、代码清洁、模板隔离、APK结构/官方指纹、Manifest差异、classes4 TapSDK回读共8/8通过；装机前门禁PASS=3 FAIL=0 SKIP=1；正式包MD5 5b096bea8e89dedfa88bddfa9b2b7675	ai
+2027-01-02 01:52	追迹迷城	G2	通过	post_install_precheck PASS_TO_HUMAN；Guard available=true core=gcb_20270101173450_af017c8c；payload verified；overlay 附着 UnityPlayerActivity；16个Dobby hook全部hooked + GetCurWaveAliveEnemyList直接解析；无FATAL/ANR；设备包MD5与正式包一致	ai
+2027-01-02 02:00	追迹迷城	G3	通过	用户确认秒杀、无敌、全屏秒杀、无限技能、免广告及TapTap登录全部正常	ai

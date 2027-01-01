@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# 追迹迷城 1.0.20261221 — zjmc 新菜单正式包静态门禁
+# 追迹迷城 1.0.20261231 — zjmc 新菜单正式包静态门禁
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
 GAME="追迹迷城"
-VERSION="1.0.20261221"
+VERSION="1.0.20261231"
 PKG="com.TeaMelo.DungeonChasers"
-BASE="$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_official.apk"
+BASE="$NIXIANG/02_apks/${GAME}.apk"
 APK="$NIXIANG/08_output/$GAME/${GAME}_${VERSION}_zjmc-releaseSigned.apk"
 GAME_DIR="$NIXIANG/mod-menu/mod-menu-games/zjmc"
 PY="${NIXIANG_PYTHON:-python}"
@@ -46,9 +46,9 @@ echo "[5/8] template and other-game isolation"
 if ! git -C "$NIXIANG" diff --quiet -- mod-menu/app mod-menu/menu-model mod-menu/menu-ui mod-menu/bootstrap-shared mod-menu/tools; then
   echo "ERROR: shared mod-menu template changed" >&2; exit 1
 fi
-OTHER="$(git -C "$NIXIANG" diff --name-only -- mod-menu/mod-menu-games | grep -v '^mod-menu/mod-menu-games/hlsd/' || true)"
+OTHER="$(git -C "$NIXIANG" diff --name-only -- mod-menu/mod-menu-games | grep -v '^mod-menu/mod-menu-games/zjmc/' | grep -v '^mod-menu/mod-menu-games/hlsd/' || true)"
 if [ -n "$OTHER" ]; then echo "ERROR: other game private project changed:" >&2; printf '%s\n' "$OTHER" >&2; exit 1; fi
-echo "template=clean; other-game tracked diff (excluding preexisting hlsd)=none"
+echo "template=clean; other-game tracked diff (excluding zjmc private + preexisting hlsd)=none"
 
 echo "[6/8] APK structure and fingerprints"
 "$PY" - "$BASE" "$APK" "$NIXIANG/04_scripts/追迹迷城/pipeline.json" <<'PY'
@@ -64,9 +64,9 @@ for n in ("classes6.dex", "lib/arm64-v8a/libstarryguard.so", "assets/starry_guar
     if n not in zf.namelist(): raise SystemExit("new entry missing: " + n)
 if "lib/arm64-v8a/libstarry_magic.so" in zf.namelist(): raise SystemExit("old menu so present")
 lib = zf.read("lib/arm64-v8a/libil2cpp.so")
-if hashlib.sha256(lib).hexdigest() != "01e63eab861fb6b6ff2e1db8504734e81a6e435628bbe29bd474fd1406f1b1c8": raise SystemExit("libil2cpp sha256 mismatch")
+if hashlib.sha256(lib).hexdigest() != "8ee65a8bd938183ab2912ec82c6b0c6aca8235f1ec7d60ab2304c0b8371c4e9f": raise SystemExit("libil2cpp sha256 mismatch")
 meta = zf.read("assets/bin/Data/Managed/Metadata/global-metadata.dat")
-if hashlib.sha256(meta).hexdigest() != "5edb5490b4e74617176e67c7487ce2f8cb131d1c3ea801f1d73ea7f023db4e93": raise SystemExit("metadata sha256 mismatch")
+if hashlib.sha256(meta).hexdigest() != "aa04731de9509bd2c865274ef69152d9d2681f811916bb2a61190164e1f4e61c": raise SystemExit("metadata sha256 mismatch")
 c6 = zf.read("classes6.dex")
 for token in (b"ZjmcInitProvider", b"ZjmcPayloadLoader", b"ZjmcHooks", b"ZjmcResourceContext", b"GuardBoot", b"GuardEd25519"):
     if token not in c6: raise SystemExit("classes6 missing " + token.decode())

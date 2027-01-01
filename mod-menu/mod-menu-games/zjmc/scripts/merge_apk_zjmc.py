@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""追迹迷城 1.0.20261221 — 外科合并：官方底包 + 私有 manifest/classes4 + classes6 + Guard v2。"""
+"""追迹迷城 1.0.20261231 — 外科合并：官方底包 + 私有 manifest/classes4 + classes6 + Guard v2。"""
 import argparse, re, shutil, zipfile
 zipfile.ZIP64_LIMIT = 0xFFFFFFFF
 SIG_RE = re.compile(r'^META-INF/(?:MANIFEST\.MF|.*\.(?:SF|RSA|DSA|EC))$', re.I)

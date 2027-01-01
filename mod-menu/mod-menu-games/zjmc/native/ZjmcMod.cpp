@@ -1,6 +1,6 @@
-/* 追迹迷城 1.0.20261221 / vc108501（TapTap）— zjmc 新菜单私有 native hook
- * RVA 来自官方包 Il2CppDumper（libil2cpp md5 172f29b4afbeafb750baecc0827bdba7，
- * global-metadata md5 47c6375ec87d1f3c4a1a71d0136b490b）。17 个目标按名重新命中，
+/* 追迹迷城 1.0.20261231 / vc109503（TapTap）— zjmc 新菜单私有 native hook
+ * RVA 来自官方包 Il2CppDumper（libil2cpp md5 f9ac46e3b9bbb24c54cf2750d5009205，
+ * global-metadata md5 062e9d88e42080864a0d5f08217750a4）。17 个目标按名重新命中，
  * verify_rva_zjmc.py 的起点/签名/形态验证 17/17 PASS。
  * 功能语义原样复刻旧 ZjmcMod：秒杀/无敌/全屏秒杀/无限技能/免广告。
  */
@@ -23,23 +23,23 @@
 
 enum : uintptr_t {
     ELF_BIAS = 0x4000,
-    RVA_BM_UPDATE              = 0x320778C,
-    RVA_BM_GET_ALIVE           = 0x320BBC8,
-    RVA_ATK_CAN_USE            = 0x324814C,
-    RVA_ATK_CUR_SP             = 0x3248168,
-    RVA_PARTNER_CAN_USE        = 0x32485A0,
-    RVA_PARTNER_CUR_SP         = 0x32485D4,
-    RVA_LP_CHECK_1             = 0x32C875C,
-    RVA_LP_CHECK_2             = 0x32C8804,
-    RVA_LP_CHECK_DODGE         = 0x32C8830,
-    RVA_LP_PROCESS_DMG         = 0x32C8C48,
-    RVA_LP_CHANGE_HP           = 0x32C8E48,
-    RVA_LP_CHECK_ACTION        = 0x32C9F60,
-    RVA_MONSTER_PROCESS_DMG    = 0x32CD3CC,
-    RVA_MONSTER_CHANGE_HP      = 0x32CDF40,
-    RVA_GET_FREE_SKIP_ADS      = 0x2F108D0,
-    RVA_GET_FREE_SKIP_ADS_USED = 0x2F10A4C,
-    RVA_USE_FREE_SKIP_ADS      = 0x2F10AE0,
+    RVA_BM_UPDATE              = 0x3241A04,
+    RVA_BM_GET_ALIVE           = 0x3245BA8,
+    RVA_ATK_CAN_USE            = 0x3283CF8,
+    RVA_ATK_CUR_SP             = 0x3283D14,
+    RVA_PARTNER_CAN_USE        = 0x328414C,
+    RVA_PARTNER_CUR_SP         = 0x3284180,
+    RVA_LP_CHECK_1             = 0x331DB18,
+    RVA_LP_CHECK_2             = 0x331DB44,
+    RVA_LP_CHECK_DODGE         = 0x331DB70,
+    RVA_LP_PROCESS_DMG         = 0x331DC94,
+    RVA_LP_CHANGE_HP           = 0x331DE94,
+    RVA_LP_CHECK_ACTION        = 0x331ED28,
+    RVA_MONSTER_PROCESS_DMG    = 0x33220E4,
+    RVA_MONSTER_CHANGE_HP      = 0x3322710,
+    RVA_GET_FREE_SKIP_ADS      = 0x2F3E898,
+    RVA_GET_FREE_SKIP_ADS_USED = 0x2F3EA14,
+    RVA_USE_FREE_SKIP_ADS      = 0x2F3EAA8,
 };
 
 static std::atomic<bool> g_ready{false};

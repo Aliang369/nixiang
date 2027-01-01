@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# 追迹迷城 1.0.20261221：用户已确认允许卸载官方原版并安装星光版（不备份数据）。
+# 追迹迷城 1.0.20261231：用户已确认允许卸载官方原版并安装星光版（不备份数据）。
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$NIXIANG/04_scripts/_common/env.sh"
-APK="$(cygpath -m "$NIXIANG/08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk")"
+APK="$(cygpath -m "$NIXIANG/08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk")"
 PKG="com.TeaMelo.DungeonChasers"
-SERIAL="emulator-5558"
+SERIAL="emulator-5556"
 CONFIRM="${ZJMC_INSTALL_CONFIRM:-}"
-TOKEN_EXPECT="zjmc-install:1.0.20261221:${PKG}:${SERIAL}"
+TOKEN_EXPECT="zjmc-install:1.0.20261231:${PKG}:${SERIAL}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --confirm) CONFIRM="${2:-}"; shift 2 ;;

@@ -1,46 +1,46 @@
 {
   "game": "追迹迷城",
-  "version": "1.0.20261221 / vc108501 / com.TeaMelo.DungeonChasers（TapTap 官方底包；星光 game_id=zjmc）",
-  "notes": "2026-12-29：雷电-2 emulator-5558 只读拉取 TapTap 官方 1.0.20261221；zjmc 私有工程仅含五项开关与 TapTap 登录；17 挂点按名重定位并代码反推 17/17 PASS；修复 Houdini 无 r-xp 映射的最低映射基址 + RVA 兜底；Guard v2 gcb_20261229142422_d0b664b5 已登记 active；静态、运行预检和人工验收均通过，进入收尾。",
+  "version": "1.0.20261231 / vc109503 / com.TeaMelo.DungeonChasers（TapTap 官方底包；星光 game_id=zjmc）",
+  "notes": "2027-01-02：雷电模拟器-1 emulator-5556 TapTap 官方 1.0.20261231；zjmc 私有工程仅含五项开关与 TapTap 登录；17 挂点按名重定位并代码反推 17/17 PASS；Guard v2 core gcb_20270101173450_af017c8c、12 层随机层序与参数已登记 active；静态 8/8、装机前后预检、五项功能与 TapTap 登录人工验收均通过。",
   "params": {
     "game_id": "zjmc",
     "package": "com.TeaMelo.DungeonChasers",
-    "serial": "emulator-5558",
-    "version_name": "1.0.20261221",
-    "version_code": 108501,
-    "base_apk": "02_apks/追迹迷城/追迹迷城_1.0.20261221_official.apk",
-    "base_size": 1289752147,
-    "base_md5": "64986a1669bec613b4c9f813b90d2540",
-    "base_sha256": "e48047d1cd06b97c488d4158ece9f760962d4ae4b4dd9f612da2cd2e3660b161",
-    "release_apk": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
-    "release_size": 1285160756,
-    "release_md5": "46f7e275ba96ecd911816d393bbb4046",
-    "release_sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654",
-    "guard_core_build_id": "gcb_20261229142422_d0b664b5",
-    "guard_watermark": "wm_20261229142422_90225d",
-    "guard_params_variant": 3501614261,
+    "serial": "emulator-5556",
+    "version_name": "1.0.20261231",
+    "version_code": 109503,
+    "base_apk": "02_apks/追迹迷城.apk",
+    "base_size": 1227892663,
+    "base_md5": "478556e5d79c11c0256bb3d9aeef63df",
+    "base_sha256": "bfaeab0f9f64439a1e1e18700ba3ed2e8743d9db934492ffb8d0adf18738d7aa",
+    "release_apk": "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk",
+    "release_size": 1223338564,
+    "release_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
+    "release_sha256": "0be520f0f66ce4994cef8542864540b3752136e44e9d48912339c46e32099f75",
+    "guard_core_build_id": "gcb_20270101173450_af017c8c",
+    "guard_watermark": "wm_20270101173450_462ae2",
+    "guard_params_variant": 2936110220,
     "guard_layer_order": [
       9,
-      7,
-      10,
-      11,
-      6,
-      3,
-      4,
-      2,
-      5,
       1,
-      0,
-      8
+      8,
+      4,
+      3,
+      2,
+      6,
+      10,
+      7,
+      11,
+      5,
+      0
     ]
   },
   "workdir": "E:/nixiang",
   "stages": [
     {
       "id": "device_ready",
-      "name": "雷电-2 emulator-5558 root 与原版身份确认",
+      "name": "雷电模拟器-1 emulator-5556 root 与原版身份确认",
       "requires": [],
-      "command": "ZJMC_SERIAL=emulator-5558 bash 04_scripts/追迹迷城/device_ready_zjmc.sh",
+      "command": "ZJMC_SERIAL=emulator-5556 bash 04_scripts/追迹迷城/device_ready_zjmc.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -48,20 +48,20 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 21:47:00",
+      "done_at": "2027-01-02",
       "artifacts": {
         "04_scripts/追迹迷城/.device_serial": {
-          "md5": "b5b936348def5bbd7db9b40fedd676f2"
+          "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
         }
       }
     },
     {
       "id": "fetch_official",
-      "name": "只读拉取 TapTap 官方单一 base APK 到 02_apks/追迹迷城",
+      "name": "核对 02_apks 内 TapTap 官方单一 base APK",
       "requires": [
         "device_ready"
       ],
-      "command": "bash 04_scripts/追迹迷城/fetch_installed_zjmc.sh",
+      "command": "bash 04_scripts/追迹迷城/check_zjmc_apk.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -69,10 +69,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 21:48:00",
+      "done_at": "2027-01-02",
       "artifacts": {
         "04_scripts/追迹迷城/official_apk.json": {
-          "md5": "e09544ac2afc59ee525c34661f550d7e"
+          "md5": "430645d7ac5836c3c3aab3e6a90ed5ac"
         }
       }
     },
@@ -90,10 +90,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 21:49:00",
+      "done_at": "2027-01-02",
       "artifacts": {
         "04_scripts/追迹迷城/check_summary.json": {
-          "md5": "96a001bd92f33c3287819d3c0c81c9f1"
+          "md5": "3c80ddbbceaa3e7eb3945ea39dcf08f5"
         }
       }
     },
@@ -107,11 +107,11 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/06_dumped/追迹迷城/1.0.20261221_il2cpp/dump.cs"
+          "path": "E:/nixiang/13_scratch/zjmc/1.0.20261231_il2cpp/dump.cs"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 21:55:00"
+      "done_at": "2027-01-02"
     },
     {
       "id": "anchor_verify",
@@ -123,11 +123,11 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/06_dumped/追迹迷城/1.0.20261221_il2cpp/rva_verify.json"
+          "path": "E:/nixiang/13_scratch/zjmc/1.0.20261231_il2cpp/rva_verify.json"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 21:58:00"
+      "done_at": "2027-01-02"
     },
     {
       "id": "build_bootstrap",
@@ -143,7 +143,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 22:02:00"
+      "done_at": "2027-01-02"
     },
     {
       "id": "build_payload",
@@ -159,7 +159,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 22:06:00"
+      "done_at": "2027-01-02"
     },
     {
       "id": "pack_payload",
@@ -175,7 +175,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 22:07:00"
+      "done_at": "2027-01-02"
     },
     {
       "id": "assemble",
@@ -187,14 +187,14 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 22:11:00",
+      "done_at": "2027-01-02",
       "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
-          "md5": "46f7e275ba96ecd911816d393bbb4046"
+        "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk": {
+          "md5": "5b096bea8e89dedfa88bddfa9b2b7675"
         }
       }
     },
@@ -208,24 +208,24 @@
       "verify": [
         {
           "type": "file_exists",
-          "path": "E:/nixiang/08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk"
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 22:15:00",
+      "done_at": "2027-01-02",
       "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
-          "md5": "46f7e275ba96ecd911816d393bbb4046"
+        "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk": {
+          "md5": "5b096bea8e89dedfa88bddfa9b2b7675"
         }
       }
     },
     {
       "id": "install",
-      "name": "用户授权：卸载官方包并安装星光版（不备份数据）",
+      "name": "用户授权：卸载 emulator-5556 官方包并安装星光版（不备份数据）",
       "requires": [
         "static_gates"
       ],
-      "command": "bash 04_scripts/追迹迷城/install_zjmc_121.sh --confirm \"$ZJMC_INSTALL_CONFIRM\"",
+      "command": "bash 04_scripts/追迹迷城/install_zjmc.sh --confirm \"\"",
       "verify": [
         {
           "type": "file_exists",
@@ -233,10 +233,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 22:15:30",
+      "done_at": "2027-01-02 02:05:00",
       "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
-          "md5": "46f7e275ba96ecd911816d393bbb4046"
+        "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk": {
+          "md5": "5b096bea8e89dedfa88bddfa9b2b7675"
         }
       }
     },
@@ -249,10 +249,10 @@
       "command": "bash 04_scripts/追迹迷城/zjmc_runtime_startup.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-29 22:28:30",
+      "done_at": "2027-01-02 02:05:00",
       "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
-          "md5": "46f7e275ba96ecd911816d393bbb4046"
+        "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk": {
+          "md5": "5b096bea8e89dedfa88bddfa9b2b7675"
         }
       }
     },
@@ -266,14 +266,6 @@
       "verify": [
         {
           "type": "path_absent",
-          "path": "03_decompiled/追迹迷城"
-        },
-        {
-          "type": "path_absent",
-          "path": "06_dumped/追迹迷城"
-        },
-        {
-          "type": "path_absent",
           "path": "mod-menu/mod-menu-games/zjmc/build"
         },
         {
@@ -282,10 +274,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-29 22:52:00",
+      "done_at": "2027-01-02 02:05:00",
       "artifacts": {
-        "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk": {
-          "md5": "46f7e275ba96ecd911816d393bbb4046"
+        "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk": {
+          "md5": "5b096bea8e89dedfa88bddfa9b2b7675"
         }
       }
     }

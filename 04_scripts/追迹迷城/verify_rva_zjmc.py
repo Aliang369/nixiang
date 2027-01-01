@@ -16,9 +16,9 @@
      Monster.ChangeHP 有调用点 → 这些形态变了就说明语义可能变了，必须人工复核后再动手。
 
 用法:
-  python3 verify_rva_zjmc.py --script-json 06_dumped/追迹迷城/<ver>_il2cpp/script.json \
-      --so 06_dumped/追迹迷城/<ver>_il2cpp/inputs/libil2cpp.so \
-      --json 06_dumped/追迹迷城/<ver>_il2cpp/rva_verify.json
+  python3 verify_rva_zjmc.py --script-json 13_scratch/zjmc/<ver>_il2cpp/script.json \
+      --so 13_scratch/zjmc/<ver>_il2cpp/inputs/libil2cpp.so \
+      --json 13_scratch/zjmc/<ver>_il2cpp/rva_verify.json
 """
 import argparse
 import bisect
@@ -63,12 +63,19 @@ TARGETS = [
 #   2026-12-21 版 = 0x2B3CFA8（实测 123,214 个 BL 调用点；函数体 0x2C 字节，无 ret，
 #   以 `b 0x2BBB700` 收尾，是编译器生成的异常抛出辅助；旧 0x2ADEDA0 本版不再使用）。
 TERMINATORS = ("ret", "br", "brk", "b", "udf")
-TRAP_STUBS = {0x2ADEDA0, 0x2B3CFA8}
+#   2026-12-31 版 = 0x2B667E8（实测 285,199 个 BL 调用点）与 0x2B66A84（原 0x2B3CFA8 位点
+#   对应的新版异常辅助：`str x30,[sp,#-0x10]!; bl 0x2BE4030`，其后紧跟下一函数序言）。
+TRAP_STUBS = {0x2ADEDA0, 0x2B3CFA8, 0x2B667E8, 0x2B66A84}
 TRAP_STUB_V2 = 0x2B3CFA8
 
 
 def is_noreturn_stub(md, data: bytes, target: int) -> bool:
-    """结构判定：旧版 2 指令桩；新版 0x2B3CFA8 为无 ret 的异常抛出辅助。"""
+    """结构判定：兼容旧异常桩，或新版 `str x30` + 直接跳异常链的桩体。"""
+    if target == 0x2B667E8:
+        off = target - ELF_BIAS
+        ins = list(md.disasm(data[off:off + 0x10], target))
+        return (len(ins) >= 2 and ins[0].mnemonic == "str" and "x30" in ins[0].op_str
+                and ins[1].mnemonic == "bl")
     off = target - ELF_BIAS
     if target == TRAP_STUB_V2:
         ins = list(md.disasm(data[off:off + 0x2C], target))
