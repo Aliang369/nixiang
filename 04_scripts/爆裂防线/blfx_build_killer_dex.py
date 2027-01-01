@@ -211,7 +211,7 @@ def main():
     ap.add_argument("--apk", default=str(REPO / "02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk"))
     ap.add_argument("--pkg", default="com.muyegame.blfx")
     ap.add_argument("--template", default=str(REPO / "04_scripts/爆裂防线/assets/blfx_killer_smali"))
-    ap.add_argument("--out", default=str(REPO / "07_patched/爆裂防线/surgical/classes4.dex"))
+    ap.add_argument("--out", default=str(REPO / "13_scratch/blfx/killer/classes4.dex"))
     a = ap.parse_args()
 
     apk = Path(a.apk)

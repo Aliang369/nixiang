@@ -1,320 +1,965 @@
 {
   "game": "爆裂防线",
-  "version": "1.03.01",
-  "notes": "1.03.01 星空版：底包=设备只读拉取官方原版（a291fb6f…，375,199,845 B，CN=my）；libil2cpp.so/global-metadata.dat 与上一版逐字节相同 ⇒ 类型布局与 dynsym 沿用；热更 DLL 更新 224f7a8a…。登录/验签门闩=改包法（classes.dex 四处 smali 补丁），登录兜底=games/blfx/GameHookImpl（SPI），签名读取=killer classes4.dex（smali 源 assets/blfx_killer_smali 烘焙）。功能三项（伤害倍率/无敌/战斗加速）零 hook 字段写入；zbCombatDefense.ChangeHp 改 3 参、类解析改字段探测。正式包 md5 01738a5d8a82a9f30d4ed3c6fb85acab / 380,033,455 B；门禁 PASS=4、预检 PASS_TO_HUMAN、L3 登录成功+三功能实测通过。跨版本安装禁止回填上一版外置数据目录。",
+  "version": "1.03.02",
+  "notes": "1.03.02 vc10302 TapTap 官方版新菜单私有 blfx 星光版已交付收官：5 处改包（含 TapSignKit MD5 回灌）+ A5 killer + Guard v2 构建级随机（每次 build_payload 新 seed 与随机 12 层，schema 2 签发登记）。正式包 md5=d1edfed8c980752ff5421c1aa1ae0263，sha256=796d2b7ef19d2b07172f6769bcc0edeca8dfbc247ef71a6386e460e8fd1426b6，size=386185383，Guard core_build_id=gcb_20270101125310_67b2bb95，watermark=wm_20270101125310_c8ef1c。L1 静态门禁 9/9、L2 预检 PASS，2027-01-01 用户人工终审通过（原话：功能都测试完没有问题）。单例运行期字段名为 Instance（BlfxMod.cpp 已做 sInstance/Instance 双候选与堆实例兜底）。收尾已清 13_scratch 本游戏临时目录、私有四个构建缓存并登记 cleaned 快照（verify 语义不变），旧版裁剪清单与 1.03.01 移植记录已删除。本游戏未接入 archive 阶段，按收官白名单提交推送。",
   "params": {
     "game_id": "blfx",
     "package": "com.muyegame.blfx",
-    "mk": "Android_blfx.mk（modern 注册表管线）",
-    "tag": "blfx",
-    "serial": "f9a116a2",
-    "version_code": 10301,
+    "serial": "emulator-5556",
+    "ldplayer_index": 1,
+    "channel": "TapTap",
+    "version": "1.03.02",
+    "version_code": 10302,
     "min_sdk": 23,
     "target_sdk": 34,
-    "menu_game_id": 1190,
-    "il2cpp_md5": "30563544a2a74351cef4378cae66cfe2",
-    "il2cpp_size": 75723488,
-    "libSDKloading_md5": "8727ac27f586432e4bebd43bc5d911ac",
-    "global_metadata_md5": "1712cdbaa5a019f46e4797ca70654e9d",
-    "hotfix_dll_md5": "224f7a8aff1a9e816e5b60feaf33b76c",
-    "engine": "Unity IL2CPP (团结引擎 Tuanjie) + HybridCLR",
-    "base_apk_md5": "a291fb6f27818fb13d04b665c1ab0dfa"
+    "base_apk": "02_apks/爆裂防线.apk",
+    "base_size": 384317049,
+    "base_md5": "9cd21a20fe7273a2f15c6ff0643d198e",
+    "base_sha256": "dd09d114399633f79c5ec68ff1d359673aea876b50f1508be07745afbd4afa78",
+    "official_signer_md5": "36dd267f3795083800ebc2f28a90a530",
+    "official_signer_sha256": "d454e72ba70ea50fac26822ac421bb492cefc6aa17b335b975e3d325a11a0c72",
+    "starry_cert_sha256": "83c5cc0be218d046b3b7af0d2a9f8236297fe228171af2974b71bac130736f1d",
+    "il2cpp_sha256": "a2f809bdee428a3d85ed197e368cb487c3aeedc9273779f9cdd0ae86c427d414",
+    "global_metadata_sha256": "d255029f18641f039ac320811a8935bcb2d6ce3656b231f01e42d094810513a9",
+    "hotfix_dll_md5": "b06396385182c073d6b06e3dd6fa94c6",
+    "release_apk": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk",
+    "delivery_apk": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk"
   },
-  "env": {
-    "NDK": "/Users/aliang/Library/Android/sdk/ndk/27.0.12077973",
-    "NIXIANG": "/Users/aliang/Documents/nixiang",
-    "SERIAL": "f9a116a2"
-  },
-  "workdir": "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线",
+  "workdir": "E:/nixiang",
   "stages": [
     {
       "id": "check_apk",
-      "name": "底包核对（官方原版 1.02.01，368,486,572 B / md5 c4f293d9）",
+      "name": "底包身份核对（02_apks/爆裂防线.apk 1.03.02 vc10302 TapTap 官方原版）",
       "requires": [],
-      "command": "ls -lh \"$NIXIANG/02_apks/爆裂防线/爆裂防线_1.02.01_original_from_device.apk\" && md5 -q \"$NIXIANG/02_apks/爆裂防线/爆裂防线_1.02.01_original_from_device.apk\"",
+      "command": "python3 -c \"import hashlib; b=open('02_apks/爆裂防线.apk','rb').read(); assert len(b)==384317049 and hashlib.md5(b).hexdigest()=='9cd21a20fe7273a2f15c6ff0643d198e' and hashlib.sha256(b).hexdigest()=='dd09d114399633f79c5ec68ff1d359673aea876b50f1508be07745afbd4afa78'; print('base identity PASS')\"",
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk"
+          "path": "E:/nixiang/02_apks/爆裂防线.apk"
         }
       ],
       "status": "done",
-      "note": "02_apks/ 由用户手动管理；抓取脚本 04_scripts/爆裂防线/fetch_original_apk.sh（本会话已抓取）。",
-      "done_at": "2026-12-01 23:47:23",
+      "attempt": {
+        "run_id": "7ed5969d07ee451dbbc705a66693900b",
+        "started_at": "2027-01-01 19:11:24",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "6ad6630faba0dd7d625841417fc9e3b708a7d0a8a2d88c00dada48c0d2a5f9aa",
+          "sources": {},
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "done_at": "2027-01-01 19:11:25",
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "7ed5969d07ee451dbbc705a66693900b",
+        "started_at": "2027-01-01 19:11:24",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "6ad6630faba0dd7d625841417fc9e3b708a7d0a8a2d88c00dada48c0d2a5f9aa",
+          "sources": {},
+          "upstream": {}
+        },
+        "outputs": {
+          "E:/nixiang/02_apks/爆裂防线.apk": {
+            "md5": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "completed_at": "2027-01-01 19:11:25"
+      },
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk": {
-          "md5": "a291fb6f27818fb13d04b665c1ab0dfa"
+        "E:/nixiang/02_apks/爆裂防线.apk": {
+          "md5": "9cd21a20fe7273a2f15c6ff0643d198e"
         }
       }
     },
     {
-      "id": "dump",
-      "name": "热更 DLL 提取（APK 静态解包 scriptdll.ab → UnityFS → PE 剖分）",
+      "id": "build_bootstrap",
+      "name": "blfx 私有薄引导 dex（bootstrap + 共享 GuardBoot/GuardEd25519）",
       "requires": [
         "check_apk"
       ],
-      "command": "BLFX_VERSION=1.02.01 bash \"$NIXIANG/04_scripts/爆裂防线/blfx_extract_hotfix.sh\"",
+      "preflight": [
+        "mod-menu/mod-menu-games/blfx/scripts/build_bootstrap.sh"
+      ],
+      "command": "bash mod-menu/mod-menu-games/blfx/scripts/build_bootstrap.sh",
       "verify": [
         {
-          "type": "not_exists",
-          "path": "/Users/aliang/Documents/nixiang/06_dumped/爆裂防线/hotfix_1.03.01/hotfix_script.dll"
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/bootstrap/bootstrap.dex"
         }
       ],
-      "status": "done",
-      "note": "静态提取（不启动游戏）：scriptdll.ab(4,473,880 B, ea828769…) → UnityFS 解包 12,051,768 B → PE 剖分 hotfix_script.dll 12,048,896 B md5 3a7a9bdeea4e9a491cd0c132cacf2605。关键类型已用 ilspycmd 反编译至 csout_key/。",
-      "preflight": [
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/blfx_extract_hotfix.sh"
+      "input_paths": [
+        "mod-menu/mod-menu-games/blfx/bootstrap/src",
+        "mod-menu/bootstrap-shared/src"
       ],
-      "done_at": "2026-12-01 23:47:24",
-      "artifacts": {},
+      "status": "done",
+      "attempt": {
+        "run_id": "b191abf713324bdd9f46d95372d2ffa5",
+        "started_at": "2027-01-01 20:22:09",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "47b56a78bc4dd22d56d088d7d5ec2f60b7464c5f173518349076b7becb7fa4e3",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxHooks.java": "396a4e77750373575fc59acbfd231794",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxInitProvider.java": "e1e1248893acddb57390d5db2df79689",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxPayloadLoader.java": "a6cf57a3e1b069551764f9513cbe6483",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxResourceContext.java": "d1dbd62ca6be64c6f5829516edb1dafb",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardBoot.java": "a618e737e7fbe4bf867106b0551226e0",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardEd25519.java": "b1e0a1ef4a4d759c3d88f371120b358c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_bootstrap.sh": "a5a3a756848f1732cc1b179f5ee00ed0"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "b191abf713324bdd9f46d95372d2ffa5",
+        "started_at": "2027-01-01 20:22:09",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "47b56a78bc4dd22d56d088d7d5ec2f60b7464c5f173518349076b7becb7fa4e3",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxHooks.java": "396a4e77750373575fc59acbfd231794",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxInitProvider.java": "e1e1248893acddb57390d5db2df79689",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxPayloadLoader.java": "a6cf57a3e1b069551764f9513cbe6483",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxResourceContext.java": "d1dbd62ca6be64c6f5829516edb1dafb",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardBoot.java": "a618e737e7fbe4bf867106b0551226e0",
+            "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardEd25519.java": "b1e0a1ef4a4d759c3d88f371120b358c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_bootstrap.sh": "a5a3a756848f1732cc1b179f5ee00ed0"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/bootstrap/bootstrap.dex": {
+            "md5": "8a49c72ea109125e1034a8c9055cc29b"
+          }
+        },
+        "completed_at": "2027-01-01 20:22:14"
+      },
       "inputs": {
-        "/Users/aliang/Documents/nixiang/02_apks/爆裂防线/爆裂防线_1.03.01_original_from_device.apk": "a291fb6f27818fb13d04b665c1ab0dfa"
-      }
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxHooks.java": "396a4e77750373575fc59acbfd231794",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxInitProvider.java": "e1e1248893acddb57390d5db2df79689",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxPayloadLoader.java": "a6cf57a3e1b069551764f9513cbe6483",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\bootstrap\\src\\com\\starry\\magic\\blfx\\BlfxResourceContext.java": "d1dbd62ca6be64c6f5829516edb1dafb",
+        "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardBoot.java": "a618e737e7fbe4bf867106b0551226e0",
+        "E:\\nixiang\\mod-menu\\bootstrap-shared\\src\\com\\starry\\magic\\guard\\GuardEd25519.java": "b1e0a1ef4a4d759c3d88f371120b358c",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_bootstrap.sh": "a5a3a756848f1732cc1b179f5ee00ed0",
+        "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+      },
+      "done_at": "2027-01-01 20:22:14",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\blfx\\build\\bootstrap\\bootstrap.dex"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/bootstrap/bootstrap.dex; 原 md5=8a49c72ea109125e1034a8c9055cc29b"
     },
     {
-      "id": "anchor",
-      "name": "抓点锚定（1.02.01 复核：唯一变化 zbMonster.ChangeHp 5→8 参）",
+      "id": "prepare_dex",
+      "name": "TapTap 改包法 classes.dex（门闩/弹窗/WEB/isClientLogin + TapSignKit MD5 回灌）",
       "requires": [
-        "dump"
-      ],
-      "command": "true",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md"
-        }
-      ],
-      "status": "done",
-      "note": "分析性阶段。1.02.01 锚点复核：libil2cpp.so/metadata 与 1.01.06 相同；zbMonster.ChangeHp argc 5→8 已改；zbSafeLong 双影子布局、对象链 zbCombatSystem.combatData→defense/monsters→ActiveList、zbCombatSpeed.speed1/2/3 均不变。证据：06_dumped/爆裂防线/hotfix_1.02.01/csout_key/*.cs。",
-      "done_at": "2026-12-01 23:47:25",
-      "artifacts": {
-        "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md": {
-          "md5": "40da6923c49287ff4e28abfafc62251b"
-        }
-      }
-    },
-    {
-      "id": "impl_mod",
-      "name": "功能实现（Games/BlfxMod.cpp：ChangeHp argc 5→8；三功能字段路线不变）",
-      "requires": [
-        "anchor"
-      ],
-      "command": "bash \"$NIXIANG/04_scripts/_common/scan_mod_cpp.sh\" Games/BlfxMod.cpp",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.cpp"
-        },
-        {
-          "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxEntry.cpp"
-        },
-        {
-          "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.h"
-        }
-      ],
-      "status": "done",
-      "note": "本版唯一 C++ 改动：zbMonster.ChangeHp 的 class_method/ResolveClass argc 由 5 改为 8（1.02.01 签名新增 hpPercentDamage/damageStatTeam/damageStatAttacker 三参）。字段偏移运行时计算，无硬编码更新。",
-      "done_at": "2026-12-01 23:47:26",
-      "artifacts": {
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.cpp": {
-          "md5": "61ccc5a55959508b4c2307712d3954ff"
-        },
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxEntry.cpp": {
-          "md5": "06935406d553dbf528e64552271f654d"
-        },
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.h": {
-          "md5": "bc70d329e4ca6ceec7fbc663d812c5ca"
-        }
-      }
-    },
-    {
-      "id": "build_so",
-      "name": "构建 so（ndk-build Android_blfx.mk，绝对 NDK_OUT/NDK_LIBS_OUT + obj_blfx stamp）",
-      "requires": [
-        "impl_mod"
+        "check_apk"
       ],
       "preflight": [
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/blfx_build_so.sh"
+        "mod-menu/mod-menu-games/blfx/scripts/prepare_dex.sh"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/爆裂防线/blfx_build_so.sh\"",
+      "command": "bash mod-menu/mod-menu-games/blfx/scripts/prepare_dex.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so"
-        },
-        {
-          "type": "file_contains",
-          "path": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so",
-          "pattern": "SeekBar_伤害倍率_1_100_1"
-        },
-        {
-          "type": "file_contains",
-          "path": "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so",
-          "pattern": "JNI_OnLoad"
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/patched/classes.dex"
         }
       ],
+      "input_paths": [
+        "04_scripts/爆裂防线/blfx_patch_tapsdk_dex.py"
+      ],
       "status": "done",
-      "note": "构建后端自带防呆四件套；菜单串须命中 SeekBar_伤害倍率_1_100_1 / Toggle_无敌 / SeekBar_战斗加速_1_10_1 / Category_战斗 / JNI_OnLoad。探针构建：BLFX_PROBE=1。",
-      "done_at": "2026-12-01 23:47:26",
+      "attempt": {
+        "run_id": "26d6740a9b104397b8f498e411085f9e",
+        "started_at": "2027-01-01 20:22:19",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8373118218cfbf6dbbf2476b2a40fe5561bb74e1c8464d5e9830cf876bee9945",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_patch_tapsdk_dex.py": "919bd16e023271117d71923e1e8b8a7f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\prepare_dex.sh": "5df5bd9cb1b7031b8e6d616f006a3d0e"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "26d6740a9b104397b8f498e411085f9e",
+        "started_at": "2027-01-01 20:22:19",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8373118218cfbf6dbbf2476b2a40fe5561bb74e1c8464d5e9830cf876bee9945",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_patch_tapsdk_dex.py": "919bd16e023271117d71923e1e8b8a7f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\prepare_dex.sh": "5df5bd9cb1b7031b8e6d616f006a3d0e"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/patched/classes.dex": {
+            "md5": "fb714335531abafb76eeb15f67baa7fa"
+          }
+        },
+        "completed_at": "2027-01-01 20:22:39"
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_patch_tapsdk_dex.py": "919bd16e023271117d71923e1e8b8a7f",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\prepare_dex.sh": "5df5bd9cb1b7031b8e6d616f006a3d0e",
+        "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+      },
+      "done_at": "2027-01-01 20:22:39",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\blfx\\build\\patched\\classes.dex"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/patched/classes.dex; 原 md5=fb714335531abafb76eeb15f67baa7fa"
+    },
+    {
+      "id": "build_killer",
+      "name": "killer dex（A5 文本 smali 烘焙官方 DER + 包名）",
+      "requires": [
+        "check_apk"
+      ],
+      "preflight": [
+        "mod-menu/mod-menu-games/blfx/scripts/build_killer.sh"
+      ],
+      "command": "bash mod-menu/mod-menu-games/blfx/scripts/build_killer.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/killer/killer.dex"
+        }
+      ],
+      "input_paths": [
+        "04_scripts/爆裂防线/blfx_build_killer_dex.py",
+        "04_scripts/爆裂防线/assets/blfx_killer_smali"
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "1391e48e8e6f4c089e95eaa69893db52",
+        "started_at": "2027-01-01 20:22:44",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "d43f99c2bcd971604b964cf8f90beee16d475d9f3b503dffdb08fadbc931221a",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_build_killer_dex.py": "aeea58755eff7b5fa9d60a94875c6c20",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$a.smali": "e9f1dbd8d0f96aec161a2f616f64d766",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$b.smali": "db7ddf34d78542c5305f395799b73999",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$c.smali": "4a4e688b831801d65c832a045c05f7fa",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$d.smali": "104a1c9298a7efc0d790c9ebe5bb8818",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$e.smali": "827dfd33f5a636102eaf9b8ccfe581bb",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$f.smali": "fd56ea85c672e91f070b4756fe741249",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$g.smali": "5013e075259787108435a37fb0ac0132",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$h.smali": "5210d65d93617565f1a77298ba7a6bcc",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$i.smali": "9bcd16a7a548b866e62374bbfc7d5387",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$j.smali": "efa628655a26785926d4eb691202b18f",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$k.smali": "e5fb4860fc89e8d60c73066a955df2c6",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$l.smali": "664803dce9e39eb06e16cc1c587e6a7e",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193.smali": "fb91a89fbb9c2f6adac7c7531673c256",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_killer.sh": "4c61d4fb471d4f6f0f560adc54908112"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "1391e48e8e6f4c089e95eaa69893db52",
+        "started_at": "2027-01-01 20:22:44",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "d43f99c2bcd971604b964cf8f90beee16d475d9f3b503dffdb08fadbc931221a",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_build_killer_dex.py": "aeea58755eff7b5fa9d60a94875c6c20",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$a.smali": "e9f1dbd8d0f96aec161a2f616f64d766",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$b.smali": "db7ddf34d78542c5305f395799b73999",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$c.smali": "4a4e688b831801d65c832a045c05f7fa",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$d.smali": "104a1c9298a7efc0d790c9ebe5bb8818",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$e.smali": "827dfd33f5a636102eaf9b8ccfe581bb",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$f.smali": "fd56ea85c672e91f070b4756fe741249",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$g.smali": "5013e075259787108435a37fb0ac0132",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$h.smali": "5210d65d93617565f1a77298ba7a6bcc",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$i.smali": "9bcd16a7a548b866e62374bbfc7d5387",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$j.smali": "efa628655a26785926d4eb691202b18f",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$k.smali": "e5fb4860fc89e8d60c73066a955df2c6",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$l.smali": "664803dce9e39eb06e16cc1c587e6a7e",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193.smali": "fb91a89fbb9c2f6adac7c7531673c256",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_killer.sh": "4c61d4fb471d4f6f0f560adc54908112"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/killer/killer.dex": {
+            "md5": "7cba851b1e21e84e1e36949af7533dec"
+          }
+        },
+        "completed_at": "2027-01-01 20:22:46"
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_build_killer_dex.py": "aeea58755eff7b5fa9d60a94875c6c20",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$a.smali": "e9f1dbd8d0f96aec161a2f616f64d766",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$b.smali": "db7ddf34d78542c5305f395799b73999",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$c.smali": "4a4e688b831801d65c832a045c05f7fa",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$d.smali": "104a1c9298a7efc0d790c9ebe5bb8818",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$e.smali": "827dfd33f5a636102eaf9b8ccfe581bb",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$f.smali": "fd56ea85c672e91f070b4756fe741249",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$g.smali": "5013e075259787108435a37fb0ac0132",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$h.smali": "5210d65d93617565f1a77298ba7a6bcc",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$i.smali": "9bcd16a7a548b866e62374bbfc7d5387",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$j.smali": "efa628655a26785926d4eb691202b18f",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$k.smali": "e5fb4860fc89e8d60c73066a955df2c6",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193$l.smali": "664803dce9e39eb06e16cc1c587e6a7e",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\assets\\blfx_killer_smali\\mt\\signature\\KillerApplication193.smali": "fb91a89fbb9c2f6adac7c7531673c256",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_killer.sh": "4c61d4fb471d4f6f0f560adc54908112",
+        "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+      },
+      "done_at": "2027-01-01 20:22:46",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\blfx\\build\\killer\\killer.dex"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/killer/killer.dex; 原 md5=7cba851b1e21e84e1e36949af7533dec"
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard v2 prepare 新 seed + menu.apk + libstarryguard.so + libblfx_hook.so",
+      "requires": [
+        "check_apk"
+      ],
+      "preflight": [
+        "mod-menu/mod-menu-games/blfx/scripts/build_payload.sh",
+        "mod-menu/mod-menu-games/blfx/scripts/build_hook.sh"
+      ],
+      "command": "bash mod-menu/mod-menu-games/blfx/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/menu.apk"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/libstarryguard.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/libblfx_hook.so"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/guard/state.json"
+        }
+      ],
+      "input_paths": [
+        "mod-menu/mod-menu-games/blfx/native",
+        "mod-menu/mod-menu-games/blfx/host/build.gradle",
+        "mod-menu/mod-menu-games/blfx/host/src/main/AndroidManifest.xml",
+        "mod-menu/mod-menu-games/blfx/host/src/main/cpp/CMakeLists.txt",
+        "mod-menu/mod-menu-games/blfx/host/src/main/res",
+        "mod-menu/mod-menu-games/blfx/host/src/main/java/com/starry/menu/host/StarlightCatalog.java",
+        "mod-menu/mod-menu-games/blfx/host/src/main/java/com/starry/menu/host/BlfxMenuHost.java",
+        "mod-menu/mod-menu-games/blfx/host/src/main/java/com/starry/menu/host/BlfxOverlayHost.java",
+        "mod-menu/mod-menu-games/blfx/build.gradle",
+        "mod-menu/mod-menu-games/blfx/settings.gradle",
+        "mod-menu/mod-menu-games/blfx/gradle.properties",
+        "mod-menu/tools/guard_build.py",
+        "mod-menu/app/src/main/cpp/guard.cpp",
+        "mod-menu/menu-ui/src/main/java/com/starry/menu/host/guard"
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "ab55809b2c414fb7a96310745a1b5fb0",
+        "started_at": "2027-01-01 20:53:09",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "464f7668869b20875837075c44f9755eae41c51638a4fd436d9af8941b64bf50",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\Android.mk": "3ae676f74a3ada706ff59670fc0090f9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\Application.mk": "8eea47d1f5f3d1405b49bd2adb8bb0ae",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\BlfxMod.cpp": "9a584b30ca418b9757794f299912639c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\build.gradle": "b7395302fc8f9c57a09810889aca8e06",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\res\\values\\strings.xml": "d214bedba0773e56652978a88cecd09d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "c8547675e9b5885ecd5e79663a20bf2f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\BlfxMenuHost.java": "44de8e0de15feaf42843589970a72ffb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\BlfxOverlayHost.java": "a76b64f6d97c3a6c3270926af62b365f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\settings.gradle": "8f111f9f18aec42816344005b33c48e4",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+            "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardCacheStore.java": "7e0b43bad9d7175c21779ad0668bf01a",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardInstallKey.java": "11c410434dc9fb10b35803025aa7c4f9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardNative.java": "21a61cb380f3856497020640f07f51c2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardRuntime.java": "30729c2fd52835834b5745f46c222cb2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_payload.sh": "144b06c13efc9246d4eee5725a1602cb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_hook.sh": "51d7895c9a5df2ce7802e9ab2e75ef74"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "ab55809b2c414fb7a96310745a1b5fb0",
+        "started_at": "2027-01-01 20:53:09",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "464f7668869b20875837075c44f9755eae41c51638a4fd436d9af8941b64bf50",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\Android.mk": "3ae676f74a3ada706ff59670fc0090f9",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\Application.mk": "8eea47d1f5f3d1405b49bd2adb8bb0ae",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\BlfxMod.cpp": "9a584b30ca418b9757794f299912639c",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\build.gradle": "b7395302fc8f9c57a09810889aca8e06",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\res\\values\\strings.xml": "d214bedba0773e56652978a88cecd09d",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "c8547675e9b5885ecd5e79663a20bf2f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\BlfxMenuHost.java": "44de8e0de15feaf42843589970a72ffb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\BlfxOverlayHost.java": "a76b64f6d97c3a6c3270926af62b365f",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\settings.gradle": "8f111f9f18aec42816344005b33c48e4",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+            "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08",
+            "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardCacheStore.java": "7e0b43bad9d7175c21779ad0668bf01a",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardInstallKey.java": "11c410434dc9fb10b35803025aa7c4f9",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardNative.java": "21a61cb380f3856497020640f07f51c2",
+            "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardRuntime.java": "30729c2fd52835834b5745f46c222cb2",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_payload.sh": "144b06c13efc9246d4eee5725a1602cb",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_hook.sh": "51d7895c9a5df2ce7802e9ab2e75ef74"
+          },
+          "upstream": {
+            "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/menu.apk": {
+            "md5": "3ae9505b12d663387a63dccce247b734"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/libstarryguard.so": {
+            "md5": "5ca38c839336c0bf3613b4d0a5dd23b4"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/libblfx_hook.so": {
+            "md5": "6433d6362a577109eecc3cfdfb04a420"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/guard/state.json": {
+            "md5": "9c4158f31be816dedb9786920bf31caa"
+          }
+        },
+        "completed_at": "2027-01-01 20:53:33"
+      },
+      "inputs": {
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\Android.mk": "3ae676f74a3ada706ff59670fc0090f9",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\Application.mk": "8eea47d1f5f3d1405b49bd2adb8bb0ae",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\native\\BlfxMod.cpp": "9a584b30ca418b9757794f299912639c",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\build.gradle": "b7395302fc8f9c57a09810889aca8e06",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\AndroidManifest.xml": "c3545ef9cd0963e70276d452923dff90",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\cpp\\CMakeLists.txt": "74de6aed1d67aec4f878372b7b3387f2",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\res\\values\\strings.xml": "d214bedba0773e56652978a88cecd09d",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\StarlightCatalog.java": "c8547675e9b5885ecd5e79663a20bf2f",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\BlfxMenuHost.java": "44de8e0de15feaf42843589970a72ffb",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\host\\src\\main\\java\\com\\starry\\menu\\host\\BlfxOverlayHost.java": "a76b64f6d97c3a6c3270926af62b365f",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build.gradle": "76b3323f1bf98f014594434191e3f8ac",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\settings.gradle": "8f111f9f18aec42816344005b33c48e4",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\gradle.properties": "322bcaff000842c40bea196b402bbc83",
+        "E:\\nixiang\\mod-menu\\tools\\guard_build.py": "31249a72cebed7ab5ad69ab955269e08",
+        "E:\\nixiang\\mod-menu\\app\\src\\main\\cpp\\guard.cpp": "1946ba6830ab04ff1fbd0c6deeef402a",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardCacheStore.java": "7e0b43bad9d7175c21779ad0668bf01a",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardInstallKey.java": "11c410434dc9fb10b35803025aa7c4f9",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardNative.java": "21a61cb380f3856497020640f07f51c2",
+        "E:\\nixiang\\mod-menu\\menu-ui\\src\\main\\java\\com\\starry\\menu\\host\\guard\\GuardRuntime.java": "30729c2fd52835834b5745f46c222cb2",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_payload.sh": "144b06c13efc9246d4eee5725a1602cb",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\build_hook.sh": "51d7895c9a5df2ce7802e9ab2e75ef74",
+        "E:\\nixiang\\02_apks\\爆裂防线.apk": "9cd21a20fe7273a2f15c6ff0643d198e"
+      },
+      "done_at": "2027-01-01 20:53:33",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\blfx\\build\\guard\\state.json",
+          "mod-menu\\mod-menu-games\\blfx\\build\\payload\\libblfx_hook.so",
+          "mod-menu\\mod-menu-games\\blfx\\build\\payload\\libstarryguard.so",
+          "mod-menu\\mod-menu-games\\blfx\\build\\payload\\menu.apk"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/menu.apk; 原 md5=3ae9505b12d663387a63dccce247b734\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/libstarryguard.so; 原 md5=5ca38c839336c0bf3613b4d0a5dd23b4\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/libblfx_hook.so; 原 md5=6433d6362a577109eecc3cfdfb04a420\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/guard/state.json; 原 md5=9c4158f31be816dedb9786920bf31caa"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX 载荷打包 + schema 2 清单签发 + 自动登记后台 + pin 资产",
+      "requires": [
+        "build_payload"
+      ],
+      "preflight": [
+        "mod-menu/mod-menu-games/blfx/scripts/pack_payload.sh"
+      ],
+      "command": "bash mod-menu/mod-menu-games/blfx/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/cargo.bin"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/starry_guard_pin.json"
+        },
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/blfx/build/guard/registered.json"
+        }
+      ],
+      "input_paths": [
+        "mod-menu/tools/pack_guard_payload.py",
+        "mod-menu/tools/xgyx_tool.py"
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "a9d99334b0bd4deb975bf3211e7311e2",
+        "started_at": "2027-01-01 20:53:39",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "52bf112ec8dbc7dd4f4f3872cfd2f4b09fa3c5e5c1af913a05dbc05a037d8488",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\tools\\pack_guard_payload.py": "2798c685c29206110b9b97deac395fc3",
+            "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\pack_payload.sh": "6fd499625d2e860ac29d895f25d45165"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\guard\\state.json": "9c4158f31be816dedb9786920bf31caa",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\libblfx_hook.so": "6433d6362a577109eecc3cfdfb04a420",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\libstarryguard.so": "5ca38c839336c0bf3613b4d0a5dd23b4",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\menu.apk": "3ae9505b12d663387a63dccce247b734"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "a9d99334b0bd4deb975bf3211e7311e2",
+        "started_at": "2027-01-01 20:53:39",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "52bf112ec8dbc7dd4f4f3872cfd2f4b09fa3c5e5c1af913a05dbc05a037d8488",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\tools\\pack_guard_payload.py": "2798c685c29206110b9b97deac395fc3",
+            "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\pack_payload.sh": "6fd499625d2e860ac29d895f25d45165"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\guard\\state.json": "9c4158f31be816dedb9786920bf31caa",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\libblfx_hook.so": "6433d6362a577109eecc3cfdfb04a420",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\libstarryguard.so": "5ca38c839336c0bf3613b4d0a5dd23b4",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\menu.apk": "3ae9505b12d663387a63dccce247b734"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/cargo.bin": {
+            "md5": "60e3b707de4f6a7c488245a9f1ad42b0"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/starry_guard_pin.json": {
+            "md5": "81e456dce814fd278aec831fd07d99c3"
+          },
+          "E:/nixiang/mod-menu/mod-menu-games/blfx/build/guard/registered.json": {
+            "md5": "081350d46d73cb6da56f7af577a98522"
+          }
+        },
+        "completed_at": "2027-01-01 20:53:40"
+      },
+      "inputs": {
+        "E:\\nixiang\\mod-menu\\tools\\pack_guard_payload.py": "2798c685c29206110b9b97deac395fc3",
+        "E:\\nixiang\\mod-menu\\tools\\xgyx_tool.py": "ae47b15f9edc06f9918c3f1c0d21aa05",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\pack_payload.sh": "6fd499625d2e860ac29d895f25d45165"
+      },
+      "done_at": "2027-01-01 20:53:40",
+      "cleaned": {
+        "2027-01-01": [
+          "mod-menu\\mod-menu-games\\blfx\\build\\guard\\registered.json",
+          "mod-menu\\mod-menu-games\\blfx\\build\\payload\\cargo.bin",
+          "mod-menu\\mod-menu-games\\blfx\\build\\payload\\starry_guard_pin.json"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/cargo.bin; 原 md5=60e3b707de4f6a7c488245a9f1ad42b0\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/payload/starry_guard_pin.json; 原 md5=81e456dce814fd278aec831fd07d99c3\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/blfx/build/guard/registered.json; 原 md5=081350d46d73cb6da56f7af577a98522"
+    },
+    {
+      "id": "assemble",
+      "name": "外科装配 + Manifest Provider + zipalign + 签名 + XGYX + Guard release verify",
+      "requires": [
+        "build_bootstrap",
+        "prepare_dex",
+        "build_killer",
+        "pack_payload"
+      ],
+      "preflight": [
+        "mod-menu/mod-menu-games/blfx/scripts/assemble_blfx.sh"
+      ],
+      "command": "bash mod-menu/mod-menu-games/blfx/scripts/assemble_blfx.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk"
+        }
+      ],
+      "input_paths": [
+        "mod-menu/mod-menu-games/blfx/scripts/merge_apk_blfx.py",
+        "mod-menu/mod-menu-games/blfx/scripts/assemble_blfx.sh"
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "dd6dffbd65524278b0e3b369816d1373",
+        "started_at": "2027-01-01 20:53:50",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c52f1ea4dab7c624b8f0e25bf5142192af14900ac886bf3317ac2189e5b8157d",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\merge_apk_blfx.py": "db3ad4bb3ed6231500f81dbef2912095",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\assemble_blfx.sh": "3b999097211679a695feb12644811b17"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\bootstrap\\bootstrap.dex": "8a49c72ea109125e1034a8c9055cc29b",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\patched\\classes.dex": "fb714335531abafb76eeb15f67baa7fa",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\killer\\killer.dex": "7cba851b1e21e84e1e36949af7533dec",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\guard\\registered.json": "081350d46d73cb6da56f7af577a98522",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\cargo.bin": "60e3b707de4f6a7c488245a9f1ad42b0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\starry_guard_pin.json": "81e456dce814fd278aec831fd07d99c3"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "dd6dffbd65524278b0e3b369816d1373",
+        "started_at": "2027-01-01 20:53:50",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c52f1ea4dab7c624b8f0e25bf5142192af14900ac886bf3317ac2189e5b8157d",
+          "sources": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\merge_apk_blfx.py": "db3ad4bb3ed6231500f81dbef2912095",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\assemble_blfx.sh": "3b999097211679a695feb12644811b17"
+          },
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\bootstrap\\bootstrap.dex": "8a49c72ea109125e1034a8c9055cc29b",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\patched\\classes.dex": "fb714335531abafb76eeb15f67baa7fa",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\killer\\killer.dex": "7cba851b1e21e84e1e36949af7533dec",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\guard\\registered.json": "081350d46d73cb6da56f7af577a98522",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\cargo.bin": "60e3b707de4f6a7c488245a9f1ad42b0",
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\build\\payload\\starry_guard_pin.json": "81e456dce814fd278aec831fd07d99c3"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
+            "md5": "d1edfed8c980752ff5421c1aa1ae0263"
+          }
+        },
+        "completed_at": "2027-01-01 20:54:38"
+      },
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so": {
-          "md5": "e3f237404a378d2a7b56de1acb372f93"
+        "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
+          "md5": "d1edfed8c980752ff5421c1aa1ae0263"
         }
       },
       "inputs": {
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.cpp": "61ccc5a55959508b4c2307712d3954ff",
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxEntry.cpp": "06935406d553dbf528e64552271f654d",
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/app/src/main/jni/Games/BlfxMod.h": "bc70d329e4ca6ceec7fbc663d812c5ca"
-      }
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\merge_apk_blfx.py": "db3ad4bb3ed6231500f81dbef2912095",
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\blfx\\scripts\\assemble_blfx.sh": "3b999097211679a695feb12644811b17"
+      },
+      "done_at": "2027-01-01 20:54:38"
     },
     {
-      "id": "surgical",
-      "name": "外科组装（1.02.01，classes3.dex 最小空闲下标 + Manifest + starry so + libc++_shared）",
+      "id": "static_gates",
+      "name": "装机前机器门禁：release 包/源码清洁/框架隔离/pre_install_gate/zipalign/apksigner/Guard verify/隔离与点名单",
       "requires": [
-        "build_so"
+        "assemble"
       ],
       "preflight": [
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/surgical_blfx_1.02.01.sh"
+        "04_scripts/爆裂防线/blfx_static_gates.sh"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/爆裂防线/surgical_blfx_1.02.01.sh\"",
-      "verify": [
-        {
-          "type": "not_exists",
-          "path": "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.03.01_surgical-unsigned.apk"
-        },
-        {
-          "type": "not_exists",
-          "path": "/Users/aliang/Documents/nixiang/07_patched/爆裂防线/surgical/AndroidManifest.xml"
-        }
-      ],
-      "status": "done",
-      "note": "底包 md5 硬校验 c4f293d9…；包内 libstarry_magic.so md5 == build_so 产物；原 dex/arsc/assets/lib 逐条 sha256 不变；dex 落位自动探测（双 dex ⇒ classes3.dex）。TapTap 新路径登录白名单硬门禁（TapLoginForceWeb.java 含 com.muyegame.blfx）。\n2026-10-23 收尾清理: /Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-unsigned.apk\n2026-10-23 收尾清理: /Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.02.01_surgical-unsigned.apk; 原 md5=8c0cb620094a0fe4f5556ccd01b15aee\n2026-11-05 修正: verify 由 not_exists 还原为 file_exists（真产物语义，1 条）",
-      "done_at": "2026-12-01 23:47:27",
-      "artifacts": {},
-      "inputs": {
-        "/Users/aliang/Documents/nixiang/mod菜单/starry-mod-menu/libs_blfx/arm64-v8a/libstarry_magic.so": "e3f237404a378d2a7b56de1acb372f93"
-      }
-    },
-    {
-      "id": "sign",
-      "name": "签名（zipalign + apksigner，starry_release.jks / CN=StarryMagic）",
-      "requires": [
-        "surgical"
-      ],
-      "preflight": [
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/blfx_sign.sh"
-      ],
-      "command": "bash \"$NIXIANG/04_scripts/爆裂防线/blfx_sign.sh\"",
+      "command": "bash 04_scripts/爆裂防线/blfx_static_gates.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.03.01_surgical-releaseSigned.apk"
+          "path": "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk"
         }
       ],
+      "input_paths": [
+        "04_scripts/爆裂防线/blfx_static_gates.sh"
+      ],
       "status": "done",
-      "note": "签名脚本自带校验：dex 编号无缺口（classes.dex+classes2.dex+classes3.dex）、StarryInitProvider/MenuService/TapLoginForceWeb 三类必备、包内 so md5 == build_so 产物、libil2cpp.so md5 == 30563544…、global-metadata.dat md5 == 1712cdba…。",
-      "done_at": "2026-12-01 23:47:28",
+      "attempt": {
+        "run_id": "f662fc8ed9b044358e025ade0a0a5bf3",
+        "started_at": "2027-01-01 20:54:54",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "ea3b4c5b21d839c05b9463381fce4051096b558847e9ae8cb829bb797048aeb5",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_static_gates.sh": "ad0053e6000724e81e9f87d9c8c4a2e2"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "f662fc8ed9b044358e025ade0a0a5bf3",
+        "started_at": "2027-01-01 20:54:54",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "ea3b4c5b21d839c05b9463381fce4051096b558847e9ae8cb829bb797048aeb5",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_static_gates.sh": "ad0053e6000724e81e9f87d9c8c4a2e2"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
+            "md5": "d1edfed8c980752ff5421c1aa1ae0263"
+          }
+        },
+        "completed_at": "2027-01-01 20:55:14"
+      },
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/08_output/爆裂防线/爆裂防线_1.03.01_surgical-releaseSigned.apk": {
-          "md5": "01738a5d8a82a9f30d4ed3c6fb85acab"
+        "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
+          "md5": "d1edfed8c980752ff5421c1aa1ae0263"
         }
-      }
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_static_gates.sh": "ad0053e6000724e81e9f87d9c8c4a2e2",
+        "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263"
+      },
+      "done_at": "2027-01-01 20:55:14"
     },
     {
       "id": "device_ready",
-      "name": "设备准备（真机 f9a116a2，KSU root，官方原版 1.03.01 已装）",
+      "name": "雷电模拟器-1（index 1 ↔ emulator-5556）身份/根/arm64 只读核对",
       "requires": [],
-      "command": "bash \"$NIXIANG/04_scripts/爆裂防线/device_ready_blfx.sh\"",
+      "preflight": [
+        "04_scripts/爆裂防线/blfx_xgyx_device_ready.sh"
+      ],
+      "command": "bash 04_scripts/爆裂防线/blfx_xgyx_device_ready.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.device_serial"
+          "path": "E:/nixiang/04_scripts/爆裂防线/.device_serial"
         }
       ],
       "status": "done",
-      "note": "设备现装官方原版 1.02.01（base.apk md5 c4f293d9…）。装机阶段签名冲突 → 需用户授权 BLFX_ALLOW_UNINSTALL=1。",
-      "done_at": "2026-12-01 23:47:01",
+      "attempt": {
+        "run_id": "6aaa5b9e32104229bfc2663d8745c332",
+        "started_at": "2027-01-01 19:28:01",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "4f1a33f1e6973bbaa9c2f3acd3ca28cc3de0c57090078e3ffec93e62862f858b",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_device_ready.sh": "413be1cda5cb343206b1181341c04466"
+          },
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "6aaa5b9e32104229bfc2663d8745c332",
+        "started_at": "2027-01-01 19:28:01",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "4f1a33f1e6973bbaa9c2f3acd3ca28cc3de0c57090078e3ffec93e62862f858b",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_device_ready.sh": "413be1cda5cb343206b1181341c04466"
+          },
+          "upstream": {}
+        },
+        "outputs": {
+          "E:/nixiang/04_scripts/爆裂防线/.device_serial": {
+            "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
+          }
+        },
+        "completed_at": "2027-01-01 19:28:02"
+      },
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.device_serial": {
-          "md5": "0bc47570b06495af1a544933783b7037"
+        "E:/nixiang/04_scripts/爆裂防线/.device_serial": {
+          "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
         }
-      }
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_device_ready.sh": "413be1cda5cb343206b1181341c04466"
+      },
+      "done_at": "2027-01-01 19:28:02"
     },
     {
       "id": "install",
-      "name": "装机验证（签名冲突必须用户授权卸载，不自动清数据；卸载前自动保护外置数据）",
+      "name": "装机到雷电模拟器-1（已授权卸载官方包重装，不备份不回填外置数据）",
       "requires": [
-        "sign",
+        "static_gates",
         "device_ready"
       ],
       "preflight": [
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/blfx_install.sh"
+        "04_scripts/爆裂防线/blfx_xgyx_install.sh"
       ],
-      "command": "bash \"$NIXIANG/04_scripts/爆裂防线/blfx_install.sh\"",
+      "command": "BLFX_ALLOW_UNINSTALL=1 BLFX_FORCE_CLEAN=${BLFX_FORCE_CLEAN:-1} bash 04_scripts/爆裂防线/blfx_xgyx_install.sh",
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.install_ok"
+          "path": "E:/nixiang/04_scripts/爆裂防线/.install_ok"
         }
       ],
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/爆裂防线/.device_serial"
+      },
       "status": "done",
-      "note": "签名冲突路径：pm install -r -d 报 INSTALL_FAILED_UPDATE_INCOMPATIBLE → 脚本打印授权方式后 exit 1，不自动卸载。用户授权后 BLFX_ALLOW_UNINSTALL=1 卸载重装；卸载前自动 mv /sdcard/Android/data/<pkg> → .nxreserve 并在装后归位 chown。install 阶段自动跑 verify_installed_apk.sh。",
-      "done_at": "2026-12-01 23:47:01",
+      "attempt": {
+        "run_id": "914f78eac73e4dec93e93d8a5b4f1f25",
+        "started_at": "2027-01-01 20:55:36",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "a41079510fefe8e0bf76bee93c2fea257096ca727d3d11af9852b0e53e66da0a",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_install.sh": "75ad4d9b13d26f1ed26ecc5c1dd6cd83"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "914f78eac73e4dec93e93d8a5b4f1f25",
+        "started_at": "2027-01-01 20:55:36",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "a41079510fefe8e0bf76bee93c2fea257096ca727d3d11af9852b0e53e66da0a",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_install.sh": "75ad4d9b13d26f1ed26ecc5c1dd6cd83"
+          },
+          "upstream": {
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263",
+            "E:\\nixiang\\04_scripts\\爆裂防线\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/04_scripts/爆裂防线/.install_ok": {
+            "md5": "f45410a419ec4b3c9904566f44e6dcce"
+          }
+        },
+        "completed_at": "2027-01-01 20:55:46"
+      },
       "artifacts": {
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.install_ok": {
-          "md5": "f99a5b02476c27f1e08aa7429279c490"
+        "E:/nixiang/04_scripts/爆裂防线/.install_ok": {
+          "md5": "f45410a419ec4b3c9904566f44e6dcce"
         }
       },
       "inputs": {
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.device_serial": "0bc47570b06495af1a544933783b7037"
-      }
+        "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_install.sh": "75ad4d9b13d26f1ed26ecc5c1dd6cd83",
+        "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
+      },
+      "done_at": "2027-01-01 20:55:46"
     },
     {
-      "id": "archive",
-      "name": "收官归档（移植记录 1.03.01 + 游戏摘要 + current.md + 唯一正式包 + git）",
+      "id": "precheck",
+      "name": "装机后机器预检（post_install_precheck.sh：Guard/hook/overlay 标记 + 空转 3 分钟无崩溃）",
       "requires": [
         "install"
       ],
-      "command": "true",
+      "command": "mkdir -p 13_scratch/blfx && bash 04_scripts/_common/post_install_precheck.sh --game 爆裂防线 --serial emulator-5556 --pkg com.muyegame.blfx --markers 10_docs/爆裂防线/预检标记.txt --result-file E:/nixiang/13_scratch/blfx/precheck_result.json --idle-min 3 --launch-timeout 150",
       "verify": [
         {
           "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md"
+          "path": "E:/nixiang/13_scratch/blfx/precheck_result.json"
         }
       ],
+      "input_paths": [
+        "04_scripts/_common/post_install_precheck.sh",
+        "04_scripts/_common/precheck_result.py",
+        "10_docs/爆裂防线/预检标记.txt"
+      ],
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/爆裂防线/.device_serial"
+      },
       "status": "done",
-      "note": "用户说「收尾+正式包+清理+git」时执行：① 写 10_docs/爆裂防线/移植记录_星空版_1.02.01.md + 10_docs/_state/games/爆裂防线.md + current.md 单行；② prune_output_final.sh 08_output/爆裂防线 爆裂防线_1.02.01_surgical-releaseSigned.apk；③ 清理前先 pipeline_record_cleanup.py dry-run；④ archive_scoped_git.sh 白名单提交推送。",
-      "done_at": "2026-12-01 23:47:01",
-      "artifacts": {
-        "/Users/aliang/Documents/nixiang/10_docs/爆裂防线/移植记录_星空版_1.03.01.md": {
-          "md5": "40da6923c49287ff4e28abfafc62251b"
-        }
+      "attempt": {
+        "run_id": "72e5cc5f22a040abb73a12f29eba08a6",
+        "started_at": "2027-01-01 20:58:24",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "6884a9ba8a2f1432d45a95b32517212ea4058869a477c3baff8b6264866cf728",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\_common\\post_install_precheck.sh": "0fd0e1ab5ea564c6c973359b07339c31",
+            "E:\\nixiang\\04_scripts\\_common\\precheck_result.py": "e4a29300ae9022526ea15ef24517129d",
+            "E:\\nixiang\\10_docs\\爆裂防线\\预检标记.txt": "f3b4aca582a2bf7efb7a74cffcade94e"
+          },
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\.install_ok": "f45410a419ec4b3c9904566f44e6dcce"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "72e5cc5f22a040abb73a12f29eba08a6",
+        "started_at": "2027-01-01 20:58:24",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "6884a9ba8a2f1432d45a95b32517212ea4058869a477c3baff8b6264866cf728",
+          "sources": {
+            "E:\\nixiang\\04_scripts\\_common\\post_install_precheck.sh": "0fd0e1ab5ea564c6c973359b07339c31",
+            "E:\\nixiang\\04_scripts\\_common\\precheck_result.py": "e4a29300ae9022526ea15ef24517129d",
+            "E:\\nixiang\\10_docs\\爆裂防线\\预检标记.txt": "f3b4aca582a2bf7efb7a74cffcade94e"
+          },
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\爆裂防线\\.install_ok": "f45410a419ec4b3c9904566f44e6dcce"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/13_scratch/blfx/precheck_result.json": {
+            "md5": "f4c35d92019b518e135d1b5e47c4d0da"
+          }
+        },
+        "completed_at": "2027-01-01 21:01:28"
       },
       "inputs": {
-        "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/.install_ok": "f99a5b02476c27f1e08aa7429279c490"
-      }
-    },
-    {
-      "id": "archive_close",
-      "name": "管线状态收口提交（只提交 pipeline.json 状态变化并推送）",
-      "requires": [
-        "archive"
-      ],
-      "preflight": [
-        "/Users/aliang/Documents/nixiang/04_scripts/_common/archive_close_git.sh"
-      ],
-      "command": "bash '/Users/aliang/Documents/nixiang/04_scripts/_common/archive_close_git.sh' --game '爆裂防线'",
-      "verify": [
-        {
-          "type": "file_exists",
-          "path": "/Users/aliang/Documents/nixiang/04_scripts/爆裂防线/pipeline.json"
-        }
-      ],
-      "status": "done",
-      "note": "在 archive 写回 done 之后运行，收口 pipeline.json 的状态变化（避免手工补第二次提交）。",
-      "done_at": "2026-10-23 01:34:02"
+        "E:\\nixiang\\04_scripts\\_common\\post_install_precheck.sh": "0fd0e1ab5ea564c6c973359b07339c31",
+        "E:\\nixiang\\04_scripts\\_common\\precheck_result.py": "e4a29300ae9022526ea15ef24517129d",
+        "E:\\nixiang\\10_docs\\爆裂防线\\预检标记.txt": "f3b4aca582a2bf7efb7a74cffcade94e",
+        "E:\\nixiang\\04_scripts\\爆裂防线\\.install_ok": "f45410a419ec4b3c9904566f44e6dcce"
+      },
+      "done_at": "2027-01-01 21:01:28",
+      "cleaned": {
+        "2027-01-01": [
+          "13_scratch\\blfx\\precheck_result.json"
+        ]
+      },
+      "note": "2027-01-01 收尾清理: E:/nixiang/13_scratch/blfx/precheck_result.json; 原 md5=f4c35d92019b518e135d1b5e47c4d0da"
     }
   ]
 }

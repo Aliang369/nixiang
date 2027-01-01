@@ -12,7 +12,7 @@ GAME="爆裂防线"
 PKG="${PKG:-com.muyegame.blfx}"
 VERSION="${BLFX_VERSION:?需要 BLFX_VERSION，例如 1.02.01}"
 BASE_APK="${BLFX_BASE_APK:-$NIXIANG/02_apks/$GAME/${GAME}_${VERSION}_original_from_device.apk}"
-OUTDIR="${BLFX_OUTDIR:-$NIXIANG/06_dumped/$GAME/hotfix_${VERSION}}"
+OUTDIR="${BLFX_OUTDIR:-$NIXIANG/13_scratch/blfx/hotfix_${VERSION}}"
 UNITYFS="$SCRIPT_DIR/blfx_unityfs_extract.py"
 AB_NAME="assets/assetbundle/hotfixdlls/android/scriptdll/scriptdll.ab"
 
@@ -26,10 +26,10 @@ echo "[1/3] unzip -p $AB_NAME"
 unzip -p "$BASE_APK" "$AB_NAME" > "$WORK/scriptdll.ab"
 
 echo "[2/3] UnityFS 解包（纯 Python LZ4）"
-python3 "$UNITYFS" "$WORK/scriptdll.ab" "$WORK/decompressed.bin" >/dev/null
+"${NIXIANG_PYTHON:-python3}" "$UNITYFS" "$WORK/scriptdll.ab" "$WORK/decompressed.bin" >/dev/null
 
 echo "[3/3] PE 剖分 hotfix_script.dll"
-python3 - "$WORK/decompressed.bin" "$WORK/hotfix_script.dll" <<'PY'
+"${NIXIANG_PYTHON:-python3}" - "$WORK/decompressed.bin" "$WORK/hotfix_script.dll" <<'PY'
 import struct, sys
 d = open(sys.argv[1], 'rb').read()
 mz = d.find(b'MZ')
@@ -52,5 +52,5 @@ PY
 mkdir -p "$OUTDIR"
 cp -f "$WORK/hotfix_script.dll" "$OUTDIR/hotfix_script.dll"
 echo "out=$OUTDIR/hotfix_script.dll"
-echo "size=$(stat -f %z "$OUTDIR/hotfix_script.dll")"
+echo "size=$(stat -c %s "$OUTDIR/hotfix_script.dll" 2>/dev/null || stat -f %z "$OUTDIR/hotfix_script.dll")"
 echo "md5=$(md5 -q "$OUTDIR/hotfix_script.dll")"

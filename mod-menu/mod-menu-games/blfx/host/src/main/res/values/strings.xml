@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blfx_app_name">爆裂防线</string>
+    <string name="blfx_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="blfx_catalog_version">v1.0.0</string>
+    <string name="blfx_section_gameplay">全部功能</string>
+    <string name="blfx_damage_label">伤害倍率</string>
+    <string name="blfx_damage_desc">1 为关闭，2～100 为伤害倍率（怪物等效血量 1/N）</string>
+    <string name="blfx_invincible_label">无敌</string>
+    <string name="blfx_invincible_desc">防线生命保持在最大值（作用于主阵营防线）</string>
+    <string name="blfx_battle_speed_label">战斗加速</string>
+    <string name="blfx_battle_speed_desc">1 为关闭，2～10 为战斗速度倍率</string>
+</resources>

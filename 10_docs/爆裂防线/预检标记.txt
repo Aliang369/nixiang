@@ -1,0 +1,6 @@
+# 爆裂防线 1.03.02 新 mod-menu 装机预检标记（格式：类别|ERE）
+pkg|com.muyegame.blfx
+menu_load|payload: verified core=
+menu_shown|BlfxOverlay: attached to
+hook_hit|\[blfx\] hook so loaded
+crash|FATAL EXCEPTION|Fatal signal
