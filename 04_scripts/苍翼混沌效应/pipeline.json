@@ -582,7 +582,7 @@
         "static_gates",
         "device_ready"
       ],
-      "command": "CYHDXY_ALLOW_UNINSTALL=1 bash 04_scripts/苍翼混沌效应/cyhdxy_install.sh",
+      "command": "bash 04_scripts/苍翼混沌效应/cyhdxy_install.sh",
       "verify": [
         {
           "type": "file_exists",
