@@ -1,0 +1,37 @@
+{
+  "game_dir": "E:/nixiang/08_output/霓虹深渊2",
+  "scope": "nhsy2-dz（定制版）vc1128 收尾裁剪记录：与正式版共同保留于同一游戏输出目录",
+  "keep": [
+    {
+      "name": "霓虹深渊2_2026.12.31_nhsy2-xgyx-releaseSigned.apk",
+      "role": "正式版 nhsy2（12 项）",
+      "size": 1229580841,
+      "md5": "37ac999ba7e3b59df249df959897bd40"
+    },
+    {
+      "name": "霓虹深渊2_2026.12.31_nhsy2dz-xgyx-releaseSigned.apk",
+      "role": "定制版 nhsy2-dz（4 项）",
+      "size": 1229451873,
+      "md5": "f201661056094e6c24753973a2bc6edd"
+    }
+  ],
+  "removed": [
+    {
+      "name": "霓虹深渊2_2026.12.31_nhsy2dz-unsigned.apk",
+      "size": 1228029146,
+      "reason": "定制版中间未签名包"
+    },
+    {
+      "name": "霓虹深渊2_2026.12.31_nhsy2dz-signed.apk",
+      "size": 1228338633,
+      "reason": "定制版中间签名包（XGYX 注入前）"
+    },
+    {
+      "name": "霓虹深渊2_2026.12.31_nhsy2dz-signed.apk.idsig",
+      "size": 9680411,
+      "reason": "定制版中间 v4 签名附属文件"
+    }
+  ],
+  "removed_count": 3,
+  "mode": "--apply"
+}
