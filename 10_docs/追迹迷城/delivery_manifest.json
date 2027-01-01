@@ -1,11 +1,12 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-12-29T14:58:27+00:00",
+  "generated_at": "2027-01-01T18:03:52+00:00",
   "game": "追迹迷城",
-  "version": "1.0.20261221 / vc108501 / com.TeaMelo.DungeonChasers（TapTap 官方底包；星光 game_id=zjmc）",
+  "version": "1.0.20261231 / vc109503 / com.TeaMelo.DungeonChasers（TapTap 官方底包；星光 game_id=zjmc）",
   "package": "com.TeaMelo.DungeonChasers",
   "pipeline_state": "04_scripts/追迹迷城/pipeline.json",
+  "pipeline_sha256": "4799b94add3a9099c8e7b810cc0b83fabbece0895e927093916d80b050b1f829",
   "pipeline_status": {
     "device_ready": "done",
     "fetch_official": "done",
@@ -21,86 +22,89 @@
     "runtime_startup": "done",
     "archive": "done"
   },
-  "source_commit": "acf580f20eeb3e94811d3a19059cd42a1c69fb2f",
-  "source_tree": "6e8a8b130fccec4a747adb4af9e80827962f0b55",
+  "source_commit": "165c6fbac6cc2a6349506efd19c01c65b2f5a293",
+  "source_tree": "099be53361deed4482853f52e4f94314dc9e8c0c",
   "apk": {
-    "path": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
+    "path": "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk",
     "available": true,
-    "size": 1285160756,
-    "md5": "46f7e275ba96ecd911816d393bbb4046",
-    "sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654"
+    "size": 1223338564,
+    "md5": "5b096bea8e89dedfa88bddfa9b2b7675",
+    "sha256": "0be520f0f66ce4994cef8542864540b3752136e44e9d48912339c46e32099f75"
   },
+  "apk_candidates": [
+    "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk"
+  ],
   "artifacts": [
     {
       "stage": "device_ready",
       "path": "04_scripts/追迹迷城/.device_serial",
-      "recorded_md5": "b5b936348def5bbd7db9b40fedd676f2",
+      "recorded_md5": "d550ff8a6c3f170d52ce4e74bfb23e86",
       "available": true,
-      "current_md5": "b5b936348def5bbd7db9b40fedd676f2",
-      "current_sha256": "4918b1b0fd50ca63245210de101737971d9fa604e78e125c1c4b658928173f93",
+      "current_md5": "d550ff8a6c3f170d52ce4e74bfb23e86",
+      "current_sha256": "5938b85ba6629ba8ec67e34e2a015251a04a738c6090d7f04e3b4f52cdfcc08a",
       "matches_recorded_md5": true
     },
     {
       "stage": "fetch_official",
       "path": "04_scripts/追迹迷城/official_apk.json",
-      "recorded_md5": "e09544ac2afc59ee525c34661f550d7e",
+      "recorded_md5": "430645d7ac5836c3c3aab3e6a90ed5ac",
       "available": true,
-      "current_md5": "e09544ac2afc59ee525c34661f550d7e",
-      "current_sha256": "69d60d74a68fc72b7357f4343c7e535b17971dcde471a7ca4f314faef49aa51c",
+      "current_md5": "430645d7ac5836c3c3aab3e6a90ed5ac",
+      "current_sha256": "b97b41d5199251dc9e71c15e5b389b1b1beab5ca76d86ee44b304779f819a596",
       "matches_recorded_md5": true
     },
     {
       "stage": "check_apk",
       "path": "04_scripts/追迹迷城/check_summary.json",
-      "recorded_md5": "96a001bd92f33c3287819d3c0c81c9f1",
+      "recorded_md5": "3c80ddbbceaa3e7eb3945ea39dcf08f5",
       "available": true,
-      "current_md5": "96a001bd92f33c3287819d3c0c81c9f1",
-      "current_sha256": "b54bc6862be4cdda32de9d679b7e83d62a8df5683a2a938cff086cfe69db162d",
+      "current_md5": "3c80ddbbceaa3e7eb3945ea39dcf08f5",
+      "current_sha256": "54ea4e3a01c6d3043be465b8367cddbefea0585ced6c7206902a079f183c90bd",
       "matches_recorded_md5": true
     },
     {
       "stage": "assemble",
-      "path": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
-      "recorded_md5": "46f7e275ba96ecd911816d393bbb4046",
+      "path": "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk",
+      "recorded_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
       "available": true,
-      "current_md5": "46f7e275ba96ecd911816d393bbb4046",
-      "current_sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654",
+      "current_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
+      "current_sha256": "0be520f0f66ce4994cef8542864540b3752136e44e9d48912339c46e32099f75",
       "matches_recorded_md5": true
     },
     {
       "stage": "static_gates",
-      "path": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
-      "recorded_md5": "46f7e275ba96ecd911816d393bbb4046",
+      "path": "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk",
+      "recorded_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
       "available": true,
-      "current_md5": "46f7e275ba96ecd911816d393bbb4046",
-      "current_sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654",
+      "current_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
+      "current_sha256": "0be520f0f66ce4994cef8542864540b3752136e44e9d48912339c46e32099f75",
       "matches_recorded_md5": true
     },
     {
       "stage": "install",
-      "path": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
-      "recorded_md5": "46f7e275ba96ecd911816d393bbb4046",
+      "path": "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk",
+      "recorded_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
       "available": true,
-      "current_md5": "46f7e275ba96ecd911816d393bbb4046",
-      "current_sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654",
+      "current_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
+      "current_sha256": "0be520f0f66ce4994cef8542864540b3752136e44e9d48912339c46e32099f75",
       "matches_recorded_md5": true
     },
     {
       "stage": "runtime_startup",
-      "path": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
-      "recorded_md5": "46f7e275ba96ecd911816d393bbb4046",
+      "path": "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk",
+      "recorded_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
       "available": true,
-      "current_md5": "46f7e275ba96ecd911816d393bbb4046",
-      "current_sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654",
+      "current_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
+      "current_sha256": "0be520f0f66ce4994cef8542864540b3752136e44e9d48912339c46e32099f75",
       "matches_recorded_md5": true
     },
     {
       "stage": "archive",
-      "path": "08_output/追迹迷城/追迹迷城_1.0.20261221_zjmc-releaseSigned.apk",
-      "recorded_md5": "46f7e275ba96ecd911816d393bbb4046",
+      "path": "08_output/追迹迷城/追迹迷城_1.0.20261231_zjmc-releaseSigned.apk",
+      "recorded_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
       "available": true,
-      "current_md5": "46f7e275ba96ecd911816d393bbb4046",
-      "current_sha256": "31214e3cb74129d23c7f242135ba82d17de5e3bd325e07a08ee45131bba42654",
+      "current_md5": "5b096bea8e89dedfa88bddfa9b2b7675",
+      "current_sha256": "0be520f0f66ce4994cef8542864540b3752136e44e9d48912339c46e32099f75",
       "matches_recorded_md5": true
     }
   ],
@@ -108,7 +112,7 @@
     "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
   ],
   "closure": {
-    "staged_scope_checked": true,
-    "generated_at_archive_close": true
+    "staged_scope_checked": null,
+    "generated_at_archive_close": null
   }
 }
