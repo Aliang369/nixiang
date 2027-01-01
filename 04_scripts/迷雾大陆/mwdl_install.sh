@@ -32,5 +32,5 @@ if ! adb -s "$SERIAL" install -r -d --user 0 "$APK_PUSH"; then
   adb -s "$SERIAL" install --user 0 "$APK_PUSH"
 fi
 bash "$NIXIANG/04_scripts/_common/verify_installed_apk.sh" "$SERIAL" "$PKG" "$APK" --su
-printf '%s %s\n' "$APK_MD5" "$(date '+%Y-%m-%d %H:%M:%S')" > "$INSTALL_OK"
+printf '%s %s\nserial=%s\npackage=%s\n' "$APK_MD5" "$(date '+%Y-%m-%d %H:%M:%S')" "$SERIAL" "$PKG" > "$INSTALL_OK"
 echo "[install] done: $PKG"

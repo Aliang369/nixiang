@@ -1,5 +1,8 @@
+# 迷雾大陆 mwdl（com.hortor.mwdl）装机预检标记｜更新于 2027-01-02（热更 code=afa62 / lz-code=e70de）
+# 方括号与点号按 ERE 转义，避免字符类假命中。
 pkg|com.hortor.mwdl
-menu_load|payload: verified core=|guard available=true
-menu_shown|MwdlOverlay: attached to org.cocos2dx.javascript.AppActivity
-hook_hit|\[Mwdl\].*(hooked se::evalString|combat splice #)
-auth_ok|guard available=true core=
+menu_load|payload: verified core=|payload: hook loaded
+menu_shown|MwdlOverlay: attached to org\.cocos2dx\.javascript\.AppActivity|payload: overlay init ok
+hook_hit|\[Mwdl\] hooked se::evalString|\[Mwdl\] combat splice #1 .*kind=main
+auth_ok|guard available=true core=gcb_
+crash|FATAL EXCEPTION|Fatal signal|ANR in com\.hortor\.mwdl

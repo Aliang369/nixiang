@@ -107,33 +107,33 @@ static bool BuildMainSplice(std::string& s) {
     const std::string r4 = jret(4);
     const std::string r5 = jret(5);
     const std::string r6 = jret(6);
-    const std::string guard = UnitGuard("HI", "_su");
-    const std::string self = UnitGuard("HI", "this");
+    const std::string guard = UnitGuard("VI", "_su");
+    const std::string self = UnitGuard("VI", "this");
 
     std::string damage = std::string("/*starry_mwdl_kh*/var _su=i.sourceUnit;if(_su&&(") + guard + ")){" +
         "if(" + r7 + "){i.target&&(i.target.executed=!0,i.target.hp=0)}" +
         "else{var _dm=" + v1 + ";_dm>1&&(P*=Math.min(_dm,1000))}}" +
-        "if(_su&&_su.unitType===HI.Monster&&" + r2 + "){P=0}" +
+        "if(_su&&_su.unitType===VI.Monster&&" + r2 + "){P=0}" +
         "i.target.damage=P}";
     std::string speed = std::string("/*starry_mwdl_spd*/function(n){try{var m=") + v3 +
         ";m>1&&(" + self + ")&&(n*=m)}catch(_e){}return " +
-        "n}.call(this,this.AttributeComponent.getAttr(Vw.MOV_SPEED)*t)}";
+        "n}.call(this,this.AttributeComponent.getAttr(Kw.MOV_SPEED)*t)}";
     std::string tick = std::string("/*starry_mwdl_uls*/ ") + r4 + "&&(" + self + ")&&" +
         "(this.SkillComponent.reduceAllSkillColdDown(1e9)," +
         "this.ActiveSkillComponent&&" +
         "this.ActiveSkillComponent.reduceAllSkillColdDown(1e9)), ";
     std::string autoFight = std::string("/*starry_mwdl_af*/checkAutoFightSetting=function(){") +
-        "var t=jx.getService(rE);if(" + r5 + "||t.enabled){";
+        "var t=zx.getService(cE);if(" + r5 + "||t.enabled){";
     std::string afGuard = std::string("/*starry_mwdl_afg*/if(this.aiController.finished()&&!") +
         r5 + ")return this._autoFightFinished=!0,void t.tryFightNext();";
     std::string pickAll = std::string("/*starry_mwdl_pall*/if(") + r6 +
         "||this._fight.getHasPet())this._inRangeDropLoots=this._loots;";
 
     const char* kDamageAnchor = "i.target.damage=P}";
-    const char* kSpeedAnchor = "this.AttributeComponent.getAttr(Vw.MOV_SPEED)*t}";
+    const char* kSpeedAnchor = "this.AttributeComponent.getAttr(Kw.MOV_SPEED)*t}";
     const char* kTickAnchor = "this.isDormant||(this.SkillComponent.tick(t)";
     const char* kAutoAnchor =
-        "checkAutoFightSetting=function(){var t=jx.getService(rE);if(t.enabled){";
+        "checkAutoFightSetting=function(){var t=zx.getService(cE);if(t.enabled){";
     const char* kGuardAnchor =
         "if(this.aiController.finished())return this._autoFightFinished=!0,void t.tryFightNext();";
     const char* kPickAnchor = "if(this._fight.getHasPet())this._inRangeDropLoots=this._loots;";

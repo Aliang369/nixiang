@@ -1,11 +1,12 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2026-12-19T13:29:28+00:00",
+  "generated_at": "2027-01-01T17:06:48+00:00",
   "game": "迷雾大陆",
   "version": "16.0.0",
   "package": "com.hortor.mwdl",
   "pipeline_state": "04_scripts/迷雾大陆/pipeline.json",
+  "pipeline_sha256": "ae885ff9438c9b8334b89d3b25a2a282c94a90567590dccafa4bc7769c7ee301",
   "pipeline_status": {
     "fetch_official": "done",
     "anchor": "done",
@@ -17,15 +18,13 @@
     "device_ready": "done",
     "install": "done"
   },
-  "source_commit": "7a1f525d617ff030e586668490bbe7ef13a5dd29",
-  "source_tree": "696b4175e35d2fcb00c749cb9a2c2b15f7e7a415",
-  "apk": {
-    "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk",
-    "available": true,
-    "size": 42767745,
-    "md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
-    "sha256": "18c04eb296faf25a240ce6bea26abdc0d1dd7ce89f7b009d8b3d54d277d7576b"
-  },
+  "source_commit": "85ff5fc6dfa9f3c2bbb189bb75595d9e09a2ba67",
+  "source_tree": "ff2dae1a6abc9ac627c5e25f0c3b6736a7749ae8",
+  "apk": null,
+  "apk_candidates": [
+    "02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk",
+    "08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk"
+  ],
   "artifacts": [
     {
       "stage": "fetch_official",
@@ -48,37 +47,37 @@
     {
       "stage": "build_payload",
       "path": "mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h",
-      "recorded_md5": "853a020edcc8a5f6a70384ee42f3a21a",
+      "recorded_md5": "8ca751301c583bf8b62ee58348c0d713",
       "available": true,
-      "current_md5": "853a020edcc8a5f6a70384ee42f3a21a",
-      "current_sha256": "e7fc678c6e6d351f478379c23fe29927f58d8674abaa8efe9e2c34970e123ea2",
+      "current_md5": "8ca751301c583bf8b62ee58348c0d713",
+      "current_sha256": "5e21125b741d9d9dc02161f0cffc16775afce35d3187c9389db4958272f44703",
       "matches_recorded_md5": true
     },
     {
       "stage": "assemble",
       "path": "08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk",
-      "recorded_md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
+      "recorded_md5": "1858040491c5c65ad94c2407a5406b0e",
       "available": true,
-      "current_md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
-      "current_sha256": "18c04eb296faf25a240ce6bea26abdc0d1dd7ce89f7b009d8b3d54d277d7576b",
+      "current_md5": "1858040491c5c65ad94c2407a5406b0e",
+      "current_sha256": "58ffef91a75fc6445f297ad7b150c6ad05b6af6364d1068da13f8cfbfa742b7a",
       "matches_recorded_md5": true
     },
     {
       "stage": "device_ready",
       "path": "04_scripts/迷雾大陆/.device_serial",
-      "recorded_md5": "3e4571c14722b029184fcec22c987b65",
+      "recorded_md5": "d550ff8a6c3f170d52ce4e74bfb23e86",
       "available": true,
-      "current_md5": "3e4571c14722b029184fcec22c987b65",
-      "current_sha256": "0115c661660f4cd9f62719a1c0f968c833c3295da9713cc8b6d915f739be272e",
+      "current_md5": "d550ff8a6c3f170d52ce4e74bfb23e86",
+      "current_sha256": "5938b85ba6629ba8ec67e34e2a015251a04a738c6090d7f04e3b4f52cdfcc08a",
       "matches_recorded_md5": true
     },
     {
       "stage": "install",
       "path": "04_scripts/迷雾大陆/.install_ok",
-      "recorded_md5": "2ecff95ee20459a0429b05dc028911c0",
+      "recorded_md5": "fd2cf2a498a4b9706e236bb2570b41d6",
       "available": true,
-      "current_md5": "2ecff95ee20459a0429b05dc028911c0",
-      "current_sha256": "c55195eddef70b65e2902ceba14ec5f40ae2c3b6eb8220c1d2556d7af1b01cac",
+      "current_md5": "fd2cf2a498a4b9706e236bb2570b41d6",
+      "current_sha256": "7f1c1e27a30e65ed2909755f022862f253e4261334f537d5873eb626640c0a49",
       "matches_recorded_md5": true
     }
   ],
@@ -86,7 +85,7 @@
     "manifest 只汇总管线与文件指纹；运行证据/NOT PROVEN 需由归档文档人工明确记录"
   ],
   "closure": {
-    "staged_scope_checked": true,
-    "generated_at_archive_close": true
+    "staged_scope_checked": null,
+    "generated_at_archive_close": null
   }
 }

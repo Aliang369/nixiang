@@ -1,0 +1,86 @@
+{
+  "generated_at": "2027-01-01",
+  "game_id": "mwdl",
+  "game_version": "16.0.0 (vc21)",
+  "method": "两次独立干净构建（每次构建前删除 build、host/build、host/.cxx；仅运行私有 build_payload.sh，均调 guard_build.py prepare 新 32B seed 并重编 libstarryguard.so）",
+  "verdict": "PASS",
+  "random_fields": {
+    "core_build_id": {
+      "A": "gcb_20270101160256_0a3849c7",
+      "B": "gcb_20270101160341_0cb2c9ee",
+      "different": true
+    },
+    "watermark": {
+      "A": "wm_20270101160256_ad0b86",
+      "B": "wm_20270101160341_e57c18",
+      "different": true
+    },
+    "params_variant": {
+      "A": 171461063,
+      "B": 213043694,
+      "different": true
+    },
+    "layer_order": {
+      "A": [
+        0,
+        10,
+        3,
+        5,
+        9,
+        11,
+        2,
+        7,
+        8,
+        4,
+        6,
+        1
+      ],
+      "B": [
+        1,
+        10,
+        9,
+        6,
+        0,
+        11,
+        8,
+        2,
+        4,
+        5,
+        3,
+        7
+      ],
+      "different": true
+    },
+    "libstarryguard.so_sha256": {
+      "A": "f627783485f260a881dd8dc697b011b13ef411fdfdf6355c0ffa18cc8a1f4218",
+      "B": "1215a48df3e92701d50d57d0f20be0d9f9763b982e58402d6b9141b4063c7cb7",
+      "different": true
+    },
+    "menu.apk_sha256": {
+      "A": "55681748cc35b6b493bbfdfc1b7f0335b1cd1cd6cae5cebee3dc9e70160963ba",
+      "B": "bdfbc74b6c468377a94f721ae9b900779185d7f2552d41276f47725000e839a6",
+      "different": true
+    }
+  },
+  "hook_so": {
+    "A": "826c955d76e628bcea546a6d662663ff79b8145a12e508d1c1635188ccf4c0cf",
+    "B": "826c955d76e628bcea546a6d662663ff79b8145a12e508d1c1635188ccf4c0cf",
+    "deterministic_equal": true
+  },
+  "menu_apk_embedded_guard_so_sha256_B": "1215a48df3e92701d50d57d0f20be0d9f9763b982e58402d6b9141b4063c7cb7",
+  "reference_previous_layer_order": [
+    0,
+    1,
+    6,
+    3,
+    11,
+    10,
+    9,
+    7,
+    8,
+    2,
+    4,
+    5
+  ],
+  "delivered_build": "B（第二次干净构建，重新执行 pack/bootstrap/assemble 自动登记并组装，已交付装机）"
+}

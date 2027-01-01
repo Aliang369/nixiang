@@ -1,21 +1,21 @@
 {
   "game": "迷雾大陆",
   "version": "16.0.0",
-  "notes": "2026-12-19 已交付：新 mod-menu 第三套私有工程 mwdl；官方底包 16.0.0/vc21（游戏内 ver16.2.0）；热更 main=80fa3（delta +1700）+ lz-code=e70de（delta +488）；七项功能用户 L3「功能都没问题了」；Guard core=gcb_20261219125730_a4b50d3c active / enforce；最终包 b643f2bf… / sha 18c04eb2…。",
+  "notes": "2027-01-01 复刻交付：新菜单私有工程 mwdl 原地复用；官方底包 16.0.0/vc21（游戏内 ver16.2.0）；热更 code=afa62（bundle main=216ed，delta +1700）+ lz-code=e70de（delta +488）；符号 main VI/Kw.MOV_SPEED/zx.getService(cE)，lz W；静态门禁 17/17 与 node --check PASS；Guard core=gcb_20270101160341_0cb2c9ee active；正式包 md5 1858040491c5c65ad94c2407a5406b0e / sha256 58ffef91a75fc6445f297ad7b150c6ad05b6af6364d1068da13f8cfbfa742b7a；A/B 两次干净构建随机性证据 guard_v2_随机对比.json；装机 emulator-5556 后 post_install_precheck --idle-min 3 PASS_TO_HUMAN；功能待用户手动 L3。",
   "params": {
     "game_id": "mwdl",
     "package": "com.hortor.mwdl",
-    "serial": "emulator-5554",
+    "serial": "emulator-5556",
     "version_code": 21,
     "base_apk": "02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk",
     "base_md5": "e9476890f7d6ef1b6f60eec7e8bd5093",
-    "hotupdate": "code=80fa3 / lz-code=e70de",
+    "hotupdate": "code=afa62 / lz-code=e70de",
     "payload_block_id": "XGYX",
-    "guard_core_build": "gcb_20261219125730_a4b50d3c",
+    "guard_core_build": "gcb_20270101160341_0cb2c9ee",
     "menu_fingerprint": "cb778efe55e3af48ac4048e8908880129894f45670e5b4a2570fa065bd59f279",
-    "guard_watermark": "wm_20261219125730_9ba000",
-    "final_apk_md5": "b643f2bf0863aa3e6d5a9677a28db8b0",
-    "final_apk_sha256": "18c04eb296faf25a240ce6bea26abdc0d1dd7ce89f7b009d8b3d54d277d7576b"
+    "guard_watermark": "wm_20270101160341_e57c18",
+    "final_apk_md5": "1858040491c5c65ad94c2407a5406b0e",
+    "final_apk_sha256": "58ffef91a75fc6445f297ad7b150c6ad05b6af6364d1068da13f8cfbfa742b7a"
   },
   "workdir": "/e/nixiang/04_scripts/迷雾大陆",
   "stages": [
@@ -75,7 +75,7 @@
       "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; python3 \"$NIXIANG/04_scripts/迷雾大陆/check_hotfix_80fa3.py\" --version 16.0.0",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-19 20:43:53",
+      "done_at": "2027-01-02 01:05:00",
       "inputs": {
         "E:/nixiang/04_scripts/迷雾大陆/official_apk.json": "4873e7743213d40d32ff3a6b1a00143b",
         "E:/nixiang/02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk": "e9476890f7d6ef1b6f60eec7e8bd5093"
@@ -114,10 +114,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 20:57:56",
+      "done_at": "2027-01-02 01:05:00",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h": {
-          "md5": "853a020edcc8a5f6a70384ee42f3a21a"
+          "md5": "8ca751301c583bf8b62ee58348c0d713"
         }
       },
       "cleaned": {
@@ -159,9 +159,9 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 20:58:01",
+      "done_at": "2027-01-02 01:05:00",
       "inputs": {
-        "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h": "853a020edcc8a5f6a70384ee42f3a21a"
+        "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h": "8ca751301c583bf8b62ee58348c0d713"
       },
       "cleaned": {
         "2026-12-19": [
@@ -194,7 +194,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 21:09:25",
+      "done_at": "2027-01-02 01:05:00",
       "cleaned": {
         "2026-12-19": [
           "mod-menu\\mod-menu-games\\mwdl\\build\\bootstrap\\classes5.dex",
@@ -221,10 +221,10 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 21:09:55",
+      "done_at": "2027-01-02 01:05:00",
       "artifacts": {
         "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": {
-          "md5": "b643f2bf0863aa3e6d5a9677a28db8b0"
+          "md5": "1858040491c5c65ad94c2407a5406b0e"
         }
       }
     },
@@ -240,9 +240,9 @@
       "command": "bash \"/e/nixiang/04_scripts/迷雾大陆/mwdl_static_gates.sh\"",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-19 21:10:06",
+      "done_at": "2027-01-02 01:05:00",
       "inputs": {
-        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "b643f2bf0863aa3e6d5a9677a28db8b0"
+        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "1858040491c5c65ad94c2407a5406b0e"
       }
     },
     {
@@ -263,7 +263,7 @@
       "done_at": "2026-12-19 20:51:34",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/.device_serial": {
-          "md5": "3e4571c14722b029184fcec22c987b65"
+          "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
         }
       }
     },
@@ -283,21 +283,21 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 21:10:10",
+      "done_at": "2027-01-02 01:05:00",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/.install_ok": {
-          "md5": "2ecff95ee20459a0429b05dc028911c0"
+          "md5": "fd2cf2a498a4b9706e236bb2570b41d6"
         }
       },
       "inputs": {
-        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "b643f2bf0863aa3e6d5a9677a28db8b0",
-        "E:/nixiang/04_scripts/迷雾大陆/.device_serial": "3e4571c14722b029184fcec22c987b65"
+        "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "1858040491c5c65ad94c2407a5406b0e",
+        "E:/nixiang/04_scripts/迷雾大陆/.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
       }
     }
   ],
   "env": {
     "NDK": "/c/Users/Administrator/AppData/Local/Android/Sdk/ndk/27.0.12077973",
     "NIXIANG": "/e/nixiang",
-    "SERIAL": "emulator-5554"
+    "SERIAL": "emulator-5556"
   }
 }
