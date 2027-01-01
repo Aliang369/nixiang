@@ -53,7 +53,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 20:43:44",
+      "done_at": "2027-01-01 23:43:00",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/official_apk.json": {
           "md5": "4873e7743213d40d32ff3a6b1a00143b"
@@ -75,7 +75,7 @@
       "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; python3 \"$NIXIANG/04_scripts/迷雾大陆/check_hotfix_80fa3.py\" --version 16.0.0",
       "verify": [],
       "status": "done",
-      "done_at": "2027-01-02 01:05:00",
+      "done_at": "2027-01-02 00:00:00",
       "inputs": {
         "E:/nixiang/04_scripts/迷雾大陆/official_apk.json": "4873e7743213d40d32ff3a6b1a00143b",
         "E:/nixiang/02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk": "e9476890f7d6ef1b6f60eec7e8bd5093"
@@ -114,7 +114,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-02 01:05:00",
+      "done_at": "2027-01-02 00:03:41",
       "artifacts": {
         "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h": {
           "md5": "8ca751301c583bf8b62ee58348c0d713"
@@ -159,7 +159,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-02 01:05:00",
+      "done_at": "2027-01-02 00:05:17",
       "inputs": {
         "E:/nixiang/mod-menu/mod-menu-games/mwdl/host/src/main/cpp/guard_params.h": "8ca751301c583bf8b62ee58348c0d713"
       },
@@ -194,7 +194,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-02 01:05:00",
+      "done_at": "2027-01-02 00:05:35",
       "cleaned": {
         "2026-12-19": [
           "mod-menu\\mod-menu-games\\mwdl\\build\\bootstrap\\classes5.dex",
@@ -221,7 +221,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-02 01:05:00",
+      "done_at": "2027-01-02 00:05:50",
       "artifacts": {
         "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": {
           "md5": "1858040491c5c65ad94c2407a5406b0e"
@@ -240,7 +240,7 @@
       "command": "bash \"/e/nixiang/04_scripts/迷雾大陆/mwdl_static_gates.sh\"",
       "verify": [],
       "status": "done",
-      "done_at": "2027-01-02 01:05:00",
+      "done_at": "2027-01-02 00:06:10",
       "inputs": {
         "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "1858040491c5c65ad94c2407a5406b0e"
       }
@@ -260,7 +260,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2026-12-19 20:51:34",
+      "done_at": "2027-01-01 23:43:10",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/.device_serial": {
           "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
@@ -283,7 +283,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-02 01:05:00",
+      "done_at": "2027-01-02 00:07:05",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/.install_ok": {
           "md5": "fd2cf2a498a4b9706e236bb2570b41d6"
