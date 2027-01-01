@@ -1,7 +1,7 @@
 {
   "game": "迷雾大陆",
   "version": "16.0.0",
-  "notes": "2027-01-01 复刻交付：新菜单私有工程 mwdl 原地复用；官方底包 16.0.0/vc21（游戏内 ver16.2.0）；热更 code=afa62（bundle main=216ed，delta +1700）+ lz-code=e70de（delta +488）；符号 main VI/Kw.MOV_SPEED/zx.getService(cE)，lz W；静态门禁 17/17 与 node --check PASS；Guard core=gcb_20270101160341_0cb2c9ee active；正式包 md5 1858040491c5c65ad94c2407a5406b0e / sha256 58ffef91a75fc6445f297ad7b150c6ad05b6af6364d1068da13f8cfbfa742b7a；A/B 两次干净构建随机性证据 guard_v2_随机对比.json；装机 emulator-5556 后 post_install_precheck --idle-min 3 PASS_TO_HUMAN；功能待用户手动 L3。",
+  "notes": "2027-01-01 复刻交付：新菜单私有工程 mwdl 原地复用；官方底包 16.0.0/vc21（游戏内 ver16.2.0）；热更 code=afa62（bundle main=216ed，delta +1700）+ lz-code=e70de（delta +488）；符号 main VI/Kw.MOV_SPEED/zx.getService(cE)，lz W；静态门禁 17/17 与 node --check PASS；Guard core=gcb_20270101160341_0cb2c9ee active；正式包 md5 1858040491c5c65ad94c2407a5406b0e / sha256 58ffef91a75fc6445f297ad7b150c6ad05b6af6364d1068da13f8cfbfa742b7a；A/B 两次干净构建随机性证据 guard_v2_随机对比.json；装机 emulator-5556 后 post_install_precheck --idle-min 3 PASS_TO_HUMAN；功能待用户手动 L3。 注：本轮各阶段经对应私有/门禁脚本手动执行（非 pipeline.sh run），done_at 取真实构建 epoch(1798819421)、pack 服务端 created_at、正式包/APK/.install_ok 等产物文件 mtime 记录，artifacts/inputs md5 与当前磁盘产物一致。",
   "params": {
     "game_id": "mwdl",
     "package": "com.hortor.mwdl",
@@ -75,7 +75,7 @@
       "command": "NIXIANG=\"$(printf '%s' \"$NIXIANG\" | tr -d '\\r')\"; python3 \"$NIXIANG/04_scripts/迷雾大陆/check_hotfix_80fa3.py\" --version 16.0.0",
       "verify": [],
       "status": "done",
-      "done_at": "2027-01-02 00:00:00",
+      "done_at": "2027-01-02 00:01:58",
       "inputs": {
         "E:/nixiang/04_scripts/迷雾大陆/official_apk.json": "4873e7743213d40d32ff3a6b1a00143b",
         "E:/nixiang/02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk": "e9476890f7d6ef1b6f60eec7e8bd5093"
@@ -194,7 +194,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-02 00:05:35",
+      "done_at": "2027-01-02 00:05:45",
       "cleaned": {
         "2026-12-19": [
           "mod-menu\\mod-menu-games\\mwdl\\build\\bootstrap\\classes5.dex",
@@ -240,7 +240,7 @@
       "command": "bash \"/e/nixiang/04_scripts/迷雾大陆/mwdl_static_gates.sh\"",
       "verify": [],
       "status": "done",
-      "done_at": "2027-01-02 00:06:10",
+      "done_at": "2027-01-02 00:06:05",
       "inputs": {
         "E:/nixiang/08_output/迷雾大陆/迷雾大陆_16.0.0_xgyx-releaseSigned.apk": "1858040491c5c65ad94c2407a5406b0e"
       }
@@ -260,7 +260,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-01 23:43:10",
+      "done_at": "2027-01-02 00:06:09",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/.device_serial": {
           "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
@@ -283,7 +283,7 @@
         }
       ],
       "status": "done",
-      "done_at": "2027-01-02 00:07:05",
+      "done_at": "2027-01-02 00:08:32",
       "artifacts": {
         "E:/nixiang/04_scripts/迷雾大陆/.install_ok": {
           "md5": "fd2cf2a498a4b9706e236bb2570b41d6"

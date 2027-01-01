@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2027-01-01T17:16:01+00:00",
+  "generated_at": "2027-01-01T17:28:03+00:00",
   "game": "迷雾大陆",
   "version": "16.0.0",
   "package": "com.hortor.mwdl",
   "pipeline_state": "04_scripts/迷雾大陆/pipeline.json",
-  "pipeline_sha256": "2cf024a08e8158398819cd39fe8271d729227789236d25d1fd488bbf0876c4df",
+  "pipeline_sha256": "f7d6c1747e902a8a9670e0ef94c77201b5e304a84361bd6d1d566b60660ca34a",
   "pipeline_status": {
     "fetch_official": "done",
     "anchor": "done",
@@ -18,8 +18,8 @@
     "device_ready": "done",
     "install": "done"
   },
-  "source_commit": "a32b113bf262c102dc2e77723daf6522c01668b1",
-  "source_tree": "c421682038f3ae0ab022e7c5c190ca3bc822e346",
+  "source_commit": "fbea9aeaab6688f23a178cb8536c1ef77475e644",
+  "source_tree": "f3c6b946d4394586900f2f23ae35e6830e299e2c",
   "apk": null,
   "apk_candidates": [
     "02_apks/迷雾大陆/迷雾大陆_16.0.0_taptap_official.apk",
