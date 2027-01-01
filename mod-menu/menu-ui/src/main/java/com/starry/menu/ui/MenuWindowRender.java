@@ -58,6 +58,9 @@ public final class MenuWindowRender {
     }
 
     private static Application findApplication(Context context) {
+        if (context == null) return null;
+        Context appCtx = context.getApplicationContext();
+        if (appCtx instanceof Application) return (Application) appCtx;
         Context cur = context;
         while (cur != null) {
             if (cur instanceof Application) return (Application) cur;

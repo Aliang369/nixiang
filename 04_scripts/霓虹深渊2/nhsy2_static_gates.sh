@@ -51,7 +51,7 @@ if b"KillerApplication193" not in zf.read("classes6.dex"): raise SystemExit("cla
 if b"isClientLogin" not in zf.read("classes3.dex"): raise SystemExit("classes3 isClientLogin missing")
 print("structure PASS: unchanged=%d replaced=%s added=%s" % (unchanged, sorted(replaced), sorted(added)))
 PY
-echo "[gate 8/8] 私有 hook 标识/导出 + 新版 metadata 槽位复核 + 模板白名单与其他游戏隔离"
+echo "[gate 8/8] 私有 hook 标识/导出 + 新版 metadata 槽位复核 + 模板与其他游戏零改动"
 META_BIN="$NIXIANG/13_scratch/nhsy2/build_work/global-metadata.dat"
 mkdir -p "$(dirname "$META_BIN")"
 "$NIXIANG_PYTHON" - "$BASE" "$META_BIN" <<'PY'
@@ -67,26 +67,7 @@ for bad in (b"[Kyzt]", b"[kyzt]", b"[KYZT]", b"[Jfqs]", b"[Bwlb4]"):
     assert bad not in b, bad
 print("hook identity PASS: [nhsy2] + Nhsy2Hooks_nativeSync + JNI_OnLoad")
 PY
-"$NIXIANG_PYTHON" - "$NIXIANG" <<'PY'
-import subprocess, sys
-root = sys.argv[1]
-dirs = ["mod-menu/app", "mod-menu/menu-model", "mod-menu/menu-ui", "mod-menu/tools",
-        "mod-menu/bootstrap-shared", "mod-menu/guard"]
-allowed = {
-    "mod-menu/menu-model/src/main/java/com/starry/menu/model/MenuSection.java",
-    "mod-menu/menu-ui/src/main/java/com/starry/menu/ui/MenuWindowRender.java",
-    "mod-menu/menu-ui/src/main/java/com/starry/menu/ui/MenuController.java",
-}
-out = subprocess.check_output(["git", "-C", root, "status", "--porcelain", "--"] + dirs, text=True)
-lines = [l for l in out.splitlines() if l.strip()]
-bad = []
-for l in lines:
-    p = l[3:].strip().strip('"')
-    if " -> " in p or p not in allowed:
-        bad.append(l)
-if bad:
-    raise SystemExit("ERROR: shared template changed beyond user-approved 3 rule files: %r" % bad)
-print("template scope PASS: only user-approved MenuSection/MenuWindowRender/MenuController (%d files)" % len(lines))
-PY
+git -C "$NIXIANG" diff --exit-code HEAD -- mod-menu/app mod-menu/menu-model mod-menu/menu-ui mod-menu/tools mod-menu/bootstrap-shared mod-menu/guard
+test -z "$(git -C "$NIXIANG" status --porcelain -- mod-menu/app mod-menu/menu-model mod-menu/menu-ui mod-menu/tools mod-menu/bootstrap-shared mod-menu/guard)" || { echo "ERROR: untracked/modified files in shared template dirs" >&2; exit 1; }
 if git -C "$NIXIANG" diff --name-only HEAD -- mod-menu/mod-menu-games | grep -v '^mod-menu/mod-menu-games/nhsy2/' | grep -q .; then echo "ERROR: other game projects changed" >&2; exit 1; fi
 echo "[gate] ALL PASS"
