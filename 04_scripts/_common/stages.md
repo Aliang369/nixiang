@@ -38,10 +38,10 @@
 | **机械操作**（拆包/打包/注入/移植/签名/构建/装机/清理） | `bash 04_scripts/pipeline.sh <游戏> <动作>` | 禁止直接敲 adb/apktool/zip/ndk-build/jarsigner 等命令序列；报错时读日志与校验输出，禁止换命令试错 |
 | **分析操作**（逆向/锚点抓取/反作弊研判/方案设计） | 照常自由推理 | 产出必须落 `10_docs/{游戏}/` 文档（证据闭环不变）；状态机的"锚点抓取"阶段产出入文档、指针记录入 pipeline.json |
 
-机械管线文件（pipeline.sh / pipeline.lock）**变更纪律（对所有会话/所有模型一体适用）**：入口启动即校验
+机械管线文件（pipeline.sh / _common/pipeline_contract.py / pipeline.lock）**变更纪律（对所有会话/所有模型一体适用）**：入口启动即校验
 sha256 指纹（登记于 `_common/pipeline.lock`），被改动直接拒绝执行；**禁止随手修改，也禁止只改一边或绕过指纹门禁**。
 合法参数修改走 pipeline.json 的 `params` 字段（game_id/版本/设备 serial 等——该改的给它改，脚本本体不动）。
-确需改本体时，唯一合法姿势＝**同一提交**改 `pipeline.sh` + 刷新 `pipeline.lock` 的
+确需改本体时，唯一合法姿势＝**同一提交**改 `pipeline.sh` / `_common/pipeline_contract.py` + 刷新 `pipeline.lock` 的
 `shasum -a 256` 并 push（见文末「真要改 `pipeline.sh` 时的跨机姿势」）；权限不按模型档次划分，按任务范围与本节纪律划分。
 
 ## 管线原生命令（机械操作的全部动词）
@@ -55,7 +55,7 @@ bash 04_scripts/_common/preflight.sh <文件...>     # 改完任何文件必跑�
 bash 04_scripts/_common/pre_install_gate.sh ...    # 装机前产物门禁（现 11 查生效：查1–查10 + 查12 TapTap 落地关；查11 加固凭证已下线）
 ```
 
-辅助：`reset <stage_id>`（状态回退 pending）、`verify <stage_id>`（只校验产物不执行）、
+辅助：`plan`（只读有效性与缺证）、`reset <stage_id>`（本阶段与下游回退 pending，保留执行来源）、`verify <stage_id>`（只读校验产物），
 `log [N]`（只回显 `pipeline.log` 尾 N 行，默认 40）、
 `round <功能#> <有效|无效|未测> [摘要]` + `rounds`（记迭代轮次 / 打假设矩阵，见「调试内循环」的轮次门禁）、
 `gate <stage_id>`（只跑装机前轮次门禁，不执行阶段）。
@@ -333,7 +333,7 @@ tar -xf out.tar -C <dest>
    - 看状态用 `--brief`：`bash 04_scripts/pipeline.sh {游戏} status --brief`（全量 status 仅在需要硬约束全文/台账时用）。
    - `next` 报 `missing …<某阶段产物>` 且该阶段已跑过 ⇒ 先按产物裁剪清单登记清理
      `python3 04_scripts/_common/pipeline_record_cleanup.py --game {游戏} --manifest 10_docs/{游戏}/正式包裁剪清单_日期.json [--apply]`（先 dry-run），
-     再 `bash 04_scripts/pipeline.sh {游戏} verify <stage> --set` 把「产物已在、状态需补」的阶段置回 done；**禁**手改 stage 的 `verify` 语义。
+     `bash 04_scripts/pipeline.sh {游戏} plan` 核对当前有效性；`verify <stage> --set` 只能恢复输入与产物仍匹配的原执行记录，不能为旧产物补造构建来源；**禁**手改 stage 的 `verify` 语义。
    - 真机残留清理：**已获当轮授权收尾**时才跑 `bash 04_scripts/_common/cleanup_device_re_residue.sh --deep`（先 `--dry-run` 看范围；**禁手打 rm 名单**）。
      **未获授权时（复盘/分析/纯文档会话）不跑该脚本**，只做定向核验并报告待处理项。
 3. 官包归位：`02_apks`（用户手动管理，AI 不探测不整理）；本轮是否有原版以**用户声明**为准。
@@ -367,12 +367,12 @@ tar -xf out.tar -C <dest>
    ```
 
    核对输出后加 `--apply`。脚本默认**保持 `verify` 的原类型**（真产物语义），只删除
-   对应 `artifacts`/下游 `inputs`、把原 md5 追加到 stage `note`，并写 `cleaned: {"日期": [路径]}` 说明「产物已在收尾清理中删除，属正常」。
+   对应 `artifacts`/下游 `inputs`、把原 md5 追加到 stage `note`，并写 `cleaned: {"日期": [路径]}` 说明「产物已在收尾清理中删除，属正常」。新的 `provenance` 独立保留执行时输入与输出，清理不得删改。
    `archive.verify` 仍应显式声明应清理的中间产物。**顺序：清理 → 脚本修快照 → 跑 `archive`**。
 
    旧行为改坏的条目可用 `pipeline_record_cleanup.py --game {游戏} --restore-verify [--stages ...] [--apply]` 还原（只动生产阶段）。
 
-   **禁止手改 stage 的 `verify` 语义**：清理产物只能通过 `pipeline_record_cleanup.py` 登记；`verify` 永远保持"该阶段的真产物"语义。清理后下游显示「⚠️上游已更新，本阶段过期（需重跑）」**属正常**。
+   **禁止手改 stage 的 `verify` 语义**：清理产物只能通过 `pipeline_record_cleanup.py` 登记；`verify` 保持真产物语义。`plan` 区分 `CLEANED`、`STALE`、`NOT_PROVEN`；输入未变且正式产物证据完整时，不因已登记清理的中间文件而要求重建。真正需要该中间文件的新执行仍先再生成。
 
    **manifest schema**：脚本认 `removed_paths` /
    `removed_roots` / `removed` 三种键，条目可以是字符串路径，也可以是带 `name` 的对象
@@ -392,10 +392,7 @@ tar -xf out.tar -C <dest>
    如果已经用 `git add` 精确暂存，可加 `--staged-only`；该模式不会再次 `git add`，只校验暂存区全部落在显式白名单、过空白门禁后提交并推送。
    若白名单文件可能混有其它会话改动，加 `--require-clean-paths`。该检查会在提交前确认白名单路径没有未暂存改动；有混合改动时先做 hunk 级暂存，再走 `--staged-only`，禁止用路径级 `git add -A` 直接吞入无关改动。
 
-   **提交时机（2026-10-19 霓虹深渊2 r22 补）**：git 提交要放在「pipeline settle」之后——先把
-   `pipeline_record_cleanup.py --apply` 与 `pipeline.sh <游戏> verify <stage> --set`（置回 9/9 done）
-   全部跑完，再走本步提交；否则提交后 `verify --set` 会再改写 `pipeline.json` 的阶段状态/指纹，
-   产生二次未提交 diff（r22 实测：先提交时 8/9 done，后 settle 到 9/9，pipeline.json 留 17 行未提交）。
+   **提交时机**：先完成本轮获准的执行、证据记录和清理登记，再提交白名单改动。用 `plan` 明确尚未完成和缺证项，不强行把所有阶段写成 done；`verify --set` 不重写原构建输入或产物指纹。
 
    **三条共享文件硬规则**：
 
@@ -439,7 +436,7 @@ tar -xf out.tar -C <dest>
 
 | 脚本 | 角色 | 触发场景 |
 |---|---|---|
-| `pipeline.sh` + `pipeline.lock` | 状态机本体（**禁随手改；确需改只按「同一提交 + 刷新 lock + push」**，详见文末跨机姿势）。原生带：硬约束钉行 / 轮次门禁 / 内循环 `next --loop N` + `log` / `status [--brief]` / `verify --set` / UTF-8 输出 | 所有机械动词 |
+| `pipeline.sh` + `pipeline_contract.py` + `pipeline.lock` | 状态机本体（**禁随手改；确需改只按「同一提交 + 刷新 lock + push」**，详见文末跨机姿势）。原生带：硬约束钉行 / 轮次门禁 / 内循环 `next --loop N` + `log` / `status [--brief]` / `plan` / `verify --set` / UTF-8 输出 | 所有机械动词 |
 | `stage_next.sh` | pipeline.sh 的**同义转发器**（旧命令形态兼容层，不再自己实现逻辑） | 旧习惯命令 / 文档里的旧写法 |
 | `preflight.sh` | 阶段执行前的语法/格式机器关 | 阶段声明 `preflight` 时自动调用 |
 | `bash32_check.sh` | macOS bash 3.2 兼容门禁（本仓脚本都要在 3.2 下跑） | 新增/改 `*.sh` 后 |
@@ -468,7 +465,31 @@ C2 = 把只在排障时要的诊断/扫描代码抽成编译期开关（`STARRY_
 native 自读）、热重载做法、四条验收与可 grep 的日志锚点都在里面。
 
 - **清理禁通配符（P9）**：删除一律写**显式名单**，先打印解析出的绝对路径复核、删后复扫一次；禁止 `_*.py`、`rm -rf <dir>/*` 这类会命中库内文件的通配符（历史事故：误删 16 个已入库 tracked 脚本，靠 `git checkout` 才救回）。
-- **真要改 `pipeline.sh` 时的跨机姿势**：`pipeline.sh` 与 `_common/pipeline.lock` 都是 **git 跟踪文件**（`pipeline.lock` 另被 Syncthing `.stignore` 忽略，见 `10_docs/双机协作/双机协作同步方案.md:482`）。改法是：**同一提交**改 `pipeline.sh` + 刷新 `pipeline.lock` 的 `shasum -a 256`，然后 push，另一台 `git pull --rebase --autostash` 后即一致；**禁止**只改一边或两端同时改（否则另一台任何 `pipeline.sh` 命令都会因指纹不匹配 die，pull 一次即恢复）。历史指纹实例见《规范变更日志》（2026-10-03/10-15）。
+- **真要改核心管线时的跨机姿势**：`pipeline.sh`、`_common/pipeline_contract.py` 与 `_common/pipeline.lock` 必须同次提交；锁同时记录两个核心文件的 SHA-256。修改后运行隔离回归和 preflight，再通过授权推送入口同步。分叉、占用或权限失败时保留本地提交并报告，不自动合并、变基、强推或绕过指纹检查；另一台在明确同步成功后再接手。
 
 
 ## 装机预检与验收阶梯（2026-10-27 从 `AGENTS.md` §6 移入；2026-12-14 同步 L3 措辞）
+
+### 执行时输入证据与续跑
+
+- `input_paths` 显式登记源码、配置、驱动脚本或输入目录；`input_excludes` 只排除生成文件，不能排除真实依赖。`input_params` 选择 JSON 参数字段；`input_tools` 记录明确工具的实际可执行文件身份，`input_env` 只把指定环境项纳入摘要，不输出其原值。动态依赖尚未声明时，不声称已经完整覆盖。
+- 阶段命令前记录 `attempt`，只有命令、产物校验、前后输入一致性及原子状态写入全部成功才形成 `provenance`。失败不覆盖原有成功来源；执行中断或结果不明时先核对实际副作用，不盲目重试。
+- `verify`、`plan` 不写状态；未知校验类型阻断。无产物阶段须显式 `completion: command`，仅说明命令完成，不证明验收。结构化回执可用 `json_equals` 校验确切字段。
+- `next` 只对具有执行证据且全部受影响阶段均声明 `replay_safe: true` 的链自动回退；安装、预检、归档等副作用阶段不能因此自动重放。历史 `done` 无执行来源时保留记录并显示 `NOT_PROVEN`，不事后补造快照。
+
+### 雷电实例身份与会话占用
+
+- `ldplayer_identity.py --console <实际控制台路径> --index <索引>` 只读交叉检查 `list2`、控制台返回的序列号和启动标识；多个 `--index` 可核对多个已运行实例。不会启动实例或按端口猜选；真机序列号不在此接口范围内。
+- `workspace_coord.py device --device-action claim|check --session <会话> --console <路径> --index <索引> [--serial <已知模拟器别名>]` 复用现有登记目录与锁。每次重新观察身份；同一实例别名共用资源键，重启不自动续用占用，冲突不抢占。
+- 只释放本会话明确持有的资源：`workspace_coord.py device --device-action release --session <会话> --device-key <回执资源键>`。释放无需连接设备，也不会停止实例；路径认领与设备占用分别释放。
+- 试点安装、预检通过 `device_claim.serial_file` 声明门禁；调用方须提供 `NIXIANG_SESSION`、`NIXIANG_LDPLAYER_CONSOLE`、`NIXIANG_LDPLAYER_INDEX` 并先持有对应占用。入口重新检查身份与归属，但**占用不是安装、卸载、清数据或运行游戏的许可**。可信授权签发尚未接入，破坏性操作继续阻断。
+
+### 只读摘要与机器预检结果
+
+- 只查询现有交付记录时，使用 `python3 -B 04_scripts/_common/delivery_manifest.py --game <游戏> --summary`。它不修改清单、管线状态或 Git 对象；`--check` 也不再写入 Git 对象。摘要的包名、版本来自项目声明，不代替包内解析。查询退出码 `0` 只表示成功返回结果，仍须读取 `status`、`missing` 和 `next`。
+- 多个 APK 候选不按阶段顺序猜选；由 `params.delivery_apk` 明确选择已登记产物，未明确则返回缺证。普通摘要不确认运行证据、L3 或操作许可；原有历史验收记录不被改写。
+- `post_install_precheck.sh` 必须有明确目标。接入安装绑定时，同时传 `--serial-file <目标记录> --install-stamp <安装回执>`，在首次设备调用前核对目标及包名；可另传 `--serial` 作一致性断言。缺失、旧格式或不一致的安装回执不能自动放行。只传 `--serial` 的兼容入口不证明与安装回执绑定；目标字符串一致也不证明实例唯一或当前操作获准。
+- 预检结果由 `precheck_result.py` 输出结构化 JSON，并在已创建证据目录时原子写入 `13_scratch/<包名>/precheck_<时间>_<进程>/result.json`；`--result-file` 可另写调用方指定且父目录已存在的稳定回执路径，试点管线校验其状态、放行字段、游戏和包名。其中保留执行返回码、目标范围、观察事实、证据指纹、缺失项和人工测试放行字段；完整日志按证据路径展开，不需要重复通读。
+- 预检 `0` 仅用于必需标记、完整观察窗口与回执写入全部成功；`3` 表示阻断；`4/5` 表示缺证或观察中断；`6` 表示结果无法写入。主动退出不等于崩溃，也不等于完成。人工放行提示在回执成功之后输出，仍不代替 L3 终审；调用方必须保留原始退出码，不能以日志关键词判断通过。
+- 已接入的安全安装入口仅做覆盖安装，失败停止，不从历史环境开关推定卸载或清数据许可。身份与占用接口见上节；它们不提供可信操作授权签发，现行授权与破坏性操作确认要求继续生效。
+- `session_stats.py` 按 UTF-8 字节统计工具输出，与模型 token 分开；工具未调用只作范围复核线索，不直接判定缺检。离线回归入口为 `test_workflow_safety.py`、`test_delivery_manifest.py`、`test_pipeline_contract.py`、`test_ldplayer_identity.py` 和 `test_workspace_flow.py`；在 `04_scripts/_common/` 运行 `python3 -B -m unittest test_workflow_safety test_delivery_manifest test_pipeline_contract test_ldplayer_identity test_workspace_flow`。设备命令必须使用替身，不据此宣称真实设备验收通过。

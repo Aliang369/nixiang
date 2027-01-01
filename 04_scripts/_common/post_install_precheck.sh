@@ -20,7 +20,8 @@
 #
 #  用法:
 #    bash 04_scripts/_common/post_install_precheck.sh --game <游戏> \
-#        [--serial <S>] [--pkg <包名>] [--markers <标记文件>] \
+#        [--serial <S>] [--serial-file <目标记录> --install-stamp <安装回执>] \
+#        [--pkg <包名>] [--markers <标记文件>] [--result-file <已有父目录中的回执路径>] \
 #        [--idle-min 3] [--launch-timeout 120] [--auth-timeout 300] \
 #        [--helper-pkg <宿主助手包名>] [--helper-start] [--helper-delay 20]
 #
@@ -48,13 +49,14 @@
 #          1=FAIL_A（上游没发生：没装上/启动即崩/运行中崩/未见 so 加载）
 #          2=FAIL_B（装了没命中：so 加载但菜单未弹出）
 #          3=BLOCKED_AUTH（授权墙未过，已发操作请求卡；等用户输卡密后重跑）
-#          4=HOOK 未命中（菜单弹出但 hook_hit 标记缺失；菜单层证据齐，游戏层缺证）
+#          4=NOT_PROVEN（配置了 hook_hit 但缺少标记）
+#          5=NOT_PROVEN（主动退出、必要标记或完整观察窗口缺失）
+#          6=结果回执写入失败（不得向人工放行）
 #
 #  ⚠️ 段A 主动退出降级（2026-11-24）：进程消失时先查 `dumpsys activity exit-info <pkg>`；
 #     命中用户主动退出白名单（o-stop / F with swipe up / exit_self / reason=13+subreason=2040 /
-#     force-stop / … due to stop）且无崩溃证据 ⇒ 打 `! WARN 判定段=A 降级` 并 exit 0（不判 FAIL_A，
-#     RC 不变红；段内标记未收齐时不打印 PASS_TO_HUMAN）；取不到 exit-info 或含 crash/FATAL/signal 6|11
-#     ⇒ 保持 FAIL_A。真崩溃判定一行未改。
+#     force-stop / … due to stop）且无崩溃证据 ⇒ NOT_PROVEN + exit 5，
+#     不判崩溃，也不把中断的观察当作完成。取不到 exit-info 或含真崩溃证据仍为 FAIL_A。
 #
 #  ⚠️ 段=B 假阴性教训（2026-10-10 邂逅在迷宫实测）：
 #     独立助手形态下，`native menu shown` 只在**助手 attach 的那一次**打印。
@@ -70,16 +72,47 @@
 # ================================================================
 set -u
 
-# ★P2-1（2026-10-16）：把退出码打成一行。调用方常写 `bash post_install_precheck.sh … | tail`，
-# 管道会把 rc 换成 tail 的 rc ⇒ **FAIL_A 被看成 0**（本轮实测踩到一次，差点漏判一次崩溃）。
-# 放在最前面 ⇒ 任何 exit 路径（含 usage / 判定分支 / set -u 中止）都会打印。
-trap 'rc=$?; printf "[precheck] PRECHECK_RC=%s\n" "$rc"' EXIT
-
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NIXIANG_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
+# 清理、回执和退出码共用一个出口，避免后注册的 trap 覆盖结果处理。
+precheck_exit() {
+  local rc=$? result_path="" hook_required=0
+  trap - EXIT
+  if declare -F cleanup >/dev/null; then cleanup; fi
+  if [ "${PRECHECK_HELP:-0}" != 1 ]; then
+    [ -z "${OUT:-}" ] || result_path="$OUT/result.json"
+    [ -z "${RE_HOOK:-}" ] || hook_required=1
+    # Python 处理本地路径；不继承设备命令使用的 MSYS 路径转换禁用开关。
+    if ! (
+      unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL
+      python3 -B "$SCRIPT_DIR/precheck_result.py" emit \
+      --output "$result_path" --latest "${RESULT_FILE:-}" --game "${GAME:-}" --package "${PKG:-}" \
+      --serial "${SERIAL:-}" --return-code "$rc" --log "${LOG:-}" \
+      --install-stamp "${BOUND_INSTALL_STAMP:-}" \
+      --loaded "${so_ok:-0}" --shown "${shown_ok:-0}" \
+      --observation-complete "${OBSERVATION_COMPLETE:-0}" \
+      --hook-required "$hook_required" --hook-hit "${hook_ok:-0}" \
+      --auth-required "${auth_card:-0}" --auth-ok "${auth_ok_f:-0}"
+    ); then
+      rc=6
+      echo "FAIL: 无法记录有效的预检结果，未放行人工测试" >&2
+    elif [ "$rc" -eq 0 ]; then
+      echo "✓ PASS_TO_HUMAN —— 必要标记及完整观察窗口已验证，结果: $result_path"
+      echo "  机器预检不证明功能好用；现可按已确认范围进行人工终审。"
+    fi
+  fi
+  printf "[precheck] PRECHECK_RC=%s\n" "$rc"
+  exit "$rc"
+}
+trap precheck_exit EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 # ---------- 参数 ----------
 GAME=""; SERIAL=""; PKG=""; MARKERS=""
+SERIAL_FILE=""; INSTALL_STAMP=""; BOUND_INSTALL_STAMP=""; RESULT_FILE=""
+OBSERVATION_COMPLETE=0; PRECHECK_HELP=0; OUT=""; LOG=""
 HELPER_PKG=""; HELPER_START=0; HELPER_DELAY=20; HELPER_PID=""
 IDLE_MIN=3; LAUNCH_TIMEOUT=120; AUTH_TIMEOUT=300
 
@@ -87,6 +120,9 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --game)           GAME="$2"; shift 2 ;;
     --serial)         SERIAL="$2"; shift 2 ;;
+    --serial-file)    SERIAL_FILE="$2"; shift 2 ;;
+    --install-stamp)  INSTALL_STAMP="$2"; shift 2 ;;
+    --result-file)    RESULT_FILE="$2"; shift 2 ;;
     --pkg)            PKG="$2"; shift 2 ;;
     --markers)        MARKERS="$2"; shift 2 ;;
     --helper-pkg)     HELPER_PKG="$2"; shift 2 ;;
@@ -95,20 +131,16 @@ while [ $# -gt 0 ]; do
     --idle-min)       IDLE_MIN="$2"; shift 2 ;;
     --launch-timeout) LAUNCH_TIMEOUT="$2"; shift 2 ;;
     --auth-timeout)   AUTH_TIMEOUT="$2"; shift 2 ;;
-    -h|--help)        sed -n '2,/^set -u$/p' "$0"; exit 0 ;;
+    -h|--help)        PRECHECK_HELP=1; sed -n '2,/^set -u$/p' "$0"; exit 0 ;;
     *) echo "✗ 未知参数: $1（--help 看用法）"; exit 1 ;;
   esac
 done
 [ -n "$GAME" ] || { echo "✗ 必填 --game <游戏>"; exit 1; }
 [ -n "$MARKERS" ] || MARKERS="$NIXIANG_ROOT/10_docs/$GAME/预检标记.txt"
 
-adbx() {
-  if [ -n "$SERIAL" ]; then adb -s "$SERIAL" "$@"; else adb "$@"; fi
-}
+adbx() { adb -s "$SERIAL" "$@"; }
 
-# 设备可用性（多设备不传 --serial 时 adb 会报 more than one device，先拦住）
-ST="$(adbx get-state 2>/dev/null | tr -d '\r')"
-[ "$ST" = "device" ] || { echo "✗ 设备不可用（get-state=${ST:-空}）；多设备请传 --serial"; exit 1; }
+# 设备访问延后到包名和安装目标绑定完成之后。
 
 # ---------- 标记正则（默认=星光框架 2026-10 校准，来源 skill/starry-mod/SKILL.md 验证节） ----------
 RE_MENU_LOAD='StarryApp|StarryMagic'
@@ -176,9 +208,31 @@ if [ -z "$PKG" ]; then
 fi
 [ -n "$PKG" ] || { echo "✗ 包名未定：传 --pkg，或建 $MARKERS 写 pkg| 行，或放 10_docs/$GAME/*_menu_template.json"; exit 1; }
 
+# 在第一次设备调用前完成参数和安装回执校验；不猜测 ADB 别名映射。
+case "$GAME" in .|..|*/*|*\\*) echo "✗ game 必须是单个目录名"; exit 1 ;; esac
+case "$PKG" in *[!A-Za-z0-9_.]*) echo "✗ 包名格式无效"; exit 1 ;; esac
+case "$HELPER_PKG" in *[!A-Za-z0-9_.]*) echo "✗ 助手包名格式无效"; exit 1 ;; esac
+for duration in "$IDLE_MIN" "$LAUNCH_TIMEOUT" "$AUTH_TIMEOUT" "$HELPER_DELAY"; do
+  case "$duration" in ''|*[!0-9]*) echo "✗ 时间参数必须是非负整数"; exit 1 ;; esac
+done
+if [ -n "$SERIAL_FILE" ] || [ -n "$INSTALL_STAMP" ]; then
+  [ -n "$SERIAL_FILE" ] && [ -n "$INSTALL_STAMP" ] || { echo "BLOCKED: 目标文件与安装回执必须成对提供"; exit 3; }
+  if ! SERIAL="$(unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL
+    python3 -B "$SCRIPT_DIR/precheck_result.py" bind \
+    --serial-file "$SERIAL_FILE" --install-stamp "$INSTALL_STAMP" \
+    --serial "$SERIAL" --package "$PKG")"; then
+    exit 3
+  fi
+  BOUND_INSTALL_STAMP="$INSTALL_STAMP"
+fi
+[ -n "$SERIAL" ] || { echo "BLOCKED: 必须明确设备目标，未调用设备"; exit 3; }
+case "$SERIAL" in -*|*[!A-Za-z0-9_.:-]*) echo "BLOCKED: 设备目标格式无效"; exit 3 ;; esac
+ST="$(adbx get-state 2>/dev/null | tr -d '\r')"
+[ "$ST" = device ] || { echo "BLOCKED: 目标设备不可用"; exit 3; }
+
 # ---------- 产物目录 ----------
 TS="$(date +%Y%m%d_%H%M%S)"
-OUT="$NIXIANG_ROOT/13_scratch/$GAME/precheck_$TS"
+OUT="$NIXIANG_ROOT/13_scratch/$PKG/precheck_${TS}_$$"
 mkdir -p "$OUT" || { echo "✗ 建目录失败: $OUT"; exit 1; }
 LOG="$OUT/logcat.txt"
 echo "== 装机预检 game=$GAME pkg=$PKG out=$OUT =="
@@ -209,21 +263,22 @@ fi
 # 收尾时只 kill 这一个 PID + 删 pid 文件 —— 不做设备端 `pkill -f logcat`（会误伤并行会话正在录的证据）。
 # 取不到 PID 时自动退回旧行为（只杀本地客户端），不阻塞预检。
 DEVLOG_PIDFILE="/data/local/tmp/starry_precheck_$$.pid"   # 非 root 可写；EXIT 时删除
+DEVLOG_PID=""; LOGCAT_PID=""; CLEANED_UP=0
+cleanup() {
+  [ "$CLEANED_UP" = 0 ] || return 0
+  CLEANED_UP=1
+  if [ -n "$DEVLOG_PID" ]; then adbx shell "kill -9 $DEVLOG_PID" >/dev/null 2>&1 || true; fi
+  if [ -n "${HELPER_PID:-}" ]; then kill "$HELPER_PID" 2>/dev/null || true; wait "$HELPER_PID" 2>/dev/null || true; fi
+  if [ -n "$LOGCAT_PID" ]; then kill "$LOGCAT_PID" 2>/dev/null || true; wait "$LOGCAT_PID" 2>/dev/null || true; fi
+  adbx shell "rm -f ${DEVLOG_PIDFILE}" >/dev/null 2>&1 || true
+}
 adbx shell "sh -c 'echo \$\$ > ${DEVLOG_PIDFILE}; exec logcat -T 1 -v threadtime'" > "$LOG" 2>/dev/null &
 LOGCAT_PID=$!
-DEVLOG_PID=""
 for _i in 1 2 3 4; do
   sleep 0.3
   DEVLOG_PID="$(adbx shell "cat ${DEVLOG_PIDFILE} 2>/dev/null" 2>/dev/null | tr -dc '0-9')"
   [ -n "$DEVLOG_PID" ] && break
 done
-cleanup() {
-  if [ -n "$DEVLOG_PID" ]; then adbx shell "kill -9 $DEVLOG_PID" >/dev/null 2>&1 || true; fi
-  if [ -n "${HELPER_PID:-}" ]; then kill "$HELPER_PID" 2>/dev/null; fi
-  kill "$LOGCAT_PID" 2>/dev/null
-  adbx shell "rm -f ${DEVLOG_PIDFILE}" >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
 
 adbx shell "am force-stop $PKG" >/dev/null 2>&1
 sleep 1
@@ -331,18 +386,12 @@ active_quit_evidence() {  # $1=包名。0=可作为「用户主动退出」证�
   printf '%s\n' "$_aq_txt" | quit_verdict "${1:-}"
 }
 
-say_downgrade_a() {   # $1=命中关键字。段A 降级：不判 FAIL_A，RC 不变红
-  echo "! WARN 判定段=A 降级（NOTE，不判 FAIL_A）：进程消失但 exit-info 佐证＝用户主动退出"
-  echo "  exit-info 命中主动退出白名单: $1"
-  echo "  反证: 段内崩溃判据未命中（无本包 FATAL/signal 行）、exit-info 无 crash/FATAL/signal 6|11"
-  if [ "$so_ok" = "1" ] && [ "$shown_ok" = "1" ]; then
-    echo "  已收齐段内标记（so 加载 ✓ / 菜单弹出 ✓），用户退出前取证已完成"
-  else
-    echo "  ⚠ 段内标记未收齐（so_ok=${so_ok} shown_ok=${shown_ok}）⇒ 不打印 PASS_TO_HUMAN；请让游戏保持运行后重跑本预检"
-  fi
-  echo "  口径不变: exit-info 取不到 / 含真崩溃证据 ⇒ 仍判 FAIL_A 且 RC=1"
+say_downgrade_a() {
+  # 主动退出不是崩溃，但也不能补足被中断的观察窗口。
+  echo "NOT_PROVEN: 用户主动退出，预检观察未完成；未放行人工测试"
+  echo "  exit-info 依据: $1；loaded=${so_ok} shown=${shown_ok}"
   echo "  证据: $OUT"
-  exit 0
+  exit 5
 }
 
 while :; do
@@ -356,7 +405,7 @@ while :; do
       tail -40 "$LOG"
       say_fail_a "进程消失且 logcat 含 ${PKG} 崩溃标记"
     fi
-    # 无崩溃日志 ⇒ 先查 exit-info：用户主动退出则降级（WARN + exit 0），取不到/有崩溃证据则原样 FAIL
+    # 主动退出只排除崩溃归因，观察不完整仍以 NOT_PROVEN 阻断。
     QUIT_EV=""
     if QUIT_EV="$(active_quit_evidence "$PKG")"; then
       say_downgrade_a "$QUIT_EV"
@@ -443,15 +492,17 @@ CARD
         echo "等用户完成授权后重跑本预检；不诊断服务端。证据: $OUT"
         exit 3
       fi
-      cleanup   # 本地客户端 + 设备端 logcat 一起收（EXIT trap 会再跑一次，幂等）
+      if [ "$so_ok" -ne 1 ]; then
+        echo "NOT_PROVEN: 菜单已显示，但缺少必要加载标记"
+        exit 5
+      fi
       if [ -n "$RE_HOOK" ] && [ "$hook_ok" -eq 0 ]; then
         echo "判定段=B 依据=菜单弹出但 hook_hit 标记（${RE_HOOK}）未命中"
         echo "证据: ${OUT}（logcat.txt 已留存）"
         exit 4
       fi
-      echo "✓ PASS_TO_HUMAN —— so 加载/菜单弹出/空转 ${IDLE_MIN} 分钟无崩溃，装机层证据齐"
-      echo "  预检不证明功能好用（使用层问题日志未必显形），请你上手实测——人工＝终审。"
-      echo "  建议实测期间飞行记录仪保持运行，发现问题在聊天里喊「标记」。"
+      # 人工放行提示由退出处理器在结果回执成功写入后输出。
+      OBSERVATION_COMPLETE=1
       echo "  证据: $OUT"
       exit 0
     fi

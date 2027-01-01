@@ -9,12 +9,8 @@ PKG="${YUJIAN_PKG:-com.kqengine.meet}"
 ADB_BIN="${ADB_BIN:-adb}"
 command -v "$ADB_BIN" >/dev/null || { echo "ERROR: adb missing" >&2; exit 1; }
 SERIAL="${YUJIAN_SERIAL:-}"
-if [ -z "$SERIAL" ]; then
-  for cand in emulator-5556 127.0.0.1:5557; do
-    if [ "$($ADB_BIN -s "$cand" get-state 2>/dev/null | tr -d '\r')" = "device" ]; then SERIAL="$cand"; break; fi
-  done
-fi
-[ -n "$SERIAL" ] || { echo "ERROR: 未找到在线的雷电候选设备" >&2; exit 1; }
+# 不根据候选顺序推定实例；不同 ADB 名称也可能是同一实例的别名。
+[ -n "$SERIAL" ] || { echo "ERROR: 必须显式指定 YUJIAN_SERIAL；未选择设备" >&2; exit 1; }
 [ "$($ADB_BIN -s "$SERIAL" get-state 2>/dev/null | tr -d '\r')" = "device" ] || { echo "ERROR: device $SERIAL not online" >&2; exit 1; }
 MODEL="$($ADB_BIN -s "$SERIAL" shell getprop ro.product.model | tr -d '\r')"
 ANDROID="$($ADB_BIN -s "$SERIAL" shell getprop ro.build.version.release | tr -d '\r')"

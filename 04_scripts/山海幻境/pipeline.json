@@ -27,7 +27,8 @@
           "path": "E:/nixiang/04_scripts/山海幻境/.device_serial"
         }
       ],
-      "status": "done"
+      "status": "done",
+      "replay_safe": false
     },
     {
       "id": "pull_official",
@@ -103,7 +104,40 @@
           "path": "E:/nixiang/mod-menu/mod-menu-games/shhj/host/src/main/cpp/guard_params.h"
         }
       ],
-      "status": "done"
+      "status": "done",
+      "input_paths": [
+        "mod-menu/mod-menu-games/shhj/scripts",
+        "mod-menu/mod-menu-games/shhj/native",
+        "mod-menu/mod-menu-games/shhj/host/src",
+        "mod-menu/mod-menu-games/shhj/host/build.gradle",
+        "mod-menu/mod-menu-games/shhj/build.gradle",
+        "mod-menu/mod-menu-games/shhj/settings.gradle",
+        "mod-menu/mod-menu-games/shhj/gradle.properties",
+        "mod-menu/mod-menu-games/shhj/gradle",
+        "mod-menu/mod-menu-games/shhj/gradlew",
+        "mod-menu/app/src/main/cpp/guard.cpp",
+        "mod-menu/app/src/main/java/com/starry/menu/host",
+        "mod-menu/app/src/main/res"
+      ],
+      "input_excludes": [
+        "mod-menu/mod-menu-games/shhj/host/src/main/cpp/guard_params.h",
+        "mod-menu/mod-menu-games/shhj/host/src/main/cpp/guard.cpp",
+        "mod-menu/mod-menu-games/shhj/host/src/main/java/com/starry/menu/host/GuardAccountCache.java",
+        "mod-menu/mod-menu-games/shhj/host/src/main/java/com/starry/menu/host/LocalMenuHost.java",
+        "mod-menu/mod-menu-games/shhj/host/src/main/java/com/starry/menu/host/MenuShellActivity.java",
+        "mod-menu/mod-menu-games/shhj/host/src/main/java/com/starry/menu/host/RemoteAccountGateway.java",
+        "mod-menu/mod-menu-games/shhj/host/src/main/java/com/starry/menu/host/RemoteNativeMenuGateway.java"
+      ],
+      "input_tools": [
+        "bash",
+        "python3"
+      ],
+      "input_env": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_NDK_HOME"
+      ],
+      "replay_safe": true
     },
     {
       "id": "pack_payload",
@@ -162,7 +196,8 @@
       "done_at": "2026-12-30 23:31:54",
       "inputs": {
         "E:/nixiang/08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk": "40104a6e46efb2336d80fa550362a840"
-      }
+      },
+      "completion": "command"
     },
     {
       "id": "install",
@@ -172,7 +207,7 @@
         "device_ready",
         "static_gates"
       ],
-      "command": "SHHJ_ALLOW_UNINSTALL=1 bash \"/e/nixiang/04_scripts/山海幻境/shhj_install.sh\"",
+      "command": "bash \"/e/nixiang/04_scripts/山海幻境/shhj_install.sh\"",
       "verify": [
         {
           "type": "file_exists",
@@ -188,6 +223,10 @@
       },
       "inputs": {
         "E:/nixiang/08_output/山海幻境/山海幻境_4.6_shhj-releaseSigned.apk": "40104a6e46efb2336d80fa550362a840"
+      },
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/山海幻境/.device_serial"
       }
     },
     {
@@ -196,12 +235,31 @@
       "requires": [
         "install"
       ],
-      "command": "bash \"/e/nixiang/04_scripts/_common/post_install_precheck.sh\" --game 山海幻境 --pkg com.chx.shhj --serial emulator-5558 --idle-min 3",
-      "verify": [],
+      "command": "bash \"/e/nixiang/04_scripts/_common/post_install_precheck.sh\" --game 山海幻境 --pkg com.chx.shhj --serial-file 04_scripts/山海幻境/.device_serial --install-stamp 04_scripts/山海幻境/.install_ok --idle-min 3 --result-file 04_scripts/山海幻境/.precheck_result.json",
+      "verify": [
+        {
+          "type": "json_equals",
+          "path": "04_scripts/山海幻境/.precheck_result.json",
+          "expected": {
+            "status": "PASS",
+            "next.human_test_allowed": true,
+            "scope.game": "山海幻境",
+            "scope.package": "com.chx.shhj"
+          }
+        }
+      ],
       "status": "done",
       "done_at": "2026-12-30 23:36:55",
       "inputs": {
         "E:/nixiang/04_scripts/山海幻境/.install_ok": "3f4b97f4deda05df2cb613b7596dc8cb"
+      },
+      "input_paths": [
+        "04_scripts/_common/post_install_precheck.sh",
+        "04_scripts/_common/precheck_result.py"
+      ],
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/山海幻境/.device_serial"
       }
     },
     {
@@ -214,7 +272,9 @@
       "verify": [],
       "status": "done",
       "done_at": "2026-12-30 23:44:57",
-      "artifacts": {}
+      "artifacts": {},
+      "completion": "command",
+      "replay_safe": false
     }
   ]
 }

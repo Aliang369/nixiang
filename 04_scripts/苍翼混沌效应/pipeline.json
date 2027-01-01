@@ -61,7 +61,8 @@
       "command": "bash 04_scripts/苍翼混沌效应/check_apk_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 18:21:48"
+      "done_at": "2026-12-31 18:21:48",
+      "completion": "command"
     },
     {
       "id": "build_bootstrap",
@@ -115,7 +116,40 @@
           "mod-menu\\mod-menu-games\\cyhdxy\\build\\payload\\menu.apk"
         ]
       },
-      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk; 原 md5=3ca9f187d0cc35a6339b9dc1a75178f4\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so; 原 md5=d5fa4a6cbc1189baa7810db27cac10c5\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so; 原 md5=cc85d70f4f5555c668fc151cbecfcc15"
+      "note": "2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/menu.apk; 原 md5=3ca9f187d0cc35a6339b9dc1a75178f4\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libcyhdxy_hook.so; 原 md5=d5fa4a6cbc1189baa7810db27cac10c5\n2027-01-01 收尾清理: E:/nixiang/mod-menu/mod-menu-games/cyhdxy/build/payload/libstarryguard.so; 原 md5=cc85d70f4f5555c668fc151cbecfcc15",
+      "input_paths": [
+        "mod-menu/mod-menu-games/cyhdxy/scripts",
+        "mod-menu/mod-menu-games/cyhdxy/native",
+        "mod-menu/mod-menu-games/cyhdxy/host/src",
+        "mod-menu/mod-menu-games/cyhdxy/host/build.gradle",
+        "mod-menu/mod-menu-games/cyhdxy/build.gradle",
+        "mod-menu/mod-menu-games/cyhdxy/settings.gradle",
+        "mod-menu/mod-menu-games/cyhdxy/gradle.properties",
+        "mod-menu/mod-menu-games/cyhdxy/gradle",
+        "mod-menu/mod-menu-games/cyhdxy/gradlew",
+        "mod-menu/app/src/main/cpp/guard.cpp",
+        "mod-menu/app/src/main/java/com/starry/menu/host",
+        "mod-menu/app/src/main/res"
+      ],
+      "input_excludes": [
+        "mod-menu/mod-menu-games/cyhdxy/host/src/main/cpp/guard_params.h",
+        "mod-menu/mod-menu-games/cyhdxy/host/src/main/cpp/guard.cpp",
+        "mod-menu/mod-menu-games/cyhdxy/host/src/main/java/com/starry/menu/host/GuardAccountCache.java",
+        "mod-menu/mod-menu-games/cyhdxy/host/src/main/java/com/starry/menu/host/LocalMenuHost.java",
+        "mod-menu/mod-menu-games/cyhdxy/host/src/main/java/com/starry/menu/host/MenuShellActivity.java",
+        "mod-menu/mod-menu-games/cyhdxy/host/src/main/java/com/starry/menu/host/RemoteAccountGateway.java",
+        "mod-menu/mod-menu-games/cyhdxy/host/src/main/java/com/starry/menu/host/RemoteNativeMenuGateway.java"
+      ],
+      "input_tools": [
+        "bash",
+        "python3"
+      ],
+      "input_env": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_NDK_HOME"
+      ],
+      "replay_safe": true
     },
     {
       "id": "pack_payload",
@@ -178,7 +212,8 @@
       "done_at": "2027-01-01 03:39:29",
       "inputs": {
         "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "df273c79b04c81fa3d525ddc40577738"
-      }
+      },
+      "completion": "command"
     },
     {
       "id": "device_ready",
@@ -189,7 +224,9 @@
       "command": "bash 04_scripts/苍翼混沌效应/device_ready_cyhdxy.sh",
       "verify": [],
       "status": "done",
-      "done_at": "2026-12-31 18:31:20"
+      "done_at": "2026-12-31 18:31:20",
+      "completion": "command",
+      "replay_safe": false
     },
     {
       "id": "install",
@@ -199,7 +236,7 @@
         "static_gates",
         "device_ready"
       ],
-      "command": "CYHDXY_ALLOW_UNINSTALL=1 bash 04_scripts/苍翼混沌效应/cyhdxy_install.sh",
+      "command": "bash 04_scripts/苍翼混沌效应/cyhdxy_install.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -215,6 +252,10 @@
       },
       "inputs": {
         "E:/nixiang/08_output/苍翼：混沌效应/苍翼：混沌效应_1.1.8_cyhdxy-releaseSigned.apk": "df273c79b04c81fa3d525ddc40577738"
+      },
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/苍翼混沌效应/.device_serial"
       }
     },
     {
@@ -223,12 +264,31 @@
       "requires": [
         "install"
       ],
-      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 苍翼混沌效应 --serial emulator-5556",
-      "verify": [],
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 苍翼混沌效应 --serial-file 04_scripts/苍翼混沌效应/.device_serial --install-stamp 04_scripts/苍翼混沌效应/.install_ok --result-file 04_scripts/苍翼混沌效应/.precheck_result.json",
+      "verify": [
+        {
+          "type": "json_equals",
+          "path": "04_scripts/苍翼混沌效应/.precheck_result.json",
+          "expected": {
+            "status": "PASS",
+            "next.human_test_allowed": true,
+            "scope.game": "苍翼混沌效应",
+            "scope.package": "com.actgames.bbee"
+          }
+        }
+      ],
       "status": "done",
       "done_at": "2027-01-01 03:49:16",
       "inputs": {
         "E:/nixiang/04_scripts/苍翼混沌效应/.install_ok": "91bd4a579b7b082c2477550d8b0c714a"
+      },
+      "input_paths": [
+        "04_scripts/_common/post_install_precheck.sh",
+        "04_scripts/_common/precheck_result.py"
+      ],
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/苍翼混沌效应/.device_serial"
       }
     }
   ]

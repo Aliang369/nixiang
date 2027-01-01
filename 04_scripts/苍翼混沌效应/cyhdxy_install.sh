@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 苍翼：混沌效应 星光版装机：默认覆盖安装；异签名且用户已授权时 CYHDXY_ALLOW_UNINSTALL=1 走卸载重装（不备份）。
+# 苍翼：混沌效应装机：仅覆盖安装；失败停止，不接受历史卸载开关。
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -36,16 +36,13 @@ if ! printf '%s\n' "$INSTALL_OUT" | grep -q 'Success'; then
     echo "ERROR: 覆盖安装失败且原因不是签名冲突，禁止卸载重装" >&2
     exit 1
   fi
-  if [ "${CYHDXY_ALLOW_UNINSTALL:-0}" != "1" ]; then
-    echo "ERROR: 覆盖安装失败（签名冲突）；用户已授权卸载重装时请设 CYHDXY_ALLOW_UNINSTALL=1" >&2
-    exit 1
-  fi
-  echo "[install] 已授权卸载原版并重装（不备份数据）"
-  adb -s "$SERIAL" uninstall "$PKG" >/dev/null || true
-  # 清理可能残留的旧 UID 外置数据，避免卸载重装后启动卡住（用户已授权不备份）
-  adb -s "$SERIAL" shell "su -c 'rm -rf /sdcard/Android/data/com.actgames.bbee /sdcard/Android/obb/com.actgames.bbee'" || true
-  adb -s "$SERIAL" install --user 0 "$APK_PUSH"
+  # 历史配置或环境开关不是本次破坏性操作的授权凭据。
+  echo "BLOCKED: 覆盖安装失败；本入口不会卸载或清数据，需单独确认范围后走受控流程" >&2
+  exit 3
 fi
 bash "$NIXIANG/04_scripts/_common/verify_installed_apk.sh" "$SERIAL" "$PKG" "$APK" --su
-printf '%s %s\n' "$APK_MD5" "$(date '+%Y-%m-%d %H:%M:%S')" > "$INSTALL_OK"
+{
+  printf '%s %s\n' "$APK_MD5" "$(date '+%Y-%m-%d %H:%M:%S')"
+  printf 'serial=%s\npackage=%s\n' "$SERIAL" "$PKG"
+} > "$INSTALL_OK"
 echo "[install] done: $PKG"

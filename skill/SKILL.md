@@ -124,6 +124,8 @@ Codex 的 `.agents/skills/nixiang-*/SKILL.md` 是本索引及六个专题的短�
 
 ## 通用政策与证据入口
 
+查询交付现状优先使用 `delivery_manifest.py --summary`，阶段有效性用 `pipeline.sh <游戏> plan`；输入证据、雷电身份与会话占用、预检回执及退出码语义见 `../04_scripts/_common/stages.md` 对应章节。摘要缺证才展开相应来源；查询成功、历史 `done` 与当前验收通过分别判断。
+
 授权、用户协作、信息增益预算、状态索引、经验生命周期、技能优化授权（按 AGENTS §7 自动优化规则）、清理与审查分阶段门禁统一引用 `../AGENTS.md`，此处不复制技术铁律或旧读取协议。
 
 功能不对时的证据参考：`10_docs/_templates/经验_功能不对先Trace证实挂点偏移.md`（挂点、MI/MP、FieldOffset、`patch=` 计数）；行动前问题清单见 `../PLAYBOOK.md` §9.2。仅在任务需要时查阅。

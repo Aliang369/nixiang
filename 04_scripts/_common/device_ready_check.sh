@@ -38,10 +38,8 @@ while [ $# -gt 0 ]; do
 done
 
 command -v adb >/dev/null 2>&1 || { echo "[GATE] NOT_READY fails=1 reason=no-adb"; exit 4; }
-if [ -z "$SERIAL" ]; then
-  SERIAL="$(adb devices | awk 'NR>1 && $2=="device"{print $1; exit}')"
-fi
-[ -n "$SERIAL" ] || { echo "[GATE] NOT_READY fails=1 reason=no-online-device"; exit 4; }
+# 在线顺序不是目标身份；多会话场景必须由调用方明确选择。
+[ -n "$SERIAL" ] || { echo "[GATE] NOT_READY fails=1 reason=explicit-serial-required"; exit 4; }
 
 FAILS=0; WARNS=0
 ok()   { [ "$QUIET" = "1" ] || echo "[CHECK] $1 status=OK detail=$2"; }

@@ -53,7 +53,8 @@
         "E:/nixiang/04_scripts/遇见/device.json": {
           "md5": "e6facc1bb4551c133e9af504207f4a8e"
         }
-      }
+      },
+      "replay_safe": false
     },
     {
       "id": "fetch_bing",
@@ -163,7 +164,40 @@
           "mod-menu\\mod-menu-games\\yujian\\build\\*"
         ]
       },
-      "note": "2026-12-25 收尾清理: E:/nixiang/mod-menu/mod-menu-games/yujian/build/payload/menu.apk; 原 md5=a7fa74c3ab4d3df741d8cdf9f32a6350"
+      "note": "2026-12-25 收尾清理: E:/nixiang/mod-menu/mod-menu-games/yujian/build/payload/menu.apk; 原 md5=a7fa74c3ab4d3df741d8cdf9f32a6350",
+      "input_paths": [
+        "mod-menu/mod-menu-games/yujian/scripts",
+        "mod-menu/mod-menu-games/yujian/native",
+        "mod-menu/mod-menu-games/yujian/host/src",
+        "mod-menu/mod-menu-games/yujian/host/build.gradle",
+        "mod-menu/mod-menu-games/yujian/build.gradle",
+        "mod-menu/mod-menu-games/yujian/settings.gradle",
+        "mod-menu/mod-menu-games/yujian/gradle.properties",
+        "mod-menu/mod-menu-games/yujian/gradle",
+        "mod-menu/mod-menu-games/yujian/gradlew",
+        "mod-menu/app/src/main/cpp/guard.cpp",
+        "mod-menu/app/src/main/java/com/starry/menu/host",
+        "mod-menu/app/src/main/res"
+      ],
+      "input_excludes": [
+        "mod-menu/mod-menu-games/yujian/host/src/main/cpp/guard_params.h",
+        "mod-menu/mod-menu-games/yujian/host/src/main/cpp/guard.cpp",
+        "mod-menu/mod-menu-games/yujian/host/src/main/java/com/starry/menu/host/GuardAccountCache.java",
+        "mod-menu/mod-menu-games/yujian/host/src/main/java/com/starry/menu/host/LocalMenuHost.java",
+        "mod-menu/mod-menu-games/yujian/host/src/main/java/com/starry/menu/host/MenuShellActivity.java",
+        "mod-menu/mod-menu-games/yujian/host/src/main/java/com/starry/menu/host/RemoteAccountGateway.java",
+        "mod-menu/mod-menu-games/yujian/host/src/main/java/com/starry/menu/host/RemoteNativeMenuGateway.java"
+      ],
+      "input_tools": [
+        "bash",
+        "python3"
+      ],
+      "input_env": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_NDK_HOME"
+      ],
+      "replay_safe": true
     },
     {
       "id": "pack_payload",
@@ -246,7 +280,8 @@
       "done_at": "2026-12-25 00:08:35",
       "inputs": {
         "E:/nixiang/08_output/遇见/遇见_2.0.3.0_xgyx-releaseSigned.apk": "0be45da28240c6c32aa36aa7397548ba"
-      }
+      },
+      "completion": "command"
     },
     {
       "id": "install",
@@ -256,7 +291,7 @@
         "static_gates",
         "device_ready"
       ],
-      "command": "YUJIAN_ALLOW_UNINSTALL=1 bash 04_scripts/遇见/yujian_install.sh",
+      "command": "bash 04_scripts/遇见/yujian_install.sh",
       "verify": [
         {
           "type": "file_exists",
@@ -273,6 +308,10 @@
       "inputs": {
         "E:/nixiang/08_output/遇见/遇见_2.0.3.0_xgyx-releaseSigned.apk": "0be45da28240c6c32aa36aa7397548ba",
         "E:/nixiang/04_scripts/遇见/device.json": "e6facc1bb4551c133e9af504207f4a8e"
+      },
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/遇见/.device_serial"
       }
     },
     {
@@ -281,11 +320,31 @@
       "requires": [
         "install"
       ],
-      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 遇见 --serial emulator-5556",
+      "command": "bash 04_scripts/_common/post_install_precheck.sh --game 遇见 --serial-file 04_scripts/遇见/.device_serial --install-stamp 04_scripts/遇见/.install_ok --result-file 04_scripts/遇见/.precheck_result.json",
       "status": "done",
       "done_at": "2026-12-25 00:16:32",
       "inputs": {
         "E:/nixiang/04_scripts/遇见/.install_ok": "198518c0780d757ae9655e6a426f8fd4"
+      },
+      "verify": [
+        {
+          "type": "json_equals",
+          "path": "04_scripts/遇见/.precheck_result.json",
+          "expected": {
+            "status": "PASS",
+            "next.human_test_allowed": true,
+            "scope.game": "遇见",
+            "scope.package": "com.kqengine.meet"
+          }
+        }
+      ],
+      "input_paths": [
+        "04_scripts/_common/post_install_precheck.sh",
+        "04_scripts/_common/precheck_result.py"
+      ],
+      "replay_safe": false,
+      "device_claim": {
+        "serial_file": "04_scripts/遇见/.device_serial"
       }
     }
   ]

@@ -35,6 +35,7 @@ set -uo pipefail
 # 输出（macOS/Linux 无副作用；已有显式设置时不覆盖）。
 export PYTHONIOENCODING="${PYTHONIOENCODING:-utf-8}"
 export PYTHONUTF8="${PYTHONUTF8:-1}"
+export PYTHONDONTWRITEBYTECODE=1
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 COMMON_DIR="${SCRIPT_DIR}/_common"
@@ -195,6 +196,9 @@ self_check() {
   机械管线禁止随手修改——请还原（git checkout）或按 _common/stages.md「真要改 pipeline.sh 时的跨机姿势」修复（同一提交改脚本 + 刷新 lock + push）。
   期望指纹: ${expected:-<lock缺失>}
   实际指纹: ${actual:-<计算失败>}"
+  expected="$(sed -n 's/^pipeline_contract_sha256=//p' "$LOCK_FILE" | tr -d '[:space:]')"
+  actual="$(shasum -a 256 "${COMMON_DIR}/pipeline_contract.py" 2>/dev/null | awk '{print $1}')"
+  [ -n "$expected" ] && [ "$expected" = "$actual" ] || die "pipeline_contract.py 指纹不匹配；核心与指纹锁必须配套更新"
 }
 
 # ---------- 用法与游戏发现 ----------
@@ -214,7 +218,8 @@ usage() {
   next [--loop N]               # 执行下一阶段；--loop N 连跑最多 N 个阶段（逐次回显日志尾 ${TAIL_LINES} 行）
   run <stage_id>                # 显式执行某阶段
   reset <stage_id>              # 状态回退 pending
-  verify <stage_id> [--set]     # 只校验产物不执行；--set＝校验通过即置 done（用于「产物已在、状态需补」的收尾）
+  verify <stage_id> [--set]     # 默认只读；--set 仅能恢复输入与产物均仍有效的原执行记录
+  plan                         # 只读查看当前状态、结果有效性和缺证原因
   log [N]                       # 只回显 pipeline.log 尾 N 行（默认 ${TAIL_LINES}）
   round <功能#> <有效|无效|未测> [摘要]   # 记一轮「改代码→装机→用户实测」结果（写 10_docs/<游戏>/轮次台账.tsv）
   rounds                        # 打假设矩阵（被轮次门禁拦住时照它填，填完贴给用户确认方向）
@@ -240,10 +245,16 @@ EOF
 # ---------- python3 json 助手 ----------
 json_py() {  # json_py <json路径> <python代码>；游戏目录作为 P4Game 注入
   local jf="$1"; shift
-  python3 - "$jf" "$@" <<'PYEOF'
-import json, sys, os, time, hashlib
-jf = sys.argv[1]
-data = json.load(open(jf, encoding="utf-8"))
+  (
+  unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL
+  python3 -B - "$jf" "$@" <<'PYEOF'
+import json, sys, os, time, hashlib, uuid
+from pathlib import Path
+jf = os.path.abspath(sys.argv[1])
+raw_state = Path(jf).read_bytes()
+data = json.loads(raw_state.decode("utf-8"))
+sys.path.insert(0, str(Path(jf).parents[1] / "_common"))
+import pipeline_contract as contract
 
 def out(x):
     print(x)
@@ -252,7 +263,16 @@ cmd = sys.argv[2] if len(sys.argv) > 2 else ""
 gdir = os.path.dirname(jf)
 workdir_root = data.get("workdir", gdir)
 stages = data.get("stages", [])
+if not isinstance(stages, list) or not all(isinstance(s, dict) and isinstance(s.get("id"), str) and s["id"] for s in stages):
+    raise ValueError("stages 必须包含唯一的非空阶段 ID")
 by_id = {s["id"]: s for s in stages}
+if len(by_id) != len(stages):
+    raise ValueError("阶段 ID 重复")
+for stage in stages:
+    requires = stage.get("requires", [])
+    if not isinstance(requires, list) or not all(isinstance(sid, str) and sid in by_id for sid in requires):
+        raise ValueError("前置阶段声明无效")
+workdir_root = str(Path(workdir_root).resolve())
 
 # ---------- 陈旧度机制公共设施（2026-09-10 实战教训固化） ----------
 # 背景：reset build_so 后忘重跑下游 → 旧 so/旧包照常"装机成功"。产物指纹只防
@@ -271,7 +291,7 @@ def _resolve(p):
 
 def _md5_of(p):
     try:
-        return hashlib.md5(open(p, "rb").read()).hexdigest()
+        return contract.md5_file(p)
     except Exception:
         return None
 
@@ -306,7 +326,47 @@ def _transitive_ancestors(sid):
     return seen
 
 def _save():
-    json.dump(data, open(jf, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    # 与现有协调器共用短锁；并发变化时停止，不覆盖其他执行的回执。
+    global raw_state
+    from workspace_coord import gate, local, replace_text
+    key = "pipeline-" + hashlib.sha256(jf.encode("utf-8")).hexdigest()
+    with gate(local(Path(jf).parents[2]), key):
+        if Path(jf).read_bytes() != raw_state:
+            raise ValueError("管线状态已被并发修改，未覆盖")
+        payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        replace_text(Path(jf), payload)
+        raw_state = payload.encode("utf-8")
+
+def _stage(sid):
+    if sid not in by_id:
+        raise ValueError("stage 不存在: " + sid)
+    return by_id[sid]
+
+def _assessment(sid, trail=()):
+    if sid in trail:
+        raise ValueError("阶段依赖存在环: " + sid)
+    stage = _stage(sid)
+    verdict, reasons = contract.assess(stage, data, by_id, workdir_root)
+    for parent in stage.get("requires", []):
+        upstream = _stage(parent)
+        if upstream.get("status") != "done":
+            return "STALE", ["前置阶段未完成: " + parent]
+        state, why = _assessment(parent, (*trail, sid))
+        if state not in ("REUSABLE", "CLEANED"):
+            return state, [parent + ": " + "; ".join(why)]
+    return verdict, reasons
+
+def _reset(targets, reason):
+    for sid in contract.descendants(stages, targets):
+        stage = _stage(sid)
+        if stage.get("status") == "running":
+            raise ValueError("阶段仍在执行，不能重置: " + sid)
+        stage["status"] = "pending"
+        stage["invalidated_reason"] = reason
+        for field in ("done_at", "failed_at", "error"):
+            stage.pop(field, None)
+        # 保留 provenance/inputs/artifacts，不抹掉历史执行来源。
+
 
 if cmd == "status":
     brief = "--brief" in sys.argv
@@ -350,7 +410,10 @@ elif cmd == "get_next":
     for s in stages:
         if s.get("status") == "pending":
             out(s["id"]); sys.exit(0)
-    sys.exit(1)
+    unfinished = [s["id"] for s in stages if s.get("status") in ("failed", "running")]
+    if unfinished:
+        raise ValueError("存在失败或执行中的阶段: " + ", ".join(unfinished))
+    sys.exit(10)
 
 elif cmd == "stage_info":
     sid = sys.argv[3]
@@ -368,132 +431,128 @@ elif cmd == "check_prereq":
     sys.exit(0)
 
 elif cmd == "verify":
-    sid = sys.argv[3]
-    stage = next((s for s in data.get("stages", []) if s["id"] == sid), None)
-    if not stage:
-        print(f"stage 不存在: {sid}", file=sys.stderr); sys.exit(1)
-    workdir = data.get("workdir", gdir)
-    rules = stage.get("verify", [])
-    artifacts = stage.get("artifacts", {})
-    ok_all, report = True, []
-    for r in rules:
-        p = os.path.normpath(os.path.join(workdir, r["path"])) if not os.path.isabs(r["path"]) else r["path"]
-        t = r["type"]
-        if t == "file_exists":
-            ok = os.path.isfile(p)
-            msg = f"存在: {p}" if ok else f"缺失: {p}"
-        elif t == "not_exists":
-            ok = not os.path.exists(p)
-            msg = "已清理" if ok else f"仍存在: {p}"
-        elif t == "file_contains":
-            try:
-                raw = open(p, "rb").read()
-                ok = r["pattern"].encode() in raw
-            except Exception:
-                ok = False
-            msg = f"含标签[{r['pattern']}]: {'✓' if ok else '✗'}"
-        else:
-            ok, msg = True, f"未知校验类型(跳过): {t}"
-        report.append(("  " + ("✓ " if ok else "✗ ") + msg))
-        ok_all = ok_all and ok
-    # 产物指纹比对（检测"改错文件"）；跳过 pipeline.json 状态文件与 .md 活文档
-    # （前者随状态机写入而变、后者随迭代演进——指纹化只会永久假告警）
-    changed = []
-    for path, rec in artifacts.items():
-        if _is_state_file(path) or _is_doc_file(path):
-            rec.pop("changed", None)
-            continue
-        ap = os.path.normpath(os.path.join(workdir, path)) if not os.path.isabs(path) else path
-        try:
-            h = hashlib.md5(open(ap, "rb").read()).hexdigest()
-            if h != rec.get("md5"):
-                changed.append(path)
-                rec["changed"] = True
-            else:
-                rec.pop("changed", None)
-        except Exception:
-            changed.append(f"{path}(读取失败)")
-            rec["changed"] = True
-    if changed:
-        report.append("  ⚠ 产物指纹变化: " + ", ".join(changed) + "（可能被改动过，请核对）")
-        ok_all = False  # 产物被动过=硬失败，不给"警告即通过"的错觉
-    if artifacts:  # 无论变化与否都写回（还原后要清掉 changed 标志）
-        json.dump(data, open(jf, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    if ok_all:
-        print("校验通过:"); [print(x) for x in report]; sys.exit(0)
-    else:
-        print("校验失败:"); [print(x) for x in report]; sys.exit(1)
+    stage = _stage(sys.argv[3])
+    report = contract.verify_rules(stage, workdir_root)
+    fresh = "--fresh" in sys.argv[4:]
+    if fresh and stage.get("status") != "running":
+        raise ValueError("新执行校验只能消费本次运行记录")
+    if not fresh:
+        for value, record in (stage.get("artifacts") or {}).items():
+            if _is_state_file(value) or _is_doc_file(value):
+                continue
+            report.append((_md5_of(_resolve(value)) == record.get("md5"), "产物指纹: " + value))
+    ok = all(passed for passed, _ in report)
+    out("校验通过:" if ok else "校验失败:")
+    for passed, message in report:
+        out(("  ✓ " if passed else "  ✗ ") + message)
+    sys.exit(0 if ok else 1)
 
 elif cmd == "check_stale":
-    # 上游链路陈旧度门禁：任一祖先阶段的 inputs 快照与上游产物现状不符 →
-    # 拒绝执行（防"改了源码没重编 so、换了 so 没重打 APK，拿旧产物继续"）。
-    # 只看 inputs 快照、不比祖先自身产物指纹：源码文件本身就是上游阶段的
-    # "产物"（impl_mod→HzsjMod.cpp），改源码后 reset 重编是正常调试循环，
-    # 若比自身指纹会把合法循环全部误杀。自身指纹归 verify 显式校验管。
     sid = sys.argv[3]
+    _stage(sid)
     reasons = []
     for aid in sorted(_transitive_ancestors(sid)):
-        a = by_id.get(aid)
-        if not a:
-            continue
-        for p, rec_h in (a.get("inputs") or {}).items():
-            if _md5_of(_resolve(p)) != rec_h:
-                reasons.append(f"{aid}: 上游产物已变化 {p}")
+        state, why = _assessment(aid)
+        if state != "REUSABLE":
+            reasons.append(aid + " [" + state + "]: " + "; ".join(why))
     if reasons:
-        for r in reasons:
-            out("  " + r)
-        out(f"阶段 {sid} 的上游链路已过期——继续执行=旧产物直装风险。")
+        for reason in reasons:
+            out("  " + reason)
         sys.exit(1)
     sys.exit(0)
 
-elif cmd == "set_status":
-    sid, st = sys.argv[3], sys.argv[4]
-    err = sys.argv[5] if len(sys.argv) > 5 else ""
-    for s in data.get("stages", []):
-        if s["id"] == sid:
-            s["status"] = st
-            if st == "done":
-                s["done_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
-                # 记录产物指纹（verify 声明的 file_exists 产物；剔除 pipeline.json
-                # 状态文件——它随状态机写入而变，指纹化只会产生永久假告警）
-                arts = {}
-                for r in s.get("verify", []):
-                    if r["type"] == "file_exists" and not _is_state_file(r["path"]):
-                        h = _md5_of(_resolve(r["path"]))
-                        if h:
-                            arts[r["path"]] = {"md5": h}
-                s["artifacts"] = arts
-                # 上游产物快照（陈旧度机制的锚点）
-                inp = _stage_inputs_of(s)
-                if inp:
-                    s["inputs"] = inp
-                else:
-                    s.pop("inputs", None)
-            elif st == "failed":
-                s["failed_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
-                s["error"] = err[:300]
-            elif st == "pending":
-                s.pop("done_at", None); s.pop("failed_at", None); s.pop("error", None)
-                s.pop("artifacts", None); s.pop("inputs", None)
-            break
+elif cmd == "plan":
+    for stage in stages:
+        verdict, reasons = _assessment(stage["id"])
+        out(stage["id"] + " status=" + str(stage.get("status")) + " validity=" + verdict +
+            (" reason=" + "; ".join(reasons) if reasons else ""))
+
+elif cmd == "reconcile":
+    stale = [s["id"] for s in stages if s.get("status") == "done"
+             and s.get("provenance") and _assessment(s["id"])[0] == "STALE"]
+    affected = contract.descendants(stages, stale)
+    blocked = [sid for sid in affected if _stage(sid).get("replay_safe") is not True]
+    if blocked:
+        raise ValueError("以下阶段不能自动重放，先核对副作用与当前授权: " + ", ".join(sorted(blocked)))
+    if stale:
+        _reset(stale, "执行时输入或产物已过期")
+        _save()
+        out("已回退受影响阶段: " + ", ".join(sorted(affected)))
+
+elif cmd == "check_device":
+    contract.require_device_claim(_stage(sys.argv[3]), Path(jf).parents[2], workdir_root)
+
+elif cmd == "begin":
+    stage = _stage(sys.argv[3])
+    contract.rules_of(stage)
+    if any(s.get("status") == "running" for s in stages):
+        raise ValueError("管线已有运行中的阶段；先核对实际执行结果，不能并发重放")
+    snapshot = contract.capture_snapshot(stage, data, by_id, workdir_root)
+    attempt = {"run_id": uuid.uuid4().hex, "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+               "snapshot": snapshot}
+    stage["attempt"] = attempt
+    stage["status"] = "running"
+    for key in ("error", "failed_at", "invalidated_reason"):
+        stage.pop(key, None)
     _save()
-    # 一致性扫掠：上游产物已变化而仍处 done 的阶段自动回退 pending。
-    # 这就是"reset 上游忘重跑下游 → 旧包直装"事故的结构性根治：
-    # 上游一完成，过期的下游立刻被打回 pending，next 连跑即刷新。
-    if st == "done":
-        pended = []
-        for d in data.get("stages", []):
-            if d.get("status") != "done" or d["id"] == sid:
-                continue
-            if _stale_inputs(d):
-                d["status"] = "pending"
-                for k in ("done_at", "failed_at", "error", "artifacts", "inputs"):
-                    d.pop(k, None)
-                pended.append(d["id"])
-        if pended:
-            _save()
-            for pid in pended:
-                out(f"⚠ 自动回退 [{pid}] → pending（上游产物已变化，本阶段产物过期；连跑 next 刷新）")
+    out(attempt["run_id"])
+
+elif cmd == "finish":
+    stage = _stage(sys.argv[3])
+    attempt = stage.get("attempt") or {}
+    if stage.get("status") != "running" or attempt.get("run_id") != sys.argv[4]:
+        raise ValueError("本次执行身份不匹配，未写入完成状态")
+    try:
+        report = contract.verify_rules(stage, workdir_root)
+        if not all(ok for ok, _ in report):
+            raise ValueError("阶段完成条件未满足")
+        current = contract.capture_snapshot(stage, data, by_id, workdir_root)
+        if current != attempt["snapshot"]:
+            raise ValueError("执行期间输入发生变化，不接受本次构建来源")
+        outputs = contract.output_records(stage, workdir_root)
+    except (OSError, ValueError) as exc:
+        stage["status"] = "failed"
+        stage["error"] = str(exc)[:300]
+        stage["failed_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        attempt["outcome"] = "failed"
+        _save()
+        out(stage["error"])
+        sys.exit(1)
+    stage["done_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    stage["provenance"] = {"schema_version": 1, **attempt, "outputs": outputs,
+                           "completed_at": stage["done_at"]}
+    attempt["outcome"] = "done"
+    stage["artifacts"] = outputs
+    stage["inputs"] = {**current["sources"], **current["upstream"]}
+    stage["status"] = "done"
+    stage.pop("cleaned", None)
+    _save()
+
+elif cmd == "set_status":
+    sid, status = sys.argv[3], sys.argv[4]
+    stage = _stage(sid)
+    if status == "pending":
+        _reset([sid], "显式重置；下游必须重新核对")
+    elif status == "failed":
+        if len(sys.argv) > 6 and (stage.get("attempt") or {}).get("run_id") != sys.argv[6]:
+            raise ValueError("执行身份已变化，不覆盖其他运行状态")
+        stage["status"] = status
+        stage["failed_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        stage["error"] = (sys.argv[5] if len(sys.argv) > 5 else "")[:300]
+        if stage.get("attempt"):
+            stage["attempt"]["outcome"] = "failed"
+    elif status == "done":
+        if stage.get("status") == "running":
+            raise ValueError("运行阶段只能由本次 finish 回执完成")
+        verdict, reasons = _assessment(sid)
+        if verdict != "REUSABLE":
+            raise ValueError("校验不能补造执行来源: " + verdict + "; " + "; ".join(reasons))
+        stage["status"] = "done"
+        for key in ("failed_at", "error", "invalidated_reason"):
+            stage.pop(key, None)
+    else:
+        raise ValueError("未知状态: " + status)
+    _save()
 
 elif cmd == "export_env":
     for k, v in data.get("env", {}).items():
@@ -502,6 +561,7 @@ elif cmd == "export_env":
 elif cmd == "workdir":
     out(data.get("workdir", gdir))
 PYEOF
+  )
 }
 
 # ---------- 阶段执行 ----------
@@ -565,6 +625,11 @@ PFEOF
     fi
   fi
 
+  json_py "$jf" check_device "$sid" || die "设备身份或当前会话占用不满足，未执行阶段命令"
+  local run_id
+  run_id="$(json_py "$jf" begin "$sid")" || die "执行前输入或完成条件不满足，阶段命令未运行"
+  run_id="${run_id%$'\r'}"
+
   {
     echo ""
     echo "${LOG_SEP}"
@@ -580,7 +645,7 @@ PFEOF
     echo "  命令执行成功，开始产物校验…"
   else
     local rc=$?
-    json_py "$jf" set_status "$sid" failed "命令退出码 ${rc}（详见日志尾部）"
+    json_py "$jf" set_status "$sid" failed "命令退出码 ${rc}（详见日志尾部）" "$run_id" || die "命令失败且状态无法写入；先核对本次副作用，禁止盲目重试"
     {
       echo "[$(date '+%Y-%m-%d %H:%M:%S')] [${game}] stage=${sid} 命令失败 rc=${rc}"
       echo "${LOG_SEP}"
@@ -590,8 +655,8 @@ PFEOF
   fi
 
   # 产物校验
-  if json_py "$jf" verify "$sid"; then
-    json_py "$jf" set_status "$sid" done
+  if json_py "$jf" verify "$sid" --fresh; then
+    json_py "$jf" finish "$sid" "$run_id" || die "输入证据或完成状态写入失败；不宣称完成，也不自动重放操作"
     {
       echo "[$(date '+%Y-%m-%d %H:%M:%S')] [${game}] stage=${sid} 完成（校验通过）"
       echo "${LOG_SEP}"
@@ -599,7 +664,7 @@ PFEOF
     echo "✅ 阶段 [${sid}] 完成"
     echo "下一步: bash 04_scripts/pipeline.sh ${game} next"
   else
-    json_py "$jf" set_status "$sid" failed "产物校验未通过（详见上方校验输出）"
+    json_py "$jf" set_status "$sid" failed "产物校验未通过（详见上方校验输出）" "$run_id" || die "校验失败且状态无法写入；先核对本次执行结果"
     {
       echo "[$(date '+%Y-%m-%d %H:%M:%S')] [${game}] stage=${sid} 校验失败"
       echo "${LOG_SEP}"
@@ -631,8 +696,11 @@ main() {
         json_py "$jf" status --brief
       fi
       ;;
+    plan)
+      json_py "$jf" plan || die "只读规划失败"
+      ;;
     next)
-      local sid i=0 loop=1
+      local sid rc i=0 loop=1
       case "${3:-}" in
         --loop|-n) loop="${4:-0}" ;;
         "") ;;
@@ -642,7 +710,17 @@ main() {
       [ "$loop" -ge 1 ] || die "用法: pipeline.sh ${game} next [--loop N]（N 为正整数）"
       while [ "$i" -lt "$loop" ]; do
         i=$((i + 1))
-        sid="$(json_py "$jf" get_next)" || { echo "无待执行阶段（全部完成/失败）。查看状态: pipeline.sh ${game} status"; break; }
+        json_py "$jf" reconcile || die "续跑前有效性核验未通过"
+        if sid="$(json_py "$jf" get_next)"; then
+          sid="${sid%$'\r'}"
+        else
+          rc=$?
+          if [ "$rc" -eq 10 ]; then
+            echo "无待执行阶段；此结果不代表验收或交付通过，请用 plan 核对证据。"
+            break
+          fi
+          die "无法选择下一阶段；先核对失败或运行中的记录"
+        fi
         if [ "$loop" -gt 1 ]; then
           echo ""
           echo "──── next --loop ${i}/${loop} ────"
@@ -661,15 +739,15 @@ main() {
       ;;
     reset)
       [ $# -ge 3 ] || die "用法: pipeline.sh ${game} reset <stage_id>"
-      json_py "$jf" set_status "$3" pending
-      echo "已回退 [${3}] → pending"
+      json_py "$jf" set_status "$3" pending || die "状态回退失败"
+      echo "已回退 [${3}] 及依赖它的下游 → pending；历史执行来源保留"
       ;;
     verify)
       [ $# -ge 3 ] || die "用法: pipeline.sh ${game} verify <stage_id> [--set]"
       if json_py "$jf" verify "$3"; then
         if [ "${4:-}" = "--set" ]; then
-          json_py "$jf" set_status "$3" done
-          echo "✅ 已按校验结果置 [${3}] → done（--set；同时刷新产物指纹与上游快照）"
+          json_py "$jf" set_status "$3" done || die "缺少可复用执行证据，不能以校验补造来源"
+          echo "✅ 已按原执行证据恢复 [${3}] → done（未重写构建来源）"
         fi
       else
         die "阶段 ${3} 产物校验未通过（--set 未生效）"

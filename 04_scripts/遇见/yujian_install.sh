@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 遇见 2.0.3.0 星光版 yujian 装机：默认覆盖；异签名且用户明确授权时 YUJIAN_ALLOW_UNINSTALL=1 卸载重装（不备份）。
+# 遇见 2.0.3.0 装机：仅覆盖安装；失败停止，不接受历史卸载开关。
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -23,14 +23,13 @@ adb -s "$SERIAL" get-state >/dev/null
 adb -s "$SERIAL" shell am force-stop "$PKG" || true
 APK_PUSH="$(cygpath -m "$APK")"
 if ! adb -s "$SERIAL" install -r -d --user 0 "$APK_PUSH"; then
-  if [ "${YUJIAN_ALLOW_UNINSTALL:-0}" != "1" ]; then
-    echo "ERROR: 覆盖安装失败（签名冲突）；用户明确授权卸载重装时请设 YUJIAN_ALLOW_UNINSTALL=1" >&2
-    exit 1
-  fi
-  echo "[install] 已获用户授权卸载官方版并重装星光版（不备份数据）"
-  adb -s "$SERIAL" uninstall "$PKG" >/dev/null || true
-  adb -s "$SERIAL" install --user 0 "$APK_PUSH"
+  # 历史配置或环境开关不是本次破坏性操作的授权凭据。
+  echo "BLOCKED: 覆盖安装失败；本入口不会卸载或清数据，需单独确认范围后走受控流程" >&2
+  exit 3
 fi
 bash "$NIXIANG/04_scripts/_common/verify_installed_apk.sh" "$SERIAL" "$PKG" "$APK" --su
-printf '%s %s\n' "$APK_MD5" "$(date '+%Y-%m-%d %H:%M:%S')" > "$INSTALL_OK"
+{
+  printf '%s %s\n' "$APK_MD5" "$(date '+%Y-%m-%d %H:%M:%S')"
+  printf 'serial=%s\npackage=%s\n' "$SERIAL" "$PKG"
+} > "$INSTALL_OK"
 echo "[install] done: $PKG"

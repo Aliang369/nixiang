@@ -1,2 +1,3 @@
 # 机械管线指纹锁（pipeline.sh 启动自检用；变更纪律＝同一提交改脚本 + 刷新本文件 + push，见 _common/stages.md 文末跨机姿势）
-pipeline_sh_sha256=60924f0c1db296390bb71d929df18183240a054fd5432bb60d5fa4c2bb78fc1f
+pipeline_sh_sha256=14e49287293759d6ea2fe68495fb86fd7d34858504abf3f5705e27caaa618490
+pipeline_contract_sha256=dd52d158f5dfa597fdecc19da8119ee5ed44f89469d042dd136f04e9a1842dd8

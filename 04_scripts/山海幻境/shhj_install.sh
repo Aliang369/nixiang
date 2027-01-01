@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 山海幻境 4.6 TapTap 装机：用户已明确授权卸载官方包并安装星光版（不做应用数据备份）。
+# 山海幻境 4.6 TapTap 装机：仅覆盖安装；失败停止，不接受历史卸载开关。
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -21,14 +21,13 @@ adb -s "$SERIAL" get-state >/dev/null
 adb -s "$SERIAL" shell am force-stop "$PKG" || true
 APK_PUSH="$(cygpath -m "$APK")"
 if ! adb -s "$SERIAL" install -r -d --user 0 "$APK_PUSH"; then
-  if [ "${SHHJ_ALLOW_UNINSTALL:-0}" != "1" ]; then
-    echo "ERROR: 覆盖安装失败（签名冲突）；未获卸载重装确认时拒绝卸载" >&2
-    exit 1
-  fi
-  echo "[install] 用户已明确授权卸载官方包并安装星光版（不备份应用数据）"
-  adb -s "$SERIAL" uninstall "$PKG" >/dev/null || true
-  adb -s "$SERIAL" install --user 0 "$APK_PUSH"
+  # 历史配置或环境开关不是本次破坏性操作的授权凭据。
+  echo "BLOCKED: 覆盖安装失败；本入口不会卸载或清数据，需单独确认范围后走受控流程" >&2
+  exit 3
 fi
 bash "$NIXIANG/04_scripts/_common/verify_installed_apk.sh" "$SERIAL" "$PKG" "$APK" --su
-printf '%s %s %s\n' "$APK_MD5" "$APK" "$(date '+%Y-%m-%d %H:%M:%S')" > "$INSTALL_OK"
+{
+  printf '%s %s %s\n' "$APK_MD5" "$APK" "$(date '+%Y-%m-%d %H:%M:%S')"
+  printf 'serial=%s\npackage=%s\n' "$SERIAL" "$PKG"
+} > "$INSTALL_OK"
 echo "[install] done: $PKG"

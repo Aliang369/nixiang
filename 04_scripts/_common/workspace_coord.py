@@ -181,6 +181,102 @@ def records(folder):
     return rows
 
 
+def device_records(folder):
+    """设备与路径共用登记目录和 claims 锁；损坏记录不能静默忽略。"""
+    rows = {}
+    for file in folder.glob('nx-device-*.json'):
+        if file.is_symlink():
+            raise Busy('设备占用记录不能是符号链接')
+        row = json.loads(file.read_text(encoding='utf-8'))
+        key = row.get('key', '') if isinstance(row, dict) else ''
+        if (not re.fullmatch(r'ldplayer:[0-9a-f]{64}', key) or
+                file.name != 'nx-device-' + key.split(':')[1] + '.json' or
+                not isinstance(row.get('owner'), str) or not row['owner'] or
+                not isinstance(row.get('since'), str) or
+                not isinstance(row.get('host'), str) or
+                not isinstance(row.get('generation'), dict) or
+                not all(row['generation'].get(k) for k in ('boot_id', 'player_pid', 'vm_pid'))):
+            raise Busy('损坏的设备占用记录: ' + file.name)
+        rows[key] = row
+    return rows
+
+
+def update_device_claim(root, session, identity, action='claim'):
+    """identity 由即时只读查询产生；占用不授予任何设备写操作权限。"""
+    if action not in ('claim', 'check'):
+        raise ValueError('设备占用动作无效')
+    who = owner(session)
+    facts = identity['facts']
+    key, host = facts['resource_key'], identity['scope']['host']
+    if not re.fullmatch(r'ldplayer:[0-9a-f]{64}', key):
+        raise ValueError('设备资源键无效')
+    generation = {name: facts[name] for name in ('boot_id', 'player_pid', 'vm_pid')}
+    folder = registry(root, read_only=action == 'check')
+    if not folder.is_dir():
+        raise Busy('当前会话尚未认领设备')
+    with gate(folder, 'claims'):
+        rows = device_records(folder)
+        for other_key, row in rows.items():
+            if (row['host'] == host and row['generation']['boot_id'] == generation['boot_id']
+                    and other_key != key):
+                raise Busy('另一实例键映射到相同启动身份，不能分别占用')
+        existing = rows.get(key)
+        if existing and existing['owner'] != who:
+            raise Busy('目标设备已由其他会话占用，不能自动接管')
+        if existing and existing['generation'] != generation:
+            raise Busy('设备运行身份已变化；持有者须先释放旧占用再重新认领')
+        if action == 'check' and not existing:
+            raise Busy('当前会话尚未认领目标设备')
+        if action == 'claim':
+            record = {'key': key, 'host': host, 'owner': who, 'generation': generation,
+                      'aliases': sorted(set(facts['aliases'])),
+                      'since': existing['since'] if existing else dt.datetime.now().isoformat(timespec='seconds')}
+            replace_text(folder / ('nx-device-' + key.split(':')[1] + '.json'),
+                         json.dumps(record, ensure_ascii=False) + '\n')
+    return {'schema_version': 1, 'kind': 'device_claim', 'status': 'PASS',
+            'scope': identity['scope'],
+            'facts': {'owner': who, 'resource_key': key, 'generation': generation,
+                      'serial': facts['serial'], 'action': action},
+            'evidence': identity['evidence'], 'missing': [], 'reused': False,
+            'warnings': ['占用核验不等于用户已批准安装、卸载、清数据或其他设备操作'],
+            'next': {'operation_authorized': False}}
+
+
+def release_device_claim(root, session, key):
+    """只释放持有者明确指定的设备；离线实例也可释放，不查询或关闭设备。"""
+    who = owner(session)
+    if not re.fullmatch(r'ldplayer:[0-9a-f]{64}', key or ''):
+        raise ValueError('释放需要完整的设备资源键')
+    folder = registry(root, read_only=True)
+    if not folder.is_dir():
+        raise Busy('当前会话未持有目标设备')
+    with gate(folder, 'claims'):
+        record = device_records(folder).get(key)
+        if not record or record['owner'] != who:
+            raise Busy('当前会话未持有目标设备，未释放任何占用')
+        (folder / ('nx-device-' + key.split(':')[1] + '.json')).unlink()
+    return {'schema_version': 1, 'kind': 'device_claim', 'status': 'PASS',
+            'facts': {'owner': who, 'resource_key': key, 'action': 'release'},
+            'next': {'operation_authorized': False}}
+
+
+def device_action(root, args):
+    if args.game or args.path or args.done or args.sync or args.handoff or args.require_device:
+        raise ValueError('设备占用必须与路径认领、同步和其他动作分开')
+    if args.device_action == 'release':
+        if args.console or args.index is not None or args.serial:
+            raise ValueError('释放只接受 --device-key，不重新查询设备')
+        result = release_device_claim(root, args.session, args.device_key)
+    else:
+        if not args.console or args.index is None or args.device_key:
+            raise ValueError('认领或检查需要 --console 和 --index，不接受缓存身份文件')
+        from ldplayer_identity import observe
+        identity = observe(args.console, args.index, serial=args.serial,
+                           adb_host=args.adb_host, adb_port=args.adb_port)
+        result = update_device_claim(root, args.session, identity, args.device_action)
+    print(json.dumps(result, ensure_ascii=False, separators=(',', ':')))
+
+
 def check_conflicts(rows, who, paths):
     for other, row in rows.items():
         if other != who:
@@ -227,7 +323,7 @@ def maintenance(root, *, scripts=False):
             who = owner(session) if session else None
             check_conflicts(rows, who, ['04_scripts/_common'])
             check_ownership(rows, who, ['04_scripts/_common/scripts_index.tsv'])
-        elif rows:
+        elif rows or device_records(folder):
             raise Busy('仍有活动会话，稍后集中刷新')
         yield
 
@@ -336,7 +432,7 @@ def claim(root, args):
     with git_section(root):
         if args.sync:
             with gate(folder, 'claims'):
-                active = bool(records(folder))
+                active = bool(records(folder) or device_records(folder))
             sync_idle(root, active, args.handoff)
         with gate(folder, 'claims'):
             rows = records(folder)
@@ -371,7 +467,7 @@ def claim(root, args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('mode', choices=('start', 'claim', 'list', 'legacy', 'git', 'guard', 'pending'))
+    ap.add_argument('mode', choices=('start', 'claim', 'list', 'legacy', 'git', 'guard', 'pending', 'device'))
     ap.add_argument('--root', type=Path, default=ROOT)
     ap.add_argument('--session', default=os.environ.get('NIXIANG_SESSION'))
     ap.add_argument('--game')
@@ -381,6 +477,13 @@ def main():
     ap.add_argument('--handoff', action='store_true')
     ap.add_argument('--require-device', action='store_true')
     ap.add_argument('--accept-dirty', action='store_true')
+    ap.add_argument('--device-action', choices=('claim', 'check', 'release'), default='check')
+    ap.add_argument('--console', type=Path)
+    ap.add_argument('--index', type=int)
+    ap.add_argument('--serial')
+    ap.add_argument('--adb-host', default='127.0.0.1')
+    ap.add_argument('--adb-port', type=int, default=5037)
+    ap.add_argument('--device-key')
     ap.add_argument('name', nargs='?')
     argv = sys.argv[1:]
     split = argv.index('--') if '--' in argv else len(argv)
@@ -388,8 +491,13 @@ def main():
     child = argv[split+1:]
     root = args.root.resolve(strict=True)
     if args.mode == 'list':
-        for record in records(registry(root, read_only=True)).values():
+        folder = registry(root, read_only=True)
+        for record in records(folder).values():
             print(record['owner'], record['since'], *record['paths'])
+        for record in device_records(folder).values():
+            print(record['owner'], record['since'], 'device=' + record['key'])
+    elif args.mode == 'device':
+        device_action(root, args)
     elif args.mode == 'pending':
         if os.environ.get('NX_GIT_HELD') != '1' or not args.name:
             ap.error('仅推送入口可更新待推标记')

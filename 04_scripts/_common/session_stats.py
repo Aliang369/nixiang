@@ -38,7 +38,7 @@ KEY_PATTERNS = [
     ("内存/映射读", r"/proc/\d+/(maps|mem)|libil2cpp"),
 ]
 
-# 仓库已有但本会话没用的工具（用于「机制被旁路」判定）
+# 调用记录只供按任务范围复核；没有调用不等于缺检或旁路。
 KNOWN_TOOLS = [
     ("session_start.sh", r"session_start\.sh"),
     ("prior_art.sh", r"prior_art\.sh"),
@@ -100,8 +100,8 @@ def load(path):
             elif t == "tool/result":
                 m = d.get("message", {}) or {}
                 cid = d.get("toolCallId") or (m.get("source") or {}).get("callId")
-                nbytes = sum(len(c.get("text", "")) for c in m.get("content", [])
-                             if c.get("type") == "text")
+                nbytes = sum(len(c.get("text", "").encode("utf-8"))
+                             for c in m.get("content", []) if c.get("type") == "text")
                 txt = " ".join(c.get("text", "") for c in m.get("content", [])
                                if c.get("type") == "text")
                 res[cid] = (nbytes, bool(m.get("isError")), txt[:200])
@@ -175,7 +175,7 @@ def main():
         except Exception:
             ja = {}
         if nm == "read":
-            fp = ja.get("file_path", "?")
+            fp = ja.get("uri") or ja.get("path") or ja.get("file_path") or "?"
             read_b[fp] += b
             read_n[fp] += 1
         elif nm == "bash":
@@ -195,7 +195,7 @@ def main():
     for nm, c in per_call.most_common():
         w("  %-16s calls=%5d out=%8.2fMB avg=%7.1fKB err=%d"
           % (nm, c, per_out[nm] / 1e6, per_out[nm] / c / 1024 if c else 0, per_err[nm]))
-    w("  TOTAL 工具输出 = %.2f MB" % (total_out / 1e6))
+    w("  TOTAL 工具输出 = %.2f MB（UTF-8 字节，不等于模型 token）" % (total_out / 1e6))
 
     w("")
     w("== read 热点（累计读取体量）==")
@@ -220,7 +220,7 @@ def main():
     w("  活跃时长 %.1f min (%.1f h)" % (active, active / 60))
 
     w("")
-    w("== 已有工具使用情况（0 次 = 机制被旁路）==")
+    w("== 已有工具调用记录（未调用不等于缺检或旁路）==")
     allcmd = []
     for cid in order:
         nm, args, _ = calls[cid]
@@ -237,7 +237,7 @@ def main():
             zero.append(label)
         w("  %5d 次  %s" % (n, label))
     if zero:
-        w("  ⚠ 未使用：%s" % "、".join(zero))
+        w("  本次未调用：%s（是否需要由任务范围决定）" % "、".join(zero))
 
     w("")
     w("== 工具错误（去数字后归并）==")
