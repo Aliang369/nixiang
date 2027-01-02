@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2027-01-02T12:38:11+00:00",
+  "generated_at": "2027-01-02T12:42:48+00:00",
   "game": "爆裂防线",
   "version": "1.03.02",
   "package": "com.muyegame.blfx",
   "pipeline_state": "04_scripts/爆裂防线/pipeline.json",
-  "pipeline_sha256": "5fae97aa16eb3a9950df4e2edaa35d3262049d44d01a30b1c0235bffdf03b2da",
+  "pipeline_sha256": "9577fa767d2e5a37cd733a04056bd5f7d97598075a860bd31ee5b251fa7f813a",
   "pipeline_status": {
     "check_apk": "done",
     "build_bootstrap": "done",
@@ -20,8 +20,8 @@
     "install": "done",
     "precheck": "done"
   },
-  "source_commit": "4ae984fe06fa47cdc67fa8df41fe206da7a71c23",
-  "source_tree": "bbf8c0a7ceda1b2e0936584e3c47052633bc8b28",
+  "source_commit": "aa85db58095c2affc3a719e8af26c40a79de1bb4",
+  "source_tree": "3c36e128ab3e8580df64564d1a8400a66cab988e",
   "apk": {
     "path": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk",
     "available": true,
@@ -43,20 +43,20 @@
     {
       "stage": "assemble",
       "path": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk",
-      "recorded_md5": "d4eabe1e753afcf8c58aafac523363d5",
+      "recorded_md5": "d1edfed8c980752ff5421c1aa1ae0263",
       "available": true,
       "current_md5": "d4eabe1e753afcf8c58aafac523363d5",
       "current_sha256": "b88255374c9450f850f1d1af9a716542a694ae9c691792c672cfef33b1f3c13b",
-      "matches_recorded_md5": true
+      "matches_recorded_md5": false
     },
     {
       "stage": "static_gates",
       "path": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk",
-      "recorded_md5": "d4eabe1e753afcf8c58aafac523363d5",
+      "recorded_md5": "d1edfed8c980752ff5421c1aa1ae0263",
       "available": true,
       "current_md5": "d4eabe1e753afcf8c58aafac523363d5",
       "current_sha256": "b88255374c9450f850f1d1af9a716542a694ae9c691792c672cfef33b1f3c13b",
-      "matches_recorded_md5": true
+      "matches_recorded_md5": false
     },
     {
       "stage": "device_ready",
