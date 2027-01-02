@@ -1,0 +1,531 @@
+{
+  "game": "现代战舰",
+  "version": "0.112.0.120516670 / vc120516670 / com.Shooter.ModernWarships（官方国际服原版底包；星光 game_id=xdzj）",
+  "notes": "2027-01-02：雷电模拟器-1 emulator-5556 官方原版 0.112.0.120516670；xdzj 私有新菜单工程仅含一项默认关闭的「快速装填」开关，模板冻结不动；Guard v2 每次构建新 seed 与随机 12 层；用户已授权卸载官方包不备份数据干净安装，最终功能以用户人工实测为准。",
+  "params": {
+    "game_id": "xdzj",
+    "package": "com.Shooter.ModernWarships",
+    "serial": "emulator-5556",
+    "version_name": "0.112.0.120516670",
+    "version_code": 120516670,
+    "base_apk": "02_apks/Modern Warships(官方原版).apk",
+    "base_md5": "7af7dcf722ced22412c511f6e3efbda2",
+    "base_sha256": "3687218e2427d4a9aad133bce8a7ec7ac0ca70380fdad1cc57ee5824fbfae3bb",
+    "guard_core_build_id": "gcb_20270102144005_23e5606f",
+    "guard_watermark": "wm_20270102144005_e280e3",
+    "guard_params_variant": 602234991,
+    "guard_layer_order": [
+      7,
+      11,
+      6,
+      4,
+      2,
+      5,
+      0,
+      3,
+      1,
+      9,
+      10,
+      8
+    ]
+  },
+  "workdir": "E:/nixiang",
+  "stages": [
+    {
+      "id": "device_ready",
+      "name": "雷电模拟器-1 emulator-5556 root 与设备序列绑定",
+      "requires": [],
+      "command": "bash 04_scripts/现代战舰/device_ready_xdzj.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/现代战舰/.device_serial"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "dbece2e9673d4255bd89429f58309248",
+        "started_at": "2027-01-02 20:08:57",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "5adfec3b3d645033bf30828ad11279e1f6f2c829c83c3e4512a505a82183ed50",
+          "sources": {},
+          "upstream": {}
+        },
+        "outcome": "done"
+      },
+      "done_at": "2027-01-02 20:08:58",
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "dbece2e9673d4255bd89429f58309248",
+        "started_at": "2027-01-02 20:08:57",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "5adfec3b3d645033bf30828ad11279e1f6f2c829c83c3e4512a505a82183ed50",
+          "sources": {},
+          "upstream": {}
+        },
+        "outputs": {
+          "E:/nixiang/04_scripts/现代战舰/.device_serial": {
+            "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
+          }
+        },
+        "completed_at": "2027-01-02 20:08:58"
+      },
+      "artifacts": {
+        "E:/nixiang/04_scripts/现代战舰/.device_serial": {
+          "md5": "d550ff8a6c3f170d52ce4e74bfb23e86"
+        }
+      },
+      "inputs": {}
+    },
+    {
+      "id": "check_apk",
+      "name": "核对 02_apks 官方单一底包指纹与 so/metadata 哈希",
+      "requires": [
+        "device_ready"
+      ],
+      "command": "bash 04_scripts/现代战舰/check_xdzj_apk.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/现代战舰/official_apk.json"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "67740e4ddfff40c799f7bc6d093a48be",
+        "started_at": "2027-01-02 20:08:58",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "480f8509617dc6e7cb7e20818321fb8e609708feef84e85327458c300e9b607c",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\现代战舰\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
+          }
+        },
+        "outcome": "done"
+      },
+      "done_at": "2027-01-02 20:09:06",
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "67740e4ddfff40c799f7bc6d093a48be",
+        "started_at": "2027-01-02 20:08:58",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "480f8509617dc6e7cb7e20818321fb8e609708feef84e85327458c300e9b607c",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\现代战舰\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/04_scripts/现代战舰/official_apk.json": {
+            "md5": "0fa35d56e49d35d3aa9d9101b9132acb"
+          }
+        },
+        "completed_at": "2027-01-02 20:09:06"
+      },
+      "artifacts": {
+        "E:/nixiang/04_scripts/现代战舰/official_apk.json": {
+          "md5": "0fa35d56e49d35d3aa9d9101b9132acb"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\现代战舰\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
+      }
+    },
+    {
+      "id": "build_bootstrap",
+      "name": "编译 xdzj 私有引导 + GuardBoot 为 classes5.dex",
+      "requires": [
+        "check_apk"
+      ],
+      "command": "bash mod-menu/mod-menu-games/xdzj/scripts/build_bootstrap.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/bootstrap/classes5.dex"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "1e43bc9c19a44ff09a84664ee1b2ab3a",
+        "started_at": "2027-01-02 21:04:05",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8ed8c83937d13dd62d74c7f09ebb83a1d434976312c723fe0c63b1aa0a6abd0e",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\现代战舰\\official_apk.json": "0fa35d56e49d35d3aa9d9101b9132acb"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "1e43bc9c19a44ff09a84664ee1b2ab3a",
+        "started_at": "2027-01-02 21:04:05",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "8ed8c83937d13dd62d74c7f09ebb83a1d434976312c723fe0c63b1aa0a6abd0e",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\现代战舰\\official_apk.json": "0fa35d56e49d35d3aa9d9101b9132acb"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/bootstrap/classes5.dex": {
+            "md5": "032a662a5c8064103f221e55ae4e63af"
+          }
+        },
+        "completed_at": "2027-01-02 21:04:10"
+      },
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/bootstrap/classes5.dex": {
+          "md5": "032a662a5c8064103f221e55ae4e63af"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\现代战舰\\official_apk.json": "0fa35d56e49d35d3aa9d9101b9132acb"
+      },
+      "done_at": "2027-01-02 21:04:10"
+    },
+    {
+      "id": "build_payload",
+      "name": "Guard v2 prepare 新 seed/12 层 + 私有菜单 APK + guard.so + hook.so",
+      "requires": [
+        "build_bootstrap"
+      ],
+      "command": "bash mod-menu/mod-menu-games/xdzj/scripts/build_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/payload/libxdzj_hook.so"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "c68e17cc5e7e4be8949a99f4d60620ff",
+        "started_at": "2027-01-02 22:40:05",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "7632572b4e507bc6ad9f902af1baf5b780e3d60e831c3185993ca45e49a90a1b",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\bootstrap\\classes5.dex": "032a662a5c8064103f221e55ae4e63af"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "c68e17cc5e7e4be8949a99f4d60620ff",
+        "started_at": "2027-01-02 22:40:05",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "7632572b4e507bc6ad9f902af1baf5b780e3d60e831c3185993ca45e49a90a1b",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\bootstrap\\classes5.dex": "032a662a5c8064103f221e55ae4e63af"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/payload/libxdzj_hook.so": {
+            "md5": "03d59cef30aa3e40d3d194c36bcd0890"
+          }
+        },
+        "completed_at": "2027-01-02 22:40:30"
+      },
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/payload/libxdzj_hook.so": {
+          "md5": "03d59cef30aa3e40d3d194c36bcd0890"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\bootstrap\\classes5.dex": "032a662a5c8064103f221e55ae4e63af"
+      },
+      "done_at": "2027-01-02 22:40:30"
+    },
+    {
+      "id": "pack_payload",
+      "name": "XGYX cargo + schema 2 CoreManifest 签发 + 自动登记 active + pin",
+      "requires": [
+        "build_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/xdzj/scripts/pack_payload.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/payload/starry_guard_pin.json"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "dc66e8d4464849f69140199460476951",
+        "started_at": "2027-01-02 22:40:31",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "df038768762bfb794a9fdb3c5799c03308ca3bf4eede816e42540e632327ebf1",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\payload\\libxdzj_hook.so": "03d59cef30aa3e40d3d194c36bcd0890"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "dc66e8d4464849f69140199460476951",
+        "started_at": "2027-01-02 22:40:31",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "df038768762bfb794a9fdb3c5799c03308ca3bf4eede816e42540e632327ebf1",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\payload\\libxdzj_hook.so": "03d59cef30aa3e40d3d194c36bcd0890"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/payload/starry_guard_pin.json": {
+            "md5": "d2770e5372d1209e1c65405537e008d8"
+          }
+        },
+        "completed_at": "2027-01-02 22:40:32"
+      },
+      "artifacts": {
+        "E:/nixiang/mod-menu/mod-menu-games/xdzj/build/payload/starry_guard_pin.json": {
+          "md5": "d2770e5372d1209e1c65405537e008d8"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\payload\\libxdzj_hook.so": "03d59cef30aa3e40d3d194c36bcd0890"
+      },
+      "done_at": "2027-01-02 22:40:32"
+    },
+    {
+      "id": "assemble",
+      "name": "Manifest provider 外科组装 + zipalign + v1/v2/v3 签名 + XGYX + 官方字节保真断言",
+      "requires": [
+        "pack_payload"
+      ],
+      "command": "bash mod-menu/mod-menu-games/xdzj/scripts/assemble_xdzj.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/现代战舰/现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "c0a927429f9d441480c373ab7d56e47d",
+        "started_at": "2027-01-02 22:40:33",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "0f146d43c17c6fe4504931f779df21030dbeda42868e56f34bbbba493e8b1248",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\payload\\starry_guard_pin.json": "d2770e5372d1209e1c65405537e008d8"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "c0a927429f9d441480c373ab7d56e47d",
+        "started_at": "2027-01-02 22:40:33",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "0f146d43c17c6fe4504931f779df21030dbeda42868e56f34bbbba493e8b1248",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\payload\\starry_guard_pin.json": "d2770e5372d1209e1c65405537e008d8"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/08_output/现代战舰/现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": {
+            "md5": "2ccc847ecd7863ed95794656e3795b18"
+          }
+        },
+        "completed_at": "2027-01-02 22:42:28"
+      },
+      "artifacts": {
+        "E:/nixiang/08_output/现代战舰/现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": {
+          "md5": "2ccc847ecd7863ed95794656e3795b18"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\mod-menu\\mod-menu-games\\xdzj\\build\\payload\\starry_guard_pin.json": "d2770e5372d1209e1c65405537e008d8"
+      },
+      "done_at": "2027-01-02 22:42:28"
+    },
+    {
+      "id": "static_gates",
+      "name": "L1 静态门禁 9/9（Guard/随机12层/XGYX/签名/清洁/模板隔离/字节保真/Manifest/功能边界）",
+      "requires": [
+        "assemble"
+      ],
+      "command": "bash 04_scripts/现代战舰/xdzj_static_gates.sh",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/08_output/现代战舰/现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "72beb931a8ec4c30b020297446632708",
+        "started_at": "2027-01-02 22:42:38",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "591d1884921c3d4f4a3dd2679c6624aca1a866989837466a6e61d180b2d03b8b",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\现代战舰\\现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": "2ccc847ecd7863ed95794656e3795b18"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "72beb931a8ec4c30b020297446632708",
+        "started_at": "2027-01-02 22:42:38",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "591d1884921c3d4f4a3dd2679c6624aca1a866989837466a6e61d180b2d03b8b",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\现代战舰\\现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": "2ccc847ecd7863ed95794656e3795b18"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/08_output/现代战舰/现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": {
+            "md5": "2ccc847ecd7863ed95794656e3795b18"
+          }
+        },
+        "completed_at": "2027-01-02 22:43:55"
+      },
+      "artifacts": {
+        "E:/nixiang/08_output/现代战舰/现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": {
+          "md5": "2ccc847ecd7863ed95794656e3795b18"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\08_output\\现代战舰\\现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": "2ccc847ecd7863ed95794656e3795b18"
+      },
+      "done_at": "2027-01-02 22:43:55"
+    },
+    {
+      "id": "install",
+      "name": "装机前 pre_install_gate + 用户授权异签名卸载干净安装星光版",
+      "requires": [
+        "static_gates"
+      ],
+      "command": "bash 04_scripts/现代战舰/install_xdzj.sh --confirm xdzj-install:0.112.0.120516670:com.Shooter.ModernWarships:emulator-5556",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/04_scripts/现代战舰/.install_ok"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "ad4c11ec59754e3180964a008d2a786c",
+        "started_at": "2027-01-02 22:44:22",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c00558ea79be45d9218272e133b390d2bd818d1375b0d38105403a937491d58c",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\现代战舰\\现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": "2ccc847ecd7863ed95794656e3795b18"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "ad4c11ec59754e3180964a008d2a786c",
+        "started_at": "2027-01-02 22:44:22",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "c00558ea79be45d9218272e133b390d2bd818d1375b0d38105403a937491d58c",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\08_output\\现代战舰\\现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": "2ccc847ecd7863ed95794656e3795b18"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/04_scripts/现代战舰/.install_ok": {
+            "md5": "be244320ec2d2aa99bd114117ee36aed"
+          }
+        },
+        "completed_at": "2027-01-02 22:45:47"
+      },
+      "artifacts": {
+        "E:/nixiang/04_scripts/现代战舰/.install_ok": {
+          "md5": "be244320ec2d2aa99bd114117ee36aed"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\08_output\\现代战舰\\现代战舰_0.112.0.120516670_xdzj-releaseSigned.apk": "2ccc847ecd7863ed95794656e3795b18"
+      },
+      "done_at": "2027-01-02 22:45:47"
+    },
+    {
+      "id": "precheck",
+      "name": "装机后 post_install_precheck（绑定 serial/stamp，PASS_TO_HUMAN）",
+      "requires": [
+        "install"
+      ],
+      "command": "mkdir -p 13_scratch/xdzj_precheck && bash 04_scripts/_common/post_install_precheck.sh --game 现代战舰 --pkg com.Shooter.ModernWarships --serial-file 04_scripts/现代战舰/.device_serial --install-stamp 04_scripts/现代战舰/.install_ok --serial emulator-5556 --markers 10_docs/现代战舰/预检标记.txt --result-file 13_scratch/xdzj_precheck/precheck_result.json --idle-min 1 --launch-timeout 180",
+      "verify": [
+        {
+          "type": "file_exists",
+          "path": "E:/nixiang/13_scratch/xdzj_precheck/precheck_result.json"
+        }
+      ],
+      "status": "done",
+      "attempt": {
+        "run_id": "e9d74b36bd504b568cb0e34972b0a6f3",
+        "started_at": "2027-01-02 22:49:33",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "f568b2aeff608c750dfd392cecf7c2632f546be66d3f6392fb5387a1cb281153",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\现代战舰\\.install_ok": "be244320ec2d2aa99bd114117ee36aed"
+          }
+        },
+        "outcome": "done"
+      },
+      "provenance": {
+        "schema_version": 1,
+        "run_id": "e9d74b36bd504b568cb0e34972b0a6f3",
+        "started_at": "2027-01-02 22:49:33",
+        "snapshot": {
+          "schema_version": 1,
+          "definition_sha256": "f568b2aeff608c750dfd392cecf7c2632f546be66d3f6392fb5387a1cb281153",
+          "sources": {},
+          "upstream": {
+            "E:\\nixiang\\04_scripts\\现代战舰\\.install_ok": "be244320ec2d2aa99bd114117ee36aed"
+          }
+        },
+        "outputs": {
+          "E:/nixiang/13_scratch/xdzj_precheck/precheck_result.json": {
+            "md5": "e7df1694bcbbadf982508ece377b68fe"
+          }
+        },
+        "completed_at": "2027-01-02 22:50:40"
+      },
+      "artifacts": {
+        "E:/nixiang/13_scratch/xdzj_precheck/precheck_result.json": {
+          "md5": "e7df1694bcbbadf982508ece377b68fe"
+        }
+      },
+      "inputs": {
+        "E:\\nixiang\\04_scripts\\现代战舰\\.install_ok": "be244320ec2d2aa99bd114117ee36aed"
+      },
+      "done_at": "2027-01-02 22:50:40"
+    }
+  ]
+}

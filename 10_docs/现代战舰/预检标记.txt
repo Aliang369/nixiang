@@ -1,0 +1,4 @@
+pkg|com.Shooter.ModernWarships
+menu_load|payload: hook loaded
+menu_shown|attached to com\.Shooter\.ModernWarships
+hook_hit|\[Xdzj\] hook so loaded

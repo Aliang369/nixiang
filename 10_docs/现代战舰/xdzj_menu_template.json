@@ -1,0 +1,14 @@
+{
+  "template_id": "xdzj",
+  "name": "现代战舰",
+  "package": "com.Shooter.ModernWarships",
+  "source": "mod-menu/mod-menu-games/xdzj/host/src/main/java/com/starry/menu/host/StarlightCatalog.java",
+  "features": [
+    {
+      "feat_num": 1,
+      "id": "combat.fastReload",
+      "name": "快速装填",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "apk_path": "E:/nixiang/02_apks/Modern Warships(官方原版).apk",
+  "package": "com.Shooter.ModernWarships",
+  "version_name": "0.112.0.120516670",
+  "version_code": 120516670,
+  "size": 3148484084,
+  "md5": "7af7dcf722ced22412c511f6e3efbda2",
+  "sha256": "3687218e2427d4a9aad133bce8a7ec7ac0ca70380fdad1cc57ee5824fbfae3bb",
+  "official_signer_sha256": "9f638f2527f523a1150d9b90344b8f9bf125bbd60dd44ab900ff3727fb8aa1dd",
+  "libil2cpp_arm64_sha256": "8e72bb4aecc55da98268629ba49ffc6e61ba1648883e25152fda1dbc2be702a1",
+  "metadata_sha256": "92aa96876e00d8c008235984b7d9109023499c399397036920f1806d7b4201ae",
+  "game_id": "xdzj"
+}

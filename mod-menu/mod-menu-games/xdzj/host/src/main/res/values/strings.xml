@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xdzj_app_name">现代战舰</string>
+    <string name="xdzj_backend_game_name">现代战舰（国际服）</string>
+    <string name="xdzj_catalog_subtitle">游戏适配 · 本地配置</string>
+    <string name="xdzj_catalog_version">v1.0.0</string>
+    <string name="xdzj_section_gameplay">全部功能</string>
+    <string name="xdzj_fast_reload_label">快速装填</string>
+    <string name="xdzj_fast_reload_desc">跳过己方战舰武器整段装填冷却，保留单发与连射间隔</string>
+</resources>
