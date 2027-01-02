@@ -2,12 +2,15 @@
 //  BlfxMod.cpp — 爆裂防线（com.muyegame.blfx）新菜单 blfx 私有 hook 实现
 //  复刻自 1.03.01 已验收 BlfxMod.cpp 的三项零 hook 字段路线，并按 1.03.02 热更 DLL 逐项核对：
 //    1 伤害倍率 1..100（1=关）：活怪 zbMonster.curHp 钳到 maxHp/倍率（有效血量 1/N）
-//    2 无敌 Toggle          ：zbCombatDefense.curHp 钉回 maxHp
+//    2 无敌 Toggle          ：zbCombatDefense.immunityDuration 置高（伤害入口 CalcWallDamage 判 Immune，血条不动）
+//                             + curHp 钉回 maxHp 作绕过路径兜底
 //    3 战斗加速 1..10（1=关）：写 zbCombatSpeed.speed1/2/3 + timeScale，切换时校正 accumTime
 //  铁律：
 //    · HybridCLR 内部调用绕过 methodPointer（旧版 Dobby 采样 0 命中）⇒ 零 hook 纯字段写入。
 //    · zbSafeLong（40B: obf@0 key@8 sob@16 skey@24）/ zbSafeFloat（20B: 0/4/8/12）双影子同写，
 //      否则 getter 不一致会触发 zbCheatContext.ReportCheat。
+//    · 热更会改字段类型（1.26881：zbMonster.maxHp/shieldHp 从 zbSafeLong 变普通 long）⇒
+//      读写前用 il2cpp_field_get_type 判定是否 zbSafeLong，不能假定固定类型。
 //    · 偏移全部 il2cpp_field_get_offset 运行时计算，无写死字段偏移；不 patch libil2cpp.so。
 //    · 不做反作弊屏蔽/上报拦截，不落诊断文件，不加旧功能之外的项目。
 // ============================================================================
@@ -50,6 +53,8 @@ using set_time_scale_t = void (*)(float, void*);
 
 using class_get_fields_t = void* (*)(void*, void**);
 using field_get_name_t = const char* (*)(void*);
+using field_get_type_t = void* (*)(void*);
+using class_from_type_t = void* (*)(void*);
 
 static domain_get_t g_domainGet = nullptr;
 static domain_get_assemblies_t g_domainAsms = nullptr;
@@ -60,6 +65,8 @@ static class_get_method_t g_classMethod = nullptr;
 static domain_assembly_open_t g_asmOpen = nullptr;
 static class_get_fields_t g_classFields = nullptr;
 static field_get_name_t g_fieldName = nullptr;
+static field_get_type_t g_fieldGetType = nullptr;
+static class_from_type_t g_classFromType = nullptr;
 static thread_attach_t g_threadAttach = nullptr;
 static thread_current_t g_threadCurrent = nullptr;
 static field_get_offset_t g_fieldOffset = nullptr;
@@ -159,6 +166,9 @@ static bool ResolveIl2cppApi() {
     g_fieldStaticGet  = reinterpret_cast<field_static_get_t>(dlsym(h, "il2cpp_field_static_get_value"));
     g_fieldStaticSet  = reinterpret_cast<field_static_set_t>(dlsym(h, "il2cpp_field_static_set_value"));
     g_objClass        = reinterpret_cast<object_get_class_t>(dlsym(h, "il2cpp_object_get_class"));
+    // 可选：字段类型判定（热更把 zbSafeLong 字段改成普通 long 时用来自适应读写方式）
+    g_fieldGetType    = reinterpret_cast<field_get_type_t>(dlsym(h, "il2cpp_field_get_type"));
+    g_classFromType   = reinterpret_cast<class_from_type_t>(dlsym(h, "il2cpp_class_from_type"));
     const bool ok = g_domainGet && g_domainAsms && g_asmImage && g_classFromName && g_classField &&
                     g_fieldOffset && g_fieldStaticGet && g_fieldStaticSet && g_objClass && g_threadAttach &&
                     g_classFields && g_fieldName;
@@ -267,6 +277,53 @@ static size_t FieldOff(void* cls, const char* field) {
     return off;
 }
 
+static void* g_clsSafeLong = nullptr;
+
+static void* FieldPtr(void* cls, const char* field) {
+    if (!cls || !field) return nullptr;
+    void* f = nullptr;
+    Guarded([&] {
+        if (g_classField) f = g_classField(cls, field);
+        if (!f) f = FindFieldEnum(cls, field);
+    });
+    return f;
+}
+
+static size_t FieldOffOf(void* f) {
+    if (!f || !g_fieldOffset) return 0;
+    size_t off = 0;
+    Guarded([&] { off = static_cast<size_t>(g_fieldOffset(f)); });
+    return off;
+}
+
+// 热更会把字段类型从 zbSafeLong 改成普通 long（1.26881 热更：zbMonster.maxHp/shieldHp）⇒ 按字段实际类型选读写方式
+static bool FieldIsSafeLong(void* f) {
+    if (!f || !g_fieldGetType || !g_classFromType || !g_clsSafeLong) return false;
+    bool r = false;
+    Guarded([&] {
+        void* t = g_fieldGetType(f);
+        void* c = t ? g_classFromType(t) : nullptr;
+        r = (c != nullptr && c == g_clsSafeLong);
+    });
+    return r;
+}
+
+static inline int64_t LongRd(const void* p, bool safe) {
+    return safe ? SlRead(p) : RdI64(p, 0);
+}
+static inline void LongWr(void* p, bool safe, int64_t v) {
+    if (safe) SlWrite(p, v);
+    else WrI64(p, 0, v);
+}
+static inline float FltRd(const void* p) {
+    float v;
+    memcpy(&v, p, sizeof(v));
+    return v;
+}
+static inline void FltWr(void* p, float v) {
+    memcpy(p, &v, sizeof(v));
+}
+
 static void* g_clsCombatSystem = nullptr;
 static void* g_clsCombatData = nullptr;
 static void* g_clsCombatMonster = nullptr;
@@ -285,6 +342,12 @@ static set_time_scale_t g_setTimeScale = nullptr;
 static size_t g_offCombatData = 0, g_offDefense = 0, g_offMonsters = 0, g_offActiveList = 0;
 static size_t g_offDefCurHp = 0, g_offDefMaxHp = 0, g_offMonCurHp = 0, g_offMonMaxHp = 0;
 static size_t g_offSysAccumTime = 0, g_offSysStartServer = 0;
+static size_t g_offDefImmunityDur = 0;
+static void* g_fDefCurHp = nullptr;
+static void* g_fDefMaxHp = nullptr;
+static void* g_fMonCurHp = nullptr;
+static void* g_fMonMaxHp = nullptr;
+static bool g_defCurSafe = false, g_defMaxSafe = false, g_monCurSafe = false, g_monMaxSafe = false;
 
 static std::atomic<bool> g_fieldOk{false};
 
@@ -316,6 +379,7 @@ static void ResolveTargets() {
 
     if (!g_clsMonster || !g_clsDefense || !g_clsSpeed || !g_clsCombatSystem ||
         !g_clsCombatData || !g_clsCombatMonster || !g_clsTime) return;
+    if (!g_clsSafeLong) g_clsSafeLong = ResolveClassRaw("zbSafeLong", "_obfValue", "");
 
     // 1.03.02 热更后运行期单例静态字段名从 sInstance 变为 Instance（实测 fields[1] name='Instance' off=8），两名都尝试
     if (!g_fSInstance) {
@@ -347,6 +411,15 @@ static void ResolveTargets() {
     if (!g_offDefMaxHp) g_offDefMaxHp = FieldOff(g_clsDefense, "maxHp");
     if (!g_offMonCurHp) g_offMonCurHp = FieldOff(g_clsMonster, "curHp");
     if (!g_offMonMaxHp) g_offMonMaxHp = FieldOff(g_clsMonster, "maxHp");
+    if (!g_fDefCurHp) g_fDefCurHp = FieldPtr(g_clsDefense, "curHp");
+    if (!g_fDefMaxHp) g_fDefMaxHp = FieldPtr(g_clsDefense, "maxHp");
+    if (!g_fMonCurHp) g_fMonCurHp = FieldPtr(g_clsMonster, "curHp");
+    if (!g_fMonMaxHp) g_fMonMaxHp = FieldPtr(g_clsMonster, "maxHp");
+    g_defCurSafe = FieldIsSafeLong(g_fDefCurHp);
+    g_defMaxSafe = FieldIsSafeLong(g_fDefMaxHp);
+    g_monCurSafe = FieldIsSafeLong(g_fMonCurHp);
+    g_monMaxSafe = FieldIsSafeLong(g_fMonMaxHp);
+    if (!g_offDefImmunityDur) g_offDefImmunityDur = FieldOff(g_clsDefense, "immunityDuration");
     if (!g_offSysAccumTime) g_offSysAccumTime = FieldOff(g_clsCombatSystem, "accumTime");
     if (!g_offSysStartServer) g_offSysStartServer = FieldOff(g_clsCombatSystem, "startServerTime");
 
@@ -355,16 +428,61 @@ static void ResolveTargets() {
                     g_offDefCurHp && g_offDefMaxHp && g_offMonCurHp && g_offMonMaxHp &&
                     g_offSysAccumTime && g_offSysStartServer;
     if (ok && !g_fieldOk.exchange(true)) {
-        LOGI("[blfx] field route ready setTimeScale=%p sInstField=%p", reinterpret_cast<void*>(g_setTimeScale), g_fSInstance);
+        LOGI("[blfx] field route ready setTimeScale=%p sInstField=%p safeLong=%d monHp=%d/%d defHp=%d/%d immOff=%zu",
+             reinterpret_cast<void*>(g_setTimeScale), g_fSInstance, g_clsSafeLong ? 1 : 0,
+             g_monCurSafe ? 1 : 0, g_monMaxSafe ? 1 : 0, g_defCurSafe ? 1 : 0, g_defMaxSafe ? 1 : 0,
+             g_offDefImmunityDur);
     }
     });
 }
 
-// 单例实例缓存：Boehm GC 为非移动堆，缓存前校验对象头 klass 与 combatData 归属，重定向时自动失效重找
+// List<T> 布局（IL2CPP）：items@0x10、size@0x18；数组对象元素起始@0x20
+#define BLFX_LIST_ITEMS 0x10
+#define BLFX_LIST_SIZE  0x18
+#define BLFX_ARR_DATA   0x20
+
+// 单例实例缓存：Boehm GC 为非移动堆，缓存前校验对象头 klass 与 combatData 归属
 static void* g_lastSys = nullptr;
 static int64_t s_lastHeapScan = 0;
+static void* s_loggedSys = nullptr;
 
-// HybridCLR 解释类静态数据不总在 klass->static_fields，按 klass 指针在匿名堆内直接定位活跃战斗实例
+static bool IsCombatSystemObj(void* o) {
+    if (!o || !g_clsCombatSystem || !g_objClass) return false;
+    bool ok = false;
+    Guarded([&] { ok = (g_objClass(o) == g_clsCombatSystem); });
+    if (!ok) return false;
+    void* data = nullptr;
+    Guarded([&] { data = RdPtr(o, g_offCombatData); });
+    return data && ClassOfIs(data, g_clsCombatData);
+}
+
+// 候选打分：有活怪（ActiveList 非空）的实例优先；其次看防线血量有效
+static int ScoreSystemCandidate(void* cand) {
+    int score = 0;
+    Guarded([&] {
+        void* data = RdPtr(cand, g_offCombatData);
+        if (!data || !ClassOfIs(data, g_clsCombatData)) return;
+        score += 1;
+        void* def = g_offDefense ? RdPtr(data, g_offDefense) : nullptr;
+        if (def && g_offDefCurHp && g_offDefMaxHp) {
+            const int64_t dmax = LongRd(static_cast<char*>(def) + g_offDefMaxHp, g_defMaxSafe);
+            const int64_t dcur = LongRd(static_cast<char*>(def) + g_offDefCurHp, g_defCurSafe);
+            if (dmax > 0) score += 2;
+            if (dcur > 0) score += 2;
+        }
+        void* mons = g_offMonsters ? RdPtr(data, g_offMonsters) : nullptr;
+        if (mons && ClassOfIs(mons, g_clsCombatMonster) && g_offActiveList) {
+            void* list = RdPtr(mons, g_offActiveList);
+            if (list) {
+                const int sz = RdI32(list, BLFX_LIST_SIZE);
+                if (sz > 0 && sz < 4096) score += 1000 + sz;
+            }
+        }
+    });
+    return score;
+}
+
+// HybridCLR 解释类静态数据不总在 klass->static_fields，按 klass 指针在匿名堆内收集候选并打分取活跃战斗实例
 static void* FindSystemInHeap() {
     if (!g_clsCombatSystem || !g_clsCombatData || !g_offCombatData) return nullptr;
     FILE* fp = fopen("/proc/self/maps", "r");
@@ -391,11 +509,11 @@ static void* FindSystemInHeap() {
     if (!mem) return nullptr;
     const uintptr_t kval = reinterpret_cast<uintptr_t>(g_clsCombatSystem);
     std::vector<unsigned char> buf(4 * 1024 * 1024);
-    void* found = nullptr;
+    std::vector<void*> cands;
     uint64_t scanned = 0;
-    for (size_t ri = 0; ri < ranges.size() && !found; ++ri) {
+    for (size_t ri = 0; ri < ranges.size() && cands.size() < 64; ++ri) {
         const uintptr_t rs = ranges[ri].s, re = ranges[ri].e;
-        for (uintptr_t pos = rs; pos < re && !found; ) {
+        for (uintptr_t pos = rs; pos < re && cands.size() < 64; ) {
             const size_t want = static_cast<size_t>((re - pos) < buf.size() ? (re - pos) : buf.size());
             const ssize_t got = pread(fileno(mem), buf.data(), want, static_cast<off_t>(pos));
             if (got < 8) { pos += 4096; continue; }
@@ -405,50 +523,66 @@ static void* FindSystemInHeap() {
                 memcpy(&v, buf.data() + j, sizeof(v));
                 if (v != kval) continue;
                 void* cand = reinterpret_cast<void*>(pos + static_cast<uintptr_t>(j));
-                void* data = nullptr;
-                bool valid = false;
-                Guarded([&] {
-                    if (g_objClass(cand) != g_clsCombatSystem) return;
-                    data = RdPtr(cand, g_offCombatData);
-                    if (!data) return;
-                    valid = ClassOfIs(data, g_clsCombatData);
-                });
-                if (valid) { found = cand; break; }
+                if (IsCombatSystemObj(cand)) {
+                    cands.push_back(cand);
+                    if (cands.size() >= 64) break;
+                }
             }
             pos += static_cast<uintptr_t>(got) - 64; // 跨块重叠防漏
         }
         if (scanned > 1536ULL * 1024 * 1024) break;
     }
     fclose(mem);
-    return found;
+    void* best = nullptr;
+    int bestScore = -1;
+    for (size_t i = 0; i < cands.size(); ++i) {
+        const int sc = ScoreSystemCandidate(cands[i]);
+        if (sc > bestScore) { bestScore = sc; best = cands[i]; }
+    }
+    return best;
 }
 
 static void* ReadSystemInstance() {
-    void* cached = g_lastSys;
-    if (cached) {
-        bool okc = false;
-        Guarded([&] { okc = (g_objClass(cached) == g_clsCombatSystem); });
-        if (okc) return cached;
-        g_lastSys = nullptr;
-    }
+    // 每场战斗 Instance = new zbCombatSystem()（zbCombatSystem.cs:185/190），旧实例 class 仍匹配，
+    // 先查缓存会把整场写入已结束的旧战斗数据（真机实测：屏幕血条 1182，缓存实例仍是 3100/0 怪）。
+    // 1) 官方 API 读静态字段
     if (g_fSInstance && g_fieldStaticGet) {
         void* sys = nullptr;
         bool gok = Guarded([&] { g_fieldStaticGet(g_fSInstance, &sys); });
-        if (gok && sys) {
-            bool match = false;
-            Guarded([&] { match = (g_objClass(sys) == g_clsCombatSystem); });
-            if (match) { g_lastSys = sys; return sys; }
+        if (gok && IsCombatSystemObj(sys)) {
+            g_lastSys = sys;
+            if (sys != s_loggedSys) { s_loggedSys = sys; LOGI("[blfx] sys via=static_api ptr=%p", sys); }
+            return sys;
         }
     }
+    // 2) HybridCLR 静态块直读：klass->static_fields@0xb8 + 字段静态偏移（API 读不到时的补路）
+    if (g_fSInstance && g_clsCombatSystem && g_fieldOffset) {
+        int off = -1;
+        Guarded([&] { off = g_fieldOffset(g_fSInstance); });
+        if (off >= 0) {
+            void* sf = nullptr;
+            Guarded([&] { sf = RdPtr(g_clsCombatSystem, 0xb8); });
+            void* sys = sf ? RdPtr(sf, static_cast<size_t>(off)) : nullptr;
+            if (IsCombatSystemObj(sys)) {
+                g_lastSys = sys;
+                if (sys != s_loggedSys) { s_loggedSys = sys; LOGI("[blfx] sys via=static_block ptr=%p", sys); }
+                return sys;
+            }
+        }
+    }
+    // 3) 堆扫描兜底（按活怪数打分，避开已结束战斗的旧实例）；两次扫描间沿用上次结果
     const int64_t now = NowMs();
     if (now - s_lastHeapScan >= 800) {
         s_lastHeapScan = now;
         void* found = FindSystemInHeap();
         if (found) {
             g_lastSys = found;
+            if (found != s_loggedSys) { s_loggedSys = found; LOGI("[blfx] sys via=heap ptr=%p", found); }
             return found;
         }
     }
+    if (g_lastSys && IsCombatSystemObj(g_lastSys)) return g_lastSys;
+    g_lastSys = nullptr;
     return nullptr;
 }
 
@@ -501,32 +635,43 @@ static void ApplySpeed(int mult) {
     CorrectAccumTime(mult <= 1 ? 2.5f : static_cast<float>(mult));
 }
 
-// ---- 字段路线：无敌钉防线 curHp、倍率压活怪 curHp（每 200ms tick，零 hook） ----
-#define BLFX_LIST_ITEMS 0x10
-#define BLFX_LIST_SIZE  0x18
-#define BLFX_ARR_DATA   0x20
-
+// ---- 字段路线：无敌=伤害入口免疫 + 钉防线 curHp；倍率压活怪 curHp（每 200ms tick，零 hook） ----
 static void FieldApplyTick() {
     if (!g_fieldOk.load()) return;
     const int mul = g_dmgMul.load();
     const bool inv = g_inv.load();
-    if (mul <= 1 && !inv) return;
+    static bool s_immApplied = false;
+    if (mul <= 1 && !inv && !s_immApplied) return;
 
     void* sys = ReadSystemInstance();
     if (!sys || !g_offCombatData) return;
     void* data = RdPtr(sys, g_offCombatData);
     if (!ClassOfIs(data, g_clsCombatData)) return;
 
-    int nMod = 0, nMon = 0, nInvPin = 0;
-    if (inv && g_offDefense && g_offDefCurHp && g_offDefMaxHp) {
-        void* def = RdPtr(data, g_offDefense);
-        if (def) {
+    int nMod = 0, nMon = 0, nInvPin = 0, nImm = 0;
+    int64_t dcur = 0, dmax = 0;
+    int64_t m0mx = 0, m0cur = 0;
+    void* def = g_offDefense ? RdPtr(data, g_offDefense) : nullptr;
+    if (def) {
+        // 无敌要「血条完全不动」：在伤害入口阻断（CalcWallDamage → ResolveWallImmune 先看 immunityDuration > 0 直接判 Immune），
+        // 单靠 200ms 钉 curHp 只能事后回满，血条仍会掉。每 tick 补满以抵消 Update() 按 Time.deltaTime 的递减；
+        // 钉 curHp 保留为直写 ApplyValue 等绕过路径的兜底。
+        if (inv && g_offDefImmunityDur) {
+            char* pi = static_cast<char*>(def) + g_offDefImmunityDur;
+            if (FltRd(pi) < 8.0f) FltWr(pi, 8.0f);
+            s_immApplied = true;
+            nImm = 1;
+        } else if (!inv && s_immApplied && g_offDefImmunityDur) {
+            FltWr(static_cast<char*>(def) + g_offDefImmunityDur, 0.0f);
+            s_immApplied = false;
+        }
+        if (inv && g_offDefCurHp && g_offDefMaxHp) {
             void* pc = static_cast<char*>(def) + g_offDefCurHp;
             void* pm = static_cast<char*>(def) + g_offDefMaxHp;
-            const int64_t dmax = SlRead(pm);
-            const int64_t dcur = SlRead(pc);
+            dmax = LongRd(pm, g_defMaxSafe);
+            dcur = LongRd(pc, g_defCurSafe);
             if (dmax > 0 && dcur < dmax) {
-                SlWrite(pc, dmax);
+                LongWr(pc, g_defCurSafe, dmax);
                 nInvPin = 1;
             }
         }
@@ -548,12 +693,16 @@ static void FieldApplyTick() {
                         ++nMon;
                         void* pc = static_cast<char*>(m) + g_offMonCurHp;
                         void* pm = static_cast<char*>(m) + g_offMonMaxHp;
-                        const int64_t mx = SlRead(pm), cur = SlRead(pc);
+                        // 热更把 zbMonster.maxHp 从 zbSafeLong 改成普通 long ⇒ 必须按字段类型读，
+                        // 否则 XOR 会串到相邻的 shieldHp，得到 maxHp ^ shieldHp。
+                        const int64_t mx = LongRd(pm, g_monMaxSafe);
+                        const int64_t cur = LongRd(pc, g_monCurSafe);
+                        if (nMon == 1) { m0mx = mx; m0cur = cur; }
                         if (mx <= 0 || cur <= 0) continue;
                         int64_t capHp = mx / mul;
                         if (capHp < 1) capHp = 1;
                         if (cur > capHp) {
-                            SlWrite(pc, capHp);
+                            LongWr(pc, g_monCurSafe, capHp);
                             ++nMod;
                         }
                     }
@@ -565,10 +714,14 @@ static void FieldApplyTick() {
     static int s_effLogs = 0;
     static int64_t s_lastEffLog = 0;
     const int64_t now = NowMs();
-    if ((nMod > 0 || nInvPin > 0) && (s_effLogs < 8 || now - s_lastEffLog > 15000)) {
+    if ((nMod > 0 || nInvPin > 0 || nImm > 0) && (s_effLogs < 8 || now - s_lastEffLog > 15000)) {
         ++s_effLogs;
         s_lastEffLog = now;
-        LOGI("[blfx] field effective mul=%d inv=%d monsters=%d clamped=%d invPin=%d", mul, inv ? 1 : 0, nMon, nMod, nInvPin);
+        LOGI("[blfx] field effective mul=%d inv=%d monsters=%d clamped=%d invPin=%d imm=%d dcur=%lld dmax=%lld m0=%lld/%lld off=%zu/%zu",
+             mul, inv ? 1 : 0, nMon, nMod, nInvPin, nImm,
+             static_cast<long long>(dcur), static_cast<long long>(dmax),
+             static_cast<long long>(m0cur), static_cast<long long>(m0mx),
+             g_offMonCurHp, g_offMonMaxHp);
     }
 }
 

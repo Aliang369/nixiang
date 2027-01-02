@@ -1,7 +1,7 @@
 {
   "game": "爆裂防线",
   "version": "1.03.02",
-  "notes": "1.03.02 vc10302 TapTap 官方版新菜单私有 blfx 星光版已交付收官：5 处改包（含 TapSignKit MD5 回灌）+ A5 killer + Guard v2 构建级随机（每次 build_payload 新 seed 与随机 12 层，schema 2 签发登记）。正式包 md5=d1edfed8c980752ff5421c1aa1ae0263，sha256=796d2b7ef19d2b07172f6769bcc0edeca8dfbc247ef71a6386e460e8fd1426b6，size=386185383，Guard core_build_id=gcb_20270101125310_67b2bb95，watermark=wm_20270101125310_c8ef1c。L1 静态门禁 9/9、L2 预检 PASS，2027-01-01 用户人工终审通过（原话：功能都测试完没有问题）。单例运行期字段名为 Instance（BlfxMod.cpp 已做 sInstance/Instance 双候选与堆实例兜底）。收尾已清 13_scratch 本游戏临时目录、私有四个构建缓存并登记 cleaned 快照（verify 语义不变），旧版裁剪清单与 1.03.01 移植记录已删除。本游戏未接入 archive 阶段，按收官白名单提交推送。",
+  "notes": "1.03.02 vc10302 TapTap 官方版新菜单私有 blfx 星光版已交付收官：5 处改包（含 TapSignKit MD5 回灌）+ A5 killer + Guard v2 构建级随机（每次 build_payload 新 seed 与随机 12 层，schema 2 签发登记）。2027-01-02 真机反馈修复轮重建：热更 1.26881.28316 把 zbMonster.maxHp/shieldHp 变普通 long（按 il2cpp_field_get_type 自适应读写）、zbCombatSystem.Instance 每场战斗 new（每 tick 重读静态字段）、无敌改 zbCombatDefense.immunityDuration 入口阻断、菜单随模板 MenuWindowRender 重建；因 macOS 本机无官方底包，采用以 01-01 正式包为底的增量重打包（只换 guard.so/pin/cargo 再签名，2,908 条目逐字节不变），pipeline 阶段记录仍为 01-01 那次运行。正式包 md5=d4eabe1e753afcf8c58aafac523363d5，sha256=b88255374c9450f850f1d1af9a716542a694ae9c691792c672cfef33b1f3c13b，size=386190527，Guard core_build_id=gcb_20270102120442_56e4c663，watermark=wm_20270102120442_80c9ea。真机 f9a116a2 日志实测 imm=1 dcur 恒满、m0=7/420 钳位生效、窗口含 HARDWARE_ACCELERATED；2027-01-02 用户人工终审通过（原话：功能都测试完没有问题）。收尾已清 13_scratch 本游戏临时目录与私有构建缓存。本游戏未接入 archive 阶段，按收官白名单提交推送。",
   "params": {
     "game_id": "blfx",
     "package": "com.muyegame.blfx",
@@ -672,14 +672,14 @@
         },
         "outputs": {
           "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
-            "md5": "d1edfed8c980752ff5421c1aa1ae0263"
+            "md5": "d4eabe1e753afcf8c58aafac523363d5"
           }
         },
         "completed_at": "2027-01-01 20:54:38"
       },
       "artifacts": {
         "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
-          "md5": "d1edfed8c980752ff5421c1aa1ae0263"
+          "md5": "d4eabe1e753afcf8c58aafac523363d5"
         }
       },
       "inputs": {
@@ -718,7 +718,7 @@
             "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_static_gates.sh": "ad0053e6000724e81e9f87d9c8c4a2e2"
           },
           "upstream": {
-            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263"
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d4eabe1e753afcf8c58aafac523363d5"
           }
         },
         "outcome": "done"
@@ -734,24 +734,24 @@
             "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_static_gates.sh": "ad0053e6000724e81e9f87d9c8c4a2e2"
           },
           "upstream": {
-            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263"
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d4eabe1e753afcf8c58aafac523363d5"
           }
         },
         "outputs": {
           "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
-            "md5": "d1edfed8c980752ff5421c1aa1ae0263"
+            "md5": "d4eabe1e753afcf8c58aafac523363d5"
           }
         },
         "completed_at": "2027-01-01 20:55:14"
       },
       "artifacts": {
         "E:/nixiang/08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk": {
-          "md5": "d1edfed8c980752ff5421c1aa1ae0263"
+          "md5": "d4eabe1e753afcf8c58aafac523363d5"
         }
       },
       "inputs": {
         "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_static_gates.sh": "ad0053e6000724e81e9f87d9c8c4a2e2",
-        "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263"
+        "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d4eabe1e753afcf8c58aafac523363d5"
       },
       "done_at": "2027-01-01 20:55:14"
     },
@@ -844,7 +844,7 @@
             "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_install.sh": "75ad4d9b13d26f1ed26ecc5c1dd6cd83"
           },
           "upstream": {
-            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263",
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d4eabe1e753afcf8c58aafac523363d5",
             "E:\\nixiang\\04_scripts\\爆裂防线\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
           }
         },
@@ -861,7 +861,7 @@
             "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_install.sh": "75ad4d9b13d26f1ed26ecc5c1dd6cd83"
           },
           "upstream": {
-            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263",
+            "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d4eabe1e753afcf8c58aafac523363d5",
             "E:\\nixiang\\04_scripts\\爆裂防线\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
           }
         },
@@ -879,7 +879,7 @@
       },
       "inputs": {
         "E:\\nixiang\\04_scripts\\爆裂防线\\blfx_xgyx_install.sh": "75ad4d9b13d26f1ed26ecc5c1dd6cd83",
-        "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d1edfed8c980752ff5421c1aa1ae0263",
+        "E:\\nixiang\\08_output\\爆裂防线\\爆裂防线_1.03.02_blfx-releaseSigned.apk": "d4eabe1e753afcf8c58aafac523363d5",
         "E:\\nixiang\\04_scripts\\爆裂防线\\.device_serial": "d550ff8a6c3f170d52ce4e74bfb23e86"
       },
       "done_at": "2027-01-01 20:55:46"

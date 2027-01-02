@@ -4,3 +4,6 @@
 2027-01-01 21:05	1	1	1.03.02 新菜单私有 blfx：活怪 curHp 钳 max(1,maxHp/N)；单例 Instance 字段兼容与实例兜底	PASS	有效
 2027-01-01 21:05	2	1	1.03.02 新菜单私有 blfx：防线 curHp 钉 maxHp（zbSafeLong 40B 双影子同写）	PASS	有效
 2027-01-01 21:05	3	1	1.03.02 新菜单私有 blfx：speed1/2/3 + timeScale + accumTime 校正	PASS	有效
+2027-01-02 20:22	1	2	真机热更 1.26881：zbMonster.maxHp 变普通 long 按字段类型自适应读；ReadSystemInstance 每 tick 重读静态 Instance（不再缓存旧战斗实例）	PASS	有效（日志 clamped=1 m0=7/420；用户 2027-01-02 终审通过）
+2027-01-02 20:22	2	2	无敌改伤害入口阻断：zbCombatDefense.immunityDuration 每 tick 补 8s（ResolveWallImmune 判 Immune）+ curHp 钉扎兜底	PASS	有效（日志 imm=1 dcur=3100 恒满；用户 2027-01-02 终审通过）
+2027-01-02 20:22	-	1	菜单随共享模板 MenuWindowRender 重建（游戏窗口补 FLAG_HARDWARE_ACCELERATED）	PASS	有效（窗口 fl 含 HARDWARE_ACCELERATED；用户 2027-01-02 终审通过）

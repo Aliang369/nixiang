@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "generated_by": "04_scripts/_common/delivery_manifest.py",
-  "generated_at": "2027-01-01T13:16:24+00:00",
+  "generated_at": "2027-01-02T12:38:11+00:00",
   "game": "爆裂防线",
   "version": "1.03.02",
   "package": "com.muyegame.blfx",
   "pipeline_state": "04_scripts/爆裂防线/pipeline.json",
-  "pipeline_sha256": "17b501943bc51d3203b353a7f18f12f2aa762c389d8ad01137c5aa2b0e884aa3",
+  "pipeline_sha256": "5fae97aa16eb3a9950df4e2edaa35d3262049d44d01a30b1c0235bffdf03b2da",
   "pipeline_status": {
     "check_apk": "done",
     "build_bootstrap": "done",
@@ -20,45 +20,42 @@
     "install": "done",
     "precheck": "done"
   },
-  "source_commit": "5e7c7548fe7b5ff6ad3577074dc233d35337609e",
-  "source_tree": "3eabb92457cb76ba56fbe48a89c569aeec7d3a3b",
+  "source_commit": "4ae984fe06fa47cdc67fa8df41fe206da7a71c23",
+  "source_tree": "bbf8c0a7ceda1b2e0936584e3c47052633bc8b28",
   "apk": {
     "path": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk",
     "available": true,
-    "size": 386185383,
-    "md5": "d1edfed8c980752ff5421c1aa1ae0263",
-    "sha256": "796d2b7ef19d2b07172f6769bcc0edeca8dfbc247ef71a6386e460e8fd1426b6"
+    "size": 386190527,
+    "md5": "d4eabe1e753afcf8c58aafac523363d5",
+    "sha256": "b88255374c9450f850f1d1af9a716542a694ae9c691792c672cfef33b1f3c13b"
   },
   "apk_candidates": [
-    "02_apks/爆裂防线.apk",
+    "E:/nixiang/02_apks/爆裂防线.apk",
     "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk"
   ],
   "artifacts": [
     {
       "stage": "check_apk",
-      "path": "02_apks/爆裂防线.apk",
+      "path": "E:/nixiang/02_apks/爆裂防线.apk",
       "recorded_md5": "9cd21a20fe7273a2f15c6ff0643d198e",
-      "available": true,
-      "current_md5": "9cd21a20fe7273a2f15c6ff0643d198e",
-      "current_sha256": "dd09d114399633f79c5ec68ff1d359673aea876b50f1508be07745afbd4afa78",
-      "matches_recorded_md5": true
+      "available": false
     },
     {
       "stage": "assemble",
       "path": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk",
-      "recorded_md5": "d1edfed8c980752ff5421c1aa1ae0263",
+      "recorded_md5": "d4eabe1e753afcf8c58aafac523363d5",
       "available": true,
-      "current_md5": "d1edfed8c980752ff5421c1aa1ae0263",
-      "current_sha256": "796d2b7ef19d2b07172f6769bcc0edeca8dfbc247ef71a6386e460e8fd1426b6",
+      "current_md5": "d4eabe1e753afcf8c58aafac523363d5",
+      "current_sha256": "b88255374c9450f850f1d1af9a716542a694ae9c691792c672cfef33b1f3c13b",
       "matches_recorded_md5": true
     },
     {
       "stage": "static_gates",
       "path": "08_output/爆裂防线/爆裂防线_1.03.02_blfx-releaseSigned.apk",
-      "recorded_md5": "d1edfed8c980752ff5421c1aa1ae0263",
+      "recorded_md5": "d4eabe1e753afcf8c58aafac523363d5",
       "available": true,
-      "current_md5": "d1edfed8c980752ff5421c1aa1ae0263",
-      "current_sha256": "796d2b7ef19d2b07172f6769bcc0edeca8dfbc247ef71a6386e460e8fd1426b6",
+      "current_md5": "d4eabe1e753afcf8c58aafac523363d5",
+      "current_sha256": "b88255374c9450f850f1d1af9a716542a694ae9c691792c672cfef33b1f3c13b",
       "matches_recorded_md5": true
     },
     {
@@ -66,18 +63,18 @@
       "path": "04_scripts/爆裂防线/.device_serial",
       "recorded_md5": "d550ff8a6c3f170d52ce4e74bfb23e86",
       "available": true,
-      "current_md5": "d550ff8a6c3f170d52ce4e74bfb23e86",
-      "current_sha256": "5938b85ba6629ba8ec67e34e2a015251a04a738c6090d7f04e3b4f52cdfcc08a",
-      "matches_recorded_md5": true
+      "current_md5": "0bc47570b06495af1a544933783b7037",
+      "current_sha256": "cbe27de68d4d3b09f6c7d5b249441193c24b6a21737d78c5c810a7b8386a337a",
+      "matches_recorded_md5": false
     },
     {
       "stage": "install",
       "path": "04_scripts/爆裂防线/.install_ok",
       "recorded_md5": "f45410a419ec4b3c9904566f44e6dcce",
       "available": true,
-      "current_md5": "f45410a419ec4b3c9904566f44e6dcce",
-      "current_sha256": "6dd3d0c9880a0a71648b90b10bb948e226a5977bce389952237659c1fcae4f8a",
-      "matches_recorded_md5": true
+      "current_md5": "f99a5b02476c27f1e08aa7429279c490",
+      "current_sha256": "a8022bd9495db2d05598ba7b9e583e25f81c455a95d45d8b722a5547a45f2d2e",
+      "matches_recorded_md5": false
     }
   ],
   "not_proven": [
