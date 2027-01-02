@@ -244,6 +244,25 @@ static int RandomPart81600() {
     return 5;
 }
 
+// 菜单外部值：0 关 / 1 胸 / 2 腹 / 3 腰胯 / 4 腿 / 5 固定头部 / 6 随机。
+// 内部解析部位码沿用 WB 约定：1..4 躯干四肢，5 头部（Target81F70 的 isHead 分支）。
+// 返回 0 表示追踪未启用；非 0 时返回可直接传给 Target81F70 的 1..5。
+static int ResolveMenuPartCached() {
+    int raw = GetValue(1);
+    if (!IsEnabled(1) || ctv<int>(4) != 1) return 0;
+    if ((unsigned)(raw - 1) < 5) return raw;
+    if (raw == 6) {
+        int c = ctv<int>(C_PART_CACHE);
+        if ((unsigned)(c - 1) >= 5) {
+            c = RandomPart81600();
+            ctv<int>(C_PART_CACHE) = c;
+            ctv<uint64_t>(C_PART_TIME) = NowNs();
+        }
+        return c;
+    }
+    return 0;
+}
+
 // ---- sub_40002AF81260：a2 是否属于本地玩家对象链 ----
 static bool IsLocal81260(uint64_t a2) {
     if (!is_ptr(a2)) return false;
@@ -468,19 +487,8 @@ static int Aim86A20(float* outQuat, Vec3* outPoint, float a4, float a5, float a6
     int part = 0;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) part = 5;
     else {
-        part = GetValue(1);
-        if (!IsEnabled(1)) return 0;
-        if (ctv<int>(4) != 1) return 0;
-        if ((unsigned)(part - 1) >= 4) {
-            if (part != 5) return 0;
-            int c = ctv<int>(C_PART_CACHE);
-            if ((unsigned)(c - 1) < 5) part = c;
-            else {
-                c = RandomPart81600(); ctv<int>(C_PART_CACHE) = c; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                if (c < 1) return 0;
-                part = c;
-            }
-        }
+        part = ResolveMenuPartCached();
+        if (part < 1) return 0;
     }
     uint64_t now = NowNs();
     if (ctv<int>(C_AC_VALID)) {
@@ -533,7 +541,7 @@ static uint64_t (*g_orig_7bf90)(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uin
 static uint64_t Hook_7bf90(uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5, uint64_t a6) {
     bool v17 = IsLocal81260(a1);
     if (g_depth != 0 || !v17) goto GATE;
-    if (GetValue(1) == 5 && GetValue(2) <= 0 && IsEnabled(1) && ctv<int>(4) == 1) {
+    if (GetValue(1) == 6 && GetValue(2) <= 0 && IsEnabled(1) && ctv<int>(4) == 1) {
         ctv<int>(C_PART_CACHE) = RandomPart81600();
         ctv<uint64_t>(C_PART_TIME) = NowNs();
         ctv<int>(C_CD_VALID) = 0;
@@ -543,8 +551,8 @@ GATE:
         int v20 = GetValue(1);
         bool gate = false;
         if (IsEnabled(1) && ctv<int>(4) == 1) {
-            if ((unsigned)(v20 - 1) < 4) gate = true;
-            else if (v20 == 5) {
+            if ((unsigned)(v20 - 1) < 5) gate = true;
+            else if (v20 == 6) {
                 int v21 = ctv<int>(C_PART_CACHE);
                 if ((unsigned)(v21 - 1) >= 5) {
                     v21 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v21; ctv<uint64_t>(C_PART_TIME) = NowNs();
@@ -577,15 +585,8 @@ static Vec4 Apply81790(Vec4 orig) {
     int v21 = 0;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v21 = 5;
     else {
-        v21 = GetValue(1);
-        if (!IsEnabled(1) || ctv<int>(4) != 1) return orig;
-        if ((unsigned)(v21 - 1) >= 4) {
-            if (v21 != 5) return orig;
-            v21 = ctv<int>(C_PART_CACHE);
-            if ((unsigned)(v21 - 1) >= 5) {
-                v21 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v21; ctv<uint64_t>(C_PART_TIME) = NowNs();
-            }
-        }
+        v21 = ResolveMenuPartCached();
+        if (v21 < 1) return orig;
     }
     if (v21 >= 1 && g_depth >= 1) {
         if (!g_normValid) {
@@ -639,8 +640,8 @@ static Vec4 Hook_c820(uint64_t a1,uint64_t a2,Vec4 rot) {
         else {
             int p = GetValue(1);
             if (IsEnabled(1) && ctv<int>(4) == 1) {
-                if ((unsigned)(p - 1) < 4) active = true;
-                else if (p == 5) {
+                if ((unsigned)(p - 1) < 5) active = true;
+                else if (p == 6) {
                     int c = ctv<int>(C_PART_CACHE);
                     if ((unsigned)(c - 1) >= 5) {
                         c = RandomPart81600(); ctv<int>(C_PART_CACHE) = c; ctv<uint64_t>(C_PART_TIME) = NowNs();
@@ -673,17 +674,7 @@ static uint64_t E6C0_body(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,f4 a5,
     int v19;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v19 = 5;
     else {
-        v19 = GetValue(1);
-        if (!IsEnabled(1) || ctv<int>(4) != 1) v19 = 0;
-        else if ((unsigned)(v19 - 1) >= 4) {
-            if (v19 != 5) v19 = 0;
-            else {
-                v19 = ctv<int>(C_PART_CACHE);
-                if ((unsigned)(v19 - 1) >= 5) {
-                    v19 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v19; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                }
-            }
-        }
+        v19 = ResolveMenuPartCached();
     }
     bool v20 = (GetValue(4) >= 1 && IsEnabled(4)) ? (ctv<int>(16) == 1) : false;
     int v25 = 0;
@@ -716,17 +707,7 @@ static uint64_t Hook_eaf0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,uint64
     int v20;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v20 = 5;
     else {
-        v20 = GetValue(1);
-        if (!IsEnabled(1) || ctv<int>(4) != 1) v20 = 0;
-        else if ((unsigned)(v20 - 1) >= 4) {
-            if (v20 != 5) v20 = 0;
-            else {
-                v20 = ctv<int>(C_PART_CACHE);
-                if ((unsigned)(v20 - 1) >= 5) {
-                    v20 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v20; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                }
-            }
-        }
+        v20 = ResolveMenuPartCached();
     }
     bool v21 = (GetValue(4) >= 1 && IsEnabled(4)) ? (ctv<int>(16) == 1) : false;
     if (v20 > 0 || v21) {
@@ -757,16 +738,8 @@ static uint64_t Hook_d6e0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,uint32
     int part = 0;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) part = 5;
     else {
-        part = GetValue(1);
-        if (!IsEnabled(1) || ctv<int>(4) != 1) return g_orig_d6e0(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13);
-        if ((unsigned)(part - 1) >= 4) {
-            if (part != 5) return g_orig_d6e0(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13);
-            part = ctv<int>(C_PART_CACHE);
-            if ((unsigned)(part - 1) >= 5) {
-                part = RandomPart81600(); ctv<int>(C_PART_CACHE) = part; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                if (part < 1) return g_orig_d6e0(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13);
-            }
-        }
+        part = ResolveMenuPartCached();
+        if (part < 1) return g_orig_d6e0(a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13);
     }
     uint64_t v58 = 0;
     if (Sub81B50(&v58, nullptr, nullptr) && v58 == a2) {
@@ -816,7 +789,7 @@ static uint64_t Hook_daa0(uint64_t a1,uint64_t a2,uint32_t a3,uint64_t a4,uint64
         if (v32 && g_depth == 0) {
             uint64_t now = NowNs();
             uint64_t t = ctv<uint64_t>(C_PART_TIME);
-            if (now >= t && now - t >= 0x2160EC1ULL && GetValue(1) == 5 && GetValue(2) <= 0 && IsEnabled(1) && ctv<int>(4) == 1) {
+            if (now >= t && now - t >= 0x2160EC1ULL && GetValue(1) == 6 && GetValue(2) <= 0 && IsEnabled(1) && ctv<int>(4) == 1) {
                 ctv<int>(C_PART_CACHE) = RandomPart81600();
                 ctv<uint64_t>(C_PART_TIME) = NowNs();
                 ctv<int>(C_CD_VALID) = 0;
@@ -827,8 +800,8 @@ static uint64_t Hook_daa0(uint64_t a1,uint64_t a2,uint32_t a3,uint64_t a4,uint64
         else {
             v40 = GetValue(1);
             if (IsEnabled(1) && ctv<int>(4) == 1) {
-                if ((unsigned)(v40 - 1) < 4) ok = true;
-                else if (v40 == 5) {
+                if ((unsigned)(v40 - 1) < 5) ok = true;
+                else if (v40 == 6) {
                     v40 = ctv<int>(C_PART_CACHE);
                     if ((unsigned)(v40 - 1) >= 5) {
                         v40 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v40; ctv<uint64_t>(C_PART_TIME) = NowNs();
@@ -885,7 +858,7 @@ static OrigC2E0 g_orig_c2e0 = nullptr;
 static uint64_t Hook_c2e0(uint64_t a1,uint64_t a2,uint64_t a3,uint64_t a4,uint64_t a5,uint64_t a6,uint64_t a7,uint64_t a8,uint64_t a9,uint64_t a10,uint64_t a11,uint64_t a12,uint64_t a13) {
     bool v19 = IsLocal81260(a1);
     if (g_depth != 0 || !v19) goto GATE;
-    if (GetValue(1) == 5 && GetValue(2) <= 0 && IsEnabled(1) && ctv<int>(4) == 1) {
+    if (GetValue(1) == 6 && GetValue(2) <= 0 && IsEnabled(1) && ctv<int>(4) == 1) {
         ctv<int>(C_PART_CACHE) = RandomPart81600();
         ctv<uint64_t>(C_PART_TIME) = NowNs();
         ctv<int>(C_CD_VALID) = 0;
@@ -895,8 +868,8 @@ GATE:
         int v22 = GetValue(1);
         bool gate = false;
         if (IsEnabled(1) && ctv<int>(4) == 1) {
-            if ((unsigned)(v22 - 1) < 4) gate = true;
-            else if (v22 == 5) {
+            if ((unsigned)(v22 - 1) < 5) gate = true;
+            else if (v22 == 6) {
                 int v23 = ctv<int>(C_PART_CACHE);
                 if ((unsigned)(v23 - 1) >= 5) {
                     v23 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v23; ctv<uint64_t>(C_PART_TIME) = NowNs();
@@ -1056,17 +1029,7 @@ static uint64_t Hlsd86DispatchCommon(RegFrame86* f, uint64_t fn) {
     int part = 0;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) part = 5;
     else {
-        part = GetValue(1);
-        if (!IsEnabled(1) || ctv<int>(4) != 1) part = 0;
-        else if ((unsigned)(part - 1) >= 4) {
-            if (part != 5) part = 0;
-            else {
-                part = ctv<int>(C_PART_CACHE);
-                if ((unsigned)(part - 1) >= 5) {
-                    part = RandomPart81600(); ctv<int>(C_PART_CACHE) = part; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                }
-            }
-        }
+        part = ResolveMenuPartCached();
     }
     bool v27 = (GetValue(4) >= 1 && IsEnabled(4)) ? (ctv<int>(16) == 1) : false;
     if (!((part >= 1 || v27) && g_depth == 0)) return HlsdCallRaw86(fn, f);
@@ -1116,8 +1079,8 @@ static uint64_t Hook_df60(uint64_t a1, uint64_t a2, uint64_t a3) {
     else {
         part = GetValue(1);
         if (IsEnabled(1) && ctv<int>(4) == 1) {
-            if ((unsigned)(part - 1) < 4) active = true;
-            else if (part == 5) {
+            if ((unsigned)(part - 1) < 5) active = true;
+            else if (part == 6) {
                 part = ctv<int>(C_PART_CACHE);
                 if ((unsigned)(part - 1) >= 5) {
                     part = RandomPart81600(); ctv<int>(C_PART_CACHE) = part; ctv<uint64_t>(C_PART_TIME) = NowNs();
@@ -1657,17 +1620,7 @@ static uint64_t Sub83560(uint64_t a1, uint64_t a2, uint32_t a3, uint32_t a4, uin
     if (a1) {
         if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v177 = 5;
         else {
-            v177 = GetValue(1);
-            if (!IsEnabled(1) || ctv<int>(4) != 1) v177 = 0;
-            else if ((unsigned)(v177 - 1) >= 4) {
-                if (v177 != 5) v177 = 0;
-                else {
-                    v177 = ctv<int>(C_PART_CACHE);
-                    if ((unsigned)(v177 - 1) >= 5) {
-                        v177 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v177; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                    }
-                }
-            }
+            v177 = ResolveMenuPartCached();
         }
     }
     bool v29 = (GetValue(4) >= 1 && IsEnabled(4) && ctv<int>(16) == 1);
@@ -1764,17 +1717,7 @@ static uint64_t SubF120(uint64_t a1, uint64_t a2, uint32_t a3, uint64_t a4,
     int v24 = 0;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v24 = 5;
     else {
-        v24 = GetValue(1);
-        if (!IsEnabled(1) || ctv<int>(4) != 1) v24 = 0;
-        else if ((unsigned)(v24 - 1) >= 4) {
-            if (v24 != 5) v24 = 0;
-            else {
-                v24 = ctv<int>(C_PART_CACHE);
-                if ((unsigned)(v24 - 1) >= 5) {
-                    v24 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v24; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                }
-            }
-        }
+        v24 = ResolveMenuPartCached();
     }
     bool v25 = (GetValue(4) >= 1 && IsEnabled(4) && ctv<int>(16) == 1);
     (void)v25;
@@ -1921,17 +1864,7 @@ static uint64_t Hook_cd40(uint64_t a1, uint32_t a2, int32_t* a3, int32_t* a4, vo
     int v28 = 0; bool v33 = false;
     if (GetValue(2) >= 1 && IsEnabled(2) && ctv<int>(8) == 1) v28 = 5;
     else {
-        v28 = GetValue(1);
-        if (!IsEnabled(1) || ctv<int>(4) != 1) v28 = 0;
-        else if ((unsigned)(v28 - 1) >= 4) {
-            if (v28 != 5) v28 = 0;
-            else {
-                v28 = ctv<int>(C_PART_CACHE);
-                if ((unsigned)(v28 - 1) >= 5) {
-                    v28 = RandomPart81600(); ctv<int>(C_PART_CACHE) = v28; ctv<uint64_t>(C_PART_TIME) = NowNs();
-                }
-            }
-        }
+        v28 = ResolveMenuPartCached();
     }
     if (GetValue(4) >= 1 && IsEnabled(4)) v33 = (ctv<int>(16) == 1);
     bool v38 = (v28 > 0 || v33) ? IsLocal81260(a1) : false;
@@ -2039,7 +1972,7 @@ static void install_core(uintptr_t base) {
     __android_log_print(ANDROID_LOG_INFO, "Hlsd", "[Hlsd] tracking install rc=%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,r13,r14,r15,r16,r17);
 }
 static void sync(int part, int esp) {
-    if (part < 0) part = 0; if (part > 5) part = 5;
+    if (part < 0) part = 0; if (part > 6) part = 6;
     g_part.store(part); g_esp.store(esp != 0 ? 1 : 0);
     __android_log_print(ANDROID_LOG_INFO, "Hlsd", "[Hlsd] state part=%d esp=%d", part, esp != 0 ? 1 : 0);
 }

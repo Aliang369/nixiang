@@ -56,7 +56,8 @@ public final class StarlightCatalog {
                 .option("2", c.getString(R.string.hlsd_track_belly))
                 .option("3", c.getString(R.string.hlsd_track_waist))
                 .option("4", c.getString(R.string.hlsd_track_leg))
-                .option("5", c.getString(R.string.hlsd_track_random))
+                .option("5", c.getString(R.string.hlsd_track_head))
+                .option("6", c.getString(R.string.hlsd_track_random))
                 .build();
         MenuItem esp = MenuItem.builder("esp.showEnemy", ItemType.TOGGLE)
                 .actionId("esp.showEnemy")

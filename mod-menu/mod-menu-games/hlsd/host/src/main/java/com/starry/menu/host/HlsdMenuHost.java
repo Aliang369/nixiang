@@ -90,7 +90,7 @@ public final class HlsdMenuHost implements MenuHost {
         if (closed) return;
         if (state == null) state = inner.initialState();
         boolean trackAvail = isEffectivelyAvailable("aim.trackPart");
-        int part = trackAvail ? intValue(state, "aim.trackPart", 0, 0, 5) : 0;
+        int part = trackAvail ? intValue(state, "aim.trackPart", 0, 0, 6) : 0;
         boolean esp = isEffectivelyAvailable("esp.showEnemy")
                 && boolValue(state, "esp.showEnemy", false);
         try {

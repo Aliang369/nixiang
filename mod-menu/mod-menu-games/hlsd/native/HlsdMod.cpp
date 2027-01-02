@@ -22,7 +22,7 @@
 
 namespace {
 
-std::atomic<int> g_part{0};   // 0 关 / 1 胸 / 2 腹 / 3 腰胯 / 4 腿 / 5 随机
+std::atomic<int> g_part{0};   // 0 关 / 1 胸 / 2 腹 / 3 腰胯 / 4 腿 / 5 头部 / 6 随机
 std::atomic<int> g_esp{0};    // 0 关 / 1 开
 std::atomic<int> g_depth{0};  // WB counter（sub_40002B006808）的等价物
 
@@ -227,7 +227,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 extern "C" JNIEXPORT void JNICALL
 Java_com_starry_magic_hlsd_HlsdHooks_nativeSync(JNIEnv* env, jclass cls, jint part, jint esp) {
     (void)env; (void)cls;
-    int p = (int)part; if (p < 0) p = 0; if (p > 5) p = 5;
+    int p = (int)part; if (p < 0) p = 0; if (p > 6) p = 6;
     g_part.store(p);
     g_esp.store(esp != 0 ? 1 : 0);
     hlsd_track::sync(p, esp != 0 ? 1 : 0);
